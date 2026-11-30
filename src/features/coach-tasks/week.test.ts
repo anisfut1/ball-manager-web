@@ -11,3 +11,11 @@ describe("semaines", () => {
     expect(weekRangeLabel("2026-11-30")).toBe("du 30 nov. au 6 déc.");
   });
 });
+
+describe("historique", () => {
+  it("donne le jour et l'heure dans le fuseau du club", async () => {
+    const { formatEventDay, formatEventTime } = await import("./history-format");
+    expect(formatEventDay("2026-11-30T13:32:05Z", "Europe/Paris")).toBe("lundi 30 novembre 2026");
+    expect(formatEventTime("2026-11-30T13:32:05Z", "Europe/Paris")).toBe("14:32:05");
+  });
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight, ListChecks, Pencil, Plus, Trash2, UserRound, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, History, ListChecks, Pencil, Plus, Trash2, UserRound, Users } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -14,6 +14,7 @@ import { Toast } from "@/components/ui/Toast";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import { RECURRENCE_LABELS, type CoachTaskDto, type CoachTaskListDto, type CoachTaskRecurrence } from "@/lib/api/coachTasks";
+import { CoachTaskHistory } from "./CoachTaskHistory";
 import { shiftWeek, weekRangeLabel } from "./week";
 
 const ALL = "__all__";
@@ -29,7 +30,7 @@ interface FormState {
 }
 
 /** Tâches coachs : création, état de la semaine par coach, modification, suppression. Tout passe par ball-manager-back. */
-export function CoachTasksManager({ clubId, clubSlug, initial }: { clubId: string; clubSlug: string; initial: CoachTaskListDto }) {
+export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clubId: string; clubSlug: string; initial: CoachTaskListDto; timeZone: string }) {
   const [data, setData] = useState(initial);
   const [week, setWeek] = useState(initial.week);
   const [form, setForm] = useState<FormState | null>(null);
@@ -37,6 +38,8 @@ export function CoachTasksManager({ clubId, clubSlug, initial }: { clubId: strin
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
+  /** `undefined` : fermé ; `null` : tout le club ; sinon une tâche. */
+  const [history, setHistory] = useState<{ id: string; title: string } | null | undefined>(undefined);
   const thisWeek = initial.week;
 
   useEffect(() => {
@@ -141,9 +144,14 @@ export function CoachTasksManager({ clubId, clubSlug, initial }: { clubId: strin
             </Button>
           ) : null}
         </div>
-        <Button variant="primary" icon={<Plus />} onClick={openCreate}>
-          Nouvelle tâche
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" icon={<History />} onClick={() => setHistory(null)}>
+            Historique
+          </Button>
+          <Button variant="primary" icon={<Plus />} onClick={openCreate}>
+            Nouvelle tâche
+          </Button>
+        </div>
       </div>
 
       {data.tasks.length === 0 ? (
@@ -154,7 +162,7 @@ export function CoachTasksManager({ clubId, clubSlug, initial }: { clubId: strin
         <section className="flex flex-col gap-3" aria-label="À faire cette semaine">
           <h2 className="type-section">À faire {week === thisWeek ? "cette semaine" : "cette semaine-là"}</h2>
           {due.map((task) => (
-            <TaskCard key={task.id} task={task} coachName={coachName} onEdit={() => openEdit(task)} onDelete={() => remove(task)} />
+            <TaskCard key={task.id} task={task} coachName={coachName} onEdit={() => openEdit(task)} onDelete={() => remove(task)} onHistory={() => setHistory({ id: task.id, title: task.title })} />
           ))}
         </section>
       ) : null}
@@ -163,10 +171,12 @@ export function CoachTasksManager({ clubId, clubSlug, initial }: { clubId: strin
         <section className="flex flex-col gap-3" aria-label="Pas cette semaine">
           <h2 className="type-section">Pas {week === thisWeek ? "cette semaine" : "cette semaine-là"}</h2>
           {other.map((task) => (
-            <TaskCard key={task.id} task={task} coachName={coachName} onEdit={() => openEdit(task)} onDelete={() => remove(task)} />
+            <TaskCard key={task.id} task={task} coachName={coachName} onEdit={() => openEdit(task)} onDelete={() => remove(task)} onHistory={() => setHistory({ id: task.id, title: task.title })} />
           ))}
         </section>
       ) : null}
+
+      <CoachTaskHistory open={history !== undefined} onClose={() => setHistory(undefined)} clubId={clubId} timeZone={timeZone} task={history ?? null} coaches={data.coaches} />
 
       <Sheet open={form !== null} onClose={() => setForm(null)} title={form?.id ? "Modifier la tâche" : "Nouvelle tâche"} description="Elle apparaît dans « Ma checklist de la semaine » des coachs concernés.">
         {form ? (
@@ -233,7 +243,7 @@ function mondayOfInput(key: string): string {
   return new Date(date.getTime() - offset * 86_400_000).toISOString().slice(0, 10);
 }
 
-function TaskCard({ task, coachName, onEdit, onDelete }: { task: CoachTaskDto; coachName: (id: string) => string; onEdit: () => void; onDelete: () => void }) {
+function TaskCard({ task, coachName, onEdit, onDelete, onHistory }: { task: CoachTaskDto; coachName: (id: string) => string; onEdit: () => void; onDelete: () => void; onHistory: () => void }) {
   const done = task.targets.filter((t) => t.done).length;
   return (
     <Card className="flex flex-col gap-3">
@@ -243,6 +253,9 @@ function TaskCard({ task, coachName, onEdit, onDelete }: { task: CoachTaskDto; c
         description={task.notes ?? undefined}
         actions={
           <>
+            <IconButton label="Historique" onClick={onHistory}>
+              <History />
+            </IconButton>
             <IconButton label="Modifier" onClick={onEdit}>
               <Pencil />
             </IconButton>

@@ -39,6 +39,7 @@ export function createApi(fetcher: ApiFetcher) {
     /** Checklist hebdomadaire des coachs (administration). */
     coachTasks: {
       list: (clubId: string, week?: string) => coachTasks.listCoachTasks(fetcher, clubId, week),
+      history: (clubId: string, filters?: { taskId?: string; licencieId?: string }) => coachTasks.listCoachTaskHistory(fetcher, clubId, filters),
       create: (clubId: string, body: coachTasks.CreateCoachTaskDto) => coachTasks.createCoachTask(fetcher, clubId, body),
       update: (clubId: string, taskId: string, body: coachTasks.UpdateCoachTaskDto) => coachTasks.updateCoachTask(fetcher, clubId, taskId, body),
       remove: (clubId: string, taskId: string) => coachTasks.deleteCoachTask(fetcher, clubId, taskId),

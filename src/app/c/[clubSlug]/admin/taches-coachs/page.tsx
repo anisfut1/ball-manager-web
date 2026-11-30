@@ -20,7 +20,7 @@ export default async function CoachTasksAdminPage({ params }: { params: Promise<
         title="Tâches coachs"
         description="La checklist de la semaine de chaque coach. Une tâche pour un coach ou pour tous les coachs, une seule fois ou récurrente. Les coachs la cochent depuis leur accueil."
       />
-      <CoachTasksManager clubId={club.id} clubSlug={clubSlug} initial={initial} />
+      <CoachTasksManager clubId={club.id} clubSlug={clubSlug} initial={initial} timeZone={club.timezone || "Europe/Paris"} />
     </PageContainer>
   );
 }

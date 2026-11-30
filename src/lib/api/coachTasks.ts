@@ -9,6 +9,7 @@ export type CoachTaskRecurrence = components["schemas"]["CoachTaskRecurrence"];
 export type CreateCoachTaskDto = components["schemas"]["CreateCoachTaskDto"];
 export type UpdateCoachTaskDto = components["schemas"]["UpdateCoachTaskDto"];
 export type MyCoachChecklistDto = components["schemas"]["MyCoachChecklistDto"];
+export type CoachTaskEventDto = components["schemas"]["CoachTaskEventDto"];
 
 export const RECURRENCE_LABELS: Record<CoachTaskRecurrence, string> = {
   once: "Une seule fois",
@@ -21,6 +22,16 @@ export const RECURRENCE_LABELS: Record<CoachTaskRecurrence, string> = {
 
 export function listCoachTasks(fetcher: ApiFetcher, clubId: string, week?: string): Promise<CoachTaskListDto> {
   return fetcher<CoachTaskListDto>(`/v1/clubs/${clubId}/coach-tasks${week ? `?week=${encodeURIComponent(week)}` : ""}`);
+}
+
+/** Journal des coches / décoches (le plus récent d'abord), par tâche et / ou par coach. */
+export async function listCoachTaskHistory(fetcher: ApiFetcher, clubId: string, filters: { taskId?: string; licencieId?: string } = {}): Promise<CoachTaskEventDto[]> {
+  const search = new URLSearchParams();
+  if (filters.taskId) search.set("taskId", filters.taskId);
+  if (filters.licencieId) search.set("licencieId", filters.licencieId);
+  const qs = search.toString();
+  const { events } = await fetcher<{ events: CoachTaskEventDto[] }>(`/v1/clubs/${clubId}/coach-tasks/history${qs ? `?${qs}` : ""}`);
+  return events;
 }
 
 export async function createCoachTask(fetcher: ApiFetcher, clubId: string, body: CreateCoachTaskDto): Promise<string> {
