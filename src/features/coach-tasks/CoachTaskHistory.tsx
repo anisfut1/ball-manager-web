@@ -7,7 +7,6 @@ import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/States";
-import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { CoachTaskEventDto } from "@/lib/api/coachTasks";
 import { formatEventDay, formatEventTime } from "./history-format";
@@ -23,14 +22,14 @@ const ALL = "";
 export function CoachTaskHistory({
   open,
   onClose,
-  clubId,
+  load,
   timeZone,
   task,
   coaches,
 }: {
   open: boolean;
   onClose: () => void;
-  clubId: string;
+  load: (filters: { taskId?: string; licencieId?: string }) => Promise<CoachTaskEventDto[]>;
   timeZone: string;
   /** Tâche précise, sinon tout le club. */
   task: { id: string; title: string } | null;
@@ -44,14 +43,13 @@ export function CoachTaskHistory({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    browserApi.coachTasks
-      .history(clubId, { taskId: task?.id, licencieId: coach || undefined })
+    load({ taskId: task?.id, licencieId: coach || undefined })
       .then((list) => !cancelled && setResult({ key, events: list, error: null }))
       .catch((err: unknown) => !cancelled && setResult({ key, events: null, error: err instanceof ApiError ? err.message : "Historique indisponible pour le moment." }));
     return () => {
       cancelled = true;
     };
-  }, [open, clubId, task?.id, coach, key]);
+  }, [open, load, task?.id, coach, key]);
 
   const current = open && result?.key === key ? result : null;
   const events = current?.events ?? null;

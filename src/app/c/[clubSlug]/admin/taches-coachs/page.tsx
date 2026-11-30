@@ -1,7 +1,7 @@
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { CoachTasksManager } from "@/features/coach-tasks/CoachTasksManager";
+import { AdminCoachTasks } from "@/features/coach-tasks/AdminCoachTasks";
 
 /**
  * Tâches coachs (demande du club, 2026-11-30) : les admins affectent des
@@ -20,7 +20,7 @@ export default async function CoachTasksAdminPage({ params }: { params: Promise<
         title="Tâches coachs"
         description="La checklist de la semaine de chaque coach. Une tâche pour un coach ou pour tous les coachs, une seule fois ou récurrente. Les coachs la cochent depuis leur accueil."
       />
-      <CoachTasksManager clubId={club.id} clubSlug={clubSlug} initial={initial} timeZone={club.timezone || "Europe/Paris"} />
+      <AdminCoachTasks clubId={club.id} clubSlug={clubSlug} initial={initial} timeZone={club.timezone || "Europe/Paris"} />
     </PageContainer>
   );
 }
