@@ -9,6 +9,7 @@ import {
   FileSearch,
   MapPin,
   ClipboardList,
+  ListChecks,
   House,
   PlugZap,
   RefreshCw,
@@ -38,6 +39,7 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   fbi: FileSearch,
   venues: MapPin,
   settings: Settings2,
+  tasks: ListChecks,
   platform: ShieldCheck,
   clubs: Building2,
 };

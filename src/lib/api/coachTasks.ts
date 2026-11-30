@@ -1,0 +1,51 @@
+import type { ApiFetcher } from "./client";
+import { publicFetch } from "./publicTokenTransport";
+import type { components } from "./generated/schema";
+
+/** Checklist hebdomadaire des coachs (docs/COACH_TASKS.md du back). */
+export type CoachTaskDto = components["schemas"]["CoachTaskDto"];
+export type CoachTaskListDto = components["schemas"]["CoachTaskListDto"];
+export type CoachTaskRecurrence = components["schemas"]["CoachTaskRecurrence"];
+export type CreateCoachTaskDto = components["schemas"]["CreateCoachTaskDto"];
+export type UpdateCoachTaskDto = components["schemas"]["UpdateCoachTaskDto"];
+export type MyCoachChecklistDto = components["schemas"]["MyCoachChecklistDto"];
+
+export const RECURRENCE_LABELS: Record<CoachTaskRecurrence, string> = {
+  once: "Une seule fois",
+  weekly: "Chaque semaine",
+  biweekly: "Toutes les 2 semaines",
+  monthly: "Chaque mois (1re semaine)",
+};
+
+// ─── Administration (club_admin) ────────────────────────────────────────────
+
+export function listCoachTasks(fetcher: ApiFetcher, clubId: string, week?: string): Promise<CoachTaskListDto> {
+  return fetcher<CoachTaskListDto>(`/v1/clubs/${clubId}/coach-tasks${week ? `?week=${encodeURIComponent(week)}` : ""}`);
+}
+
+export async function createCoachTask(fetcher: ApiFetcher, clubId: string, body: CreateCoachTaskDto): Promise<string> {
+  const { id } = await fetcher<{ id: string }>(`/v1/clubs/${clubId}/coach-tasks`, { method: "POST", body });
+  return id;
+}
+
+export async function updateCoachTask(fetcher: ApiFetcher, clubId: string, taskId: string, body: UpdateCoachTaskDto): Promise<void> {
+  await fetcher<void>(`/v1/clubs/${clubId}/coach-tasks/${taskId}`, { method: "PATCH", body });
+}
+
+export async function deleteCoachTask(fetcher: ApiFetcher, clubId: string, taskId: string): Promise<void> {
+  await fetcher<void>(`/v1/clubs/${clubId}/coach-tasks/${taskId}`, { method: "DELETE" });
+}
+
+// ─── Espace licencié (coach connecté) ───────────────────────────────────────
+
+const base = (clubSlug: string) => `/v1/public/clubs/${encodeURIComponent(clubSlug)}/coach-tasks`;
+
+export function getMyCoachChecklist(clubSlug: string, token: string, week?: string): Promise<MyCoachChecklistDto> {
+  return publicFetch<MyCoachChecklistDto>(base(clubSlug), token, { query: { week } });
+}
+
+export function setCoachTaskDone(clubSlug: string, token: string, taskId: string, done: boolean, week: string): Promise<MyCoachChecklistDto> {
+  return done
+    ? publicFetch<MyCoachChecklistDto>(`${base(clubSlug)}/${taskId}/done`, token, { method: "PUT", body: { week } })
+    : publicFetch<MyCoachChecklistDto>(`${base(clubSlug)}/${taskId}/done`, token, { method: "DELETE", query: { week } });
+}

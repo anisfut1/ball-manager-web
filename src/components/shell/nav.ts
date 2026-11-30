@@ -25,6 +25,7 @@ export type NavIcon =
   | "fbi"
   | "venues"
   | "settings"
+  | "tasks"
   | "platform"
   | "clubs";
 
@@ -73,6 +74,8 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSecti
       items: [
         { href: `${base}/admin/integrations`, label: "Intégrations", icon: "integrations", prefix: true },
         { href: `${base}/admin/teams`, label: "Équipes", icon: "teams" },
+        // Checklist hebdomadaire des coachs (demande du club, 2026-11-30).
+        { href: `${base}/admin/taches-coachs`, label: "Tâches coachs", icon: "tasks" },
         { href: `${base}/admin/sync`, label: "Synchronisation", icon: "sync" },
         { href: `${base}/admin/stats`, label: "Suivi des stats", icon: "stats" },
         { href: `${base}/admin/issues`, label: "Anomalies", icon: "issues" },
