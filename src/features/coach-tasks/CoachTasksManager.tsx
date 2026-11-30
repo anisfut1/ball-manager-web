@@ -11,9 +11,9 @@ import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
-import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import { RECURRENCE_LABELS, type CoachTaskDto, type CoachTaskListDto, type CoachTaskRecurrence } from "@/lib/api/coachTasks";
+import type { CoachTasksClient } from "./client";
 import { CoachTaskHistory } from "./CoachTaskHistory";
 import { shiftWeek, weekRangeLabel } from "./week";
 
@@ -30,7 +30,7 @@ interface FormState {
 }
 
 /** Tâches coachs : création, état de la semaine par coach, modification, suppression. Tout passe par ball-manager-back. */
-export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clubId: string; clubSlug: string; initial: CoachTaskListDto; timeZone: string }) {
+export function CoachTasksManager({ client, playersHref, initial, timeZone }: { client: CoachTasksClient; playersHref: string | null; initial: CoachTaskListDto; timeZone: string }) {
   const [data, setData] = useState(initial);
   const [week, setWeek] = useState(initial.week);
   const [form, setForm] = useState<FormState | null>(null);
@@ -50,7 +50,7 @@ export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clu
 
   async function reload(target = week) {
     try {
-      setData(await browserApi.coachTasks.list(clubId, target));
+      setData(await client.list(target));
       setWeek(target);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Chargement impossible pour le moment.");
@@ -79,8 +79,8 @@ export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clu
     setError(null);
     const body = { title: form.title, notes: form.notes || null, licencieId: form.assignee === ALL ? null : form.assignee, recurrence: form.recurrence, startWeek: form.startWeek };
     try {
-      if (form.id) await browserApi.coachTasks.update(clubId, form.id, body);
-      else await browserApi.coachTasks.create(clubId, body);
+      if (form.id) await client.update(form.id, body);
+      else await client.create(body);
       setToast(form.id ? "Tâche modifiée." : "Tâche ajoutée à la checklist des coachs.");
       setForm(null);
       await reload();
@@ -95,7 +95,7 @@ export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clu
     const ok = await confirm({ title: `Supprimer « ${task.title} » ?`, description: "La tâche disparaît de la checklist des coachs, avec l'historique de ce qui a été coché.", confirmLabel: "Supprimer", destructive: true });
     if (!ok) return;
     try {
-      await browserApi.coachTasks.remove(clubId, task.id);
+      await client.remove(task.id);
       setToast("Tâche supprimée.");
       await reload();
     } catch (err) {
@@ -119,9 +119,13 @@ export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clu
       {data.coaches.length === 0 ? (
         <Notice tone="warning" title="Aucun coach">
           Coche « Coach » sur les fiches concernées dans la{" "}
-          <a href={`/c/${clubSlug}/joueurs`} className="font-semibold underline underline-offset-4">
-            liste des joueurs
-          </a>{" "}
+          {playersHref ? (
+            <a href={playersHref} className="font-semibold underline underline-offset-4">
+              liste des joueurs
+            </a>
+          ) : (
+            "liste des joueurs"
+          )}{" "}
           pour qu&apos;ils reçoivent leur checklist.
         </Notice>
       ) : null}
@@ -176,7 +180,7 @@ export function CoachTasksManager({ clubId, clubSlug, initial, timeZone }: { clu
         </section>
       ) : null}
 
-      <CoachTaskHistory open={history !== undefined} onClose={() => setHistory(undefined)} clubId={clubId} timeZone={timeZone} task={history ?? null} coaches={data.coaches} />
+      <CoachTaskHistory open={history !== undefined} onClose={() => setHistory(undefined)} load={client.history} timeZone={timeZone} task={history ?? null} coaches={data.coaches} />
 
       <Sheet open={form !== null} onClose={() => setForm(null)} title={form?.id ? "Modifier la tâche" : "Nouvelle tâche"} description="Elle apparaît dans « Ma checklist de la semaine » des coachs concernés.">
         {form ? (

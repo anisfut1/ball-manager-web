@@ -60,3 +60,22 @@ export function setCoachTaskDone(clubSlug: string, token: string, taskId: string
     ? publicFetch<MyCoachChecklistDto>(`${base(clubSlug)}/${taskId}/done`, token, { method: "PUT", body: { week } })
     : publicFetch<MyCoachChecklistDto>(`${base(clubSlug)}/${taskId}/done`, token, { method: "DELETE", query: { week } });
 }
+
+// ─── Espace licencié : gestion par un licencié « Admin » ────────────────────
+
+const adminBase = (clubSlug: string) => `${base(clubSlug)}/admin`;
+
+export function publicAdminCoachTasks(clubSlug: string, token: string) {
+  return {
+    list: (week?: string) => publicFetch<CoachTaskListDto>(adminBase(clubSlug), token, { query: { week } }),
+    create: async (body: CreateCoachTaskDto) => (await publicFetch<{ id: string }>(adminBase(clubSlug), token, { method: "POST", body })).id,
+    update: async (taskId: string, body: UpdateCoachTaskDto) => {
+      await publicFetch<void>(`${adminBase(clubSlug)}/${taskId}`, token, { method: "PATCH", body });
+    },
+    remove: async (taskId: string) => {
+      await publicFetch<void>(`${adminBase(clubSlug)}/${taskId}`, token, { method: "DELETE" });
+    },
+    history: async (filters: { taskId?: string; licencieId?: string }) =>
+      (await publicFetch<{ events: CoachTaskEventDto[] }>(`${adminBase(clubSlug)}/history`, token, { query: filters })).events,
+  };
+}

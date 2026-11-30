@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CalendarDays, CalendarPlus, CalendarRange, ClipboardList, Dumbbell, Megaphone, Shirt, Trophy, UserRound, Users } from "lucide-react";
+import { ArrowRight, CalendarClock, ListChecks, CalendarDays, CalendarPlus, CalendarRange, ClipboardList, Dumbbell, Megaphone, Shirt, Trophy, UserRound, Users } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -143,6 +143,11 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
                 Dérogations
               </ButtonLink>
               </>
+            ) : null}
+            {home.roles.admin ? (
+              <ButtonLink href={`${base}/taches-coachs`} variant="secondary" icon={<ListChecks />}>
+                Tâches coachs
+              </ButtonLink>
             ) : null}
             <ButtonLink href={`${base}/compte`} variant="ghost" icon={<UserRound />}>
               {isAccountToken(identity.token) ? "Mon compte" : "Créer mon compte"}
