@@ -25,6 +25,7 @@ import { getPublicHome, type HomeRelation, type PublicHomeDto } from "@/lib/api/
 import { getTableLeaderboard } from "@/lib/api/publicTables";
 import { isAccountToken } from "@/lib/account/client";
 import { groupByDay } from "./group-by-day";
+import { CoachChecklist } from "@/features/coach-tasks/CoachChecklist";
 
 interface HomeClub {
   name: string;
@@ -158,6 +159,9 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
           </Link>
         </Notice>
       ) : null}
+
+      {/* Checklist hebdomadaire des coachs (demande du club, 2026-11-30). */}
+      <CoachChecklist clubSlug={clubSlug} token={identity.token} />
 
       <ActionCenter clubSlug={clubSlug} timezone={club.timezone} {...center} onAddPerson={() => setAddingPerson(true)} />
       <Sheet
