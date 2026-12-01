@@ -88,7 +88,7 @@ export function ClubAppearanceForm({ clubId, clubName, logoUrl, accentColor }: {
           <span className="type-meta text-xs">Aperçu</span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <Field label="Logo du club" hint="Colle l'adresse d'une image, ou importe un fichier depuis ton appareil." error={logoValid ? undefined : "Adresse invalide (doit commencer par https://)."}>
+          <Field label="Logo du club" hint="Colle l'adresse d'une image, ou importe un fichier depuis ton appareil" error={logoValid ? undefined : "Adresse invalide (doit commencer par https://)."}>
             {(props) => (
               <Input
                 {...props}

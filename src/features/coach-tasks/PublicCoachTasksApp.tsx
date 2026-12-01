@@ -17,12 +17,12 @@ export function PublicCoachTasksApp({ clubSlug, clubName, timeZone }: { clubSlug
   if (identity === undefined) return <ListSkeleton rows={4} />;
   if (identity === null) return <LicensedAccessGate module="home" />;
   if (!identity.isClubAdmin) {
-    return <EmptyState icon={<Lock />} title="Accès réservé" description="Les tâches coachs sont gérées par les admins du club." />;
+    return <EmptyState icon={<Lock />} title="Accès réservé" description="Les tâches coachs sont gérées par les admins du club" />;
   }
   return <Manager key={identity.token} clubSlug={clubSlug} clubName={clubName} timeZone={timeZone} identity={identity} />;
 }
 
-function Manager({ clubSlug, clubName, timeZone, identity }: { clubSlug: string; clubName: string; timeZone: string; identity: PublicIdentity }) {
+function Manager({ clubSlug, timeZone, identity }: { clubSlug: string; clubName: string; timeZone: string; identity: PublicIdentity }) {
   const client = useMemo(() => publicAdminCoachTasks(clubSlug, identity.token), [clubSlug, identity.token]);
   const [initial, setInitial] = useState<CoachTaskListDto | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +42,7 @@ function Manager({ clubSlug, clubName, timeZone, identity }: { clubSlug: string;
     <div className="flex flex-col gap-6">
       <PageHeader
         back={{ href: `/public/${clubSlug}/accueil`, label: "Accueil" }}
-        eyebrow={clubName}
+       
         title="Tâches coachs"
         description="La checklist de la semaine de chaque coach. Une tâche pour un coach ou pour tous les coachs, une seule fois ou récurrente. Les coachs la cochent depuis leur accueil."
       />

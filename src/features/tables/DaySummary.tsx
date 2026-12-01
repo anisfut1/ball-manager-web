@@ -54,7 +54,7 @@ export function DaySummary({ matches }: { matches: TableAssignmentsForMatchDto[]
       {totalSlots > 0 ? (
         <div className="flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Postes affectés">
-            <div className="h-full rounded-full bg-accent shadow-[0_0_8px_var(--club-accent-glow)] transition-[width] duration-300" style={{ width: `${progress}%` }} />
+            <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${progress}%` }} />
           </div>
           <span className="type-numeric text-xs text-muted">{progress}%</span>
         </div>

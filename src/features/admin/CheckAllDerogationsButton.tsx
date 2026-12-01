@@ -37,7 +37,7 @@ export function CheckAllDerogationsButton({ clubId }: { clubId: string }) {
         const result = await browserApi.integrations.checkAllDerogations(clubId);
         setStatus({
           kind: "success",
-          text: `Vérification terminée — ${result.derogationsFound} dérogation${result.derogationsFound > 1 ? "s" : ""} trouvée${result.derogationsFound > 1 ? "s" : ""} sur FBI (${result.matched} rapprochée${result.matched > 1 ? "s" : ""} à un match connu). Liste mise à jour sur la page Dérogations.`,
+          text: `Vérification terminée, ${result.derogationsFound} dérogation${result.derogationsFound > 1 ? "s" : ""} trouvée${result.derogationsFound > 1 ? "s" : ""} sur FBI (${result.matched} rapprochée${result.matched > 1 ? "s" : ""} à un match connu). Liste mise à jour sur la page Dérogations.`,
         });
         router.refresh();
       } catch (error) {

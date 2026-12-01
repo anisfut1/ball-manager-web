@@ -21,10 +21,10 @@ export default async function PublicTablesPage({ params }: { params: Promise<{ c
           <Trophy aria-hidden className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-foreground">Classement des tables</span>
+          <span className="block text-[15px] font-medium text-foreground">Classement des tables</span>
           <span className="type-meta block truncate">Le top 3 de la saison et tout le classement</span>
         </span>
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-accent-text" />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
       </Link>
       <PublicTablesApp clubSlug={clubSlug} clubTimezone={club.timezone} />
     </PageContainer>

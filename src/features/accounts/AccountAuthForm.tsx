@@ -104,7 +104,7 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {step === "sign-in" || step === "sign-up" ? (
-        <div role="tablist" aria-label="Compte" className="grid grid-cols-2 gap-1 rounded-[12px] bg-surface-muted p-1">
+        <div role="tablist" aria-label="Compte" className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] bg-surface-muted p-1">
           {(["sign-up", "sign-in"] as const).map((mode) => (
             <button
               key={mode}
@@ -112,7 +112,7 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
               role="tab"
               aria-selected={step === mode}
               onClick={() => go(mode)}
-              className={step === mode ? "rounded-[9px] bg-surface-raised px-3 py-2 text-[14px] font-semibold text-foreground shadow-1" : "rounded-[9px] px-3 py-2 text-[14px] font-medium text-muted hover:text-foreground"}
+              className={step === mode ? "rounded-[var(--radius-sm)] bg-surface-raised px-3 py-2 text-sm font-medium text-foreground shadow-1" : "rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-muted hover:text-foreground"}
             >
               {mode === "sign-up" ? "Créer un compte" : "J'ai déjà un compte"}
             </button>
@@ -120,12 +120,12 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
         </div>
       ) : null}
 
-      {intro && (step === "sign-in" || step === "sign-up") ? <p className="text-[14px] leading-relaxed text-muted">{intro}</p> : null}
+      {intro && (step === "sign-in" || step === "sign-up") ? <p className="text-sm leading-relaxed text-muted">{intro}</p> : null}
 
       {step === "code" ? (
         <>
           <p className="text-[15px] leading-relaxed text-muted">
-            On a envoyé un code à 6 chiffres à <span className="font-semibold text-foreground">{email.trim()}</span>. Saisis-le pour terminer.
+            On a envoyé un code à 6 chiffres à <span className="font-medium text-foreground">{email.trim()}</span>. Saisis-le pour terminer.
           </p>
           <Field label="Code reçu par email" required>
             {(props) => (
@@ -137,7 +137,7 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
                 maxLength={6}
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className="h-12 text-center font-mono text-[20px] tracking-[0.4em]"
+                className="h-12 text-center font-mono text-xl"
                 autoFocus
               />
             )}

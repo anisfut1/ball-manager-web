@@ -2,52 +2,57 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "./cn";
-import { IconMedallion } from "./Card";
 
 /**
- * KPI : valeur en chiffres de données, libellé, contexte. N'affiche que des
- * valeurs réelles — `value` null ⇒ tiret « — » + `emptyHint`.
+ * Chiffre clé : libellé, chiffre, contexte. Pas d'icône ni de décor.
+ * N'affiche que des valeurs réelles : `value` null donne un tiret et `emptyHint`.
  */
 export function StatCard({
   label,
   value,
-  icon,
   hint,
   href,
   tone = "accent",
   emptyHint,
+  bare,
   className,
 }: {
   label: string;
   value: ReactNode | null;
+  /** Ignoré : les chiffres clés n'ont plus d'icône. Gardé pour compatibilité. */
   icon?: ReactNode;
   hint?: ReactNode;
   href?: string;
   tone?: "accent" | "neutral" | "success" | "warning" | "danger" | "info";
   emptyHint?: string;
+  /** Sans carte : à poser dans un bandeau de chiffres (StatStrip). */
+  bare?: boolean;
   className?: string;
 }) {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="type-eyebrow pt-1">{label}</p>
-        {icon ? (
-          <IconMedallion size="sm" tone={tone}>
-            {icon}
-          </IconMedallion>
-        ) : null}
-      </div>
-      <p className="type-numeric mt-3 text-[2rem] font-medium leading-none text-foreground">{value ?? "—"}</p>
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className={cn("type-numeric mt-2 text-[32px] leading-none", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground")}>{value ?? "—"}</p>
       {value === null && emptyHint ? <p className="type-meta mt-2">{emptyHint}</p> : hint ? <div className="type-meta mt-2">{hint}</div> : null}
-      {href ? <ArrowUpRight aria-hidden className="absolute bottom-4 right-4 size-4 text-subtle transition-colors duration-150 group-hover:text-accent-text" /> : null}
+      {href ? <ArrowUpRight aria-hidden className="absolute bottom-4 right-4 size-4 text-subtle transition-colors duration-[var(--duration-base)] group-hover:text-foreground" /> : null}
     </>
   );
+  const frame = bare ? "relative flex flex-col p-4 sm:p-5" : "surface-card flex flex-col p-4 sm:p-5";
   if (href) {
     return (
-      <Link href={href} data-interactive="true" className={cn("surface-card group flex flex-col p-4 sm:p-5", className)}>
+      <Link href={href} data-interactive="true" className={cn(frame, "group", bare && "transition-colors duration-[var(--duration-base)] hover:bg-surface-hover", className)}>
         {body}
       </Link>
     );
   }
-  return <div className={cn("surface-card flex flex-col p-4 sm:p-5", className)}>{body}</div>;
+  return <div className={cn(frame, className)}>{body}</div>;
+}
+
+/** Bandeau de chiffres clés : une seule carte, cellules séparées par des filets. */
+export function StatStrip({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <section aria-label={label} className={cn("surface-card grid grid-cols-2 overflow-hidden lg:grid-cols-4 [&>*]:border-border [&>*:nth-child(2n)]:border-l lg:[&>*:nth-child(n)]:border-l lg:[&>*:first-child]:border-l-0 [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0", className)}>
+      {children}
+    </section>
+  );
 }

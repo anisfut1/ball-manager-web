@@ -38,7 +38,7 @@ export function ChoiceButtons<T extends string>({ choices, value, onChange, disa
             disabled={disabled}
             onClick={() => onChange(choice.value)}
             className={cn(
-              "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-[12px] border px-2 text-[14px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+              "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
               // 3 choix : icônes masquées et texte un peu plus petit sur petit écran (« Indisponible » entier) ;
               // 2 choix : le libellé peut passer sur deux lignes (« Lina ne pourra pas venir »).
               choices.length === 3 ? "max-[399px]:px-1 max-[399px]:text-[13px] max-[399px]:[&_svg]:hidden" : "h-auto min-h-11 py-2 leading-tight",

@@ -33,12 +33,12 @@ export function PublicAccountChip() {
             <p className="type-meta flex items-center gap-1.5">
               {identity.isClubAdmin ? (
                 <>
-                  <ShieldCheck aria-hidden className="size-3.5 text-accent-text" />
+                  <ShieldCheck aria-hidden className="size-3.5 text-subtle" />
                   Administrateur du club
                 </>
               ) : identity.derogationRequests.canManage ? (
                 <>
-                  <ShieldCheck aria-hidden className="size-3.5 text-accent-text" />
+                  <ShieldCheck aria-hidden className="size-3.5 text-subtle" />
                   Coordinateur des dérogations
                 </>
               ) : identity.derogationRequests.canCreate ? (

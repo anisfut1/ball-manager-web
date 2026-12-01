@@ -66,7 +66,7 @@ describe("Home « À faire »", () => {
   it("fusionne les liens de l'appareil et répond avec le lien de l'enfant concerné", async () => {
     respond.mockResolvedValue({});
     render(<Home />);
-    expect(await screen.findByText(/Tom — entraînement/)).toBeTruthy();
+    expect(await screen.findByText(/Tom, entraînement/)).toBeTruthy();
     expect(actionCenter).toHaveBeenCalledWith("sete", ["lien-lina", "lien-tom"]);
 
     const tomGroup = screen.getByRole("group", { name: "Réponse pour Tom" });
@@ -93,7 +93,7 @@ describe("Home « À faire »", () => {
   it("« Ajouter un enfant » seulement quand c'est plausible (homonyme au club)", async () => {
     actionCenter.mockResolvedValue({ ...DTO, canAddRelative: false });
     render(<Home />);
-    await screen.findByText(/Lina — entraînement/);
+    await screen.findByText(/Lina, entraînement/);
     expect(screen.queryByRole("button", { name: "Ajouter un enfant" })).toBeNull();
   });
 });

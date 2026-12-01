@@ -54,7 +54,7 @@ export function FbiCredentialsForm({ clubId }: { clubId: string }) {
         <Field label="Identifiant FBI" required>
           {(props) => <Input {...props} name="username" type="text" autoComplete="off" placeholder="ex: club0034008" />}
         </Field>
-        <Field label="Mot de passe FBI" hint="Jamais affiché ni renvoyé une fois enregistré — chiffré (AES-256-GCM) côté ball-manager-back.">
+        <Field label="Mot de passe FBI" hint="Jamais affiché ni renvoyé une fois enregistré, chiffré (AES-256-GCM) côté ball-manager-back">
           {(props) => (
             <Input
               {...props}

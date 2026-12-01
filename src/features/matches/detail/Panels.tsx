@@ -47,7 +47,7 @@ export function CompositionPanel({ match, home, away }: { match: MatchDetailsDto
   const { participants, coaches } = match;
 
   if (participants.length === 0 && coaches.length === 0) {
-    return <EmptyState icon={<Users />} title="Composition pas encore disponible" description="Document e-Marque non importé pour ce match." />;
+    return <EmptyState icon={<Users />} title="Composition pas encore disponible" description="Document e-Marque non importé pour ce match" />;
   }
 
   const bySide = { home: participants.filter((p) => p.teamSide === "home"), away: participants.filter((p) => p.teamSide === "away") };
@@ -62,7 +62,7 @@ export function CompositionPanel({ match, home, away }: { match: MatchDetailsDto
           <ul className="flex flex-col">
             {bySide[side].map((p) => (
               <li key={p.id} className="flex min-h-11 items-center gap-3 border-b border-border py-1.5 last:border-b-0">
-                <span className="type-numeric inline-flex h-8 min-w-8 items-center justify-center rounded-[9px] border border-border bg-surface px-1.5 text-sm font-medium text-foreground">{p.jerseyNumber ?? "?"}</span>
+                <span className="type-numeric inline-flex h-8 min-w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface px-1.5 text-sm font-medium text-foreground">{p.jerseyNumber ?? "?"}</span>
                 <span className="text-reflow flex-1 text-sm text-foreground">{personName(p)}</span>
                 <span className="flex shrink-0 gap-1">
                   {p.isCaptain ? (
@@ -112,7 +112,7 @@ function StatsTable({ team, rows, playerBasePath }: { team: ScoreboardTeam; rows
           Tableau détaillé
         </summary>
         <div className="mt-3">
-      <Table caption={`Statistiques — ${team.name}`}>
+      <Table caption={`Statistiques, ${team.name}`}>
         <THead>
           <tr>
             <Th className="sticky left-0 z-10 bg-surface">Joueur</Th>
@@ -144,7 +144,7 @@ function StatsTable({ team, rows, playerBasePath }: { team: ScoreboardTeam; rows
               <Td align="right" numeric>
                 {formatSecondsPlayed(row.secondsPlayed)}
               </Td>
-              <Td align="right" numeric className="font-semibold">
+              <Td align="right" numeric className="font-medium">
                 {row.points ?? "—"}
               </Td>
               <Td align="right" numeric>
@@ -177,12 +177,12 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
   if (stats.length === 0) {
     // Lecture retenue par les contrôles (total des points ≠ score officiel...) : jamais publiée en l'état.
     if (match.emarque.status === "needs_review" || match.emarque.status === "error") {
-      return <EmptyState icon={<ClipboardList />} title="Statistiques en cours de vérification" description="La feuille e-Marque a été lue mais n'a pas passé les contrôles de cohérence : elles seront publiées une fois vérifiées." />;
+      return <EmptyState icon={<ClipboardList />} title="Statistiques en cours de vérification" description="La feuille e-Marque a été lue mais n'a pas passé les contrôles de cohérence : elles seront publiées une fois vérifiées" />;
     }
     if (match.emarque.status === "not_available") {
-      return <EmptyState icon={<ClipboardList />} title="Pas de feuille e-Marque" description="Aucune feuille e-Marque n'a été publiée sur FBI pour ce match." />;
+      return <EmptyState icon={<ClipboardList />} title="Pas de feuille e-Marque" description="Aucune feuille e-Marque n'a été publiée sur FBI pour ce match" />;
     }
-    return <EmptyState icon={<ClipboardList />} title="Statistiques pas encore disponibles" description="Elles apparaîtront automatiquement dès que la feuille e-Marque du match sera publiée sur FBI et lue." />;
+    return <EmptyState icon={<ClipboardList />} title="Statistiques pas encore disponibles" description="Elles apparaîtront automatiquement dès que la feuille e-Marque du match sera publiée sur FBI et lue" />;
   }
   const bySide = { home: stats.filter((row) => row.teamSide === "home"), away: stats.filter((row) => row.teamSide === "away") };
   return (
@@ -191,7 +191,7 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
         <StatsTable team={home} rows={bySide.home} playerBasePath={playerBasePath} />
         <StatsTable team={away} rows={bySide.away} playerBasePath={playerBasePath} />
       </div>
-      <p className="type-meta">« — » signifie une donnée non lue avec certitude sur le document, jamais une valeur nulle supposée.</p>
+      <p className="type-meta">«, » signifie une donnée non lue avec certitude sur le document, jamais une valeur nulle supposée.</p>
     </div>
   );
 }
@@ -199,7 +199,7 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
 export function OfficialsPanel({ match }: { match: MatchDetailsDto }) {
   const { officials, tableOfficials } = match;
   if (officials.length === 0 && tableOfficials.length === 0) {
-    return <EmptyState icon={<Flag />} title="Officiels pas encore disponibles" description="Ils sont lus sur la feuille e-Marque une fois celle-ci importée." />;
+    return <EmptyState icon={<Flag />} title="Officiels pas encore disponibles" description="Ils sont lus sur la feuille e-Marque une fois celle-ci importée" />;
   }
   const lists = [
     { title: "Arbitres", icon: <Scale />, rows: officials.map((o) => ({ role: REFEREE_ROLE_LABELS[o.role] ?? o.role, name: personName(o) })) },
@@ -240,7 +240,7 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
 
   return (
     <Card>
-      <CardHeader icon={<FileText />} title="e-Marque" description="Feuille de match numérique récupérée depuis FBI." actions={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} />
+      <CardHeader icon={<FileText />} title="e-Marque" description="Feuille de match numérique récupérée depuis FBI" actions={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} />
       <CardDivider />
       <DataList
         columns={3}
@@ -254,7 +254,7 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
       {warnings !== null && warnings > 0 ? (
         <Notice tone="warning" className="mt-5">
           {mode === "club" && isAdmin
-            ? `Import réussi avec ${warnings} avertissement(s) — vérification recommandée.`
+            ? `Import réussi avec ${warnings} avertissement(s), vérification recommandée.`
             : "Certaines informations de ce match sont en cours de vérification par un administrateur."}
         </Notice>
       ) : null}
@@ -266,7 +266,7 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
             <ul className="flex flex-col gap-2">
               {documents.map((doc) => (
                 <li key={doc.id} className="flex min-h-14 items-center gap-3 rounded-[var(--radius-md)] border border-border bg-surface px-3 py-2">
-                  <span aria-hidden className="inline-flex size-9 items-center justify-center rounded-[9px] border border-border bg-surface-raised text-muted">
+                  <span aria-hidden className="inline-flex size-9 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface-raised text-muted">
                     <FileText className="size-4" />
                   </span>
                   <span className="text-reflow flex-1 text-sm font-medium text-foreground">{DOCUMENT_TYPE_LABELS[doc.type] ?? doc.type}</span>
@@ -287,7 +287,7 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
           </>
         ) : (
           <p className="type-meta rounded-[var(--radius-md)] border border-dashed border-border-strong px-4 py-4">
-            Aucun document e-Marque récupéré pour l&apos;instant — ce n&apos;est pas une erreur, la récupération automatique réessaiera régulièrement une fois le match terminé.
+            Aucun document e-Marque récupéré pour l&apos;instant, ce n&apos;est pas une erreur, la récupération automatique réessaiera régulièrement une fois le match terminé.
           </p>
         )}
       </div>

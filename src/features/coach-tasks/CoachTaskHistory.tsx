@@ -65,7 +65,7 @@ export function CoachTaskHistory({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={task ? `Historique : ${task.title}` : "Historique des coches"} description="Chaque coche et décoche des coachs, avec le jour et l'heure.">
+    <Sheet open={open} onClose={onClose} title={task ? `Historique : ${task.title}` : "Historique des coches"} description="Chaque coche et décoche des coachs, avec le jour et l'heure">
       <div className="flex flex-col gap-4">
         <Field label="Coach">
           {(p) => (
@@ -85,7 +85,7 @@ export function CoachTaskHistory({
           </Notice>
         ) : null}
         {!events && !error ? <ListSkeleton rows={4} /> : null}
-        {events && events.length === 0 ? <EmptyState compact icon={<History />} title="Rien pour l'instant" description="Les coches et décoches des coachs s'afficheront ici." /> : null}
+        {events && events.length === 0 ? <EmptyState compact icon={<History />} title="Rien pour l'instant" description="Les coches et décoches des coachs s'afficheront ici" /> : null}
         {days.map(({ day, items }) => (
           <section key={day} className="flex flex-col gap-1">
             <h3 className="type-eyebrow first-letter:uppercase">{day}</h3>
@@ -95,7 +95,7 @@ export function CoachTaskHistory({
                   {e.action === "checked" ? <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-foreground">
-                      <span className="font-semibold">
+                      <span className="font-medium">
                         {e.firstName} {e.lastName}
                       </span>{" "}
                       {e.action === "checked" ? "a coché" : "a décoché"}

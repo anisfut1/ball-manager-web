@@ -19,13 +19,13 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
     .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   return (
     <PageContainer className="gap-6">
-      <PageHeader eyebrow={club.name} title="Équipes" description="Prochain match, entraînements et effectif de chaque équipe." />
+      <PageHeader title="Équipes" description="Prochain match, entraînements et effectif de chaque équipe" />
       {teams.length ? (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {teams.map((t) => (
             <li key={t.id}>
-              <Link href={`/c/${clubSlug}/equipes/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-[14px] border border-border bg-surface-raised px-4 py-3 shadow-1 transition-colors hover:bg-surface-muted [&_svg]:size-4">
-                <Shirt aria-hidden className="text-accent-text" />
+              <Link href={`/c/${clubSlug}/equipes/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-[var(--radius-md)] border border-border bg-surface-raised px-4 py-3 shadow-1 transition-colors hover:bg-surface-muted [&_svg]:size-4">
+                <Shirt aria-hidden className="text-subtle" />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground">{t.name}</span>
                 <ChevronRight aria-hidden className="text-muted" />
               </Link>
@@ -33,7 +33,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
           ))}
         </ul>
       ) : (
-        <EmptyState title="Aucune équipe" description="Les équipes apparaissent après la synchronisation FFBB." />
+        <EmptyState title="Aucune équipe" description="Les équipes apparaissent après la synchronisation FFBB" />
       )}
     </PageContainer>
   );

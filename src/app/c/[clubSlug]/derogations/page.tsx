@@ -25,7 +25,7 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
   return (
     <PageContainer width="wide" className="gap-6">
       <PageHeader
-        eyebrow={club.name}
+       
         title="Dérogations"
         description={
           manager

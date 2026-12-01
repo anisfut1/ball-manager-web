@@ -81,7 +81,7 @@ export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto
         <CardHeader
           icon={<ShieldCheck />}
           title={`Administrateurs (${admins.length})`}
-          description="Accès complet à la gestion du club : licenciés, équipes, tables, dérogations, intégrations FFBB/FBI."
+          description="Accès complet à la gestion du club : licenciés, équipes, tables, dérogations, intégrations FFBB/FBI"
         />
         <CardDivider />
         {admins.length === 0 ? (
@@ -171,7 +171,7 @@ function MemberRow({ member, children }: { member: Member; children: React.React
               </StatusBadge>
             ) : null}
           </p>
-          <p className="type-meta truncate text-[12.5px]">
+          <p className="type-meta truncate text-[13px]">
             {[member.email && member.email !== name ? member.email : null, ...otherRoles.map((r) => ROLE_LABELS[r.role])].filter(Boolean).join(" · ") || "—"}
           </p>
         </div>

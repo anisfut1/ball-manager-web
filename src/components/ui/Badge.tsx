@@ -9,7 +9,7 @@ const tones: Record<BadgeTone, { box: string; dot: string }> = {
   danger: { box: "bg-danger-soft text-danger border-[color-mix(in_oklab,var(--danger)_20%,transparent)]", dot: "bg-danger" },
   info: { box: "bg-info-soft text-info border-[color-mix(in_oklab,var(--info)_20%,transparent)]", dot: "bg-info" },
   neutral: { box: "bg-surface-muted text-muted border-border", dot: "bg-subtle" },
-  accent: { box: "bg-accent-soft text-accent-text border-accent-border", dot: "bg-accent" },
+  accent: { box: "bg-surface-raised text-foreground border-border-strong", dot: "bg-accent" },
 };
 
 /**
@@ -35,8 +35,8 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border font-medium leading-none [&_svg]:size-3.5 [&_svg]:shrink-0",
-        size === "sm" ? "h-6 px-2 text-[11.5px]" : "h-7 px-2.5 text-xs",
+        "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-[var(--radius-xs)] border font-medium leading-none [&_svg]:size-3.5 [&_svg]:shrink-0",
+        size === "sm" ? "h-6 px-1.5 text-xs" : "h-6 px-2 text-xs",
         t.box,
         className,
       )}

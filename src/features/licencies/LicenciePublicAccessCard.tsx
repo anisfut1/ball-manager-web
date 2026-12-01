@@ -123,7 +123,7 @@ export function LicenciePublicAccessCard({
       <CardHeader
         icon={<Link2 />}
         title="Lien personnel"
-        description="Accès sans compte à l'espace public (Tables, et Dérogations pour les admins, coachs et coordinateurs), envoyé par email."
+        description="Accès sans compte à l'espace public (Tables, et Dérogations pour les admins, coachs et coordinateurs), envoyé par email"
         actions={
           claimed ? (
             <StatusBadge tone="success" size="sm">
@@ -147,7 +147,7 @@ export function LicenciePublicAccessCard({
                 Envoi à <span className="font-medium text-foreground">{sendTo}</span>
               </span>
             ) : (
-              <span>Aucun email connu — il le saisira à sa première demande.</span>
+              <span>Aucun email connu, il le saisira à sa première demande.</span>
             )}
           </p>
           <p className="type-meta">
@@ -158,7 +158,7 @@ export function LicenciePublicAccessCard({
         <div className="flex flex-col">
           <Checkbox
             label="Profil admin"
-            description="Accès aux dérogations (dont le statut officiel FBI, en lecture) depuis l'espace public, avec son lien personnel."
+            description="Accès aux dérogations (dont le statut officiel FBI, en lecture) depuis l'espace public, avec son lien personnel"
             checked={flags.publicAdmin}
             disabled={savingFlag !== null}
             onChange={(e) => toggleFlag("publicAdmin", e.target.checked)}
@@ -172,7 +172,7 @@ export function LicenciePublicAccessCard({
           />
           {flags.publicCoach ? (
             <fieldset className="mb-2 ml-8 flex flex-col rounded-[var(--radius-md)] border border-border px-3 py-2">
-              <legend className="px-1 text-[12.5px] font-medium text-muted">Équipes coachées — son agenda sur l&apos;accueil</legend>
+              <legend className="px-1 text-[13px] font-medium text-muted">Équipes coachées, son agenda sur l&apos;accueil</legend>
               {teams.length === 0 ? <p className="type-meta py-1">Aucune équipe créée pour le club.</p> : null}
               <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                 {teams.map((t) => (
@@ -183,7 +183,7 @@ export function LicenciePublicAccessCard({
           ) : null}
           <Checkbox
             label="Coordinateur"
-            description="Reçoit et traite les demandes de dérogation des coachs."
+            description="Reçoit et traite les demandes de dérogation des coachs"
             checked={flags.publicCoordinator}
             disabled={savingFlag !== null}
             onChange={(e) => toggleFlag("publicCoordinator", e.target.checked)}
@@ -283,10 +283,10 @@ function PersonalLinkReveal({
   return (
     <div className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-border bg-surface p-3">
       <p className="text-[13px] font-medium text-foreground">Lien personnel de {licencieName}</p>
-      <Input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} aria-label={`Lien personnel de ${licencieName}`} className="type-numeric text-[12.5px]" />
+      <Input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} aria-label={`Lien personnel de ${licencieName}`} className="type-numeric text-[13px]" />
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" size="sm" icon={<Copy />} onClick={copy}>
-          {copied ? "Copié !" : "Copier"}
+          {copied ? "Copié" : "Copier"}
         </Button>
         <Button variant="secondary" size="sm" icon={<Share2 />} onClick={share}>
           Envoyer

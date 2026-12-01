@@ -127,7 +127,7 @@ export function CreateDerogationAction({
         } else if (result.outcome === "error") {
           setStatus({ kind: "error", text: result.message ?? "FBI a rejeté la création." });
         } else {
-          setStatus({ kind: "warning", text: result.message ?? "Résultat incertain — vérifie manuellement sur FBI avant de réessayer." });
+          setStatus({ kind: "warning", text: result.message ?? "Résultat incertain, vérifie manuellement sur FBI avant de réessayer." });
         }
       } catch (error) {
         setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Envoi impossible." });

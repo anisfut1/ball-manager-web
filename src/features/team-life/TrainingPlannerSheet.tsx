@@ -82,7 +82,7 @@ export function TrainingPlannerSheet({
       open={open}
       onClose={onClose}
       title="Planifier les entraînements"
-      description={`${teamName} — chaque créneau se répète toutes les semaines jusqu'au ${formatDateKey(endsOn)}.`}
+      description={`${teamName}, chaque créneau se répète toutes les semaines jusqu'au ${formatDateKey(endsOn)}.`}
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>
@@ -97,9 +97,9 @@ export function TrainingPlannerSheet({
       <div className="flex flex-col gap-5">
         <ol className="flex flex-col gap-3">
           {slots.map((slot, index) => (
-            <li key={slot.key} className="flex flex-col gap-3 rounded-[16px] border border-border bg-surface-raised p-3.5">
+            <li key={slot.key} className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-border bg-surface-raised p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-semibold text-muted">Créneau {index + 1}</p>
+                <p className="text-[13px] font-medium text-muted">Créneau {index + 1}</p>
                 {slots.length > 1 ? (
                   <IconButton label={`Retirer le créneau ${index + 1}`} size="sm" variant="ghost" onClick={() => setSlots((all) => all.filter((s) => s.key !== slot.key))}>
                     <Trash2 />

@@ -27,9 +27,9 @@ export default async function DerogationsPage({ params }: { params: Promise<{ cl
   return (
     <PageContainer width="default">
       <PageHeader
-        eyebrow="Administration"
+       
         title="Dérogations"
-        description={`Demandes de dérogation FBI connues pour ${club.name}. Une dérogation marquée « Action requise » peut être acceptée ou refusée directement ici — action réelle transmise à la FFBB, jamais annulable depuis cet outil.`}
+        description={`Demandes de dérogation FBI connues pour ${club.name}. Une dérogation marquée « Action requise » peut être acceptée ou refusée directement ici, action réelle transmise à la FFBB, jamais annulable depuis cet outil.`}
         actions={
           <ButtonLink href={`/c/${clubSlug}/admin/integrations/fbi`} variant="secondary" icon={<RefreshCw />}>
             Vérifier sur FBI

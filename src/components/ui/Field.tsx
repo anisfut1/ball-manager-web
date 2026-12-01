@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "./cn";
 
 const control =
-  "w-full min-w-0 rounded-md border border-border-strong bg-surface-raised text-[16px] text-foreground shadow-[inset_0_1px_1px_rgb(23_23_26/0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-subtle hover:border-[color-mix(in_oklab,var(--foreground)_24%,transparent)] focus-visible:border-accent focus-visible:shadow-glow-xs focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted aria-invalid:border-danger aria-invalid:focus-visible:shadow-[0_0_0_3px_var(--danger-soft)] sm:text-sm";
+  "w-full min-w-0 rounded-[var(--radius-sm)] border border-border-strong bg-surface-raised text-base text-foreground outline-none transition-[border-color,box-shadow] duration-[var(--duration-base)] placeholder:text-subtle hover:border-[color-mix(in_oklab,var(--foreground)_24%,transparent)] focus-visible:border-foreground focus-visible:shadow-[0_0_0_1px_var(--foreground)] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted aria-invalid:border-danger aria-invalid:focus-visible:shadow-[0_0_0_3px_var(--danger-soft)] sm:text-sm";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(control, "h-11 px-3.5 sm:h-10", className)} {...props} />;
@@ -87,7 +87,7 @@ export function FormMessage({ tone, children, className }: { tone: "success" | "
 export function Checkbox({ label, description, className, ...props }: { label: ReactNode; description?: ReactNode } & Omit<ComponentProps<"input">, "type">) {
   return (
     <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 py-2.5", props.disabled && "cursor-not-allowed opacity-60", className)}>
-      <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded-[5px] accent-[var(--club-accent)]" {...props} />
+      <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded-[4px] accent-[var(--foreground)]" {...props} />
       <span className="text-reflow flex flex-col gap-0.5">
         <span className="text-sm font-medium leading-snug text-foreground">{label}</span>
         {description ? <span className="type-meta">{description}</span> : null}

@@ -49,7 +49,7 @@ export function MobileChrome({
       <header className="surface-glass sticky top-0 z-30 border-b border-border lg:hidden">
         <div className="flex h-[var(--topbar-height)] items-center gap-3 px-4 sm:px-6">
           {current ? <ClubLogo name={current.name} src={current.logoUrl} size="sm" /> : <BrandMark />}
-          <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">{current?.name ?? platformLabel}</p>
+          <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground">{current?.name ?? platformLabel}</p>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -71,16 +71,10 @@ export function MobileChrome({
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn("group flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150", active ? "text-foreground" : "text-muted")}
+                  className={cn("group relative flex h-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", active ? "font-medium text-foreground" : "text-muted")}
                 >
-                  <span
-                    className={cn(
-                      "inline-flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,box-shadow] duration-150",
-                      active ? "bg-accent-soft shadow-glow-xs" : "group-active:bg-surface-muted",
-                    )}
-                  >
-                    <Icon aria-hidden className={cn("size-[19px]", active ? "text-accent-text" : "")} />
-                  </span>
+                  <span aria-hidden className={cn("absolute inset-x-4 top-0 h-0.5 bg-accent transition-opacity duration-[var(--duration-base)]", active ? "opacity-100" : "opacity-0")} />
+                  <Icon aria-hidden strokeWidth={1.5} className="size-5" />
                   <span className="max-w-full truncate px-1">{shortLabel(item.label)}</span>
                 </Link>
               </li>
@@ -92,11 +86,10 @@ export function MobileChrome({
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-haspopup="dialog"
-              className={cn("group flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150", !primaryActive || menuOpen ? "text-foreground" : "text-muted")}
+              className={cn("group relative flex h-full w-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", !primaryActive || menuOpen ? "font-medium text-foreground" : "text-muted")}
             >
-              <span className={cn("inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150", !primaryActive ? "bg-accent-soft shadow-glow-xs" : "group-active:bg-surface-muted")}>
-                <Menu aria-hidden className={cn("size-[19px]", !primaryActive ? "text-accent-text" : "")} />
-              </span>
+              <span aria-hidden className={cn("absolute inset-x-4 top-0 h-0.5 bg-accent", !primaryActive ? "opacity-100" : "opacity-0")} />
+              <Menu aria-hidden strokeWidth={1.5} className="size-5" />
               Menu
             </button>
           </li>
@@ -105,7 +98,7 @@ export function MobileChrome({
 
       <Sheet open={menuOpen} onClose={close} title="Menu" side="bottom">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 rounded-[14px] border border-border bg-surface-raised p-3 shadow-1">
+          <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-border bg-surface-raised p-3">
             <UserAvatar name={user.displayName} className="size-10 text-[13px]" />
             <div className="text-reflow flex-1">
               <p className="truncate text-sm font-medium text-foreground">{user.displayName}</p>
@@ -119,17 +112,17 @@ export function MobileChrome({
 
           {workspaces.length > 1 || variant === "platform" ? (
             <div className="flex flex-col gap-0.5 pl-3">
-              <p className="type-eyebrow px-3 pb-2 pt-5">Vos clubs</p>
+              <p className="px-2.5 pb-2 pt-6 text-[13px] text-subtle">Vos clubs</p>
               {workspaces.map((ws) => (
-                <Link key={ws.slug} href={`/c/${ws.slug}/dashboard`} onClick={close} className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-foreground hover:bg-surface-muted">
+                <Link key={ws.slug} href={`/c/${ws.slug}/dashboard`} onClick={close} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-foreground hover:bg-surface-muted">
                   <ClubLogo name={ws.name} src={ws.logoUrl} size="xs" />
                   <span className="flex-1 truncate">{ws.name}</span>
-                  {ws.slug === current?.slug ? <Check aria-hidden className="size-4 text-accent-text" /> : null}
+                  {ws.slug === current?.slug ? <Check aria-hidden className="size-4 text-subtle" /> : null}
                 </Link>
               ))}
               {workspaces.length > 1 ? (
-                <Link href="/" onClick={close} className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-muted hover:bg-surface-muted hover:text-foreground">
-                  <LayoutGrid aria-hidden className="size-[18px]" />
+                <Link href="/" onClick={close} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-muted hover:bg-surface-muted hover:text-foreground">
+                  <LayoutGrid aria-hidden strokeWidth={1.5} className="size-4" />
                   Tous mes clubs
                 </Link>
               ) : null}
@@ -138,14 +131,14 @@ export function MobileChrome({
 
           <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3">
             {isPlatformAdmin && variant !== "platform" ? (
-              <Link href="/platform/clubs" onClick={close} className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-foreground hover:bg-surface-muted">
-                <ShieldCheck aria-hidden className="size-[18px] text-muted" />
+              <Link href="/platform/clubs" onClick={close} className="flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-foreground hover:bg-surface-muted">
+                <ShieldCheck aria-hidden strokeWidth={1.5} className="size-4 text-muted" />
                 Administration plateforme
               </Link>
             ) : null}
             <form action={signOutAction}>
-              <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-sm text-danger hover:bg-danger-soft">
-                <LogOut aria-hidden className="size-[18px]" />
+              <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-danger hover:bg-danger-soft">
+                <LogOut aria-hidden strokeWidth={1.5} className="size-4" />
                 Se déconnecter
               </button>
             </form>

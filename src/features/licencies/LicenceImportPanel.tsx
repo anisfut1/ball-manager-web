@@ -143,7 +143,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
       <div className="flex flex-wrap items-start gap-3">
         <IconMedallion tone={jobActive ? "info" : lastRun ? "success" : "accent"}>{jobActive ? <RefreshCw className="animate-spin" /> : <FileSpreadsheet />}</IconMedallion>
         <div className="min-w-0 flex-1 basis-56">
-          <p className="text-[15px] font-semibold text-foreground">Licenciés FBI</p>
+          <p className="text-[15px] font-medium text-foreground">Licenciés FBI</p>
           <p className="type-meta mt-0.5">
             {jobActive
               ? retrying

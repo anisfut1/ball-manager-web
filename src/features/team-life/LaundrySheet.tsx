@@ -63,7 +63,7 @@ export function LaundrySheet({ client, matchId, currentLicencieId, onClose, onAs
   const others = candidates?.filter((c) => !c.suggested) ?? [];
 
   const list = (items: LaundryCandidateDto[]) => (
-    <ul className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface-raised">
+    <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
       {items.map((c) => {
         const status = STATUS[c.status];
         const current = c.licencie.id === currentLicencieId;
@@ -76,7 +76,7 @@ export function LaundrySheet({ client, matchId, currentLicencieId, onClose, onAs
               className={cn("flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-muted disabled:opacity-60", current && "bg-accent-soft")}
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14.5px] font-medium text-foreground">{c.label}</p>
+                <p className="truncate text-[15px] font-medium text-foreground">{c.label}</p>
                 <p className="type-meta flex flex-wrap items-center gap-x-2">
                   <span className="type-numeric">{laundryCountLabel(c.seasonCount)}</span>
                   {c.repeat ? (

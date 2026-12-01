@@ -32,7 +32,7 @@ export default async function PublicResultsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader eyebrow={club.name} title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe." />
+      <PageHeader title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe" />
       <ResultsView
         groups={groups}
         selectedKey={typeof equipe === "string" ? equipe : null}

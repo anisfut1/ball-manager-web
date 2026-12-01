@@ -52,7 +52,7 @@ export function Popover({
           role="menu"
           aria-label={label}
           className={cn(
-            "absolute z-50 min-w-full rounded-[14px] border border-border bg-surface-raised p-1.5 shadow-3 [animation:rise-in_var(--duration-base)_var(--ease-out)]",
+            "absolute z-50 min-w-full rounded-[var(--radius-md)] border border-border bg-surface-raised p-1.5 shadow-3 [animation:rise-in_var(--duration-base)_var(--ease-out)]",
             side === "bottom" ? "top-[calc(100%+6px)]" : "bottom-[calc(100%+6px)]",
             align === "start" ? "left-0" : "right-0",
             panelClassName,
@@ -66,4 +66,4 @@ export function Popover({
 }
 
 export const menuItemClass =
-  "flex min-h-10 w-full items-center gap-2.5 rounded-[9px] px-2.5 text-left text-sm text-foreground transition-colors duration-150 hover:bg-surface-muted focus-visible:bg-surface-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted";
+  "flex min-h-10 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-left text-sm text-foreground transition-colors duration-150 hover:bg-surface-muted focus-visible:bg-surface-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted";

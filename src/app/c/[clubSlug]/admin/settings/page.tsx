@@ -36,16 +36,16 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="default">
-      <PageHeader eyebrow="Administration" title="Réglages du club" description="Identité et apparence de l'espace club." />
+      <PageHeader title="Réglages du club" description="Identité et apparence de l'espace club" />
 
       <div className="flex flex-col gap-8">
-        <SettingsSection icon={<Building2 />} title="Identité du club" description="Nom affiché partout dans l'application et fuseau horaire de référence.">
+        <SettingsSection icon={<Building2 />} title="Identité du club" description="Nom affiché partout dans l'application et fuseau horaire de référence">
           <Card>
             <ClubSettingsForm clubSlug={clubSlug} name={club.name} shortName={club.shortName} timezone={club.timezone} />
           </Card>
         </SettingsSection>
 
-        <SettingsSection icon={<Palette />} title="Apparence" description="Logo affiché en haut à gauche et sur les cartes de match, et couleur d'accent de l'interface.">
+        <SettingsSection icon={<Palette />} title="Apparence" description="Logo affiché en haut à gauche et sur les cartes de match, et couleur d'accent de l'interface">
           <Card>
             <ClubAppearanceForm clubId={club.id} clubName={club.name} logoUrl={club.logoUrl} accentColor={club.accentColor} />
           </Card>

@@ -29,7 +29,7 @@ export function PublicShell({ clubSlug, club, children }: { clubSlug: string; cl
           <div className="mx-auto flex h-[var(--topbar-height)] w-full max-w-[var(--content-wide)] items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-10">
             <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
               <ClubLogo name={club.name} src={club.logoUrl} size="sm" />
-              <p className="min-w-0 truncate text-[15px] font-semibold text-foreground">{club.name}</p>
+              <p className="min-w-0 truncate text-[15px] font-medium text-foreground">{club.name}</p>
             </div>
             <PublicTopTabs clubSlug={clubSlug} />
             <div className="flex items-center gap-2 lg:ml-auto">

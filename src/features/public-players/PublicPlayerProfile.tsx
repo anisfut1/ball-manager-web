@@ -26,15 +26,14 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
   return (
     <div className="flex flex-col gap-8">
       {/* En-tête : photo plein cadre sur fond sombre, nom en grand. */}
-      <header className="relative isolate overflow-hidden rounded-[24px] border border-border bg-[#141414] text-white shadow-2">
-        <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_0%_0%,var(--club-accent)_0%,transparent_60%)] opacity-70" />
+      <header className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-[#141414] text-white shadow-2">
         <div className="flex flex-col items-center gap-5 px-5 pb-6 pt-8 text-center sm:flex-row sm:items-end sm:gap-6 sm:px-8 sm:pb-8 sm:text-left">
           <Portrait name={fullName} src={player.photoUrl} />
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/65">{clubName}</p>
+            <p className="text-xs font-medium text-white/65">{clubName}</p>
             <h1 className="leading-tight">
               <span className="block text-lg font-medium text-white/85">{player.firstName}</span>
-              <span className="block break-words text-[2rem] font-bold uppercase tracking-tight sm:text-[2.5rem]">{player.lastName}</span>
+              <span className="block break-words text-[2rem] font-medium sm:text-[2.5rem]">{player.lastName}</span>
             </h1>
             <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
               {playerTeams.map((t) => (
@@ -73,7 +72,7 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
             href={`${matchBasePath}/${season.bestPointsMatchId}?tab=statistiques`}
             className="surface-card group flex items-center gap-3 p-3 transition-colors hover:bg-surface-muted"
           >
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted">
               <Flame aria-hidden className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
@@ -83,7 +82,7 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
                 {bestMatch ? ` · ${bestMatch.isHome ? "vs" : "à"} ${bestMatch.opponentName ?? "adversaire"}` : ""}
               </span>
             </span>
-            <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-accent-text" />
+            <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
           </Link>
         ) : null}
       </section>
@@ -94,14 +93,14 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
           <Link href={`${matchBasePath}/${nextMatch.matchId}`} className="surface-card group flex items-center gap-4 p-4 transition-colors hover:bg-surface-muted">
             <DateBlock iso={nextMatch.matchDatetime} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold text-foreground">
+              <span className="block truncate text-[15px] font-medium text-foreground">
                 {nextMatch.isHome ? "vs" : "à"} {nextMatch.opponentName ?? "Adversaire à confirmer"}
               </span>
               <span className="type-meta block truncate">
                 {[nextMatch.teamName, nextMatch.isHome ? "Domicile" : "Extérieur", formatTime(nextMatch.matchDatetime)].filter(Boolean).join(" · ")}
               </span>
             </span>
-            <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-accent-text" />
+            <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
           </Link>
         </section>
       ) : null}
@@ -125,13 +124,13 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
         <SectionHeader id="tables-title" title="Tables de marque" />
         <div className="surface-card flex flex-col gap-3 p-4">
           <div className="flex items-center gap-3">
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted">
               <ClipboardList aria-hidden className="size-5" />
             </span>
             <p className="text-[15px] text-foreground">
               {tables.done > 0 ? (
                 <>
-                  <span className="type-numeric font-semibold">{tables.done}</span> table{tables.done > 1 ? "s" : ""} tenue{tables.done > 1 ? "s" : ""} cette saison
+                  <span className="type-numeric font-medium">{tables.done}</span> table{tables.done > 1 ? "s" : ""} tenue{tables.done > 1 ? "s" : ""} cette saison
                 </>
               ) : (
                 "Aucune table tenue cette saison pour l'instant."
@@ -165,7 +164,7 @@ function Portrait({ name, src }: { name: string; src: string | null }) {
     return <img src={src} alt={`Photo de ${name}`} className={cn(box, "object-cover")} />;
   }
   return (
-    <span aria-hidden className={cn(box, "flex items-center justify-center bg-white/10 text-4xl font-semibold text-white/70")}>
+    <span aria-hidden className={cn(box, "flex items-center justify-center bg-white/10 text-4xl font-medium text-white/70")}>
       {monogram(name)}
     </span>
   );
@@ -183,8 +182,8 @@ function HeroChip({ icon, children }: { icon: ReactNode; children: ReactNode }) 
 function KeyFigure({ label, value }: { label: string; value: ReactNode | null }) {
   return (
     <div className="surface-card flex flex-col gap-1 p-3 sm:p-4">
-      <dd className="type-numeric text-[1.75rem] font-semibold leading-none text-foreground">{value ?? "—"}</dd>
-      <dt className="type-meta text-[12px]">{label}</dt>
+      <dd className="type-numeric text-[1.75rem] font-medium leading-none text-foreground">{value ?? "—"}</dd>
+      <dt className="type-meta text-xs">{label}</dt>
     </div>
   );
 }
@@ -201,7 +200,7 @@ function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: st
   return (
     <Link href={href} className="group flex min-h-16 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-muted">
       <span
-        className={cn("type-numeric inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold", result?.className ?? "bg-surface-muted text-subtle")}
+        className={cn("type-numeric inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-medium", result?.className ?? "bg-surface-muted text-subtle")}
         title={result?.label}
       >
         {result ? (
@@ -217,15 +216,15 @@ function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: st
         <span className="block truncate text-[15px] font-medium text-foreground">
           {match.isHome ? "vs" : "à"} {match.opponentName ?? "Adversaire"}
         </span>
-        <span className="type-meta type-numeric block truncate text-[12.5px]">
+        <span className="type-meta type-numeric block truncate text-[13px]">
           {[formatShortDate(match.matchDatetime), score, match.teamName, match.jerseyNumber ? `#${match.jerseyNumber}` : null, match.isCaptain ? "Capitaine" : null].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">
-        <span className="type-numeric text-2xl font-semibold leading-none text-foreground">{match.points ?? "—"}</span>
-        <span className="type-meta text-[11px]">{match.secondsPlayed !== null ? `pts · ${formatMinutes(match.secondsPlayed)}` : "pts"}</span>
+        <span className="type-numeric text-2xl font-medium leading-none text-foreground">{match.points ?? "—"}</span>
+        <span className="type-meta text-xs">{match.secondsPlayed !== null ? `pts · ${formatMinutes(match.secondsPlayed)}` : "pts"}</span>
       </span>
-      <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-accent-text" />
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
     </Link>
   );
 }
@@ -233,7 +232,7 @@ function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: st
 function DateBlock({ iso }: { iso: string | null }) {
   if (!iso) {
     return (
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-accent-text">
+      <span className="flex size-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft text-accent-text">
         <Trophy aria-hidden className="size-5" />
       </span>
     );
@@ -243,10 +242,10 @@ function DateBlock({ iso }: { iso: string | null }) {
   const month = d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", month: "short" }).replace(".", "");
   const weekday = d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "short" }).replace(".", "");
   return (
-    <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-[14px] bg-accent-soft leading-none text-accent-text">
-      <span className="text-[10px] font-medium uppercase">{weekday}</span>
-      <span className="type-numeric text-xl font-bold">{day}</span>
-      <span className="text-[10px] font-medium uppercase">{month}</span>
+    <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] bg-accent-soft leading-none text-accent-text">
+      <span className="text-[11px] font-medium">{weekday}</span>
+      <span className="type-numeric text-xl font-medium">{day}</span>
+      <span className="text-[11px] font-medium">{month}</span>
     </span>
   );
 }

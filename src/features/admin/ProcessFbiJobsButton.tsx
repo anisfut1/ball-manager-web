@@ -100,7 +100,7 @@ export function ProcessFbiJobsButton({ clubId }: { clubId: string }) {
           const parts = [`${claimed} job${claimed > 1 ? "s" : ""} traité${claimed > 1 ? "s" : ""}`];
           if (succeeded > 0) parts.push(`${succeeded} réussi${succeeded > 1 ? "s" : ""}`);
           if (failed > 0) parts.push(`${failed} en échec`);
-          if (stoppedOnCircuitBreaker) parts.push("arrêté après plusieurs lots entièrement en échec — vérifie le statut FBI avant de recliquer");
+          if (stoppedOnCircuitBreaker) parts.push("arrêté après plusieurs lots entièrement en échec, vérifie le statut FBI avant de recliquer");
           setStatus({ kind: failed > 0 ? "error" : "success", text: parts.join(", ") + "." });
         }
 

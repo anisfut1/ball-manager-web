@@ -21,7 +21,7 @@ export function PublicOfficialDerogationBlock({ clubSlug, matchId }: { clubSlug:
 
   return (
     <Card>
-      <CardHeader icon={<FileSignature />} title="Dérogation officielle (FBI)" description="Envoie directement la demande de dérogation sur FBI pour ce match, comme depuis l'espace club." />
+      <CardHeader icon={<FileSignature />} title="Dérogation officielle (FBI)" description="Envoie directement la demande de dérogation sur FBI pour ce match, comme depuis l'espace club" />
       <div className="mt-4">
         <CreateDerogationAction clubId={clubSlug} matchId={matchId} submit={(body) => createPublicDerogation(clubSlug, identity.token, matchId, body)} />
       </div>

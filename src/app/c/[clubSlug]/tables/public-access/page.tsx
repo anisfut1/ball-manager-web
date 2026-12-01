@@ -22,7 +22,7 @@ export default async function PublicAccessPage({ params }: { params: Promise<{ c
         back={{ href: `/c/${clubSlug}/tables`, label: "Tables de marque" }}
         eyebrow="Tables de marque"
         title="Accès publics"
-        description="Qui a déjà revendiqué son lien personnel sans compte. Réinitialise l'accès d'un licencié si son lien est perdu — ses affectations existantes ne sont jamais touchées."
+        description="Qui a déjà revendiqué son lien personnel sans compte. Réinitialise l'accès d'un licencié si son lien est perdu, ses affectations existantes ne sont jamais touchées."
       />
       <PublicLinkBanner clubSlug={clubSlug} />
       <ClaimRequestsPanel clubId={club.id} requests={claimRequests} />

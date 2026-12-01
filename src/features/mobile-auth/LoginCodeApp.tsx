@@ -36,7 +36,7 @@ export function LoginCodeApp({ clubSlug, clubName, code }: { clubSlug: string; c
 
   return (
     <Card className="mx-auto flex w-full max-w-md flex-col gap-5">
-      <h1 className="text-[18px] font-semibold text-foreground">Connexion à {clubName}</h1>
+      <h1 className="text-lg font-medium text-foreground">Connexion à {clubName}</h1>
       <p className="text-[15px] text-foreground">Ce lien de connexion ne fonctionne qu&apos;une fois. Touche le bouton pour ouvrir ton espace.</p>
       {error ? <Notice tone="danger">{error.message}</Notice> : null}
       {error?.renew ? (

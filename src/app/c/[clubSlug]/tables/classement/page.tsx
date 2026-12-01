@@ -11,7 +11,7 @@ export default async function TableLeaderboardPage({ params }: { params: Promise
 
   return (
     <PageContainer width="default">
-      <PageHeader back={{ href: `/c/${clubSlug}/tables`, label: "Tables de marque" }} eyebrow="Tables de marque" title="Classement" description="Tables tenues cette saison (matchs passés). Merci à toutes et tous !" />
+      <PageHeader back={{ href: `/c/${clubSlug}/tables`, label: "Tables de marque" }} title="Classement" description="Tables tenues cette saison, matchs passés" />
       <TableLeaderboard leaderboard={leaderboard} playerBasePath={`/c/${clubSlug}/joueurs`} />
     </PageContainer>
   );
