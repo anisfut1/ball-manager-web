@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/ui/display-name";
 import Link from "next/link";
 import { ClipboardList, Download, FileText, Flag, Info, Scale, Table2, UserRound, Users } from "lucide-react";
 import { Card, CardDivider, CardHeader } from "@/components/ui/Card";
@@ -22,7 +23,7 @@ export function InformationsPanel({ match, home, away }: { match: MatchDetailsDt
         items={[
           { label: "Rencontre", value: `N° ${match.numero ?? "?"}` },
           { label: "Journée", value: match.journee ?? "—" },
-          { label: "Lieu", value: match.venueLabel ?? "À confirmer" },
+          { label: "Lieu", value: displayName(match.venueLabel) || "À confirmer" },
           { label: "Score", value: match.scoreHome !== null && match.scoreAway !== null ? `${home.name} ${match.scoreHome} - ${match.scoreAway} ${away.name}` : "Non disponible" },
           { label: "Statut", value: MATCH_STATUS_LABELS[match.status] ?? match.status },
         ]}

@@ -21,7 +21,8 @@ import { PageContainer, SectionHeader } from "@/components/ui/PageHeader";
 import { StatCard, StatStrip } from "@/components/ui/StatCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
-import { MatchCard } from "@/features/matches/MatchCard";
+import { MatchTicket } from "@/features/matches/MatchTicket";
+import { TimelineRow } from "@/features/matches/HomeMatchesAgenda";
 import {
   defaultWeekend,
   matchWeekendKey,
@@ -110,12 +111,17 @@ export default async function ClubDashboardPage({
 
   return (
     <PageContainer width="wide" className="gap-10">
-      <header className="enter flex flex-col gap-1">
-        <h1 className="type-display text-foreground first-letter:uppercase">{greetingDate()}</h1>
+      <header className="enter flex flex-col gap-2">
         <p className="text-[15px] text-muted">{club.name}, saison en cours</p>
+        <h1 className="type-display text-foreground first-letter:uppercase">{greetingDate()}</h1>
       </header>
 
-      <StatStrip label="Indicateurs">
+      <div className={upcoming[0] ? "grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "contents"}>
+      {upcoming[0] ? (
+        <MatchTicket match={upcoming[0]} href={`${base}/matchs/${upcoming[0].id}`} club={cardClub} className="enter" now={now} />
+      ) : null}
+
+      <StatStrip label="Indicateurs" className={upcoming[0] ? "xl:grid-cols-2 xl:[&>*:nth-child(2n+1)]:border-l-0 xl:[&>*:nth-child(n+3)]:border-t" : undefined}>
         <StatCard
           bare
           label="Cette journée"
@@ -185,6 +191,7 @@ export default async function ClubDashboardPage({
           />
         )}
       </StatStrip>
+      </div>
 
       {/* Mobile/tablette : les demandes en attente passent avant les résultats (dans la colonne latérale sur desktop). */}
       {requests ? (
@@ -221,13 +228,14 @@ export default async function ClubDashboardPage({
               compact
             />
           ) : (
-            <ul className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
-              {results.slice(0, 6).map((match) => (
+            <ul className="surface-card stagger divide-y divide-border overflow-hidden">
+              {results.slice(0, 8).map((match) => (
                 <li key={match.id}>
-                  <MatchCard
+                  <TimelineRow
                     match={match}
                     href={`${base}/matchs/${match.id}`}
                     club={cardClub}
+                    lead="date"
                   />
                 </li>
               ))}

@@ -1,9 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarClock, CalendarDays, ClipboardList, House, Lock, Trophy, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { TabIndicator } from "@/components/motion/TabIndicator";
 import { usePublicIdentity, type PublicIdentityState } from "@/features/public/PublicIdentityProvider";
 
 interface PublicNavItem {
@@ -48,8 +50,9 @@ function showsLock(segment: PublicNavItem["segment"], identity: PublicIdentitySt
 export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
   const active = useActiveSegment(clubSlug);
   const { identity } = usePublicIdentity();
+  const ref = useRef<HTMLElement>(null);
   return (
-    <nav aria-label="Espace public" className="hidden h-full items-stretch gap-1 lg:flex">
+    <nav ref={ref} aria-label="Espace public" className="relative hidden h-full items-stretch gap-1 lg:flex">
       {ITEMS.map((item) => {
         const isActive = active === item.segment;
         const Icon = item.icon;
@@ -66,10 +69,10 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
             <Icon aria-hidden strokeWidth={1.5} className="size-4" />
             {item.label}
             {showsLock(item.segment, identity) ? <Lock aria-label="Accès réservé" className="size-3 text-subtle" /> : null}
-            <span aria-hidden className={cn("absolute inset-x-3 -bottom-px h-0.5 bg-foreground transition-opacity duration-[var(--duration-base)]", isActive ? "opacity-100" : "opacity-0")} />
           </Link>
         );
       })}
+      <TabIndicator containerRef={ref} className="bg-foreground" />
     </nav>
   );
 }
@@ -78,9 +81,10 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
 export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
   const active = useActiveSegment(clubSlug);
   const { identity } = usePublicIdentity();
+  const ref = useRef<HTMLUListElement>(null);
   return (
-    <nav aria-label="Espace public" className="surface-glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border lg:hidden">
-      <ul className="mx-auto flex h-[var(--bottom-nav-height)] max-w-xl items-stretch px-2">
+    <nav aria-label="Espace public" style={{ viewTransitionName: "bottom-nav" }} className="surface-glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border lg:hidden">
+      <ul ref={ref} className="relative mx-auto flex h-[var(--bottom-nav-height)] max-w-xl items-stretch px-2">
         {ITEMS.map((item) => {
           const isActive = active === item.segment;
           const Icon = item.icon;
@@ -89,9 +93,9 @@ export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
               <Link
                 href={`/public/${clubSlug}/${item.segment}`}
                 aria-current={isActive ? "page" : undefined}
+                data-press
                 className={cn("group relative flex h-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", isActive ? "font-medium text-foreground" : "text-muted")}
               >
-                <span aria-hidden className={cn("absolute inset-x-3 top-0 h-0.5 bg-accent transition-opacity duration-[var(--duration-base)]", isActive ? "opacity-100" : "opacity-0")} />
                 <span className="relative inline-flex">
                   <Icon aria-hidden strokeWidth={1.5} className="size-5" />
                   {showsLock(item.segment, identity) ? (
@@ -105,6 +109,7 @@ export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
             </li>
           );
         })}
+        <TabIndicator containerRef={ref} edge="top" inset={16} className="bg-accent" />
       </ul>
     </nav>
   );

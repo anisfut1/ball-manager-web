@@ -7,6 +7,7 @@ import { PublicIdentityProvider } from "@/features/public/PublicIdentityProvider
 import { InstallAppButton } from "@/features/pwa/InstallAppButton";
 import { PwaReconnectNotice } from "@/features/pwa/PwaReconnectNotice";
 import { PublicAccountChip } from "./PublicAccountChip";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
 
 /**
@@ -25,7 +26,7 @@ export function PublicShell({ clubSlug, club, children }: { clubSlug: string; cl
         >
           Aller au contenu
         </a>
-        <header className="surface-glass sticky top-0 z-30 border-b border-border">
+        <header style={{ viewTransitionName: "site-header" }} className="surface-glass sticky top-0 z-30 border-b border-border">
           <div className="mx-auto flex h-[var(--topbar-height)] w-full max-w-[var(--content-wide)] items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-10">
             <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
               <ClubLogo name={club.name} src={club.logoUrl} size="sm" />
@@ -40,7 +41,7 @@ export function PublicShell({ clubSlug, club, children }: { clubSlug: string; cl
         </header>
         <PwaReconnectNotice />
         <main id="main" tabIndex={-1} className="pb-safe-nav flex flex-1 flex-col overflow-x-clip outline-none lg:pb-0">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
         <footer className="hidden border-t border-border lg:block">
           <div className="mx-auto flex w-full max-w-[var(--content-wide)] items-center gap-2 px-10 py-5 text-xs text-muted">

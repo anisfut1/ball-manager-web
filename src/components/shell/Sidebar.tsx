@@ -70,7 +70,7 @@ export function Sidebar({
   variant: "club" | "platform";
 }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[var(--sidebar-width)] flex-col border-r border-border bg-background lg:flex">
+    <aside style={{ viewTransitionName: "app-sidebar" }} className="fixed inset-y-0 left-0 z-30 hidden w-[var(--sidebar-width)] flex-col border-r border-border bg-background lg:flex">
       {/* Marque Ball Manager (2026-10-02) — au-dessus du club courant. */}
       <Link href="/" className="mx-3 mt-3 flex min-h-10 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 transition-colors duration-[var(--duration-base)] hover:bg-surface-muted">
         <BrandMark className="size-6 rounded-[6px]" />

@@ -210,21 +210,24 @@
   .type-display {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
-    line-height: 1.1;
-    letter-spacing: -0.015em;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
   .type-title {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .type-section {
-    font-size: 0.9375rem;
+    font-size: 1.125rem;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
   }
   .type-card {
     font-size: 0.9375rem;
@@ -366,6 +369,209 @@
 /* Accès licenciés : plus de décor. Seule l'entrée du contenu reste. */
 .licensed-rise {
   animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+
+
+/* ══ Mouvement v2 : chaque animation explique quelque chose ═══════════════
+   Une seule courbe (--ease-out), trois durées. Rien ne boucle. */
+
+/* Entrée en cascade : la liste arrive une fois, de haut en bas, 30 ms d'écart. */
+.stagger > * {
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 30ms; }
+.stagger > *:nth-child(3) { animation-delay: 60ms; }
+.stagger > *:nth-child(4) { animation-delay: 90ms; }
+.stagger > *:nth-child(5) { animation-delay: 120ms; }
+.stagger > *:nth-child(6) { animation-delay: 150ms; }
+.stagger > *:nth-child(7) { animation-delay: 180ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 210ms; }
+
+/* Pression : un léger enfoncement, comme un bouton physique. */
+.surface-card[data-interactive="true"],
+[data-press] {
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.surface-card[data-interactive="true"]:active,
+[data-press]:active {
+  transform: scale(0.985);
+}
+
+/* Lignes cliquables : le chevron avance de 2 px au survol. */
+.row-link .row-chevron {
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row-link:hover .row-chevron {
+    transform: translateX(2px);
+    color: var(--foreground);
+  }
+}
+
+/* Indicateur d'onglet qui glisse d'un onglet à l'autre (transform seulement). */
+.tab-indicator {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  transform-origin: left center;
+  transform: translateX(var(--ind-x, 0)) scaleX(var(--ind-w, 0));
+  pointer-events: none;
+}
+.tab-indicator[data-ready="true"] {
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Menus et popovers : ils montent de 4 px depuis leur déclencheur. */
+[role="menu"],
+[role="listbox"],
+[data-popover] {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ── Le billet de match : objet du monde, une seule fois par écran ─────── */
+.ticket {
+  --notch: 10px;
+  --stub: 112px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px rgb(24 24 26 / 0.04),
+    0 8px 24px -12px rgb(24 24 26 / 0.18);
+  /* Encoches de la perforation, découpées dans le papier */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  background: var(--club-accent);
+  color: var(--club-accent-ink);
+}
+/* Pointillés de la perforation */
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--notch) + 4px) auto calc(var(--notch) + 4px) 0;
+  border-left: 2px dashed rgb(255 255 255 / 0.45);
+}
+@media (max-width: 479px) {
+  .ticket {
+    --stub: 84px;
+  }
+}
+
+/* ── Le tableau d'affichage : panneau sombre de la salle ─────────────── */
+.board {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: #18181a;
+  color: #f5f5f3;
+  box-shadow: 0 0 0 1px #000 inset;
+}
+.board-muted {
+  color: #9a9a93;
+}
+.board-dim {
+  color: #6e6e67;
+}
+/* Barre de forme sur le tableau : pastilles en creux */
+.board .sheet-box {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+  background: transparent;
+  border-color: #3a3a37;
+  color: #9a9a93;
+}
+.board .sheet-box[data-tone="success"] {
+  background: #16794a;
+  border-color: #16794a;
+  color: #fff;
+}
+.board .sheet-box[data-tone="danger"] {
+  background: transparent;
+  border-color: #c2331f;
+  color: #f08a78;
+}
+
+/* ── Transitions de page (React <ViewTransition>) ─────────────────────── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header),
+::view-transition-group(bottom-nav),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-topbar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header),
+::view-transition-old(bottom-nav),
+::view-transition-old(app-sidebar),
+::view-transition-old(app-topbar) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(bottom-nav),
+::view-transition-new(app-sidebar),
+::view-transition-new(app-topbar) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: fade-out var(--duration-fast) var(--ease-out) both;
+}
+::view-transition-new(.page-in) {
+  animation: rise-in var(--duration-slow) var(--ease-out) var(--duration-fast) both;
+}
+::view-transition-group(.morph) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-out);
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  .tab-indicator[data-ready="true"] {
+    transition: none;
+  }
+  .surface-card[data-interactive="true"]:active,
+  [data-press]:active {
+    transform: none;
+  }
 }
 
 @keyframes sheet-up {

@@ -6,6 +6,8 @@ import { cn } from "@/components/ui/cn";
 import { MatchCard, OutcomeBox, type MatchCardClub } from "@/features/matches/MatchCard";
 import { matchOutcome } from "@/features/matches/match-display";
 import { StandingsTable } from "./StandingsTable";
+import { FormStrip, SeasonBoard } from "./SeasonBoard";
+import { displayName } from "@/lib/ui/display-name";
 import { clubStandingRow, type ResultGroup } from "./result-groups";
 
 function ordinal(position: number): string {
@@ -43,7 +45,14 @@ export function ResultsView({ groups, selectedKey, basePath, matchBasePath, club
         ))}
       </nav>
 
-      {selected ? <GroupDetail group={selected} matchBasePath={matchBasePath} club={club} /> : <Overview groups={groups} basePath={basePath} />}
+      {selected ? (
+        <GroupDetail group={selected} matchBasePath={matchBasePath} club={club} />
+      ) : (
+        <>
+          <SeasonBoard groups={groups} matchBasePath={matchBasePath} />
+          <Overview groups={groups} basePath={basePath} />
+        </>
+      )}
     </div>
   );
 }
@@ -67,15 +76,15 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: string }) {
   return (
     <div className="surface-card overflow-hidden">
-      <div aria-hidden className="hidden grid-cols-[minmax(0,1.4fr)_72px_96px_56px_minmax(0,1.6fr)_16px] items-center gap-4 border-b border-border px-5 py-2.5 text-xs text-muted lg:grid">
+      <div aria-hidden className="hidden grid-cols-[minmax(0,1.4fr)_80px_120px_48px_minmax(0,1.6fr)_16px] items-center gap-4 border-b border-border px-5 py-2.5 text-xs text-muted lg:grid">
         <span>Équipe</span>
         <span className="text-right">Rang</span>
-        <span>Bilan</span>
+        <span>Forme</span>
         <span className="text-right">Pts</span>
         <span>Dernier match</span>
         <span />
       </div>
-      <ul className="divide-y divide-border">
+      <ul className="stagger divide-y divide-border">
         {groups.map((group) => {
           const pool = group.standings[0] ?? null;
           const ours = pool ? clubStandingRow(pool) : null;
@@ -88,13 +97,13 @@ function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: strin
               <Link
                 href={`${basePath}?equipe=${group.key}`}
                 scroll={false}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:px-5 lg:grid-cols-[minmax(0,1.4fr)_72px_96px_56px_minmax(0,1.6fr)_16px]"
+                className="row-link group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:px-5 lg:grid-cols-[minmax(0,1.4fr)_80px_120px_48px_minmax(0,1.6fr)_16px]"
               >
                 <span className="text-reflow">
                   <span className="block text-[15px] font-medium text-foreground">{group.label}</span>
                   {group.competitionName ? <span className="block truncate text-[13px] text-muted">{group.competitionName}</span> : null}
                 </span>
-                <span className="type-numeric text-right text-lg text-foreground">
+                <span className="type-numeric text-right text-2xl leading-none text-foreground">
                   {ours?.position != null ? (
                     <>
                       {ordinal(ours.position)}
@@ -104,14 +113,16 @@ function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: strin
                     <span className="text-muted">—</span>
                   )}
                 </span>
-                <span className="type-numeric hidden text-sm text-muted lg:block">{group.results.length > 0 ? recordLabel(group.record) : "—"}</span>
+                <span className="hidden lg:block">
+                  <FormStrip results={group.results} size="sm" />
+                </span>
                 <span className="type-numeric hidden text-right text-sm text-muted lg:block">{ours?.points ?? "—"}</span>
                 <span className="col-span-2 flex min-w-0 items-center gap-2.5 text-[13px] lg:col-span-1">
                   {last ? (
                     <>
                       <OutcomeBox outcome={outcome ?? "draw"} />
                       <span className="min-w-0 flex-1 truncate text-muted">
-                        {last.isHome === false ? "à" : "contre"} {last.opponentName ?? "adversaire inconnu"}
+                        {last.isHome === false ? "à" : "contre"} {displayName(last.opponentName) || "adversaire inconnu"}
                       </span>
                       <span className="type-numeric shrink-0 text-[15px] text-foreground">
                         {ourScore}–{theirScore}
@@ -121,7 +132,7 @@ function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: strin
                     <span className="text-muted">Pas encore de résultat</span>
                   )}
                 </span>
-                <ChevronRight aria-hidden strokeWidth={1.5} className="hidden size-4 text-subtle group-hover:text-foreground lg:block" />
+                <ChevronRight aria-hidden strokeWidth={1.5} className="row-chevron hidden size-4 text-subtle lg:block" />
               </Link>
             </li>
           );

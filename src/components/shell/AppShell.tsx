@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { clubAccentStyle } from "@/lib/ui/accent";
 import { PLATFORM_NAME } from "@/config/site";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { MobileChrome } from "./MobileChrome";
 import { buildMobilePrimary, type NavSection } from "./nav";
 import { Sidebar } from "./Sidebar";
@@ -57,7 +58,7 @@ export function AppShell({
         />
         <Topbar sections={sections} workspaceLabel={current?.name ?? PLATFORM_NAME} publicHref={publicHref} />
         <main id="main" tabIndex={-1} className="pb-safe-nav flex flex-1 flex-col outline-none lg:pb-0 lg:[&>div]:ml-0">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
       <div id="overlay-root" />
