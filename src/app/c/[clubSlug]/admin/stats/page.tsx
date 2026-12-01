@@ -51,7 +51,7 @@ export default async function StatsTrackingPage({ params }: { params: Promise<{ 
       <PageHeader
        
         title="Suivi des stats"
-        description="Chaque match joué suit le même processus automatique, sans intervention : la feuille e-Marque est cherchée sur FBI à horaires fixes, lue, contrôlée, puis publiée."
+        description="Chaque match joué suit le même processus automatique, sans intervention : la feuille e-Marque est cherchée sur FBI à horaires fixes, lue, contrôlée, puis publiée"
         meta={
           matches.length > 0 ? (
             <>
@@ -94,7 +94,7 @@ export default async function StatsTrackingPage({ params }: { params: Promise<{ 
       </Card>
 
       {matches.length === 0 ? (
-        <EmptyState icon={<ShieldCheck />} title="Aucun match joué cette saison" description="Les matchs apparaîtront ici dès qu'ils seront joués." />
+        <EmptyState icon={<ShieldCheck />} title="Aucun match joué cette saison" description="Les matchs apparaîtront ici dès qu'ils seront joués" />
       ) : (
         <ul className="flex flex-col gap-3">
           {matches.map((m) => {

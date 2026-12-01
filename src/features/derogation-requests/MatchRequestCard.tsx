@@ -30,7 +30,7 @@ export function MatchRequestCard({
   if (!current) {
     return (
       <Card className="flex flex-col gap-4">
-        <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Besoin de déplacer ce match ? Choisis une date et un créneau libre : le coordinateur du club reçoit ta demande." />
+        <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Besoin de déplacer ce match ? Choisis une date et un créneau libre : le coordinateur du club reçoit ta demande" />
         <ButtonLink href={newHref} variant="primary" icon={<CalendarPlus />} className="self-start">
           Demander une dérogation
         </ButtonLink>
@@ -40,7 +40,7 @@ export function MatchRequestCard({
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Demande interne au club, le calendrier officiel n'est pas modifié automatiquement." actions={<RequestStatusBadge status={current.status} size="sm" />} />
+      <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Demande interne au club, le calendrier officiel n'est pas modifié automatiquement" actions={<RequestStatusBadge status={current.status} size="sm" />} />
       <div className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface p-3.5">
         <p className="type-eyebrow">Créneau demandé</p>
         <p className="type-numeric text-[15px] font-medium text-foreground">

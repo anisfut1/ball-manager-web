@@ -201,13 +201,13 @@ export function TeamsManager({ clubId, teams }: { clubId: string; teams: TeamDto
   return (
     <div className="flex flex-col gap-8">
       <Card>
-        <CardHeader icon={<Plus />} title="Nouvelle équipe" description="Enregistrez une équipe avant même son engagement FFBB confirmé." />
+        <CardHeader icon={<Plus />} title="Nouvelle équipe" description="Enregistrez une équipe avant même son engagement FFBB confirmé" />
         <CardDivider />
         <CreateTeamForm clubId={clubId} />
       </Card>
 
       <section className="flex flex-col gap-3">
-        <SectionHeader title={`Équipes (${sortedTeams.length})`} description="Ouvrez une équipe pour la renommer, la reclasser ou la désactiver." />
+        <SectionHeader title={`Équipes (${sortedTeams.length})`} description="Ouvrez une équipe pour la renommer, la reclasser ou la désactiver" />
         {sortedTeams.length === 0 ? (
           <EmptyState icon={<Shirt />} title="Aucune équipe enregistrée pour l'instant" compact />
         ) : (

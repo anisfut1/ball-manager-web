@@ -107,7 +107,7 @@ export function InstallAppButton({ className }: { className?: string }) {
       <Button size="sm" variant="ghost" icon={<Download aria-hidden />} onClick={onClick} className={className}>
         Ajouter à l&apos;écran d&apos;accueil
       </Button>
-      <Sheet open={open} onClose={() => setOpen(false)} side="bottom" title="Ajouter à l'écran d'accueil" description="Ouvrez le club d'un seul geste depuis votre écran d'accueil, sans navigateur.">
+      <Sheet open={open} onClose={() => setOpen(false)} side="bottom" title="Ajouter à l'écran d'accueil" description="Ouvrez le club d'un seul geste depuis votre écran d'accueil, sans navigateur">
         {env.os === "ios" ? <IosGuide env={env} /> : <AndroidGuide env={env} />}
         <p className="type-meta mt-4 flex items-center gap-1.5">
           <ExternalLink aria-hidden className="size-3.5" />

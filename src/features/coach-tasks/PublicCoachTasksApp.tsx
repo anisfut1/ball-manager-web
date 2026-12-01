@@ -17,7 +17,7 @@ export function PublicCoachTasksApp({ clubSlug, clubName, timeZone }: { clubSlug
   if (identity === undefined) return <ListSkeleton rows={4} />;
   if (identity === null) return <LicensedAccessGate module="home" />;
   if (!identity.isClubAdmin) {
-    return <EmptyState icon={<Lock />} title="Accès réservé" description="Les tâches coachs sont gérées par les admins du club." />;
+    return <EmptyState icon={<Lock />} title="Accès réservé" description="Les tâches coachs sont gérées par les admins du club" />;
   }
   return <Manager key={identity.token} clubSlug={clubSlug} clubName={clubName} timeZone={timeZone} identity={identity} />;
 }

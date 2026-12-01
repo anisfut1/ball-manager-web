@@ -197,7 +197,7 @@ export function TeamTrainingsManager({
 
           {data.past.length ? (
             <section aria-labelledby="past-title" className="flex flex-col gap-3">
-              <SectionHeader id="past-title" title="Dernières séances" description="Touchez une séance pour noter les retards et les absents." />
+              <SectionHeader id="past-title" title="Dernières séances" description="Touchez une séance pour noter les retards et les absents" />
               <ul className="flex flex-col gap-2">
                 {data.past.map((t) => (
                   <li key={t.id}>

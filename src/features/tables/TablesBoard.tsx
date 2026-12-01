@@ -34,7 +34,7 @@ export function TablesBoard({ clubId, matches }: { clubId: string; matches: Tabl
   }
 
   if (matches.length === 0) {
-    return <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Changez de journée pour préparer les tables d'un autre week-end." />;
+    return <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Changez de journée pour préparer les tables d'un autre week-end" />;
   }
 
   return (

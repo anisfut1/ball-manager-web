@@ -60,7 +60,7 @@ export function PublicNewRequestPage({ clubSlug, clubName, initialMatchId }: { c
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader back={{ href: base, label: "Dérogations" }} title="Demander une dérogation" description="Choisis le match, la nouvelle date et un créneau libre : le coordinateur du club reçoit ta demande." />
+      <PageHeader back={{ href: base, label: "Dérogations" }} title="Demander une dérogation" description="Choisis le match, la nouvelle date et un créneau libre : le coordinateur du club reçoit ta demande" />
       {loaded?.error ? <LoadError error={loaded.error} onForget={forget} /> : !loaded?.data || !source ? <ListSkeleton rows={4} /> : <RequestWizard source={source} basePath={base} context={loaded.data} initialMatchId={initialMatchId} />}
     </div>
   );

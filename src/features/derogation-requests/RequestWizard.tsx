@@ -117,7 +117,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
             Quel match veux-tu déplacer ?
           </h2>
           {context.eligibleMatches.length === 0 ? (
-            <EmptyState compact icon={<CalendarSearch />} title="Aucun match à venir" description="Aucun match à venir n'est programmé pour tes équipes." />
+            <EmptyState compact icon={<CalendarSearch />} title="Aucun match à venir" description="Aucun match à venir n'est programmé pour tes équipes" />
           ) : (
             <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
               {context.eligibleMatches.map((m) => (
@@ -221,7 +221,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
           </Card>
 
           {askName ? (
-            <Field label="Ton prénom" required hint="Affiché au coordinateur : « Demande formulée par … ».">
+            <Field label="Ton prénom" required hint="Affiché au coordinateur : « Demande formulée par … »">
               {(props) => <Input {...props} value={requesterName} maxLength={80} onChange={(e) => setRequesterName(e.target.value)} autoComplete="given-name" className="max-w-sm" />}
             </Field>
           ) : null}

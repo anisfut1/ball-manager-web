@@ -57,7 +57,7 @@ export function CreateClubForm() {
         <Field label="Nom du club" required>
           {(props) => <Input {...props} name="name" type="text" placeholder="ex: Club B Basket" autoComplete="off" />}
         </Field>
-        <Field label="Slug" optional hint="Généré depuis le nom sinon.">
+        <Field label="Slug" optional hint="Généré depuis le nom sinon">
           {(props) => <Input {...props} name="slug" type="text" placeholder="ex: club-b-basket" autoComplete="off" />}
         </Field>
         <Field label="Code FFBB" required>
@@ -70,7 +70,7 @@ export function CreateClubForm() {
           label="Email du premier administrateur"
           optional
           className="sm:col-span-2"
-          hint="Cette personne devient administrateur du club et reçoit un email Ball Manager pour créer son mot de passe."
+          hint="Cette personne devient administrateur du club et reçoit un email Ball Manager pour créer son mot de passe"
         >
           {(props) => <Input {...props} name="admin_email" type="email" placeholder="admin@club-b.example" autoComplete="off" />}
         </Field>

@@ -20,7 +20,7 @@ export default async function ClubTrainingsPage({ params, searchParams }: { para
       <PageHeader
        
         title="Entraînements"
-        description="Les créneaux de chaque équipe et les réponses des joueurs."
+        description="Les créneaux de chaque équipe et les réponses des joueurs"
         actions={
           <ButtonLink href={`/c/${clubSlug}/planning`} variant="ghost" icon={<CalendarRange />}>
             Planning

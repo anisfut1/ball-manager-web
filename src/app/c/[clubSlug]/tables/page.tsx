@@ -47,7 +47,7 @@ export default async function TablesPage({
       <PageHeader
         eyebrow="Matchs à domicile"
         title="Tables de marque"
-        description="Marqueur, chronométreur, délégué de club et arbitre : un poste à la fois, choisi parmi des suggestions expliquées."
+        description="Marqueur, chronométreur, délégué de club et arbitre : un poste à la fois, choisi parmi des suggestions expliquées"
         actions={
           <>
             <ButtonLink href={`${base}/classement`} variant="secondary" icon={<Trophy />}>

@@ -9,7 +9,7 @@ export default function ClubNotFound() {
       <EmptyState
         icon={<SearchX />}
         title="Introuvable"
-        description="Cet élément n'existe pas, n'existe plus, ou n'appartient pas à ce club."
+        description="Cet élément n'existe pas, n'existe plus, ou n'appartient pas à ce club"
         action={
           <ButtonLink href="/" variant="secondary">
             Retour à l&apos;accueil

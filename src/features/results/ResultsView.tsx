@@ -25,7 +25,7 @@ function recordLabel(record: ResultGroup["record"]): string {
  */
 export function ResultsView({ groups, selectedKey, basePath, matchBasePath, club }: { groups: ResultGroup[]; selectedKey: string | null; basePath: string; matchBasePath: string; club: MatchCardClub }) {
   if (groups.length === 0) {
-    return <EmptyState icon={<Trophy />} title="Aucun résultat pour l'instant" description="Les scores et classements apparaissent ici dès qu'ils sont publiés par la FFBB." />;
+    return <EmptyState icon={<Trophy />} title="Aucun résultat pour l'instant" description="Les scores et classements apparaissent ici dès qu'ils sont publiés par la FFBB" />;
   }
 
   const selected = selectedKey ? (groups.find((g) => g.key === selectedKey) ?? null) : null;
@@ -136,7 +136,7 @@ function GroupDetail({ group, matchBasePath, club }: { group: ResultGroup; match
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
         {group.standings.length === 0 ? (
-          <EmptyState compact title="Classement pas encore disponible" description="Il apparaîtra ici à la prochaine synchronisation FFBB." />
+          <EmptyState compact title="Classement pas encore disponible" description="Il apparaîtra ici à la prochaine synchronisation FFBB" />
         ) : (
           group.standings.map((pool) => <StandingsTable key={pool.poolId} pool={pool} clubLogoUrl={club.logoUrl} />)
         )}
@@ -144,7 +144,7 @@ function GroupDetail({ group, matchBasePath, club }: { group: ResultGroup; match
       <div className="flex flex-col gap-4">
         <SectionHeader title="Derniers résultats" description={group.results.length > 0 ? recordLabel(group.record) : undefined} />
         {group.results.length === 0 ? (
-          <EmptyState compact icon={<Trophy />} title="Pas encore de résultat" description="Les scores apparaissent dès qu'ils sont publiés par la FFBB." />
+          <EmptyState compact icon={<Trophy />} title="Pas encore de résultat" description="Les scores apparaissent dès qu'ils sont publiés par la FFBB" />
         ) : (
           <ul className="flex flex-col gap-3">
             {group.results.map((match) => (

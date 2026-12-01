@@ -109,9 +109,9 @@ export default async function LicencieProfilePage({ params }: { params: Promise<
       ) : null}
 
       <section className="flex flex-col gap-4">
-        <SectionHeader icon={<BarChart3 />} title={`Matchs (${matches.length})`} description="Statistiques lues sur chaque feuille e-Marque." />
+        <SectionHeader icon={<BarChart3 />} title={`Matchs (${matches.length})`} description="Statistiques lues sur chaque feuille e-Marque" />
         {matches.length === 0 ? (
-          <EmptyState icon={<BarChart3 />} title="Aucun match pour l'instant" description="Aucun match trouvé pour ce·tte licencié·e pour l'instant." compact />
+          <EmptyState icon={<BarChart3 />} title="Aucun match pour l'instant" description="Aucun match trouvé pour ce·tte licencié·e pour l'instant" compact />
         ) : (
           <Table caption={`Matchs de ${name}`}>
             <THead>

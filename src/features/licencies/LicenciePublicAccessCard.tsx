@@ -123,7 +123,7 @@ export function LicenciePublicAccessCard({
       <CardHeader
         icon={<Link2 />}
         title="Lien personnel"
-        description="Accès sans compte à l'espace public (Tables, et Dérogations pour les admins, coachs et coordinateurs), envoyé par email."
+        description="Accès sans compte à l'espace public (Tables, et Dérogations pour les admins, coachs et coordinateurs), envoyé par email"
         actions={
           claimed ? (
             <StatusBadge tone="success" size="sm">
@@ -158,7 +158,7 @@ export function LicenciePublicAccessCard({
         <div className="flex flex-col">
           <Checkbox
             label="Profil admin"
-            description="Accès aux dérogations (dont le statut officiel FBI, en lecture) depuis l'espace public, avec son lien personnel."
+            description="Accès aux dérogations (dont le statut officiel FBI, en lecture) depuis l'espace public, avec son lien personnel"
             checked={flags.publicAdmin}
             disabled={savingFlag !== null}
             onChange={(e) => toggleFlag("publicAdmin", e.target.checked)}
@@ -183,7 +183,7 @@ export function LicenciePublicAccessCard({
           ) : null}
           <Checkbox
             label="Coordinateur"
-            description="Reçoit et traite les demandes de dérogation des coachs."
+            description="Reçoit et traite les demandes de dérogation des coachs"
             checked={flags.publicCoordinator}
             disabled={savingFlag !== null}
             onChange={(e) => toggleFlag("publicCoordinator", e.target.checked)}

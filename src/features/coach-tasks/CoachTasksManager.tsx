@@ -159,7 +159,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
       </div>
 
       {data.tasks.length === 0 ? (
-        <EmptyState icon={<ListChecks />} title="Aucune tâche" description="Ajoute une première tâche : elle apparaîtra dans la checklist de la semaine des coachs concernés." action={<Button variant="primary" icon={<Plus />} onClick={openCreate}>Nouvelle tâche</Button>} />
+        <EmptyState icon={<ListChecks />} title="Aucune tâche" description="Ajoute une première tâche : elle apparaîtra dans la checklist de la semaine des coachs concernés" action={<Button variant="primary" icon={<Plus />} onClick={openCreate}>Nouvelle tâche</Button>} />
       ) : null}
 
       {due.length ? (
@@ -182,7 +182,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
 
       <CoachTaskHistory open={history !== undefined} onClose={() => setHistory(undefined)} load={client.history} timeZone={timeZone} task={history ?? null} coaches={data.coaches} />
 
-      <Sheet open={form !== null} onClose={() => setForm(null)} title={form?.id ? "Modifier la tâche" : "Nouvelle tâche"} description="Elle apparaît dans « Ma checklist de la semaine » des coachs concernés.">
+      <Sheet open={form !== null} onClose={() => setForm(null)} title={form?.id ? "Modifier la tâche" : "Nouvelle tâche"} description="Elle apparaît dans « Ma checklist de la semaine » des coachs concernés">
         {form ? (
           <form onSubmit={submit} className="flex flex-col gap-4">
             {error ? (
@@ -196,7 +196,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
             <Field label="Précisions" optional>
               {(p) => <Textarea {...p} value={form.notes} maxLength={1000} onChange={(e) => setForm({ ...form, notes: e.target.value })} />}
             </Field>
-            <Field label="Pour qui" hint="« Tous les coachs » inclut aussi les coachs ajoutés plus tard.">
+            <Field label="Pour qui" hint="« Tous les coachs » inclut aussi les coachs ajoutés plus tard">
               {(p) => (
                 <Select {...p} value={form.assignee} onChange={(e) => setForm({ ...form, assignee: e.target.value })}>
                   <option value={ALL}>Tous les coachs</option>

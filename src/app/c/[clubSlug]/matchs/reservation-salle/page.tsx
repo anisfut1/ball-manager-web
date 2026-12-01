@@ -44,7 +44,7 @@ export default async function VenueBookingPage({ params, searchParams }: { param
         <PageHeader
          
           title="Réservation salle"
-          description="Le planning du mois, équipe par équipe, prêt à envoyer pour réserver les gymnases."
+          description="Le planning du mois, équipe par équipe, prêt à envoyer pour réserver les gymnases"
           actions={
             <>
               <ButtonLink href={`/c/${clubSlug}/matchs`} variant="secondary" icon={<ArrowLeft />}>

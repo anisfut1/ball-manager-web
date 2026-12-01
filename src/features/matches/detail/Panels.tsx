@@ -47,7 +47,7 @@ export function CompositionPanel({ match, home, away }: { match: MatchDetailsDto
   const { participants, coaches } = match;
 
   if (participants.length === 0 && coaches.length === 0) {
-    return <EmptyState icon={<Users />} title="Composition pas encore disponible" description="Document e-Marque non importé pour ce match." />;
+    return <EmptyState icon={<Users />} title="Composition pas encore disponible" description="Document e-Marque non importé pour ce match" />;
   }
 
   const bySide = { home: participants.filter((p) => p.teamSide === "home"), away: participants.filter((p) => p.teamSide === "away") };
@@ -177,12 +177,12 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
   if (stats.length === 0) {
     // Lecture retenue par les contrôles (total des points ≠ score officiel...) : jamais publiée en l'état.
     if (match.emarque.status === "needs_review" || match.emarque.status === "error") {
-      return <EmptyState icon={<ClipboardList />} title="Statistiques en cours de vérification" description="La feuille e-Marque a été lue mais n'a pas passé les contrôles de cohérence : elles seront publiées une fois vérifiées." />;
+      return <EmptyState icon={<ClipboardList />} title="Statistiques en cours de vérification" description="La feuille e-Marque a été lue mais n'a pas passé les contrôles de cohérence : elles seront publiées une fois vérifiées" />;
     }
     if (match.emarque.status === "not_available") {
-      return <EmptyState icon={<ClipboardList />} title="Pas de feuille e-Marque" description="Aucune feuille e-Marque n'a été publiée sur FBI pour ce match." />;
+      return <EmptyState icon={<ClipboardList />} title="Pas de feuille e-Marque" description="Aucune feuille e-Marque n'a été publiée sur FBI pour ce match" />;
     }
-    return <EmptyState icon={<ClipboardList />} title="Statistiques pas encore disponibles" description="Elles apparaîtront automatiquement dès que la feuille e-Marque du match sera publiée sur FBI et lue." />;
+    return <EmptyState icon={<ClipboardList />} title="Statistiques pas encore disponibles" description="Elles apparaîtront automatiquement dès que la feuille e-Marque du match sera publiée sur FBI et lue" />;
   }
   const bySide = { home: stats.filter((row) => row.teamSide === "home"), away: stats.filter((row) => row.teamSide === "away") };
   return (
@@ -199,7 +199,7 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
 export function OfficialsPanel({ match }: { match: MatchDetailsDto }) {
   const { officials, tableOfficials } = match;
   if (officials.length === 0 && tableOfficials.length === 0) {
-    return <EmptyState icon={<Flag />} title="Officiels pas encore disponibles" description="Ils sont lus sur la feuille e-Marque une fois celle-ci importée." />;
+    return <EmptyState icon={<Flag />} title="Officiels pas encore disponibles" description="Ils sont lus sur la feuille e-Marque une fois celle-ci importée" />;
   }
   const lists = [
     { title: "Arbitres", icon: <Scale />, rows: officials.map((o) => ({ role: REFEREE_ROLE_LABELS[o.role] ?? o.role, name: personName(o) })) },
@@ -240,7 +240,7 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
 
   return (
     <Card>
-      <CardHeader icon={<FileText />} title="e-Marque" description="Feuille de match numérique récupérée depuis FBI." actions={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} />
+      <CardHeader icon={<FileText />} title="e-Marque" description="Feuille de match numérique récupérée depuis FBI" actions={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} />
       <CardDivider />
       <DataList
         columns={3}

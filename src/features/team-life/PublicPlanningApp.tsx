@@ -26,7 +26,7 @@ export function PublicPlanningApp({ clubSlug, club }: { clubSlug: string; club: 
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Planning" description="Matchs et entraînements de tes équipes, semaine par semaine." />
+      <PageHeader title="Planning" description="Matchs et entraînements de tes équipes, semaine par semaine" />
       <PlanningView timezone={club.timezone} load={load} matchHref={(id) => `/public/${clubSlug}/matchs/${id}`} />
     </div>
   );

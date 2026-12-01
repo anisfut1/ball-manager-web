@@ -217,7 +217,7 @@ export default async function ClubDashboardPage({
             <EmptyState
               icon={<Trophy />}
               title="Aucun résultat pour l'instant"
-              description="Les scores apparaissent ici dès qu'ils sont publiés par la FFBB."
+              description="Les scores apparaissent ici dès qu'ils sont publiés par la FFBB"
               compact
             />
           ) : (

@@ -47,7 +47,7 @@ export default async function PublicMatchsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Matchs de la saison" description="Horaires, salles et résultats, mis à jour automatiquement." />
+      <PageHeader title="Matchs de la saison" description="Horaires, salles et résultats, mis à jour automatiquement" />
       <MatchesView all={matches} teams={teams} filters={filters} basePath={`/public/${clubSlug}/matchs`} club={{ name: club.name, logoUrl: club.logoUrl }} />
     </PageContainer>
   );

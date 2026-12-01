@@ -204,7 +204,7 @@ export function attendanceLabel(a: { absent: number; late: number }): string {
 }
 
 function RosterTab({ team }: { team: TeamOverviewDto }) {
-  if (!team.roster.length) return <EmptyState title="Effectif vide" description="Aucun licencié actif n'est rattaché à cette équipe (liste des joueurs)." />;
+  if (!team.roster.length) return <EmptyState title="Effectif vide" description="Aucun licencié actif n'est rattaché à cette équipe (liste des joueurs)" />;
   const linked = team.canManage ? team.roster.filter((r) => r.hasPersonalLink).length : null;
   // Assiduité (coach / admin) : séances où le coach a relevé la présence, les plus récentes.
   const sessions = team.roster.find((r) => r.attendance)?.attendance?.sessions ?? null;

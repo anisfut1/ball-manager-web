@@ -61,7 +61,7 @@ export function DateChooser({ timezone, value, onChange }: { timezone: string; v
       </ul>
 
       {showOther || isOther ? (
-        <Field label="Autre date" hint="Un jour de semaine reste possible : la plage horaire n'est alors pas imposée.">
+        <Field label="Autre date" hint="Un jour de semaine reste possible : la plage horaire n'est alors pas imposée">
           {(props) => <Input {...props} type="date" min={tomorrow} value={isOther ? (value ?? "") : ""} onChange={(e) => e.target.value && onChange(e.target.value)} className="max-w-xs" />}
         </Field>
       ) : (
@@ -162,7 +162,7 @@ export function SlotChooser({
 
       {home ? (
         availability.venues.length === 0 ? (
-          <EmptyState compact title="Aucun gymnase actif" description="L'administrateur du club doit activer au moins un gymnase (Administration → Membres & gymnases)." />
+          <EmptyState compact title="Aucun gymnase actif" description="L'administrateur du club doit activer au moins un gymnase (Administration → Membres & gymnases)" />
         ) : (
           <VenuePlanning availability={availability} selected={value} onSelect={onChange} localTime={localTime} />
         )

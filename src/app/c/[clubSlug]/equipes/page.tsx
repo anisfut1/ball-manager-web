@@ -19,7 +19,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
     .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   return (
     <PageContainer className="gap-6">
-      <PageHeader title="Équipes" description="Prochain match, entraînements et effectif de chaque équipe." />
+      <PageHeader title="Équipes" description="Prochain match, entraînements et effectif de chaque équipe" />
       {teams.length ? (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {teams.map((t) => (
@@ -33,7 +33,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
           ))}
         </ul>
       ) : (
-        <EmptyState title="Aucune équipe" description="Les équipes apparaissent après la synchronisation FFBB." />
+        <EmptyState title="Aucune équipe" description="Les équipes apparaissent après la synchronisation FFBB" />
       )}
     </PageContainer>
   );

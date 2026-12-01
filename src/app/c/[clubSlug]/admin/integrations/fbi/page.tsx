@@ -95,7 +95,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <FbiCredentialsForm clubId={club.id} />
         </Card>
         <Card>
-          <CardHeader icon={<PlugZap />} title="Test de connexion" description="Vérifie que les identifiants enregistrés fonctionnent." />
+          <CardHeader icon={<PlugZap />} title="Test de connexion" description="Vérifie que les identifiants enregistrés fonctionnent" />
           <CardDivider />
           <TestFbiConnectionButton clubId={club.id} />
         </Card>

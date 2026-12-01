@@ -23,7 +23,7 @@ const MEDAL: Record<number, { ring: string; badge: string; label: string }> = {
 export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard: TableLeaderboardDto; playerBasePath?: string }) {
   const { entries } = leaderboard;
   if (entries.length === 0) {
-    return <EmptyState icon={<ClipboardList />} title="Pas encore de table tenue cette saison" description="Le classement apparaîtra dès les premières tables de marque passées." />;
+    return <EmptyState icon={<ClipboardList />} title="Pas encore de table tenue cette saison" description="Le classement apparaîtra dès les premières tables de marque passées" />;
   }
 
   const podium = entries.slice(0, 3);

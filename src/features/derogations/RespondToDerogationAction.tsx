@@ -91,7 +91,7 @@ export function RespondToDerogationAction({
     const motifValide = step.motif.trim().length > 0;
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_oklab,var(--danger)_22%,transparent)] bg-danger-soft p-4">
-        <Field label="Motif de refus" hint="Obligatoire, transmis à l'adversaire sur FBI." required>
+        <Field label="Motif de refus" hint="Obligatoire, transmis à l'adversaire sur FBI" required>
           {(props) => <Textarea {...props} value={step.motif} onChange={(e) => setStep({ kind: "confirm-refuse", motif: e.target.value })} rows={3} />}
         </Field>
         <p className="text-sm text-foreground">Confirmer le refus ? Cette action sera transmise à la FFBB et ne pourra pas être annulée depuis cet outil.</p>

@@ -76,7 +76,7 @@ export function MatchesView({
         <EmptyState
           icon={<CalendarSearch />}
           title={filters.when === "weekend" ? "Aucun match cette journée" : "Aucun match ne correspond"}
-          description="Élargissez la période ou retirez un filtre pour voir d'autres rencontres de la saison."
+          description="Élargissez la période ou retirez un filtre pour voir d'autres rencontres de la saison"
           action={
             filters.when === "weekend" && nextJournee ? (
               <ButtonLink href={journeeHref(nextJournee.saturday)} variant="secondary" scroll={false}>
@@ -130,7 +130,7 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
 
       {homeMatches.length > 0 ? (
         <div className="flex flex-col gap-4">
-          <SectionHeader as="h3" icon={<House />} title="À domicile" description="Par salle, une colonne par gymnase du club." />
+          <SectionHeader as="h3" icon={<House />} title="À domicile" description="Par salle, une colonne par gymnase du club" />
           <HomeMatchesAgenda matches={homeMatches} basePath={basePath} club={club} />
         </div>
       ) : null}

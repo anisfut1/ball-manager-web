@@ -49,7 +49,7 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
   }
 
   if (entries.length === 0) {
-    return <EmptyState icon={<Users />} title="Aucun licencié actif" description="Rien à afficher, aucun licencié actif dans ce club." />;
+    return <EmptyState icon={<Users />} title="Aucun licencié actif" description="Rien à afficher, aucun licencié actif dans ce club" />;
   }
 
   const claimedCount = entries.filter((e) => e.claimed).length;

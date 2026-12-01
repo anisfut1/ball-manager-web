@@ -96,7 +96,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
               {(props) => <Input {...props} value={form.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="off" />}
             </Field>
           </div>
-          <Field label="Email" optional hint="Son lien personnel y sera envoyé.">
+          <Field label="Email" optional hint="Son lien personnel y sera envoyé">
             {(props) => <Input {...props} type="email" inputMode="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="off" placeholder="prenom.nom@exemple.fr" />}
           </Field>
           <Field label="Téléphone" optional>
@@ -116,7 +116,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
           </Field>
           <fieldset className="flex flex-col">
             <legend className="mb-1 text-[13px] font-medium text-foreground">Rôles (espace public, avec son lien personnel)</legend>
-            <Checkbox label="Coach" description="Peut demander une dérogation pour les matchs à venir du club." checked={form.publicCoach} onChange={(e) => set("publicCoach", e.target.checked)} />
+            <Checkbox label="Coach" description="Peut demander une dérogation pour les matchs à venir du club" checked={form.publicCoach} onChange={(e) => set("publicCoach", e.target.checked)} />
             {form.publicCoach && teams.length > 0 ? (
               <div className="mb-2 ml-8 rounded-[var(--radius-md)] border border-border px-3 py-2">
                 <p className="text-[13px] font-medium text-muted">Équipes coachées, son agenda sur l&apos;accueil</p>
@@ -132,8 +132,8 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
                 </div>
               </div>
             ) : null}
-            <Checkbox label="Coordinateur" description="Reçoit et traite les demandes de dérogation." checked={form.publicCoordinator} onChange={(e) => set("publicCoordinator", e.target.checked)} />
-            <Checkbox label="Profil admin" description="Accès aux dérogations, dont le statut officiel FBI en lecture." checked={form.publicAdmin} onChange={(e) => set("publicAdmin", e.target.checked)} />
+            <Checkbox label="Coordinateur" description="Reçoit et traite les demandes de dérogation" checked={form.publicCoordinator} onChange={(e) => set("publicCoordinator", e.target.checked)} />
+            <Checkbox label="Profil admin" description="Accès aux dérogations, dont le statut officiel FBI en lecture" checked={form.publicAdmin} onChange={(e) => set("publicAdmin", e.target.checked)} />
           </fieldset>
         </form>
       </Sheet>

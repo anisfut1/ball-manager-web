@@ -81,7 +81,7 @@ export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto
         <CardHeader
           icon={<ShieldCheck />}
           title={`Administrateurs (${admins.length})`}
-          description="Accès complet à la gestion du club : licenciés, équipes, tables, dérogations, intégrations FFBB/FBI."
+          description="Accès complet à la gestion du club : licenciés, équipes, tables, dérogations, intégrations FFBB/FBI"
         />
         <CardDivider />
         {admins.length === 0 ? (

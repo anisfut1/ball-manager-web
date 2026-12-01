@@ -123,7 +123,7 @@ export function BoardView({
       {matches === null ? (
         <ListSkeleton rows={3} />
       ) : matches.length === 0 ? (
-        <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Passe à la journée suivante pour voir les prochains matchs." />
+        <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Passe à la journée suivante pour voir les prochains matchs" />
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {matches.map((match) =>

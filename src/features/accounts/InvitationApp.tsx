@@ -72,7 +72,7 @@ export function InvitationApp({ clubSlug }: { clubSlug: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
-      <PageHeader title="Tu es invité" description="Un proche t'invite à suivre un licencié du club avec ton propre compte." />
+      <PageHeader title="Tu es invité" description="Un proche t'invite à suivre un licencié du club avec ton propre compte" />
       <Card className="flex flex-col gap-4 p-5 sm:p-7">
         {account ? (
           <>

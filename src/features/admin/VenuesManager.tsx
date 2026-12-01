@@ -44,7 +44,7 @@ export function VenuesManager({ clubId, clubSlug, initialVenues }: { clubId: str
         </Notice>
       ) : null}
       {venues.length === 0 ? (
-        <EmptyState compact icon={<MapPin />} title="Aucun gymnase" description="Les gymnases apparaîtront après la synchronisation FFBB des matchs à domicile." />
+        <EmptyState compact icon={<MapPin />} title="Aucun gymnase" description="Les gymnases apparaîtront après la synchronisation FFBB des matchs à domicile" />
       ) : (
         <Card className="flex flex-col divide-y divide-border py-1">
           {venues.map((v) => (

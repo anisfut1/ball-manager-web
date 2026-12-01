@@ -48,7 +48,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   if (account === null) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
-        <PageHeader title="Mon compte" description="Un compte par personne : chaque parent peut avoir le sien, et suivre plusieurs enfants." />
+        <PageHeader title="Mon compte" description="Un compte par personne : chaque parent peut avoir le sien, et suivre plusieurs enfants" />
         <Card className="p-5 sm:p-7">
           <AccountAuthForm clubSlug={clubSlug} onAuthenticated={refresh} />
         </Card>
@@ -121,7 +121,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       ) : null}
 
       <section aria-labelledby="people-title" className="flex flex-col gap-3">
-        <SectionHeader id="people-title" title="Licenciés suivis" description="Toi-même, tes enfants : tu reçois leurs convocations et tu peux répondre pour eux." />
+        <SectionHeader id="people-title" title="Licenciés suivis" description="Toi-même, tes enfants : tu reçois leurs convocations et tu peux répondre pour eux" />
         {account.people.length === 0 ? <Notice tone="info">Ton compte ne suit encore personne dans ce club.</Notice> : null}
         {account.people.map((person) => (
           <Card key={person.licencieId} className="flex flex-wrap items-center gap-3 p-4">
@@ -176,7 +176,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
         )}
       </section>
 
-      <Sheet open={adding} onClose={() => setAdding(false)} title="Ajouter un licencié" description="Retrouve le nom de ton enfant (ou le tien) pour l'ajouter à ton compte." side="bottom">
+      <Sheet open={adding} onClose={() => setAdding(false)} title="Ajouter un licencié" description="Retrouve le nom de ton enfant (ou le tien) pour l'ajouter à ton compte" side="bottom">
         <LicensedSearchCard clubSlug={clubSlug} clubName={club.name} returnTo="accueil" variant="bare" />
       </Sheet>
 

@@ -351,7 +351,7 @@ function RequestChangeSheet({ open, onClose, busy, onSubmit }: { open: boolean; 
       open={open}
       onClose={onClose}
       title="Ce n'est pas possible"
-      description="Explique pourquoi : le coach verra ton message et pourra proposer un autre créneau."
+      description="Explique pourquoi : le coach verra ton message et pourra proposer un autre créneau"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>
@@ -424,7 +424,7 @@ function ProposeSheet({
       onClose={onClose}
       width="wide"
       title="Proposer un autre créneau"
-      description="Le coordinateur recevra le nouveau créneau dans la conversation."
+      description="Le coordinateur recevra le nouveau créneau dans la conversation"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>

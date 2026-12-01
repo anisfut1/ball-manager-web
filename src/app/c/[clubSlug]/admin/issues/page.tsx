@@ -89,7 +89,7 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
       />
 
       {issues.length === 0 ? (
-        <EmptyState icon={<ShieldCheck />} title="Aucune anomalie" description="Pas de conflit de planning ni de feuille de match à vérifier." />
+        <EmptyState icon={<ShieldCheck />} title="Aucune anomalie" description="Pas de conflit de planning ni de feuille de match à vérifier" />
       ) : (
         <div className="flex flex-col gap-8">
           {SECTIONS.map((section) => {

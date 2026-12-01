@@ -57,7 +57,7 @@ export function SeriesEditSheet({ series, onClose, client, venues, today, onSave
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label="À partir du" hint="Première séance concernée par le changement.">
+        <Field label="À partir du" hint="Première séance concernée par le changement">
           {(props) => <Input type="date" {...props} value={fromDate} min={today} onChange={(e) => setFromDate(e.target.value)} />}
         </Field>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">

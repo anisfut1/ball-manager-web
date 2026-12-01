@@ -193,10 +193,10 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
         <Field label="Ton prénom et ton nom" required>
           {(props) => <Input {...props} value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="name" />}
         </Field>
-        <Field label="Ton adresse email" required hint="Pour que le club puisse te répondre.">
+        <Field label="Ton adresse email" required hint="Pour que le club puisse te répondre">
           {(props) => <Input {...props} type="email" inputMode="email" autoComplete="email" value={requestEmail} onChange={(e) => setRequestEmail(e.target.value)} placeholder="prenom.nom@exemple.fr" />}
         </Field>
-        <Field label="Message" optional hint="Ton équipe, ta catégorie… tout ce qui aide le club à te retrouver.">
+        <Field label="Message" optional hint="Ton équipe, ta catégorie… tout ce qui aide le club à te retrouver">
           {(props) => <Textarea {...props} rows={3} maxLength={500} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} />}
         </Field>
         {feedback ? (

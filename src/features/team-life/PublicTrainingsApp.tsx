@@ -55,7 +55,7 @@ function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId 
       <PageHeader
        
         title="Entraînements"
-        description="Les créneaux de ton équipe et les réponses des joueurs."
+        description="Les créneaux de ton équipe et les réponses des joueurs"
         actions={
           <ButtonLink href={`/public/${clubSlug}/planning`} variant="ghost" icon={<CalendarRange />}>
             Planning

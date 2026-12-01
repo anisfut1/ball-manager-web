@@ -24,7 +24,7 @@ export function ClubSettingsForm({ clubSlug, name, shortName, timezone }: ClubSe
         <Field label="Nom du club" className="sm:col-span-2">
           {(props) => <Input {...props} name="name" type="text" defaultValue={name} autoComplete="organization" />}
         </Field>
-        <Field label="Nom court" optional hint="Affiché dans les listes compactes (cartes de match).">
+        <Field label="Nom court" optional hint="Affiché dans les listes compactes (cartes de match)">
           {(props) => <Input {...props} name="short_name" type="text" defaultValue={shortName ?? ""} />}
         </Field>
         <Field label="Fuseau horaire" hint="Identifiant IANA, ex. Europe/Paris.">

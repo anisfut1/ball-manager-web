@@ -302,7 +302,7 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
           <section aria-labelledby="results-title" className="flex flex-col gap-3">
             <SectionHeader id="results-title" title="Derniers résultats" />
             {home.recentResults.length === 0 ? (
-              <EmptyState compact icon={<Trophy />} title="Pas encore de résultat" description="Les scores de tes équipes apparaissent ici dès leur publication." />
+              <EmptyState compact icon={<Trophy />} title="Pas encore de résultat" description="Les scores de tes équipes apparaissent ici dès leur publication" />
             ) : (
               <DayGroups
                 groups={groupByDay(home.recentResults, (e) => e.match.matchDatetime, club.timezone)}

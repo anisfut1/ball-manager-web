@@ -66,7 +66,7 @@ export function PublicTeamsApp({ clubSlug }: { clubSlug: string; clubName: strin
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Mes équipes" description="Prochain match, entraînements et effectif." />
+      <PageHeader title="Mes équipes" description="Prochain match, entraînements et effectif" />
       {state.teams.length === 0 ? (
         <EmptyState title="Aucune équipe" description="Aucune équipe n'est encore associée à ton profil. Préviens le club." />
       ) : (
