@@ -14,11 +14,11 @@ type LogoSize = "xs" | "sm" | "md" | "lg" | "xl";
  * (logos FFBB présents mais invisibles, cadres blancs vides).
  */
 const sizes: Record<LogoSize, { box: string; pad: string; text: string }> = {
-  xs: { box: "size-6 rounded-[7px]", pad: "p-0.5", text: "text-[9px]" },
-  sm: { box: "size-8 rounded-[9px]", pad: "p-1", text: "text-[11px]" },
+  xs: { box: "size-6 rounded-[7px]", pad: "p-0.5", text: "text-[11px]" },
+  sm: { box: "size-8 rounded-[var(--radius-sm)]", pad: "p-1", text: "text-xs" },
   md: { box: "size-10 rounded-[11px]", pad: "p-1", text: "text-[13px]" },
-  lg: { box: "size-14 rounded-[14px]", pad: "p-1.5", text: "text-base" },
-  xl: { box: "size-20 rounded-[18px]", pad: "p-2", text: "text-xl" },
+  lg: { box: "size-14 rounded-[var(--radius-md)]", pad: "p-1.5", text: "text-base" },
+  xl: { box: "size-20 rounded-[var(--radius-xl)]", pad: "p-2", text: "text-xl" },
 };
 
 /**
@@ -62,7 +62,7 @@ export function TeamLogo({
     <span
       aria-hidden
       className={cn(
-        "type-numeric inline-flex shrink-0 select-none items-center justify-center border font-semibold tracking-tight shadow-[var(--shadow-inset-highlight)]",
+        "type-numeric inline-flex shrink-0 select-none items-center justify-center border font-medium",
         accent ? "border-accent-border bg-accent-soft text-accent-text" : "border-border bg-surface-muted text-muted",
         s.box,
         s.text,

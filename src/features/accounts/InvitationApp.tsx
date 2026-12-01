@@ -32,7 +32,7 @@ function readHashCode(): string {
  * Le code reste dans le fragment de l'URL : jamais envoyé au serveur web.
  */
 export function InvitationApp({ clubSlug }: { clubSlug: string }) {
-  const { account, club, refresh } = usePublicIdentity();
+  const { account, refresh } = usePublicIdentity();
   const router = useRouter();
   // Code lu dans le fragment côté navigateur seulement (`null` au rendu serveur, `""` s'il est invalide).
   const code = useSyncExternalStore(subscribeHash, readHashCode, () => null);
@@ -72,7 +72,7 @@ export function InvitationApp({ clubSlug }: { clubSlug: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
-      <PageHeader eyebrow={club.name} title="Tu es invité" description="Un proche t'invite à suivre un licencié du club avec ton propre compte." />
+      <PageHeader title="Tu es invité" description="Un proche t'invite à suivre un licencié du club avec ton propre compte." />
       <Card className="flex flex-col gap-4 p-5 sm:p-7">
         {account ? (
           <>

@@ -36,7 +36,7 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="default">
-      <PageHeader eyebrow="Administration" title="Réglages du club" description="Identité et apparence de l'espace club." />
+      <PageHeader title="Réglages du club" description="Identité et apparence de l'espace club." />
 
       <div className="flex flex-col gap-8">
         <SettingsSection icon={<Building2 />} title="Identité du club" description="Nom affiché partout dans l'application et fuseau horaire de référence.">

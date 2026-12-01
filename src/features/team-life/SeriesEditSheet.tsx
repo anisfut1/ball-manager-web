@@ -44,7 +44,7 @@ export function SeriesEditSheet({ series, onClose, client, venues, today, onSave
       open
       onClose={onClose}
       title="Modifier le créneau"
-      description={`${seriesLabel(series)} — les séances avant la date choisie restent inchangées.`}
+      description={`${seriesLabel(series)}, les séances avant la date choisie restent inchangées.`}
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>

@@ -63,7 +63,7 @@ function AgendaColumn({
     <section className="flex flex-col gap-3" aria-label={label}>
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
         <h4 className="type-card flex items-center gap-2 text-foreground">
-          <MapPin aria-hidden className="size-4 text-accent-text" />
+          <MapPin aria-hidden className="size-4 text-subtle" />
           {label}
         </h4>
         <span className="type-numeric text-xs text-muted">

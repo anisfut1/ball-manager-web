@@ -30,7 +30,7 @@ export function LoginForm() {
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
               aria-pressed={showPassword}
-              className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[9px] text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground"
+              className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground"
             >
               {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
             </button>
@@ -38,7 +38,7 @@ export function LoginForm() {
         )}
       </Field>
 
-      <Link href="/mot-de-passe-oublie" className="-mt-2 self-end text-[13px] font-medium text-accent-text underline-offset-4 hover:underline">
+      <Link href="/mot-de-passe-oublie" className="-mt-2 self-end text-[13px] text-muted underline underline-offset-4 hover:text-foreground">
         Mot de passe oublié ?
       </Link>
 
@@ -48,7 +48,7 @@ export function LoginForm() {
         </Notice>
       ) : null}
 
-      <Button type="submit" variant="primary" size="lg" loading={isPending} iconRight={isPending ? undefined : <ArrowRight />} className="mt-1 w-full">
+      <Button type="submit" variant="ink" size="lg" loading={isPending} iconRight={isPending ? undefined : <ArrowRight />} className="mt-1 w-full">
         {isPending ? "Connexion…" : "Se connecter"}
       </Button>
     </form>

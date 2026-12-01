@@ -105,7 +105,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
         {m ? (
           <>
             <div className="flex flex-col gap-1">
-              <p className="text-[16px] font-semibold text-foreground">{m.opponent ? `${m.isHome === false ? "À" : "Contre"} ${m.opponent}` : "Adversaire à confirmer"}</p>
+              <p className="text-base font-medium text-foreground">{m.opponent ? `${m.isHome === false ? "À" : "Contre"} ${m.opponent}` : "Adversaire à confirmer"}</p>
               <p className="type-meta type-numeric">{shortDateTime(m.startsAt, timezone)}</p>
               <p className="type-meta flex flex-wrap items-center gap-2">
                 {m.isHome === null ? null : <StatusBadge size="sm" tone={m.isHome ? "accent" : "neutral"}>{m.isHome ? "Domicile" : "Extérieur"}</StatusBadge>}
@@ -117,17 +117,17 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
               </p>
             </div>
             {m.convocation ? (
-              <p className="rounded-[12px] bg-surface-muted px-3 py-2 text-[13.5px] text-foreground">
+              <p className="rounded-[var(--radius-md)] bg-surface-muted px-3 py-2 text-sm text-foreground">
                 {m.convocation.sent ? (
                   <>Convocation envoyée : {convocationSummary(m.convocation)}</>
                 ) : m.availability?.open ? (
-                  <>Disponibilités demandées{m.availability.noResponse ? ` · ${m.availability.noResponse} sans réponse` : " · tout le monde a répondu"} — convocation à préparer</>
+                  <>Disponibilités demandées{m.availability.noResponse ? ` · ${m.availability.noResponse} sans réponse` : " · tout le monde a répondu"}, convocation à préparer</>
                 ) : (
                   <>Disponibilités pas encore demandées</>
                 )}
               </p>
             ) : null}
-            <Link href={`${matchHref(m.id)}${team.canManage ? "#vie-equipe" : ""}`} className="inline-flex items-center gap-1 self-start text-[14px] font-medium text-accent-text hover:underline [&_svg]:size-4">
+            <Link href={`${matchHref(m.id)}${team.canManage ? "#vie-equipe" : ""}`} className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
               {team.canManage ? "Gérer le match" : "Voir le match"} <ArrowRight aria-hidden />
             </Link>
           </>
@@ -143,7 +143,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
         {t ? (
           <>
             <div className="flex flex-col gap-1">
-              <p className="text-[16px] font-semibold text-foreground first-letter:uppercase">{relativeDay(t.startsAt, timezone)}</p>
+              <p className="text-base font-medium text-foreground first-letter:uppercase">{relativeDay(t.startsAt, timezone)}</p>
               <p className="type-meta type-numeric">
                 {timeOf(t.startsAt, timezone)}–{timeOf(t.endsAt, timezone)}
               </p>
@@ -154,7 +154,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
               ) : null}
             </div>
             {t.counts ? (
-              <p className="rounded-[12px] bg-surface-muted px-3 py-2 text-[13.5px] text-foreground">
+              <p className="rounded-[var(--radius-md)] bg-surface-muted px-3 py-2 text-sm text-foreground">
                 {t.counts.present} présent{t.counts.present > 1 ? "s" : ""} · {t.counts.absent} absent{t.counts.absent > 1 ? "s" : ""}
                 {t.counts.uncertain ? ` · ${t.counts.uncertain} incertain${t.counts.uncertain > 1 ? "s" : ""}` : ""}
                 {t.counts.noResponse ? ` · ${t.counts.noResponse} sans réponse` : ""}
@@ -165,7 +165,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
           <p className="type-meta">Aucun entraînement prévu dans les 30 prochains jours.</p>
         )}
         {manageTrainingsHref ? (
-          <Link href={manageTrainingsHref} className="inline-flex items-center gap-1 self-start text-[14px] font-medium text-accent-text hover:underline [&_svg]:size-4">
+          <Link href={manageTrainingsHref} className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
             Gérer les entraînements <ArrowRight aria-hidden />
           </Link>
         ) : null}
@@ -180,7 +180,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
             {coaches.map((c) => (
               <li key={c.licencie.id} className="flex items-center gap-2">
                 <PersonAvatar name={`${c.licencie.firstName} ${c.licencie.lastName}`} src={c.licencie.photoUrl} />
-                <span className="text-[14px] font-medium text-foreground">
+                <span className="text-sm font-medium text-foreground">
                   {c.licencie.firstName} {c.licencie.lastName}
                 </span>
               </li>
@@ -189,7 +189,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
         ) : (
           <p className="type-meta">Aucun coach rattaché à cette équipe (liste des joueurs).</p>
         )}
-        <Link href={effectifHref} scroll={false} className="inline-flex items-center gap-1 self-start text-[14px] font-medium text-accent-text hover:underline [&_svg]:size-4">
+        <Link href={effectifHref} scroll={false} className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
           Voir l&apos;effectif <ArrowRight aria-hidden />
         </Link>
       </Card>
@@ -222,12 +222,12 @@ function RosterTab({ team }: { team: TeamOverviewDto }) {
             : `Assiduité sur ${sessions === 1 ? "la dernière séance relevée" : `les ${sessions} dernières séances relevées`}.`}
         </p>
       ) : null}
-      <ul className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface-raised">
+      <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
         {team.roster.map((r) => (
           <li key={r.licencie.id} className="flex min-h-14 items-center gap-3 px-3.5 py-2.5">
             <PersonAvatar name={`${r.licencie.firstName} ${r.licencie.lastName}`} src={r.licencie.photoUrl} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14.5px] font-medium text-foreground">
+              <p className="truncate text-[15px] font-medium text-foreground">
                 {r.licencie.firstName} {r.licencie.lastName}
               </p>
               {r.attendance && r.attendance.sessions > 0 && !r.isCoach ? (

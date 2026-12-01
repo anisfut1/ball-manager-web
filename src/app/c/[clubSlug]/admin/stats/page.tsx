@@ -12,7 +12,7 @@ import { cn } from "@/components/ui/cn";
 import { RelaunchEmarqueButton } from "@/features/admin/RelaunchEmarqueButton";
 
 const STATE: Record<EmarqueTrackingState, { label: string; tone: BadgeTone; icon: ReactNode; bar: string; order: number }> = {
-  needs_review: { label: "À vérifier — non publié", tone: "danger", icon: <AlertOctagon />, bar: "bg-danger", order: 0 },
+  needs_review: { label: "À vérifier, non publié", tone: "danger", icon: <AlertOctagon />, bar: "bg-danger", order: 0 },
   error: { label: "Erreur de lecture", tone: "danger", icon: <AlertOctagon />, bar: "bg-danger", order: 1 },
   not_available: { label: "Pas de feuille e-Marque", tone: "warning", icon: <FileX2 />, bar: "bg-warning", order: 2 },
   processing: { label: "Lecture en cours", tone: "info", icon: <Loader2 />, bar: "bg-info", order: 3 },
@@ -49,7 +49,7 @@ export default async function StatsTrackingPage({ params }: { params: Promise<{ 
   return (
     <PageContainer width="default">
       <PageHeader
-        eyebrow="Administration"
+       
         title="Suivi des stats"
         description="Chaque match joué suit le même processus automatique, sans intervention : la feuille e-Marque est cherchée sur FBI à horaires fixes, lue, contrôlée, puis publiée."
         meta={
@@ -136,7 +136,7 @@ export default async function StatsTrackingPage({ params }: { params: Promise<{ 
                         {m.lastCheckAt ? (
                           <div className="flex gap-1.5">
                             <dt className="text-subtle">Dernier essai :</dt>
-                            <dd className="text-foreground">{`${formatDateTime(m.lastCheckAt)}${m.lastCheckResult ? ` — ${m.lastCheckResult}` : ""}`}</dd>
+                            <dd className="text-foreground">{`${formatDateTime(m.lastCheckAt)}${m.lastCheckResult ? `, ${m.lastCheckResult}` : ""}`}</dd>
                           </div>
                         ) : null}
                         {m.importedAt ? (

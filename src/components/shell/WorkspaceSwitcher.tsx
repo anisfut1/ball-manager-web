@@ -17,14 +17,14 @@ export function WorkspaceSwitcher({ current, workspaces, platformLabel }: { curr
     <>
       {current ? <ClubLogo name={current.name} src={current.logoUrl} size="sm" /> : <BrandMark />}
       <span className="text-reflow flex flex-1 flex-col text-left">
-        <span className="truncate text-sm font-semibold leading-tight text-foreground">{current?.name ?? platformLabel}</span>
+        <span className="truncate text-sm font-medium leading-tight text-foreground">{current?.name ?? platformLabel}</span>
         <span className="truncate text-xs leading-tight text-muted">{current ? "Espace club" : "Administration plateforme"}</span>
       </span>
     </>
   );
 
   if (workspaces.length <= 1 && current) {
-    return <div className="flex min-h-12 items-center gap-3 rounded-[12px] px-2">{identity}</div>;
+    return <div className="flex min-h-12 items-center gap-3 rounded-[var(--radius-md)] px-2">{identity}</div>;
   }
 
   return (
@@ -37,7 +37,7 @@ export function WorkspaceSwitcher({ current, workspaces, platformLabel }: { curr
           type="button"
           onClick={toggle}
           {...aria}
-          className="flex min-h-12 w-full items-center gap-3 rounded-[12px] px-2 transition-colors duration-150 hover:bg-surface-muted aria-expanded:bg-surface-muted"
+          className="flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-md)] px-2 transition-colors duration-150 hover:bg-surface-muted aria-expanded:bg-surface-muted"
         >
           {identity}
           <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-subtle" />
@@ -53,7 +53,7 @@ export function WorkspaceSwitcher({ current, workspaces, platformLabel }: { curr
               <Link key={ws.slug} role="menuitem" href={`/c/${ws.slug}/dashboard`} onClick={close} aria-current={active ? "page" : undefined} className={cn(menuItemClass, "min-h-11")}>
                 <ClubLogo name={ws.name} src={ws.logoUrl} size="xs" />
                 <span className="flex-1 truncate">{ws.name}</span>
-                {active ? <Check aria-hidden className="!text-accent-text" /> : null}
+                {active ? <Check aria-hidden className="!text-subtle" /> : null}
               </Link>
             );
           })}

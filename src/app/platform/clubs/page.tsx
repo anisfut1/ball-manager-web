@@ -51,7 +51,7 @@ export default async function PlatformClubsPage() {
   return (
     <PageContainer width="wide">
       <PageHeader
-        eyebrow="Plateforme"
+       
         title="Clubs"
         description="Réservé à l'opérateur de la plateforme. Clique sur un club pour voir et nommer ses administrateurs ; la gestion quotidienne se fait ensuite dans l'espace du club."
       />

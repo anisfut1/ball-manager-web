@@ -24,17 +24,15 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "surface-panel relative flex flex-col items-center overflow-hidden text-center",
+        "relative flex flex-col items-center overflow-hidden rounded-[var(--radius-lg)] border border-dashed border-border-strong text-center",
         compact ? "gap-2 px-4 py-6" : "gap-3 px-6 py-10 sm:py-14",
         className,
       )}
     >
-      <div aria-hidden className="court-pattern pointer-events-none absolute inset-0 opacity-60" />
       <span
         aria-hidden
         className={cn(
-          "relative inline-flex items-center justify-center rounded-[14px] border border-border bg-surface-raised text-muted shadow-[var(--shadow-inset-highlight),var(--shadow-1)]",
-          compact ? "size-10 [&_svg]:size-[18px]" : "size-12 [&_svg]:size-5",
+          "relative inline-flex items-center justify-center text-subtle [&_svg]:size-5",
         )}
       >
         {icon}
@@ -62,7 +60,7 @@ export function ErrorState({
 }) {
   return (
     <div role="alert" className={cn("surface-panel flex flex-col items-center gap-3 border-[color-mix(in_oklab,var(--danger)_18%,transparent)] px-6 py-10 text-center", className)}>
-      <span aria-hidden className="inline-flex size-12 items-center justify-center rounded-[14px] border border-[color-mix(in_oklab,var(--danger)_22%,transparent)] bg-danger-soft text-danger [&_svg]:size-5">
+      <span aria-hidden className="inline-flex items-center justify-center text-danger [&_svg]:size-5">
         <AlertTriangle />
       </span>
       <div className="flex max-w-md flex-col gap-1">

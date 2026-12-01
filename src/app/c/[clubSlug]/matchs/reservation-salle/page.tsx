@@ -42,7 +42,7 @@ export default async function VenueBookingPage({ params, searchParams }: { param
     <PageContainer width="wide">
       <div className="booking-screen-only flex flex-col gap-5">
         <PageHeader
-          eyebrow="Administration"
+         
           title="Réservation salle"
           description="Le planning du mois, équipe par équipe, prêt à envoyer pour réserver les gymnases."
           actions={
@@ -94,11 +94,11 @@ export default async function VenueBookingPage({ params, searchParams }: { param
         <header className="booking-head flex items-center gap-4 bg-accent px-5 py-4 text-accent-ink">
           <ClubLogo name={clubName} src={club.logoUrl} size="md" className="bg-white" />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] opacity-80">{clubName} · Planning des matchs</p>
-            <h2 className="text-2xl font-bold leading-tight">{grid.monthLabel}</h2>
+            <p className="text-[11px] font-medium opacity-80">{clubName} · Planning des matchs</p>
+            <h2 className="text-2xl font-medium leading-tight">{grid.monthLabel}</h2>
           </div>
           <div className="text-right text-xs leading-relaxed opacity-90">
-            <p className="font-semibold">{homeOnly ? "Matchs à domicile" : "Tous les matchs"}</p>
+            <p className="font-medium">{homeOnly ? "Matchs à domicile" : "Tous les matchs"}</p>
             <p>
               {grid.matchCount} match{grid.matchCount > 1 ? "s" : ""}
               {grid.mainVenue ? ` · ${shortVenue(grid.mainVenue)} sauf mention` : ""}
@@ -110,11 +110,11 @@ export default async function VenueBookingPage({ params, searchParams }: { param
           <table className="booking-table w-full border-collapse text-center text-[13px]">
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 z-10 min-w-28 border-b border-r border-border bg-surface px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-subtle">
+                <th scope="col" className="sticky left-0 z-10 min-w-28 border-b border-r border-border bg-surface px-3 py-2.5 text-left text-[11px] font-medium text-subtle">
                   Jour
                 </th>
                 {grid.teams.map((team) => (
-                  <th key={team} scope="col" className="min-w-[4.5rem] border-b border-r border-border bg-accent-soft px-1.5 py-2.5 text-[12px] font-bold text-accent-text last:border-r-0">
+                  <th key={team} scope="col" className="min-w-[4.5rem] border-b border-r border-border bg-accent-soft px-1.5 py-2.5 text-xs font-medium text-accent-text last:border-r-0">
                     {team}
                   </th>
                 ))}
@@ -131,7 +131,7 @@ export default async function VenueBookingPage({ params, searchParams }: { param
                     </tr>
                   ) : null,
                   <tr key={day.key} className={cn(empty && "booking-empty")}>
-                    <th scope="row" className={cn("sticky left-0 z-10 border-b border-r border-border px-3 py-2 text-left font-semibold whitespace-nowrap", weekend ? "bg-surface-raised text-foreground" : "bg-warning-soft text-foreground")}>
+                    <th scope="row" className={cn("sticky left-0 z-10 border-b border-r border-border px-3 py-2 text-left font-medium whitespace-nowrap", weekend ? "bg-surface-raised text-foreground" : "bg-warning-soft text-foreground")}>
                       {day.label}
                     </th>
                     {grid.teams.map((team) => (
@@ -174,8 +174,8 @@ function Cell({ cell, clubSlug }: { cell: BookingCell; clubSlug: string }) {
         off && "line-through opacity-60",
       )}
     >
-      <span className="text-[13px] font-bold">{cell.time}</span>
-      {cell.venue ? <span className="text-[10px] font-semibold uppercase tracking-wide">{cell.venue}</span> : null}
+      <span className="text-[13px] font-medium">{cell.time}</span>
+      {cell.venue ? <span className="text-[10px] font-medium">{cell.venue}</span> : null}
     </Link>
   );
 }

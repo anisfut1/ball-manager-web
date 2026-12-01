@@ -20,7 +20,7 @@ function Panel({ mark, title, children, onBack, backLabel }: { mark: ReactNode; 
     <div role="status" aria-live="polite" className="licensed-rise flex flex-col items-center gap-4 text-center">
       {mark}
       <div className="text-reflow flex flex-col gap-2">
-        <h2 className="text-[22px] font-semibold tracking-[-0.01em] text-foreground">{title}</h2>
+        <h2 className="text-2xl font-medium text-foreground">{title}</h2>
         {children}
       </div>
       <Button variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onBack}>
@@ -47,7 +47,7 @@ export function LicensedLinkSent({ firstName, maskedEmail, onBack }: { firstName
         Ton lien sécurisé vient de partir à <span className="type-numeric font-medium text-foreground">{maskedEmail}</span>, l&apos;adresse enregistrée auprès du club.
       </p>
       <p className="text-[15px] leading-relaxed text-muted">Ouvre-le sur cet appareil pour accéder à ton espace.</p>
-      <p className="mx-auto mt-1 flex max-w-sm items-start gap-2 rounded-[12px] bg-surface-muted/70 px-3 py-2.5 text-left text-[13px] leading-relaxed text-muted">
+      <p className="mx-auto mt-1 flex max-w-sm items-start gap-2 rounded-[var(--radius-md)] bg-surface-muted/70 px-3 py-2.5 text-left text-[13px] leading-relaxed text-muted">
         <Inbox aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
         <span>
           Rien reçu d&apos;ici quelques minutes ? Regarde dans tes indésirables et marque-le « Ce n&apos;est pas un spam ». Chaque nouvelle demande remplace l&apos;ancien lien.

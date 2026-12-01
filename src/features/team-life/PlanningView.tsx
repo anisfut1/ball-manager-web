@@ -76,7 +76,7 @@ export function PlanningView({
             <ChevronLeft />
           </IconButton>
           <div className="min-w-0 flex-1 text-center sm:min-w-56 sm:flex-none">
-            <p className="text-[15px] font-semibold text-foreground">{week === thisWeek ? "Cette semaine" : week === addDaysToDateString(thisWeek, 7) ? "Semaine prochaine" : `Semaine du ${formatDateKey(week).replace(/ \d{4}$/, "")}`}</p>
+            <p className="text-[15px] font-medium text-foreground">{week === thisWeek ? "Cette semaine" : week === addDaysToDateString(thisWeek, 7) ? "Semaine prochaine" : `Semaine du ${formatDateKey(week).replace(/ \d{4}$/, "")}`}</p>
             <p className="type-meta type-numeric">
               {formatDateKey(week).replace(/ \d{4}$/, "")} – {formatDateKey(addDaysToDateString(week, 6)).replace(/ \d{4}$/, "")}
             </p>
@@ -86,7 +86,7 @@ export function PlanningView({
           </IconButton>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Type d'événement" className="inline-flex rounded-[12px] border border-border bg-surface-muted p-0.5">
+          <div role="group" aria-label="Type d'événement" className="inline-flex rounded-[var(--radius-md)] border border-border bg-surface-muted p-0.5">
             {(
               [
                 ["ALL", "Tout"],
@@ -100,7 +100,7 @@ export function PlanningView({
                 aria-pressed={kind === value}
                 onClick={() => setKind(value)}
                 className={cn(
-                  "h-10 rounded-[10px] px-3 text-[13.5px] font-medium transition-[background-color,color,box-shadow] duration-150 sm:h-9",
+                  "h-10 rounded-[var(--radius-sm)] px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 sm:h-9",
                   kind === value ? "bg-surface-raised text-foreground shadow-[var(--shadow-inset-highlight),var(--shadow-1),0_0_0_1px_var(--border)]" : "text-muted hover:text-foreground",
                 )}
               >
@@ -136,7 +136,7 @@ export function PlanningView({
         <ol className="flex flex-col gap-6">
           {groupByDay(events, (e) => e.startsAt, timezone).map((g) => (
             <li key={g.key} className="flex flex-col gap-2.5">
-              <h3 className="border-b border-border pb-1.5 text-[15px] font-semibold text-foreground">{g.label}</h3>
+              <h3 className="border-b border-border pb-1.5 text-[15px] font-medium text-foreground">{g.label}</h3>
               <ul className="flex flex-col gap-2">
                 {g.items.map((e) => {
                   const href = e.kind === "MATCH" ? matchHref(e.id) : (trainingHref?.(e) ?? null);
@@ -144,7 +144,7 @@ export function PlanningView({
                   return (
                     <li key={`${e.kind}-${e.id}`}>
                       {href ? (
-                        <Link href={href} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                        <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
                           {card}
                         </Link>
                       ) : (
@@ -168,14 +168,14 @@ export function PlanningEventCard({ event, timezone, interactive }: { event: Pla
   return (
     <Card variant={interactive ? "interactive" : "default"} padded={false} className={cn("flex items-start gap-3 p-3.5", cancelled && "opacity-70")}>
       <div className="flex w-12 shrink-0 flex-col items-center pt-0.5">
-        <span className={cn("type-numeric text-[15px] font-semibold text-foreground", cancelled && "line-through")}>{timeOf(event.startsAt, timezone)}</span>
+        <span className={cn("type-numeric text-[15px] font-medium text-foreground", cancelled && "line-through")}>{timeOf(event.startsAt, timezone)}</span>
         {event.endsAt ? <span className="type-meta type-numeric">{timeOf(event.endsAt, timezone)}</span> : null}
       </div>
-      <span aria-hidden className={cn("mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] [&_svg]:size-[18px]", isMatch ? "bg-accent-soft text-accent-text" : "bg-info-soft text-info")}>
+      <span aria-hidden className={cn("mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] [&_svg]:size-[18px]", isMatch ? "bg-accent-soft text-accent-text" : "bg-info-soft text-info")}>
         {isMatch ? <Trophy /> : <Dumbbell />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className={cn("text-reflow text-[14.5px] font-semibold leading-snug text-foreground", cancelled && "line-through")}>{isMatch ? `Match contre ${event.title}` : event.title}</p>
+        <p className={cn("text-reflow text-[15px] font-medium leading-snug text-foreground", cancelled && "line-through")}>{isMatch ? `Match contre ${event.title}` : event.title}</p>
         <p className="type-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           {event.team ? <span>{event.team.name}</span> : null}
           {isMatch && event.isHome !== null ? <span>{event.isHome ? "Domicile" : "Extérieur"}</span> : null}

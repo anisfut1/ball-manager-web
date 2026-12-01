@@ -96,15 +96,14 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
   return (
     <div className="flex flex-col gap-10">
       <PageHeader
-        eyebrow={club.name}
-        title={`Bonjour ${home.licencie.firstName}`}
-        description={coachTeams.length ? "Ton agenda de coach et tes prochains rendez-vous au club." : "Ton équipe, tes prochains matchs et tes rendez-vous au club."}
+        title="Ta semaine au club"
+        description={coachTeams.length ? `${home.licencie.firstName} ${home.licencie.lastName}, coach` : `${home.licencie.firstName} ${home.licencie.lastName}`}
         meta={
           <>
             {playerTeams.map((t) => (
               <Link key={`p-${t.id}`} href={`${base}/equipes/${t.id}`} className="rounded-full hover:opacity-80" aria-label={`Page de l'équipe ${t.name}`}>
                 <StatusBadge tone="accent" icon={<Shirt />}>
-                  Joue en {t.name} →
+                  Joue en {t.name}
                 </StatusBadge>
               </Link>
             ))}
@@ -159,7 +158,7 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
       {!isAccountToken(identity.token) ? (
         <Notice tone="info" title="Crée ton compte">
           Les liens personnels vont être remplacés par des comptes (email et mot de passe), un par personne : chaque parent peut avoir le sien.{" "}
-          <Link href={`${base}/compte`} className="font-semibold underline underline-offset-4">
+          <Link href={`${base}/compte`} className="font-medium underline underline-offset-4">
             Créer mon compte
           </Link>
         </Notice>
@@ -235,7 +234,7 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
                   <div className="flex flex-col gap-1.5">
                     {badges}
                     {href ? (
-                      <Link href={href} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                      <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
                         {card}
                       </Link>
                     ) : (
@@ -254,13 +253,13 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
         <aside className="order-first flex flex-col gap-8 xl:order-none">
           <section aria-labelledby="duties-title" className="flex flex-col gap-3">
             <SectionHeader id="duties-title" title="Mes tables de marque" as="h2" />
-            <Link href={`${base}/tables`} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+            <Link href={`${base}/tables`} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
               <Card variant="interactive" className="flex items-center gap-3">
-                <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft text-accent-text [&_svg]:size-5">
+                <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-surface-muted text-muted [&_svg]:size-5">
                   <ClipboardList />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15.5px] font-semibold text-foreground">
+                  <p className="text-base font-medium text-foreground">
                     {tablesDone === null ? "Tables de marque" : (
                       <>
                         <span className="type-numeric">{tablesDone}</span> table{tablesDone > 1 ? "s" : ""} réalisée{tablesDone > 1 ? "s" : ""} cette saison
@@ -269,7 +268,7 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
                   </p>
                   <p className="type-meta">{home.tableDuties.length ? `${home.tableDuties.length} prévue${home.tableDuties.length > 1 ? "s" : ""} · ` : ""}Clique pour te positionner sur un match.</p>
                 </div>
-                <ArrowRight aria-hidden className="size-5 shrink-0 text-accent-text" />
+                <ArrowRight aria-hidden className="size-5 shrink-0 text-subtle" />
               </Card>
             </Link>
             {home.tableDuties.length ? (
@@ -281,7 +280,7 @@ function PersonalHome({ clubSlug, club, identity, onForget }: { clubSlug: string
                         <ClipboardList />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[14px] font-medium text-foreground">{TABLE_ROLE_LABELS[d.role]}</p>
+                        <p className="text-sm font-medium text-foreground">{TABLE_ROLE_LABELS[d.role]}</p>
                         <p className="type-meta truncate">
                           <span className="type-numeric">{formatShortDateTime(d.matchDatetime, club.timezone)}</span>
                           {d.teamName ? ` · ${d.teamName}` : ""}
@@ -333,7 +332,7 @@ function DayGroups<T>({ groups, render, itemKey, compact, unit = "matchs" }: { g
       {groups.map((g) => (
         <li key={g.key} className="flex flex-col gap-2.5">
           <h3 className="flex items-baseline gap-2 border-b border-border pb-1.5">
-            <span className={compact ? "text-[14px] font-semibold text-foreground" : "text-[15.5px] font-semibold text-foreground"}>{g.label}</span>
+            <span className={compact ? "text-sm font-medium text-foreground" : "text-base font-medium text-foreground"}>{g.label}</span>
             {g.items.length > 1 ? <span className="type-meta">{g.items.length} {unit}</span> : null}
           </h3>
           <ul className="flex flex-col gap-3">

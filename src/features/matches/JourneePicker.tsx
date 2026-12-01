@@ -46,7 +46,7 @@ function JourneeList({ options, close }: { options: JourneeOption[]; close: () =
           <span className="type-numeric shrink-0 text-xs text-muted">
             {option.count} match{option.count > 1 ? "s" : ""}
           </span>
-          {option.active ? <Check aria-hidden className="!text-accent-text" /> : <span className="w-4 shrink-0" />}
+          {option.active ? <Check aria-hidden className="!text-subtle" /> : <span className="w-4 shrink-0" />}
         </Link>
       ))}
     </div>
@@ -84,9 +84,9 @@ export function JourneePicker({ options, prevHref, nextHref, currentHref }: { op
             type="button"
             onClick={toggle}
             {...aria}
-            className="flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-md border border-border bg-surface-raised px-3 text-left shadow-1 transition-[border-color,box-shadow] duration-150 hover:border-border-strong aria-expanded:border-accent aria-expanded:shadow-glow-xs sm:min-h-10 sm:min-w-[300px]"
+            className="flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-md border border-border bg-surface-raised px-3 text-left shadow-1 transition-[border-color,box-shadow] duration-150 hover:border-border-strong aria-expanded:border-accent sm:min-h-10 sm:min-w-[300px]"
           >
-            <CalendarDays aria-hidden className="size-4 shrink-0 text-accent-text" />
+            <CalendarDays aria-hidden className="size-4 shrink-0 text-subtle" />
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
               <span className="truncate text-sm font-medium text-foreground">
                 {active ? (

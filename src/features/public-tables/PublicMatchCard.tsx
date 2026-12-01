@@ -81,7 +81,7 @@ export function PublicMatchCard({
   return (
     <Card>
       <div className="flex items-start gap-3">
-        <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-[12px] border border-border bg-surface py-2">
+        <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface py-2">
           <span className="type-eyebrow">{parts?.weekday ?? "—"}</span>
           <span className="type-numeric text-xl font-medium leading-tight text-foreground">{parts?.time ?? "--:--"}</span>
         </div>
@@ -117,7 +117,7 @@ export function PublicMatchCard({
                 slot?.hasConflict
                   ? "border-[color-mix(in_oklab,var(--danger)_28%,transparent)] bg-danger-soft"
                   : isMe
-                    ? "border-accent-border bg-accent-softer shadow-glow-xs"
+                    ? "border-foreground"
                     : slot
                       ? "border-border bg-surface-raised"
                       : "border-dashed border-border-strong bg-surface",
@@ -136,7 +136,7 @@ export function PublicMatchCard({
               {refereeSkipped && !slot ? (
                 <p className="type-meta flex items-center gap-2">
                   <ShieldCheck aria-hidden className="size-4 shrink-0 text-success" />
-                  Arbitre officiel FFBB déjà désigné — aucune affectation nécessaire.
+                  Arbitre officiel FFBB déjà désigné, aucune affectation nécessaire.
                 </p>
               ) : slot ? (
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -173,7 +173,7 @@ export function PublicMatchCard({
                     <p className="flex items-start gap-1.5 text-[13px] text-warning">
                       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                       <span>
-                        {roleError.message} — ton équipe joue sur ce créneau. Si tu ne joues pas ce match, tu peux quand même faire la table.
+                        {roleError.message}, ton équipe joue sur ce créneau. Si tu ne joues pas ce match, tu peux quand même faire la table.
                       </span>
                     </p>
                     <Button variant="secondary" size="sm" loading={busy} onClick={() => choose(role, true)}>

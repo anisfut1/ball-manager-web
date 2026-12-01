@@ -59,14 +59,14 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
             href={`/public/${clubSlug}/${item.segment}`}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "relative inline-flex items-center gap-2 px-3 text-sm font-medium transition-colors duration-150",
-              isActive ? "text-foreground" : "text-muted hover:text-foreground",
+              "relative inline-flex items-center gap-2 px-3 text-sm transition-colors duration-[var(--duration-base)]",
+              isActive ? "font-medium text-foreground" : "text-muted hover:text-foreground",
             )}
           >
-            <Icon aria-hidden className={cn("size-[17px]", isActive ? "text-accent-text" : "")} />
+            <Icon aria-hidden strokeWidth={1.5} className="size-4" />
             {item.label}
             {showsLock(item.segment, identity) ? <Lock aria-label="Accès réservé" className="size-3 text-subtle" /> : null}
-            <span aria-hidden className={cn("absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent transition-opacity duration-150", isActive ? "opacity-100" : "opacity-0")} />
+            <span aria-hidden className={cn("absolute inset-x-3 -bottom-px h-0.5 bg-foreground transition-opacity duration-[var(--duration-base)]", isActive ? "opacity-100" : "opacity-0")} />
           </Link>
         );
       })}
@@ -89,17 +89,13 @@ export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
               <Link
                 href={`/public/${clubSlug}/${item.segment}`}
                 aria-current={isActive ? "page" : undefined}
-                className={cn("group flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150", isActive ? "text-foreground" : "text-muted")}
+                className={cn("group relative flex h-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", isActive ? "font-medium text-foreground" : "text-muted")}
               >
-                <span
-                  className={cn(
-                    "relative inline-flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,box-shadow] duration-150",
-                    isActive ? "bg-accent-soft shadow-glow-xs" : "group-active:bg-surface-muted",
-                  )}
-                >
-                  <Icon aria-hidden className={cn("size-[19px]", isActive ? "text-accent-text" : "")} />
+                <span aria-hidden className={cn("absolute inset-x-3 top-0 h-0.5 bg-accent transition-opacity duration-[var(--duration-base)]", isActive ? "opacity-100" : "opacity-0")} />
+                <span className="relative inline-flex">
+                  <Icon aria-hidden strokeWidth={1.5} className="size-5" />
                   {showsLock(item.segment, identity) ? (
-                    <span className="absolute -right-0.5 -top-0.5 inline-flex size-4 items-center justify-center rounded-full border border-border bg-surface-raised">
+                    <span className="absolute -right-2 -top-1 inline-flex size-3.5 items-center justify-center rounded-full bg-surface-raised">
                       <Lock aria-label="Accès réservé" className="size-2.5 text-subtle" />
                     </span>
                   ) : null}

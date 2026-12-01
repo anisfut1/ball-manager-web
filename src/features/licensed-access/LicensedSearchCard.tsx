@@ -142,10 +142,10 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
           <ArrowLeft aria-hidden className="size-3.5" />
           Changer de nom
         </button>
-        <div className="flex items-center gap-3 rounded-[14px] border border-accent-border bg-accent-softer px-3.5 py-3">
+        <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-accent-border bg-accent-softer px-3.5 py-3">
           <PersonAvatar name={licencieDisplayName(licencie)} size="md" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[17px] font-semibold text-foreground">{licencieDisplayName(licencie)}</p>
+            <p className="truncate text-lg font-medium text-foreground">{licencieDisplayName(licencie)}</p>
             <p className="text-[13px] text-muted">{clubName}</p>
           </div>
         </div>
@@ -187,8 +187,8 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
           Revenir à la recherche
         </button>
         <div>
-          <h2 className="text-[19px] font-semibold text-foreground">Prévenir le club</h2>
-          <p className="mt-1 text-[14px] leading-relaxed text-muted">L&apos;administrateur reçoit ta demande, ajoute ou corrige ta fiche, puis te répond.</p>
+          <h2 className="text-xl font-medium text-foreground">Prévenir le club</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">L&apos;administrateur reçoit ta demande, ajoute ou corrige ta fiche, puis te répond.</p>
         </div>
         <Field label="Ton prénom et ton nom" required>
           {(props) => <Input {...props} value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="name" />}
@@ -213,13 +213,10 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
     body = (
       <div className="flex flex-col gap-4">
         <form onSubmit={runSearch} className="flex flex-col gap-3" role="search">
-          <div>
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent-text">Retrouve ton espace</p>
-            <label htmlFor={inputId} className="mt-1 block text-[17px] font-semibold text-foreground">
-              Ton prénom et ton nom
-            </label>
-          </div>
-          <span className="licensed-search relative block">
+          <label htmlFor={inputId} className="block text-[15px] font-medium text-foreground">
+            Ton prénom et ton nom
+          </label>
+          <span className="relative block">
             <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-subtle transition-colors" />
             <Input
               id={inputId}
@@ -237,22 +234,22 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
               autoFocus={autoFocus}
               aria-describedby={`${inputId}-help`}
               aria-invalid={hint ? true : undefined}
-              className="h-14 rounded-[14px] pl-11 text-[16px] sm:h-14 sm:text-[16px]"
+              className="h-12 pl-11 text-base sm:h-12 sm:text-base"
             />
           </span>
-          <Button type="submit" variant="primary" size="lg" loading={searching} icon={searching ? undefined : <ArrowRight />} className="h-12 w-full flex-row-reverse rounded-[14px]">
+          <Button type="submit" variant="primary" size="lg" loading={searching} icon={searching ? undefined : <ArrowRight />} className="h-12 w-full flex-row-reverse">
             Rechercher
           </Button>
           <p id={`${inputId}-help`} className={cn("px-1 text-[13px] leading-snug", hint ? "font-medium text-warning" : "text-muted")} aria-live="polite">
-            {hint ?? "Prénom et nom, dans n'importe quel ordre — une petite faute n'est pas grave."}
+            {hint ?? "Dans l'ordre que tu veux, une faute de frappe passe"}
           </p>
         </form>
 
         {searching ? <LicensedResultsSkeleton /> : null}
 
         {!searching && searchError ? (
-          <div role="alert" className="licensed-rise flex flex-col items-center gap-3 rounded-[14px] border border-border bg-surface/80 px-4 py-4 text-center">
-            <p className="text-[14px] font-medium text-foreground">{searchError}</p>
+          <div role="alert" className="licensed-rise flex flex-col items-center gap-3 rounded-[var(--radius-md)] border border-border px-4 py-4 text-center">
+            <p className="text-sm font-medium text-foreground">{searchError}</p>
             <Button variant="secondary" size="sm" icon={<RotateCcw />} onClick={() => void runSearch()}>
               Réessayer
             </Button>
@@ -279,7 +276,7 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
 
   if (variant === "bare") return <div ref={outcomeRef} className="flex scroll-mt-24 flex-col gap-4">{body}</div>;
   return (
-    <div ref={outcomeRef} className="licensed-card relative w-full scroll-mt-24 scroll-mb-28 rounded-[24px] border border-border bg-surface-raised/92 p-5 shadow-[var(--shadow-inset-highlight),var(--shadow-3)] backdrop-blur-xl sm:p-7">
+    <div ref={outcomeRef} className="relative w-full scroll-mt-24 scroll-mb-28 rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-1 sm:p-6">
       {body}
     </div>
   );

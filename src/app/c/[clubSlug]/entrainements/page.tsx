@@ -18,7 +18,7 @@ export default async function ClubTrainingsPage({ params, searchParams }: { para
   return (
     <PageContainer className="gap-6">
       <PageHeader
-        eyebrow={club.name}
+       
         title="Entraînements"
         description="Les créneaux de chaque équipe et les réponses des joueurs."
         actions={

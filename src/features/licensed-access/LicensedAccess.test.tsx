@@ -114,7 +114,7 @@ describe("LicensedAccessGate", () => {
     ["derogations", "Dérogations"],
   ] as const)("module %s : accès réservé, club et titre du module", (module, title) => {
     render(<LicensedAccessGate module={module} />);
-    expect(screen.getByText("Accès réservé aux licenciés")).toBeTruthy();
+    expect(screen.getByText(/^Réservé aux|^Coachs, coordinateur/)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
     expect(screen.getAllByText("Club Démo").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Ton prénom et ton nom")).toBeTruthy();

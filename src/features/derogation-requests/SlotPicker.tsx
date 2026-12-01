@@ -14,7 +14,7 @@ import { derogationClient, type DerogationSource } from "./client";
 import { formatTime, localDateKey, upcomingWeekendDays, zonedIso } from "./labels";
 import { AwaySlots, VenuePlanning, type SlotSelection } from "./VenuePlanning";
 
-export const AWAY_NOTICE = "Match à l'extérieur — le créneau devra être confirmé avec le club adverse.";
+export const AWAY_NOTICE = "Match à l'extérieur, le créneau devra être confirmé avec le club adverse.";
 export const PENDING_WARNING = "Une autre demande en cours vise ce créneau.";
 
 /**
@@ -47,13 +47,13 @@ export function DateChooser({ timezone, value, onChange }: { timezone: string; v
                   onChange(d.date);
                 }}
                 className={cn(
-                  "flex h-[72px] w-full flex-col items-center justify-center gap-0.5 rounded-[12px] border transition-[background-color,border-color,box-shadow] duration-150",
-                  active ? "border-accent bg-accent shadow-glow-sm [&_span]:text-accent-ink" : "border-border bg-surface-raised shadow-1 hover:border-border-strong",
+                  "flex h-[72px] w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border transition-[background-color,border-color,box-shadow] duration-150",
+                  active ? "border-accent bg-accent [&_span]:text-accent-ink" : "border-border bg-surface-raised shadow-1 hover:border-border-strong",
                 )}
               >
-                <span className={cn("text-[10.5px] font-semibold tracking-[0.08em]", active ? "text-accent-text" : "text-subtle")}>{d.weekday}</span>
-                <span className="type-numeric text-[20px] font-semibold leading-none text-foreground">{d.day}</span>
-                <span className="text-[10.5px] font-medium tracking-[0.06em] text-muted">{d.month}</span>
+                <span className={cn("text-xs font-medium", active ? "text-accent-text" : "text-subtle")}>{d.weekday}</span>
+                <span className="type-numeric text-xl font-medium leading-none text-foreground">{d.day}</span>
+                <span className="text-xs font-medium text-muted">{d.month}</span>
               </button>
             </li>
           );
@@ -240,7 +240,7 @@ function CustomTime({
         localEnd: formatTime(result.endAt, timezone),
         warnings: result.warnings,
       });
-      setMessage({ tone: "success", text: `Créneau disponible : ${formatTime(result.startAt, timezone)} → ${formatTime(result.endAt, timezone)}${venue && home ? ` — ${venue.name}` : ""}.` });
+      setMessage({ tone: "success", text: `Créneau disponible : ${formatTime(result.startAt, timezone)} → ${formatTime(result.endAt, timezone)}${venue && home ? `, ${venue.name}` : ""}.` });
     } catch (err) {
       setMessage({ tone: "danger", text: err instanceof ApiError ? err.message : "Vérification impossible pour le moment." });
     } finally {

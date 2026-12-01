@@ -32,7 +32,7 @@ export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
     void (async () => {
       const ok = await confirm({
         title: "Purger les documents e-Marque ?",
-        description: "Purger tous les documents e-Marque déjà stockés (tous clubs confondus) ? Les statistiques déjà extraites en base ne sont jamais touchées — seuls les fichiers originaux disparaissent de Storage.",
+        description: "Purger tous les documents e-Marque déjà stockés (tous clubs confondus) ? Les statistiques déjà extraites en base ne sont jamais touchées, seuls les fichiers originaux disparaissent de Storage.",
         confirmLabel: "Purger",
         destructive: true,
       });
@@ -61,7 +61,7 @@ export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
         const result = await browserApi.platform.retryFailedEmarqueImports();
         setRetryMessage({
           success: true,
-          text: `${result.matchesRetried} match(s) relancé(s) sur ${result.matchesExamined} en erreur${result.matchesSkippedNoFile > 0 ? ` (${result.matchesSkippedNoFile} ignoré(s), fichier déjà purgé — nécessite un nouveau téléchargement)` : ""}. Le prochain passage du parsing e-Marque les reprendra automatiquement.`,
+          text: `${result.matchesRetried} match(s) relancé(s) sur ${result.matchesExamined} en erreur${result.matchesSkippedNoFile > 0 ? ` (${result.matchesSkippedNoFile} ignoré(s), fichier déjà purgé, nécessite un nouveau téléchargement)` : ""}. Le prochain passage du parsing e-Marque les reprendra automatiquement.`,
         });
         router.refresh();
       } catch (error) {
@@ -77,7 +77,7 @@ export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
     void (async () => {
       const ok = await confirm({
         title: `Supprimer les saisons précédentes de « ${club.name} » ?`,
-        description: `Supprimer DÉFINITIVEMENT tous les matchs de "${club.name}" des saisons précédentes (avant le 1er août de la saison en cours) ? Composition, statistiques, officiels, documents et dérogations liés disparaissent avec — IRRÉVERSIBLE. Seule la saison en cours est conservée.`,
+        description: `Supprimer DÉFINITIVEMENT tous les matchs de "${club.name}" des saisons précédentes (avant le 1er août de la saison en cours) ? Composition, statistiques, officiels, documents et dérogations liés disparaissent avec, IRRÉVERSIBLE. Seule la saison en cours est conservée.`,
         confirmLabel: "Supprimer définitivement",
         destructive: true,
       });
@@ -104,11 +104,11 @@ export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
     <div className="flex flex-col divide-y divide-border">
       <div className="flex flex-col gap-3 pb-5">
         <p className="type-card flex items-center gap-2 text-foreground">
-          <HardDriveDownload aria-hidden className="size-4 text-accent-text" />
+          <HardDriveDownload aria-hidden className="size-4 text-subtle" />
           Purger les fichiers e-Marque
         </p>
         <p className="text-sm text-muted">
-          Supprime les fichiers e-Marque déjà téléchargés (tous clubs confondus) — les statistiques déjà extraites en base ne sont jamais affectées, seuls les fichiers originaux disparaissent. Idempotent, sûr à relancer.
+          Supprime les fichiers e-Marque déjà téléchargés (tous clubs confondus), les statistiques déjà extraites en base ne sont jamais affectées, seuls les fichiers originaux disparaissent. Idempotent, sûr à relancer.
         </p>
         <Button variant="secondary" loading={isPurging} onClick={handlePurge} icon={<Trash2 />} className="self-start">
           {isPurging ? "Purge en cours…" : "Purger les documents e-Marque déjà stockés"}
@@ -118,11 +118,11 @@ export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
 
       <div className="flex flex-col gap-3 py-5">
         <p className="type-card flex items-center gap-2 text-foreground">
-          <RotateCcw aria-hidden className="size-4 text-accent-text" />
+          <RotateCcw aria-hidden className="size-4 text-subtle" />
           Relancer les imports en erreur
         </p>
         <p className="text-sm text-muted">
-          Relance le parsing des matchs e-Marque restés en erreur (tous clubs confondus), en réutilisant le fichier déjà téléchargé — jamais un nouveau login FBI. Sans effet sur les imports déjà réussis avec avertissement (fichier déjà purgé, voir docs/EMARQUE.md).
+          Relance le parsing des matchs e-Marque restés en erreur (tous clubs confondus), en réutilisant le fichier déjà téléchargé, jamais un nouveau login FBI. Sans effet sur les imports déjà réussis avec avertissement (fichier déjà purgé, voir docs/EMARQUE.md).
         </p>
         <Button variant="secondary" loading={isRetrying} onClick={handleRetryFailedImports} icon={<RotateCcw />} className="self-start">
           {isRetrying ? "Nouvelle tentative en cours…" : "Relancer les imports e-Marque en erreur"}
@@ -134,7 +134,7 @@ export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
         <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_oklab,var(--danger)_24%,transparent)] bg-danger-soft p-4">
           <p className="type-card flex items-center gap-2 text-danger">
             <AlertOctagon aria-hidden className="size-4" />
-            Zone dangereuse — suppression irréversible
+            Zone dangereuse : suppression irréversible
           </p>
           <p className="text-sm text-foreground">
             Supprime définitivement tous les matchs d&apos;un club antérieurs à la saison en cours (composition, statistiques, officiels, documents, dérogations liés inclus). Ne garde que la saison en cours.

@@ -52,8 +52,8 @@ export function AppSignInApp({ clubSlug, clubName, request }: { clubSlug: string
   return (
     <Card className="mx-auto flex w-full max-w-md flex-col gap-5">
       <div className="flex items-center gap-3 [&_svg]:size-6">
-        <Smartphone aria-hidden className="text-accent-text" />
-        <h1 className="text-[18px] font-semibold text-foreground">Continuer dans l&apos;application</h1>
+        <Smartphone aria-hidden className="text-subtle" />
+        <h1 className="text-lg font-medium text-foreground">Continuer dans l&apos;application</h1>
       </div>
       <p className="text-[15px] text-foreground">
         Se connecter à Ball Manager ({clubName}) en tant que <strong>{identity.licencie.firstName} {identity.licencie.lastName}</strong>

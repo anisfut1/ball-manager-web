@@ -41,7 +41,7 @@ export function Notice({
       </span>
       <div className="text-reflow flex-1 text-sm leading-relaxed text-foreground">
         {title ? <p className="font-medium">{title}</p> : null}
-        {children ? <div className={cn(title ? "mt-0.5" : "", "text-[13.5px] text-muted [&_strong]:text-foreground")}>{children}</div> : null}
+        {children ? <div className={cn(title ? "mt-0.5" : "", "text-sm text-muted [&_strong]:text-foreground")}>{children}</div> : null}
       </div>
       {action ? <div className="flex shrink-0 items-center gap-2 sm:self-center">{action}</div> : null}
     </div>

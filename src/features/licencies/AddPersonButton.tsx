@@ -119,7 +119,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
             <Checkbox label="Coach" description="Peut demander une dérogation pour les matchs à venir du club." checked={form.publicCoach} onChange={(e) => set("publicCoach", e.target.checked)} />
             {form.publicCoach && teams.length > 0 ? (
               <div className="mb-2 ml-8 rounded-[var(--radius-md)] border border-border px-3 py-2">
-                <p className="text-[12.5px] font-medium text-muted">Équipes coachées — son agenda sur l&apos;accueil</p>
+                <p className="text-[13px] font-medium text-muted">Équipes coachées, son agenda sur l&apos;accueil</p>
                 <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                   {teams.map((t) => (
                     <Checkbox

@@ -16,7 +16,7 @@ export default async function CoachTasksAdminPage({ params }: { params: Promise<
   return (
     <PageContainer>
       <PageHeader
-        eyebrow="Administration"
+       
         title="Tâches coachs"
         description="La checklist de la semaine de chaque coach. Une tâche pour un coach ou pour tous les coachs, une seule fois ou récurrente. Les coachs la cochent depuis leur accueil."
       />

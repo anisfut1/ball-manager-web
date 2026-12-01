@@ -95,7 +95,7 @@ function TeamRow({ clubId, team }: { clubId: string; team: TeamDto }) {
     <li>
       <details className="group surface-card overflow-hidden [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3">
-          <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-surface text-accent-text">
+          <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface text-accent-text">
             <Shirt className="size-4" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">

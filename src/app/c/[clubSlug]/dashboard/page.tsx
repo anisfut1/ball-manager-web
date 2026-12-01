@@ -18,7 +18,7 @@ import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
 import { getShellIdentity } from "@/components/shell/session";
 import { PageContainer, SectionHeader } from "@/components/ui/PageHeader";
-import { StatCard } from "@/components/ui/StatCard";
+import { StatCard, StatStrip } from "@/components/ui/StatCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
 import { MatchCard } from "@/features/matches/MatchCard";
@@ -101,9 +101,6 @@ export default async function ClubDashboardPage({
   const derogationsToAnswer =
     derogations?.filter((d) => d.actionRequired) ?? null;
 
-  const firstName = identity.user.displayName.includes("@")
-    ? null
-    : identity.user.displayName.split(" ")[0];
   const cardClub = {
     name: club.shortName ?? club.name,
     logoUrl: club.logoUrl,
@@ -113,24 +110,14 @@ export default async function ClubDashboardPage({
 
   return (
     <PageContainer width="wide" className="gap-10">
-      <header className="flex flex-col gap-2 [animation:rise-in_var(--duration-slow)_var(--ease-out)]">
-        <p className="type-eyebrow first-letter:uppercase">{greetingDate()}</p>
-        <h1 className="type-display text-foreground">
-          Bonjour{firstName ? <> {firstName}</> : null}
-          <span className="text-accent-text">.</span>
-        </h1>
-        <p className="max-w-2xl text-[15px] text-muted">
-          Voici l&apos;essentiel de{" "}
-          <span className="font-medium text-foreground">{club.name}</span> pour
-          la saison en cours.
-        </p>
+      <header className="enter flex flex-col gap-1">
+        <h1 className="type-display text-foreground first-letter:uppercase">{greetingDate()}</h1>
+        <p className="text-[15px] text-muted">{club.name}, saison en cours</p>
       </header>
 
-      <section
-        aria-label="Indicateurs"
-        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
-      >
+      <StatStrip label="Indicateurs">
         <StatCard
+          bare
           label="Cette journée"
           value={weekend.length}
           icon={<CalendarDays />}
@@ -138,15 +125,17 @@ export default async function ClubDashboardPage({
           href={`${base}/matchs`}
         />
         <StatCard
+          bare
           label="À venir"
           value={upcoming.length}
           icon={<CalendarRange />}
-          hint="matchs restants cette saison"
+          hint="d'ici la fin de saison"
           href={`${base}/matchs?when=upcoming`}
           tone="neutral"
         />
         {openIssues ? (
           <StatCard
+            bare
             label="Anomalies"
             value={openIssues.length}
             icon={<AlertTriangle />}
@@ -156,22 +145,24 @@ export default async function ClubDashboardPage({
           />
         ) : (
           <StatCard
+            bare
             label="Résultats"
             value={results.length}
             icon={<Trophy />}
-            hint="matchs joués cette saison"
+            hint="matchs joués"
             href={`${base}/matchs?when=past`}
             tone="neutral"
           />
         )}
         {derogationsToAnswer ? (
           <StatCard
+            bare
             label="Dérogations FBI"
             value={derogationsToAnswer.length}
             icon={<CalendarClock />}
             hint={
               derogationsToAnswer.length
-                ? "en attente de votre réponse"
+                ? "attendent votre réponse"
                 : "aucune réponse attendue"
             }
             href={`${base}/admin/derogations`}
@@ -179,6 +170,7 @@ export default async function ClubDashboardPage({
           />
         ) : (
           <StatCard
+            bare
             label="Victoires"
             value={
               results.filter((m) =>
@@ -192,7 +184,7 @@ export default async function ClubDashboardPage({
             tone="success"
           />
         )}
-      </section>
+      </StatStrip>
 
       {/* Mobile/tablette : les demandes en attente passent avant les résultats (dans la colonne latérale sur desktop). */}
       {requests ? (
@@ -254,25 +246,25 @@ export default async function ClubDashboardPage({
             </div>
           ) : null}
           <SectionHeader title="Accès rapides" />
-          <nav aria-label="Accès rapides" className="flex flex-col gap-2.5">
+          <nav aria-label="Accès rapides" className="surface-card flex flex-col divide-y divide-border overflow-hidden">
             <QuickLink
               href={`${base}/matchs`}
               icon={<CalendarDays />}
               title="Matchs"
-              description="Calendrier, résultats et composition, synchronisés automatiquement."
+              description="Calendrier et scores FFBB"
             />
             <QuickLink
               href={`${base}/joueurs`}
               icon={<Users />}
               title="Joueurs"
-              description="Fiche par licencié : historique des matchs et statistiques."
+              description="Fiches, matchs joués, statistiques"
             />
             {canTables ? (
               <QuickLink
                 href={`${base}/tables`}
                 icon={<ClipboardList />}
                 title="Tables de marque"
-                description="Marqueur, chronométreur, délégué de club : à attribuer pour chaque match à domicile."
+                description="Postes à pourvoir pour les matchs à domicile"
               />
             ) : null}
             {admin ? (
@@ -280,7 +272,7 @@ export default async function ClubDashboardPage({
                 href={`${base}/admin/derogations`}
                 icon={<CalendarClock />}
                 title="Dérogations FBI"
-                description="Statut officiel des dérogations connues sur FBI (lecture)."
+                description="Statut officiel sur FBI"
               />
             ) : null}
           </nav>

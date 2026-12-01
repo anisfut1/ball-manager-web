@@ -120,7 +120,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
         <Notice tone="warning" title="Aucun coach">
           Coche « Coach » sur les fiches concernées dans la{" "}
           {playersHref ? (
-            <a href={playersHref} className="font-semibold underline underline-offset-4">
+            <a href={playersHref} className="font-medium underline underline-offset-4">
               liste des joueurs
             </a>
           ) : (

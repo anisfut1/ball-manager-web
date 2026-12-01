@@ -145,7 +145,7 @@ export default async function LicencieProfilePage({ params }: { params: Promise<
                   <Td align="right" numeric>
                     {formatSecondsPlayed(m.stats?.secondsPlayed ?? null)}
                   </Td>
-                  <Td align="right" numeric className="font-semibold">
+                  <Td align="right" numeric className="font-medium">
                     {m.stats?.points ?? "—"}
                   </Td>
                   <Td align="right" numeric>

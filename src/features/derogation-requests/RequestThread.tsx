@@ -97,13 +97,13 @@ export function RequestThread({ source, initial, timezone, venues, justSent }: {
         <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-md)] border border-border bg-surface p-3.5 sm:grid-cols-[1fr_auto] sm:items-center">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="type-eyebrow">Créneau demandé</p>
-            <p className="type-numeric text-[17px] font-semibold text-foreground">
+            <p className="type-numeric text-lg font-medium text-foreground">
               {formatDayLongCapitalized(request.requestedStartAt, timezone)} · {formatTime(request.requestedStartAt, timezone)} → {formatTime(request.requestedEndAt, timezone)}
             </p>
             <p className="type-meta flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="inline-flex items-center gap-1">
                 <MapPin aria-hidden className="size-3.5" />
-                {request.requestedVenue?.name ?? "À l'extérieur — à confirmer avec le club adverse"}
+                {request.requestedVenue?.name ?? "À l'extérieur, à confirmer avec le club adverse"}
               </span>
               <span className="inline-flex items-center gap-1">
                 <UserRound aria-hidden className="size-3.5" />
@@ -274,7 +274,7 @@ function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; ti
             <li key={m.id} className="flex items-start gap-2.5 px-1 py-0.5">
               <CircleDot aria-hidden className="mt-[3px] size-3.5 shrink-0 text-subtle" />
               <p className="text-reflow flex-1 text-[13px] leading-snug text-muted">{m.body}</p>
-              <time dateTime={m.createdAt} className="type-numeric shrink-0 text-[11.5px] text-subtle">
+              <time dateTime={m.createdAt} className="type-numeric shrink-0 text-xs text-subtle">
                 {formatShortDateTime(m.createdAt, timezone)}
               </time>
             </li>
@@ -282,7 +282,7 @@ function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; ti
             <li key={m.id} className={cn("flex items-end gap-2.5", m.isMine && "flex-row-reverse")}>
               {m.isMine ? null : <PersonAvatar name={m.authorDisplayName} size="sm" />}
               <div className={cn("flex max-w-[85%] flex-col gap-1 sm:max-w-[70%]", m.isMine && "items-end")}>
-                <p className="flex flex-wrap items-baseline gap-x-2 px-1 text-[12px]">
+                <p className="flex flex-wrap items-baseline gap-x-2 px-1 text-xs">
                   <span className="font-medium text-foreground">{m.isMine ? "Toi" : m.authorDisplayName}</span>
                   {m.authorRoleLabel && !m.isMine ? <span className="text-subtle">{m.authorRoleLabel}</span> : null}
                   <time dateTime={m.createdAt} className="type-numeric text-subtle">
@@ -291,7 +291,7 @@ function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; ti
                 </p>
                 <p
                   className={cn(
-                    "text-reflow whitespace-pre-wrap rounded-[16px] px-3.5 py-2.5 text-[14.5px] leading-relaxed",
+                    "text-reflow whitespace-pre-wrap rounded-[var(--radius-md)] px-3.5 py-2.5 text-[15px] leading-relaxed",
                     m.isMine ? "rounded-br-[6px] bg-accent-soft text-foreground" : "rounded-bl-[6px] border border-border bg-surface-raised text-foreground shadow-1",
                   )}
                 >

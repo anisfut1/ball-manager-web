@@ -20,7 +20,7 @@ export default async function ClubPlanningPage({ params }: { params: Promise<{ c
   return (
     <PageContainer className="gap-6">
       <PageHeader
-        eyebrow={club.name}
+       
         title="Planning"
         description="Matchs et entraînements de toutes les équipes, semaine par semaine."
         actions={

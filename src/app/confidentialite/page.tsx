@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage, supportEmail } from "@/features/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Confidentialité — Ball Manager", description: "Données traitées par Ball Manager (site et app iPhone), et vos droits." };
+export const metadata: Metadata = { title: "Confidentialité · Ball Manager", description: "Données traitées par Ball Manager (site et app iPhone), et vos droits." };
 
 /**
  * Politique de confidentialité : décrit UNIQUEMENT ce que fait le code

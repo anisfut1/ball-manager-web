@@ -37,7 +37,7 @@ export default async function HomePage() {
       <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
         <span className="flex items-center gap-2.5">
           <BrandMark />
-          <span className="text-sm font-semibold tracking-tight">{PLATFORM_NAME}</span>
+          <span className="text-sm font-medium">{PLATFORM_NAME}</span>
         </span>
         <form action={signOutAction}>
           <button type="submit" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground">
@@ -75,7 +75,7 @@ export default async function HomePage() {
                       <span className="truncate font-medium text-foreground">{club.name}</span>
                       <span className="type-meta truncate">/c/{club.slug}</span>
                     </span>
-                    <ArrowRight aria-hidden className="size-4 shrink-0 text-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent-text" />
+                    <ArrowRight aria-hidden className="size-4 shrink-0 text-subtle transition-transform duration-150 group-hover:text-subtle" />
                   </Link>
                 </li>
               ))}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage, supportEmail } from "@/features/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Aide — Ball Manager", description: "Se connecter, recevoir son lien, notifications : les réponses aux questions fréquentes." };
+export const metadata: Metadata = { title: "Aide · Ball Manager", description: "Se connecter, recevoir son lien, notifications : les réponses aux questions fréquentes." };
 
 export default function SupportPage() {
   const email = supportEmail();

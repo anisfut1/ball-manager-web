@@ -83,8 +83,8 @@ export function BoardView({
         title="Tables de marque"
         description={
           <>
-            Bonjour <span className="font-medium text-foreground">{me.firstName} {me.lastName}</span> —{" "}
-            {canManage ? "en tant que coach / admin du club, tu peux désigner, remplacer ou retirer n'importe qui (toi compris) sur les matchs à domicile." : "positionne-toi sur un poste libre des matchs à domicile."}
+            <span className="font-medium text-foreground">{me.firstName} {me.lastName}</span>.{" "}
+            {canManage ? "Coach ou admin : tu peux désigner, remplacer ou retirer n'importe qui sur les matchs à domicile" : "Positionne-toi sur un poste libre des matchs à domicile"}
           </>
         }
         actions={

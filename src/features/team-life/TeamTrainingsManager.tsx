@@ -158,7 +158,7 @@ export function TeamTrainingsManager({
             {data.series.length === 0 ? (
               <Card className="flex flex-col items-start gap-3">
                 <div>
-                  <p className="text-[15px] font-semibold text-foreground">Aucun entraînement planifié</p>
+                  <p className="text-[15px] font-medium text-foreground">Aucun entraînement planifié</p>
                   <p className="type-meta mt-0.5">Indique les créneaux de la semaine une fois : les séances de toute la saison sont créées, et les joueurs peuvent répondre.</p>
                 </div>
                 <Button variant="primary" icon={<CalendarPlus />} onClick={() => setPlanning(true)}>
@@ -170,11 +170,11 @@ export function TeamTrainingsManager({
                 {data.series.map((s) => (
                   <li key={s.id}>
                     <Card padded={false} className="flex items-center gap-3 p-3.5">
-                      <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-info-soft text-info [&_svg]:size-[18px]">
+                      <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-info-soft text-info [&_svg]:size-[18px]">
                         <Dumbbell />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="type-numeric text-[14.5px] font-semibold text-foreground">{seriesLabel(s)}</p>
+                        <p className="type-numeric text-[15px] font-medium text-foreground">{seriesLabel(s)}</p>
                         <p className="type-meta truncate">
                           {locationLabel(s.location) ? `${locationLabel(s.location)} · ` : ""}jusqu&apos;au {formatDateKey(s.endsOn)}
                         </p>
@@ -201,13 +201,13 @@ export function TeamTrainingsManager({
               <ul className="flex flex-col gap-2">
                 {data.past.map((t) => (
                   <li key={t.id}>
-                    <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[18px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                    <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[var(--radius-xl)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
                       <Card variant="interactive" padded={false} className="flex items-center gap-3 p-3.5">
                         <div className="w-24 shrink-0">
-                          <p className="text-[13.5px] font-semibold text-foreground">{capitalize(dayOf(t.startsAt, timezone))}</p>
+                          <p className="text-sm font-medium text-foreground">{capitalize(dayOf(t.startsAt, timezone))}</p>
                           <p className="type-meta type-numeric">{timeOf(t.startsAt, timezone)}</p>
                         </div>
-                        <p className="min-w-0 flex-1 text-[14px] font-medium text-foreground">{attendanceText(t.attendance)}</p>
+                        <p className="min-w-0 flex-1 text-sm font-medium text-foreground">{attendanceText(t.attendance)}</p>
                         {t.attendance?.recorded ? null : (
                           <StatusBadge size="sm" tone="warning">
                             À relever
@@ -230,18 +230,18 @@ export function TeamTrainingsManager({
               <ol className="flex flex-col gap-5">
                 {groupByDay(upcoming, (t) => t.startsAt, timezone).map((g) => (
                   <li key={g.key} className="flex flex-col gap-2">
-                    <h3 className="border-b border-border pb-1.5 text-[14.5px] font-semibold text-foreground">{g.label}</h3>
+                    <h3 className="border-b border-border pb-1.5 text-[15px] font-medium text-foreground">{g.label}</h3>
                     <ul className="flex flex-col gap-2">
                       {g.items.map((t) => (
                         <li key={t.id}>
-                          <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[18px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                          <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[var(--radius-xl)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
                             <Card variant="interactive" padded={false} className={cn("flex items-center gap-3 p-3.5", t.status === "cancelled" && "opacity-70")}>
                               <div className="w-12 shrink-0 text-center">
-                                <p className={cn("type-numeric text-[15px] font-semibold text-foreground", t.status === "cancelled" && "line-through")}>{timeOf(t.startsAt, timezone)}</p>
+                                <p className={cn("type-numeric text-[15px] font-medium text-foreground", t.status === "cancelled" && "line-through")}>{timeOf(t.startsAt, timezone)}</p>
                                 <p className="type-meta type-numeric">{timeOf(t.endsAt, timezone)}</p>
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="text-[14px] font-medium text-foreground">{t.counts ? countsSummary(t.counts) : "Entraînement"}</p>
+                                <p className="text-sm font-medium text-foreground">{t.counts ? countsSummary(t.counts) : "Entraînement"}</p>
                                 {locationLabel(t.location) ? (
                                   <p className="type-meta flex items-center gap-1 truncate [&_svg]:size-3.5">
                                     <MapPin aria-hidden />

@@ -6,7 +6,7 @@ import { cn } from "@/components/ui/cn";
 import { Notice } from "@/components/ui/Notice";
 import type { CandidateSlotDto, DerogationAvailabilityDto } from "@/lib/api/derogationRequests";
 
-const ROW = 48; // hauteur d'un créneau (px) — cibles tactiles ≥ 44 px
+const ROW = 48; // hauteur d'un créneau (px), cibles tactiles ≥ 44 px
 
 function minutes(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
@@ -80,7 +80,7 @@ export function VenuePlanning({
           return (
             <section key={lane.venue.id} aria-label={lane.venue.name} className="surface-card overflow-hidden">
               <header className="flex items-start gap-2.5 border-b border-border px-4 py-3">
-                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-text" />
+                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
                 <div className="text-reflow flex-1">
                   <h3 className="type-card text-foreground">{lane.venue.name}</h3>
                   <p className="type-meta">
@@ -92,7 +92,7 @@ export function VenuePlanning({
                 {/* Graduation horaire */}
                 <div aria-hidden className="relative w-12 shrink-0" style={{ height }}>
                   {hours.map((m) => (
-                    <span key={m} className="type-numeric absolute -translate-y-1/2 text-[11px] text-subtle" style={{ top: ((m - gridStart) / 60) * hourHeight }}>
+                    <span key={m} className="type-numeric absolute -translate-y-1/2 text-xs text-subtle" style={{ top: ((m - gridStart) / 60) * hourHeight }}>
                       {String(Math.floor(m / 60)).padStart(2, "0")}:00
                     </span>
                   ))}
@@ -119,22 +119,22 @@ export function VenuePlanning({
                               aria-pressed={isSelected}
                               aria-label={`${lane.venue.name}, ${slot.localStart} à ${slot.localEnd}, disponible${slot.warnings.length ? ", une autre demande vise ce créneau" : ""}`}
                               className={cn(
-                                "group flex h-full w-full items-center justify-between gap-2 rounded-[10px] border px-3 text-left text-[13px] transition-[background-color,border-color,box-shadow] duration-150",
+                                "group flex h-full w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border px-3 text-left text-[13px] transition-[background-color,border-color,box-shadow] duration-150",
                                 isSelected ? "border-accent bg-accent-soft" : "border-transparent bg-surface hover:border-accent-border hover:bg-accent-softer",
                               )}
                             >
                               <span className="type-numeric font-medium text-foreground">
                                 {slot.localStart} → {slot.localEnd}
                               </span>
-                              <span className={cn("text-[12px] font-medium", isSelected ? "text-accent-text" : "text-muted group-hover:text-accent-text")}>{isSelected ? "Choisi" : "Choisir"}</span>
+                              <span className={cn("text-xs font-medium", isSelected ? "text-accent-text" : "text-muted group-hover:text-accent-text")}>{isSelected ? "Choisi" : "Choisir"}</span>
                             </button>
                           ) : (
                             <button
                               type="button"
-                              onClick={() => setExplained(`${slot.localStart} → ${slot.localEnd} — ${reason || "créneau indisponible."}`)}
+                              onClick={() => setExplained(`${slot.localStart} → ${slot.localEnd}, ${reason || "créneau indisponible."}`)}
                               title={reason}
                               aria-label={`${lane.venue.name}, ${slot.localStart}, indisponible. ${reason}`}
-                              className="flex h-full w-full items-center rounded-[10px] px-3 text-left text-[12px] text-subtle [background:repeating-linear-gradient(135deg,transparent_0_6px,var(--surface-muted)_6px_8px)]"
+                              className="flex h-full w-full items-center rounded-[var(--radius-sm)] px-3 text-left text-xs text-subtle [background:repeating-linear-gradient(135deg,transparent_0_6px,var(--surface-muted)_6px_8px)]"
                             >
                               <span className="type-numeric">{slot.localStart}</span>
                               <span className="ml-2 truncate">Indisponible</span>
@@ -150,10 +150,10 @@ export function VenuePlanning({
                     <div
                       key={p.requestId}
                       aria-hidden
-                      className="pointer-events-none absolute inset-x-0.5 z-[5] rounded-[10px] border-2 border-dashed border-warning/60"
+                      className="pointer-events-none absolute inset-x-0.5 z-[5] rounded-[var(--radius-sm)] border-2 border-dashed border-warning/60"
                       style={{ top: top(p.localStart) + 2, height: blockHeight - 4 }}
                     >
-                      <span className="absolute right-1.5 top-1 rounded-full bg-warning-soft px-2 py-0.5 text-[10.5px] font-medium text-warning">Demande en cours{p.teamName ? ` · ${p.teamName}` : ""}</span>
+                      <span className="absolute right-1.5 top-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">Demande en cours{p.teamName ? ` · ${p.teamName}` : ""}</span>
                     </div>
                   ))}
 
@@ -165,7 +165,7 @@ export function VenuePlanning({
                       return (
                         <div
                           key={m.matchId}
-                          className="absolute inset-x-0.5 z-10 flex flex-col justify-center gap-0.5 overflow-hidden rounded-[10px] border border-border-strong bg-surface-raised px-3 shadow-1"
+                          className="absolute inset-x-0.5 z-10 flex flex-col justify-center gap-0.5 overflow-hidden rounded-[var(--radius-sm)] border border-border-strong bg-surface-raised px-3 shadow-1"
                           style={{ top: t + 2, height: Math.min(blockHeight, height - t) - 4 }}
                         >
                           <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-foreground">
@@ -175,7 +175,7 @@ export function VenuePlanning({
                               {m.opponentName ? ` vs ${m.opponentName}` : ""}
                             </span>
                           </p>
-                          <p className="type-numeric flex items-center gap-1.5 text-[12px] text-muted">
+                          <p className="type-numeric flex items-center gap-1.5 text-xs text-muted">
                             <Clock aria-hidden className="size-3.5 shrink-0" />
                             {m.localStart} → {m.localEnd}
                           </p>
@@ -187,7 +187,7 @@ export function VenuePlanning({
                   {selected?.venueId === lane.venue.id ? (
                     <div
                       aria-hidden
-                      className="pointer-events-none absolute inset-x-0.5 z-20 rounded-[10px] border-2 border-accent shadow-glow-sm"
+                      className="pointer-events-none absolute inset-x-0.5 z-20 rounded-[var(--radius-sm)] border-2 border-accent"
                       style={{ top: top(selected.localStart) + 2, height: blockHeight - 4 }}
                     />
                   ) : null}
@@ -213,7 +213,7 @@ function Legend() {
       {item("bg-surface border border-border", "Libre")}
       {item("bg-surface-raised border border-border-strong shadow-1", "Match programmé")}
       {item("border-2 border-dashed border-warning/60", "Demande en cours")}
-      {item("border-2 border-accent shadow-glow-xs", "Ta sélection")}
+      {item("border-2 border-accent", "Ta sélection")}
     </ul>
   );
 }
@@ -233,8 +233,8 @@ export function AwaySlots({ slots, selected, onSelect, localTime }: { slots: Can
               aria-pressed={isSelected}
               onClick={() => onSelect({ venueId: null, venueName: null, startAt: slot.startAt, endAt: slot.endAt, localStart: slot.localStart, localEnd: slot.localEnd, warnings: [] })}
               className={cn(
-                "type-numeric flex h-11 w-full items-center justify-center rounded-[10px] border text-[14px] font-medium transition-[background-color,border-color,box-shadow] duration-150",
-                isSelected ? "border-accent bg-accent-soft text-accent-text shadow-glow-xs" : "border-border bg-surface-raised text-foreground shadow-1 hover:border-border-strong",
+                "type-numeric flex h-11 w-full items-center justify-center rounded-[var(--radius-sm)] border text-sm font-medium transition-[background-color,border-color,box-shadow] duration-150",
+                isSelected ? "border-accent bg-accent-soft text-accent-text" : "border-border bg-surface-raised text-foreground shadow-1 hover:border-border-strong",
                 "disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
               )}
             >

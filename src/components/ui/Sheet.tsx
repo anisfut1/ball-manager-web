@@ -88,7 +88,7 @@ export function Sheet({
           tabIndex={-1}
           aria-label="Fermer"
           onClick={onClose}
-          className="absolute inset-0 cursor-default bg-[rgb(23_23_26/0.28)] backdrop-blur-[2px] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
+          className="absolute inset-0 cursor-default bg-[rgb(23_23_26/0.28)] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
         />
 
         <div

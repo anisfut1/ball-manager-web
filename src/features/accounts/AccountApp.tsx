@@ -48,7 +48,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   if (account === null) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
-        <PageHeader eyebrow={club.name} title="Mon compte" description="Un compte par personne : chaque parent peut avoir le sien, et suivre plusieurs enfants." />
+        <PageHeader title="Mon compte" description="Un compte par personne : chaque parent peut avoir le sien, et suivre plusieurs enfants." />
         <Card className="p-5 sm:p-7">
           <AccountAuthForm clubSlug={clubSlug} onAuthenticated={refresh} />
         </Card>
@@ -112,7 +112,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 py-2">
-      <PageHeader eyebrow={club.name} title="Mon compte" description={account.email ?? undefined} />
+      <PageHeader title="Mon compte" description={account.email ?? undefined} />
 
       {error ? (
         <Notice tone="danger" live>
@@ -127,7 +127,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
           <Card key={person.licencieId} className="flex flex-wrap items-center gap-3 p-4">
             <PersonAvatar name={`${person.firstName} ${person.lastName}`} size="md" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[16px] font-semibold text-foreground">
+              <p className="truncate text-base font-medium text-foreground">
                 {person.firstName} {person.lastName}
               </p>
               {person.status === "pending" ? (
@@ -183,7 +183,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       <Sheet open={invite !== null} onClose={() => setInvite(null)} title="Inviter un proche" description={invite ? `L'autre parent (ou ${invite.person.firstName}) crée son propre compte avec ce lien et suit ${invite.person.firstName} tout de suite.` : undefined} side="bottom">
         {invite ? (
           <div className="flex flex-col gap-4">
-            <p className="break-all rounded-[12px] bg-surface-muted px-3 py-2.5 font-mono text-[13px] text-foreground">{invite.invite.url}</p>
+            <p className="break-all rounded-[var(--radius-md)] bg-surface-muted px-3 py-2.5 font-mono text-[13px] text-foreground">{invite.invite.url}</p>
             <p className="type-meta">Valable 7 jours, pour une seule personne.</p>
             <Button variant="primary" icon={copied ? <Check /> : typeof navigator !== "undefined" && "share" in navigator ? <Share2 /> : <Copy />} onClick={() => void shareInvite()}>
               {copied ? "Lien copié" : "Partager le lien"}

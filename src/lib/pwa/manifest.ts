@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { PLATFORM_NAME } from "@/config/site";
 
 /** Couleurs de la charte (src/app/globals.css `--background`, `viewport.themeColor`). */
-export const PWA_THEME_COLOR = "#f4f3ef";
-export const PWA_BACKGROUND_COLOR = "#f4f3ef";
+export const PWA_THEME_COLOR = "#f5f5f3";
+export const PWA_BACKGROUND_COLOR = "#f5f5f3";
 
 const ICONS: MetadataRoute.Manifest["icons"] = [
   { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

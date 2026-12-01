@@ -9,7 +9,7 @@ export default async function PublicTableLeaderboardPage({ params }: { params: P
 
   return (
     <PageContainer width="default">
-      <PageHeader back={{ href: `/public/${clubSlug}/tables`, label: "Tables de marque" }} eyebrow="Tables de marque" title="Classement" description="Tables tenues cette saison (matchs passés). Merci à toutes et tous !" />
+      <PageHeader back={{ href: `/public/${clubSlug}/tables`, label: "Tables de marque" }} title="Classement" description="Tables tenues cette saison, matchs passés" />
       <TableLeaderboard leaderboard={leaderboard} playerBasePath={`/public/${clubSlug}/joueurs`} />
     </PageContainer>
   );

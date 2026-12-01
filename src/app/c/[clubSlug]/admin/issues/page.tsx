@@ -71,7 +71,7 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
   return (
     <PageContainer width="default">
       <PageHeader
-        eyebrow="Administration"
+       
         title="Anomalies"
         description={`Ce qui demande une action pour ${club.name}. Retire une anomalie quand elle est traitée ou sans objet : elle reviendra seulement si la situation change.`}
         meta={
@@ -130,7 +130,7 @@ function IssueCard({ issue, clubId, clubSlug }: { issue: IssueDto; clubId: strin
             <div className="text-reflow">
               <p className="type-eyebrow">{TYPE_LABELS[issue.type]}</p>
               {issue.relatedMatches.length === 0 ? (
-                <h3 className="type-card mt-1 text-foreground">{`Match n°${issue.numero ?? "?"} — vs ${issue.opponentName ?? "?"}`}</h3>
+                <h3 className="type-card mt-1 text-foreground">{`Match n°${issue.numero ?? "?"} contre ${issue.opponentName ?? "?"}`}</h3>
               ) : null}
             </div>
             <StatusBadge tone={isError ? "danger" : "warning"} icon={isError ? <AlertOctagon /> : <AlertTriangle />} size="sm">
@@ -179,11 +179,11 @@ function RelatedMatches({ matches, clubSlug, tab }: { matches: IssueDto["related
     <ul className="grid gap-2 sm:grid-cols-2">
       {matches.map((match) => (
         <li key={match.matchId} className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface px-3 py-2.5">
-          <p className="text-sm font-semibold text-foreground">
+          <p className="text-sm font-medium text-foreground">
             {match.teamName ?? "Équipe ?"} <span className="font-normal text-muted">· {formatTime(match.matchDatetime)}</span>
           </p>
           <p className="text-[13px] text-muted">
-            {`n°${match.numero ?? "?"} — vs ${match.opponentName ?? "?"}`}
+            {`n°${match.numero ?? "?"} contre ${match.opponentName ?? "?"}`}
           </p>
           {match.venueLabel ? (
             <p className="flex items-start gap-1.5 text-[13px] text-muted">

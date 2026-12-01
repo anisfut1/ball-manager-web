@@ -40,13 +40,13 @@ export function MatchRequestCard({
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Demande interne au club — le calendrier officiel n'est pas modifié automatiquement." actions={<RequestStatusBadge status={current.status} size="sm" />} />
+      <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Demande interne au club, le calendrier officiel n'est pas modifié automatiquement." actions={<RequestStatusBadge status={current.status} size="sm" />} />
       <div className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface p-3.5">
         <p className="type-eyebrow">Créneau demandé</p>
-        <p className="type-numeric text-[15px] font-semibold text-foreground">
+        <p className="type-numeric text-[15px] font-medium text-foreground">
           {formatDayLongCapitalized(current.requestedStartAt, timezone)} · {formatTime(current.requestedStartAt, timezone)} → {formatTime(current.requestedEndAt, timezone)}
         </p>
-        <p className="type-meta">{current.requestedVenue?.name ?? "À l'extérieur — à confirmer avec le club adverse"}</p>
+        <p className="type-meta">{current.requestedVenue?.name ?? "À l'extérieur, à confirmer avec le club adverse"}</p>
         <p className="type-meta flex items-center gap-1">
           <UserRound aria-hidden className="size-3.5" />
           Demande formulée par : <span className="font-medium text-foreground">{current.requesterDisplayName}</span>
@@ -59,7 +59,7 @@ export function MatchRequestCard({
             {current.lastMessage.type === "USER" ? <span className="font-medium text-foreground">{current.lastMessage.authorDisplayName} : </span> : null}
             {current.lastMessage.excerpt}
           </span>
-          <span className="type-numeric shrink-0 text-[12px] text-subtle">{formatRelative(current.lastMessageAt, new Date(), timezone)}</span>
+          <span className="type-numeric shrink-0 text-xs text-subtle">{formatRelative(current.lastMessageAt, new Date(), timezone)}</span>
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">

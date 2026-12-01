@@ -95,7 +95,7 @@ export function CoachTaskHistory({
                   {e.action === "checked" ? <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-foreground">
-                      <span className="font-semibold">
+                      <span className="font-medium">
                         {e.firstName} {e.lastName}
                       </span>{" "}
                       {e.action === "checked" ? "a coché" : "a décoché"}

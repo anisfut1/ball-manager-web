@@ -14,7 +14,7 @@ import { shouldShowInstall } from "./should-show-install";
 function Step({ n, icon, children }: { n: number; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span aria-hidden className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-accent-ink">
+      <span aria-hidden className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-medium text-accent-ink">
         {n}
       </span>
       <span className="min-w-0 flex-1 text-sm leading-relaxed text-foreground">
@@ -48,7 +48,7 @@ function IosGuide({ env }: { env: InstallEnvironment }) {
         <Step n={4}>Ouvrez Ball Manager depuis son icône sur l&apos;écran d&apos;accueil.</Step>
       </ol>
       <p className="type-meta">
-        Astuce : ouvrez d&apos;abord votre lien personnel dans Safari, <em>puis</em> ajoutez l&apos;application à l&apos;écran d&apos;accueil — sur iOS 17.2 et plus récent, votre connexion est alors reprise automatiquement. Sinon, l&apos;application vous proposera de vous reconnaître en quelques secondes.
+        Astuce : ouvrez d&apos;abord votre lien personnel dans Safari, <em>puis</em> ajoutez l&apos;application à l&apos;écran d&apos;accueil, sur iOS 17.2 et plus récent, votre connexion est alors reprise automatiquement. Sinon, l&apos;application vous proposera de vous reconnaître en quelques secondes.
       </p>
     </div>
   );

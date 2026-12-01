@@ -29,9 +29,9 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
   return (
     <PageContainer width="wide">
       <PageHeader
-        eyebrow="Administration"
+       
         title="Intégrations"
-        description={`Sources de données automatiques de ${club.name}. Aucune opération manuelle sur fichier n'est nécessaire au fonctionnement normal — les boutons ci-dessous sont des outils de diagnostic admin.`}
+        description={`Sources de données automatiques de ${club.name}. Aucune opération manuelle sur fichier n'est nécessaire au fonctionnement normal, les boutons ci-dessous sont des outils de diagnostic admin.`}
       />
 
       {fbi.activeJob ? (
@@ -77,7 +77,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
           {!capabilities.fbi ? (
             <div className="flex flex-col gap-2 text-sm text-muted">
               <p>
-                <span className="font-medium text-foreground">Optionnel</span> — {club.name} fonctionne normalement sans FBI (calendrier, matchs, résultats).
+                <span className="font-medium text-foreground">Optionnel</span>, {club.name} fonctionne normalement sans FBI (calendrier, matchs, résultats).
               </p>
               <p>FBI permet d&apos;ajouter automatiquement les feuilles de match, compositions, OTM et statistiques lorsqu&apos;elles sont disponibles.</p>
             </div>

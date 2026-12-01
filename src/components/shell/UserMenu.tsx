@@ -7,9 +7,9 @@ import { monogram } from "@/lib/ui/accent";
 import { Popover, menuItemClass } from "@/components/ui/Popover";
 import type { ShellUser } from "./types";
 
-export function UserAvatar({ name, className = "size-8 text-[11px]" }: { name: string; className?: string }) {
+export function UserAvatar({ name, className = "size-8 text-xs" }: { name: string; className?: string }) {
   return (
-    <span aria-hidden className={`type-numeric inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-surface-muted font-semibold text-foreground shadow-[var(--shadow-inset-highlight)] ${className}`}>
+    <span aria-hidden className={`type-numeric inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-surface-muted font-medium text-foreground ${className}`}>
       {monogram(name)}
     </span>
   );
@@ -24,7 +24,7 @@ export function UserMenu({ user, isPlatformAdmin, platformActive }: { user: Shel
       className="w-full"
       panelClassName="w-full"
       trigger={({ toggle, ...aria }) => (
-        <button type="button" onClick={toggle} {...aria} className="flex min-h-12 w-full items-center gap-3 rounded-[12px] px-2 text-left transition-colors duration-150 hover:bg-surface-muted aria-expanded:bg-surface-muted">
+        <button type="button" onClick={toggle} {...aria} className="flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-md)] px-2 text-left transition-colors duration-150 hover:bg-surface-muted aria-expanded:bg-surface-muted">
           <UserAvatar name={user.displayName} />
           <span className="text-reflow flex flex-1 flex-col">
             <span className="truncate text-sm font-medium leading-tight text-foreground">{user.displayName}</span>

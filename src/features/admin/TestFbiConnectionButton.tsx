@@ -38,7 +38,7 @@ export function TestFbiConnectionButton({ clubId }: { clubId: string }) {
           } else if (job.status === "failed") {
             setStatus({ kind: "error", text: job.lastError ?? "Connexion FBI impossible." });
           } else {
-            setStatus({ kind: "pending", text: "Toujours en cours — réessaie dans quelques instants." });
+            setStatus({ kind: "pending", text: "Toujours en cours, réessaie dans quelques instants." });
           }
         } else if (result.success) {
           setStatus({ kind: "success", text: result.message });

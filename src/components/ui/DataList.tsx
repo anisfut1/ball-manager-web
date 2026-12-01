@@ -19,7 +19,7 @@ export function DataList({ items, columns = 2, className }: { items: DataItem[];
     <dl className={cn("grid grid-cols-1 gap-x-6 gap-y-4", cols[columns], className)}>
       {items.map((item, index) => (
         <div key={index} className={cn("flex min-w-0 flex-col gap-1", item.span === 2 && "sm:col-span-2")}>
-          <dt className="flex items-center gap-1.5 text-[12.5px] text-muted [&_svg]:size-3.5 [&_svg]:text-subtle">
+          <dt className="flex items-center gap-1.5 text-[13px] text-muted [&_svg]:size-3.5 [&_svg]:text-subtle">
             {item.icon ? <span aria-hidden className="inline-flex">{item.icon}</span> : null}
             {item.label}
           </dt>

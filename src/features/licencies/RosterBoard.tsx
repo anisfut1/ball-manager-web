@@ -151,7 +151,7 @@ function LicencieCard({
               {/*
                 Rôles de l'espace public sans compte, posés ici (retour du club, 2026-10-01) :
                 « mettre un profil admin et qu'il ait accès aux dérogs », puis « comme on a fait
-                pour l'admin, on le fait pour les coachs et coordinateurs » — sans équipe à préciser.
+                pour l'admin, on le fait pour les coachs et coordinateurs », sans équipe à préciser.
               */}
               {PUBLIC_ROLE_FLAGS.map((f) => (
                 <IconButton
@@ -356,9 +356,9 @@ export function RosterBoard({
         <p className="type-meta -mt-2">
           <span className="hidden sm:inline">Glissez une carte d&apos;une équipe à l&apos;autre, ou utilisez le sélecteur d&apos;équipe de chaque ligne. </span>
           Rôles de l&apos;espace public (avec son lien personnel, sans compte) :{" "}
-          <ShieldCheck aria-hidden className="inline size-3.5 align-[-2px] text-accent-text" /> Admin ·{" "}
-          <Megaphone aria-hidden className="inline size-3.5 align-[-2px] text-accent-text" /> Coach (demande des dérogations) ·{" "}
-          <CalendarCog aria-hidden className="inline size-3.5 align-[-2px] text-accent-text" /> Coordinateur (traite les demandes).
+          <ShieldCheck aria-hidden className="inline size-3.5 align-[-2px] text-subtle" /> Admin ·{" "}
+          <Megaphone aria-hidden className="inline size-3.5 align-[-2px] text-subtle" /> Coach (demande des dérogations) ·{" "}
+          <CalendarCog aria-hidden className="inline size-3.5 align-[-2px] text-subtle" /> Coordinateur (traite les demandes).
         </p>
       ) : null}
 
@@ -386,7 +386,7 @@ export function RosterBoard({
             >
               <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
                 <h2 className="type-card flex items-center gap-2 text-foreground">
-                  {bucket.teamId ? <Shirt aria-hidden className="size-4 text-accent-text" /> : <UserX aria-hidden className="size-4 text-subtle" />}
+                  {bucket.teamId ? <Shirt aria-hidden className="size-4 text-subtle" /> : <UserX aria-hidden className="size-4 text-subtle" />}
                   {bucket.title}
                 </h2>
                 <span className="type-numeric rounded-full bg-surface-muted px-2 text-xs leading-6 text-muted">{bucket.licencies.length}</span>

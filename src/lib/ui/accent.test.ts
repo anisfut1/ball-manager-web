@@ -15,12 +15,12 @@ describe("deriveClubAccent", () => {
     "keeps text-grade accent readable on light surfaces for %s",
     (color) => {
       const { text } = deriveClubAccent(color);
-      expect(contrastRatio(text, "#ECEAE4")).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(text, "#EEEEEB")).toBeGreaterThanOrEqual(4.5);
     },
   );
 
   it("picks a dark ink on light accents and a white ink on dark accents", () => {
-    expect(deriveClubAccent("#FFD500").ink).toBe("#17171A");
+    expect(deriveClubAccent("#FFD500").ink).toBe("#18181A");
     expect(deriveClubAccent("#1B2A6B").ink).toBe("#FFFFFF");
   });
 });

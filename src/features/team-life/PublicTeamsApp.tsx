@@ -35,7 +35,7 @@ export function collectTeams(homes: { licencie: { firstName: string }; teams: { 
 }
 
 /** Onglet « Équipe » de la barre du bas (retour du club, 2026-10-10). */
-export function PublicTeamsApp({ clubSlug, clubName }: { clubSlug: string; clubName: string }) {
+export function PublicTeamsApp({ clubSlug }: { clubSlug: string; clubName: string }) {
   const { identity } = usePublicIdentity();
   const router = useRouter();
   const token = identity?.token;
@@ -66,15 +66,15 @@ export function PublicTeamsApp({ clubSlug, clubName }: { clubSlug: string; clubN
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={clubName} title="Mes équipes" description="Prochain match, entraînements et effectif." />
+      <PageHeader title="Mes équipes" description="Prochain match, entraînements et effectif." />
       {state.teams.length === 0 ? (
         <EmptyState title="Aucune équipe" description="Aucune équipe n'est encore associée à ton profil. Préviens le club." />
       ) : (
         <ul className="flex flex-col gap-2">
           {state.teams.map((t) => (
             <li key={t.id}>
-              <Link href={`/public/${clubSlug}/equipes/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-[14px] border border-border bg-surface-raised px-4 py-3 shadow-1 transition-colors hover:bg-surface-muted [&_svg]:size-4">
-                {t.coach ? <Megaphone aria-hidden className="text-info" /> : <Shirt aria-hidden className="text-accent-text" />}
+              <Link href={`/public/${clubSlug}/equipes/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-[var(--radius-md)] border border-border bg-surface-raised px-4 py-3 shadow-1 transition-colors hover:bg-surface-muted [&_svg]:size-4">
+                {t.coach ? <Megaphone aria-hidden className="text-info" /> : <Shirt aria-hidden className="text-subtle" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium text-foreground">{t.name}</span>
                   <span className="type-meta block truncate">{t.coach ? "Tu coaches cette équipe" : t.who.join(", ")}</span>

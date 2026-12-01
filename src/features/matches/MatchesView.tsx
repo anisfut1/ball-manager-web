@@ -116,7 +116,7 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
       {showHeader ? (
       <div className="surface-glass sticky top-[var(--topbar-height)] z-10 -mx-4 flex items-center justify-between gap-3 border-y border-border px-4 py-2.5 sm:mx-0 sm:rounded-[var(--radius-md)] sm:border-x sm:px-4">
         <h2 id={titleId} className="type-section flex items-center gap-2 text-foreground">
-          <CalendarDays aria-hidden className="size-4 text-accent-text" />
+          <CalendarDays aria-hidden className="size-4 text-subtle" />
           <span className="first-letter:uppercase">{group.label}</span>
         </h2>
         <span className="type-numeric shrink-0 text-xs text-muted">
@@ -130,7 +130,7 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
 
       {homeMatches.length > 0 ? (
         <div className="flex flex-col gap-4">
-          <SectionHeader as="h3" icon={<House />} title="À domicile" description="Par salle — une colonne par gymnase du club." />
+          <SectionHeader as="h3" icon={<House />} title="À domicile" description="Par salle, une colonne par gymnase du club." />
           <HomeMatchesAgenda matches={homeMatches} basePath={basePath} club={club} />
         </div>
       ) : null}

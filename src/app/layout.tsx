@@ -1,30 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import { PLATFORM_NAME } from "@/config/site";
-import { Geist, Geist_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
 import { PwaRegister } from "@/features/pwa/PwaRegister";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/** Interface : une seule famille, 400 et 500 (600 pour une emphase rare). design-system/scsb/MASTER.md §4. */
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/** Chiffres de tableau d'affichage : scores, horaires, rangs (chiffres tabulaires). */
+const plexCondensed = IBM_Plex_Sans_Condensed({
+  variable: "--font-plex-condensed",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
-/** Display éditorial (titres de page, scoreboard) — design-system/scsb/MASTER.md §4. */
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+/** Codes et identifiants (rare). */
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: "400",
-});
-
-/** Données chiffrées (scores, horaires, KPI) — chiffres tabulaires. */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -42,12 +40,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f4f3ef",
+  themeColor: "#f5f5f3",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="fr" className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <PwaRegister />

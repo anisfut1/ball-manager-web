@@ -136,7 +136,7 @@ export function SectionTitle({ children, count }: { children: React.ReactNode; c
   return (
     <h3 className="type-eyebrow flex items-center gap-2">
       {children}
-      <span className="type-numeric rounded-full bg-surface-muted px-1.5 text-[11px] normal-case leading-5 tracking-normal text-muted">{count}</span>
+      <span className="type-numeric rounded-full bg-surface-muted px-1.5 text-xs normal-case leading-5 tracking-normal text-muted">{count}</span>
     </h3>
   );
 }
@@ -221,7 +221,7 @@ export function TableSuggestionsSheet({
       onClose();
     } catch (err) {
       if (err instanceof ApiError && (err.code === "TABLE_ASSIGNMENT_CONFLICT" || err.code === "ALREADY_ASSIGNED_ON_MATCH" || err.status === 409)) {
-        setError(`${err.message} — les suggestions ci-dessous ont été actualisées.`);
+        setError(`${err.message}, les suggestions ci-dessous ont été actualisées.`);
         setLoading(true);
         client
           .suggestions(matchId, role)
@@ -241,7 +241,7 @@ export function TableSuggestionsSheet({
       open={open}
       onClose={onClose}
       title={chooseRolePanelTitle(role)}
-      description={`Aucune suggestion n'est affectée automatiquement — ${TABLE_ROLE_LABELS[role].toLowerCase()} choisi uniquement sur clic « Choisir ».`}
+      description={`Aucune suggestion n'est affectée automatiquement, ${TABLE_ROLE_LABELS[role].toLowerCase()} choisi uniquement sur clic « Choisir ».`}
     >
       <div className="flex flex-col gap-5">
         <label className="relative block">

@@ -49,7 +49,7 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
   }
 
   if (entries.length === 0) {
-    return <EmptyState icon={<Users />} title="Aucun licencié actif" description="Rien à afficher — aucun licencié actif dans ce club." />;
+    return <EmptyState icon={<Users />} title="Aucun licencié actif" description="Rien à afficher, aucun licencié actif dans ce club." />;
   }
 
   const claimedCount = entries.filter((e) => e.claimed).length;
@@ -66,7 +66,7 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
               <PersonAvatar name={label} size="sm" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium text-foreground">{label}</span>
-                <span className="type-meta truncate">{entry.claimed ? (entry.email ? `Lien revendiqué — ${entry.email}` : "Lien revendiqué") : "Lien non revendiqué"}</span>
+                <span className="type-meta truncate">{entry.claimed ? (entry.email ? `Lien revendiqué, ${entry.email}` : "Lien revendiqué") : "Lien non revendiqué"}</span>
               </div>
               {entry.claimed ? (
                 <>
