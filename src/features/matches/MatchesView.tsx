@@ -1,11 +1,10 @@
-import { CalendarDays, CalendarSearch, House, Route } from "lucide-react";
+import { CalendarDays, CalendarSearch, Route } from "lucide-react";
 import type { TeamDto } from "@/lib/api/clubs";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { EmptyState } from "@/components/ui/States";
-import { SectionHeader } from "@/components/ui/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
-import { HomeMatchesAgenda } from "./HomeMatchesAgenda";
-import { MatchCard, type MatchCardClub } from "./MatchCard";
+import { AgendaColumn, HomeMatchesAgenda } from "./HomeMatchesAgenda";
+import type { MatchCardClub } from "./MatchCard";
 import { MatchFilters } from "./MatchFilters";
 import { SIDE_OPTIONS, WHEN_OPTIONS, applyMatchFilters, buildFilterHref, defaultWeekend, groupMatchesByWeekend, weekendOptions, type MatchFiltersState, type WeekendGroup } from "./match-filters";
 import { JourneePicker, type JourneeOption } from "./JourneePicker";
@@ -129,22 +128,22 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
       )}
 
       {homeMatches.length > 0 ? (
-        <div className="flex flex-col gap-4">
-          <SectionHeader as="h3" icon={<House />} title="À domicile" description="Par salle, une colonne par gymnase du club" />
+        <div className="flex flex-col gap-3">
+          <h3 className="flex items-baseline gap-2 text-lg font-medium text-foreground">
+            À domicile <span className="type-numeric text-sm font-normal text-muted">{homeMatches.length}</span>
+          </h3>
           <HomeMatchesAgenda matches={homeMatches} basePath={basePath} club={club} />
         </div>
       ) : null}
 
       {otherMatches.length > 0 ? (
-        <div className="flex flex-col gap-4">
-          <SectionHeader as="h3" icon={<Route />} title="À l'extérieur" />
-          <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-            {otherMatches.map((match) => (
-              <li key={match.id}>
-                <MatchCard match={match} href={`${basePath}/${match.id}`} club={club} />
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-3">
+          <h3 className="flex items-baseline gap-2 text-lg font-medium text-foreground">
+            À l&apos;extérieur <span className="type-numeric text-sm font-normal text-muted">{otherMatches.length}</span>
+          </h3>
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <AgendaColumn label="Sur la route" icon={<Route strokeWidth={1.5} />} matches={otherMatches} basePath={basePath} club={club} showVenue />
+          </div>
         </div>
       ) : null}
     </section>

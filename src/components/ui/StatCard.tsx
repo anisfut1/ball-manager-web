@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/motion/CountUp";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -32,7 +33,7 @@ export function StatCard({
   const body = (
     <>
       <p className="text-[13px] text-muted">{label}</p>
-      <p className={cn("type-numeric mt-2 text-[32px] leading-none", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground")}>{value ?? "—"}</p>
+      <p className={cn("type-numeric mt-2 text-[40px] leading-none", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground")}>{typeof value === "number" ? <CountUp value={value} /> : (value ?? "—")}</p>
       {value === null && emptyHint ? <p className="type-meta mt-2">{emptyHint}</p> : hint ? <div className="type-meta mt-2">{hint}</div> : null}
       {href ? <ArrowUpRight aria-hidden className="absolute bottom-4 right-4 size-4 text-subtle transition-colors duration-[var(--duration-base)] group-hover:text-foreground" /> : null}
     </>

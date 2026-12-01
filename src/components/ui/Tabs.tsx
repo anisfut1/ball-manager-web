@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { TabIndicator } from "@/components/motion/TabIndicator";
 import { cn } from "./cn";
 
 export interface TabItem {
@@ -15,9 +18,10 @@ export interface TabItem {
  * retour arrière). Onglet actif : texte principal souligné, `aria-current="page"`.
  */
 export function TabsNav({ items, label, className }: { items: TabItem[]; label: string; className?: string }) {
+  const ref = useRef<HTMLUListElement>(null);
   return (
     <nav aria-label={label} className={cn("-mx-4 border-b border-border px-4 sm:mx-0 sm:px-0", className)}>
-      <ul className="scrollbar-none flex gap-1 overflow-x-auto">
+      <ul ref={ref} className="scrollbar-none relative flex gap-1 overflow-x-auto">
         {items.map((item) => (
           <li key={item.href} className="shrink-0">
             <Link
@@ -34,16 +38,10 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
               {item.count !== undefined ? (
                 <span className={cn("type-numeric text-[13px] leading-5 text-muted")}>{item.count}</span>
               ) : null}
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute inset-x-3 -bottom-px h-0.5 transition-opacity duration-[var(--duration-base)]",
-                  item.active ? "bg-foreground opacity-100" : "opacity-0",
-                )}
-              />
             </Link>
           </li>
         ))}
+        <TabIndicator containerRef={ref} className="bottom-0 bg-foreground" />
       </ul>
     </nav>
   );

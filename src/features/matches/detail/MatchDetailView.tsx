@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/ui/display-name";
 import type { ReactNode } from "react";
 import { BarChart3, FileText, Info, Scale, Users } from "lucide-react";
 import { TabsNav } from "@/components/ui/Tabs";
@@ -57,7 +58,7 @@ export function MatchDetailView({
   // tout l'historique synchronisé avant l'introduction des équipes) : se
   // rabattre sur le nom du club plutôt qu'un "Équipe" générique.
   const ours: ScoreboardTeam = { name: clubSideLabel(match, club.name), logoName: club.name, logoUrl: club.logoUrl, isClub: true };
-  const theirs: ScoreboardTeam = { name: match.opponentName ?? "?", logoName: match.opponentName ?? "?", logoUrl: match.opponentLogoUrl, isClub: false };
+  const theirs: ScoreboardTeam = { name: displayName(match.opponentName) || "?", logoName: match.opponentName ?? "?", logoUrl: match.opponentLogoUrl, isClub: false };
   const [home, away] = match.isHome ? [ours, theirs] : [theirs, ours];
   const detailHref = `${basePath}/${match.id}`;
 

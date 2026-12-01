@@ -1,8 +1,9 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
-import { StatusBadge } from "@/components/ui/Badge";
 import { TeamLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
+import { CountUp } from "@/components/motion/CountUp";
 import type { MatchDetailsDto } from "@/lib/api/matches";
+import { displayName } from "@/lib/ui/display-name";
 import { OutcomeBox } from "../MatchCard";
 import { formatMatchLongDate, journeeLabel, matchDateParts, matchOutcome, matchStatusBadge, sideBadge } from "../match-display";
 
@@ -19,16 +20,27 @@ function TeamColumn({ team, align, sideLabel, dim }: { team: ScoreboardTeam; ali
     <div className={cn("flex min-w-0 flex-col items-center gap-3 text-center sm:flex-row sm:gap-4", align === "end" ? "sm:flex-row-reverse sm:text-right" : "sm:text-left")}>
       <TeamLogo name={team.logoName} src={team.logoUrl} size="lg" accent={team.isClub} className="sm:size-16" />
       <div className="text-reflow flex min-w-0 flex-col gap-1">
-        <p className="text-[13px] text-white/60">{sideLabel}</p>
-        <p className={cn("text-[15px] font-medium leading-tight sm:text-lg", dim ? "text-white/60" : "text-white")}>{team.name}</p>
+        <p className="board-dim text-[13px]">{sideLabel}</p>
+        <p className={cn("text-[15px] font-medium leading-tight sm:text-xl", dim ? "board-muted" : "text-white")}>{team.name}</p>
       </div>
     </div>
   );
 }
 
+function Score({ value, lead }: { value: number; lead: boolean }) {
+  return (
+    <span className="relative inline-flex flex-col items-center">
+      <CountUp value={value} className={lead ? "text-white" : "board-dim"} />
+      {/* Le trait sous le score gagnant : la flèche de possession du tableau */}
+      <span aria-hidden className={cn("mt-2 h-1 w-8 rounded-full sm:w-12", lead ? "bg-accent" : "bg-transparent")} />
+    </span>
+  );
+}
+
 /**
- * Tableau d'affichage de la fiche match (moment de l'écran) : panneau encre,
- * chiffres condensés, score dominant si joué, heure dominante sinon.
+ * Le tableau d'affichage de la salle (moment de l'écran) : panneau sombre de
+ * bout en bout, chiffres condensés qui se comptent à l'ouverture, trait à la
+ * couleur du club sous le score gagnant.
  */
 export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home: ScoreboardTeam; away: ScoreboardTeam }) {
   const played = match.scoreHome !== null && match.scoreAway !== null;
@@ -42,55 +54,47 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
   const awayWon = played && (match.scoreAway ?? 0) > (match.scoreHome ?? 0);
 
   return (
-    <section aria-label="Tableau de marque" className="surface-card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-6">
-        <p className="min-w-0 truncate text-[13px] text-muted">{[match.competitionName, journee, match.numero ? `Rencontre n° ${match.numero}` : null].filter(Boolean).join(" · ") || "Rencontre"}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {side ? (
-            <StatusBadge tone={side.tone} icon={side.icon} size="sm">
-              {side.label}
-            </StatusBadge>
-          ) : null}
-          {status ? (
-            <StatusBadge tone={status.tone} icon={status.icon} size="sm">
-              {status.label}
-            </StatusBadge>
-          ) : null}
+    <section aria-label="Tableau de marque" className="board enter overflow-hidden" style={{ viewTransitionName: `match-${match.id}` }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-8">
+        <p className="board-muted min-w-0 truncate text-[13px]">{[match.competitionName, journee, match.numero ? `Rencontre n° ${match.numero}` : null].filter(Boolean).join(" · ") || "Rencontre"}</p>
+        <div className="board-muted flex items-center gap-3 text-[13px]">
+          {side ? <span>{side.label}</span> : null}
+          {status && !played ? <span>{status.label}</span> : null}
           {played && outcome ? <OutcomeBox outcome={outcome} /> : null}
         </div>
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-[#18181a] px-4 py-6 sm:gap-6 sm:px-8 sm:py-10">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-8 sm:gap-8 sm:px-8 sm:py-14">
         <TeamColumn team={home} align="start" sideLabel="Domicile" dim={awayWon} />
-        <div className="flex flex-col items-center gap-2 px-1">
+        <div className="flex flex-col items-center gap-3 px-1">
           {played ? (
-            <p className="type-numeric flex items-baseline gap-2 text-5xl leading-none sm:gap-4 sm:text-7xl">
-              <span className={homeWon || !awayWon ? "text-white" : "text-white/45"}>{match.scoreHome}</span>
-              <span className="text-2xl text-white/30 sm:text-4xl">–</span>
-              <span className={awayWon || !homeWon ? "text-white" : "text-white/45"}>{match.scoreAway}</span>
+            <p className="type-numeric flex items-start gap-3 text-6xl leading-none sm:gap-6 sm:text-8xl" aria-label={`${match.scoreHome} à ${match.scoreAway}`}>
+              <Score value={match.scoreHome ?? 0} lead={homeWon || !awayWon} />
+              <span aria-hidden className="board-dim text-3xl leading-[1.6] sm:text-5xl">:</span>
+              <Score value={match.scoreAway ?? 0} lead={awayWon || !homeWon} />
             </p>
           ) : (
-            <p className="type-numeric text-5xl leading-none text-white sm:text-7xl">{parts?.time ?? "--:--"}</p>
+            <p className="type-numeric text-6xl leading-none text-white sm:text-8xl">{parts?.time ?? "--:--"}</p>
           )}
-          <p className="text-[13px] text-white/60">{played ? "Score final" : parts ? "Heure du match" : "Horaire à confirmer"}</p>
+          <p className="board-muted text-[13px]">{played ? "Score final" : parts ? "Heure du match" : "Horaire à confirmer"}</p>
         </div>
         <TeamColumn team={away} align="end" sideLabel="Extérieur" dim={homeWon} />
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-[13px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-6">
+      <div className="board-muted flex flex-col gap-2 border-t border-white/10 px-4 py-3 text-[13px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-8">
         <span className="flex items-center gap-2">
-          <CalendarDays aria-hidden strokeWidth={1.5} className="size-4 text-subtle" />
+          <CalendarDays aria-hidden strokeWidth={1.5} className="size-4" />
           <span className="first-letter:uppercase">{longDate ?? "Date à confirmer"}</span>
         </span>
         {parts ? (
           <span className="flex items-center gap-2">
-            <Clock aria-hidden strokeWidth={1.5} className="size-4 text-subtle" />
+            <Clock aria-hidden strokeWidth={1.5} className="size-4" />
             {parts.time}
           </span>
         ) : null}
         <span className="flex min-w-0 items-center gap-2">
-          <MapPin aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-subtle" />
-          <span className="truncate">{match.venueLabel ?? "Lieu à confirmer"}</span>
+          <MapPin aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+          <span className="truncate">{displayName(match.venueLabel) || "Lieu à confirmer"}</span>
         </span>
       </div>
     </section>

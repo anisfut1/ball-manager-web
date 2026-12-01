@@ -29,7 +29,7 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="mx-auto w-full max-w-[1080px] py-2 sm:py-4 lg:py-16">
+    <section aria-labelledby={titleId} className="mx-auto grid w-full max-w-[1080px] py-2 sm:py-4 lg:min-h-[calc(100dvh-var(--topbar-height)-180px)] lg:content-center lg:py-12">
       <div className="grid items-start gap-x-20 gap-y-6 [grid-template-areas:'hero'_'card'_'steps'] lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:[grid-template-areas:'hero_card'_'steps_card']">
         <div className="licensed-rise flex flex-col gap-3 [grid-area:hero] lg:gap-4">
           {/* Le nom du club est déjà dans l'en-tête sur mobile. */}
@@ -38,7 +38,7 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             <span className="truncate text-[15px] font-medium text-foreground">{club.name}</span>
           </span>
           <div className="min-w-0">
-            <h1 id={titleId} className="type-display text-foreground lg:text-[40px]">
+            <h1 id={titleId} className="type-display text-foreground">
               {config.title}
             </h1>
           </div>

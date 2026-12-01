@@ -23,7 +23,7 @@ export function Topbar({ sections, workspaceLabel, publicHref }: { sections: Nav
   }
 
   return (
-    <header className="surface-glass sticky top-0 z-20 hidden h-[var(--topbar-height)] items-center border-b border-border lg:flex">
+    <header style={{ viewTransitionName: "app-topbar" }} className="surface-glass sticky top-0 z-20 hidden h-[var(--topbar-height)] items-center border-b border-border lg:flex">
       <div className="flex w-full items-center justify-between gap-4 px-10">
         <nav aria-label="Fil d'Ariane" className="min-w-0">
           <ol className="flex items-center gap-1.5 text-[13px] text-muted">

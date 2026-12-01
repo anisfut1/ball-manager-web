@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { TeamLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
 import type { MatchListItemDto } from "@/lib/api/matches";
+import { displayName } from "@/lib/ui/display-name";
 import { clubSideLabel, derogationBadge, journeeLabel, matchDateParts, matchOutcome, matchStatusBadge, sideBadge } from "./match-display";
 
 export interface MatchCardClub {
@@ -28,7 +29,7 @@ interface Side {
 
 function sides(match: MatchListItemDto, club: MatchCardClub): [Side, Side] {
   const ours: Side = { name: clubSideLabel(match, club.name), logoName: club.name, logoUrl: club.logoUrl, score: null, isClub: true };
-  const theirs: Side = { name: match.opponentName ?? "Adversaire à confirmer", logoName: match.opponentName ?? "?", logoUrl: match.opponentLogoUrl, score: null, isClub: false };
+  const theirs: Side = { name: displayName(match.opponentName) || "Adversaire à confirmer", logoName: match.opponentName ?? "?", logoUrl: match.opponentLogoUrl, score: null, isClub: false };
   // Ordre FFBB : domicile d'abord. Côté inconnu (null) : le club d'abord, sans badge de côté.
   const [home, away] = match.isHome === false ? [theirs, ours] : [ours, theirs];
   return [
@@ -189,7 +190,7 @@ export function MatchCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="type-meta flex min-w-0 items-center gap-1.5">
             <MapPin aria-hidden className="size-3.5 shrink-0 text-subtle" />
-            <span className="truncate">{match.venueLabel ?? "Lieu à confirmer"}</span>
+            <span className="truncate">{displayName(match.venueLabel) || "Lieu à confirmer"}</span>
           </span>
           <span className="flex flex-wrap gap-1.5">{badges}</span>
         </div>
