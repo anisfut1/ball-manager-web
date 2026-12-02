@@ -12,6 +12,7 @@ import { AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
 import { cn } from "./cn";
 import { Portal } from "./Portal";
+import { useLatestRef } from "./useLatestRef";
 
 /**
  * Modale centrée (alertdialog) pour les confirmations destructives —
@@ -39,13 +40,14 @@ export function ConfirmDialog({
   const titleId = useId();
   const descId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const onCancelRef = useLatestRef(onCancel);
 
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     cancelRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape") onCancelRef.current();
     }
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
@@ -55,7 +57,7 @@ export function ConfirmDialog({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [open, onCancel]);
+  }, [open, onCancelRef]);
 
   if (!open) return null;
 
