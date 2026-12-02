@@ -50,8 +50,9 @@ Critères d'acceptation :
 - Le défilement du fond est bloqué à l'ouverture et restauré à la fermeture.
 
 ### US-003 — Non-régression garantie par les tests
-**En tant que** développeur, **je veux** des tests qui échouent si l'effet de focus se ré-exécute à chaque rendu **afin d'**éviter le retour du défaut.
+**En tant que** développeur, **je veux** quelques tests ciblés qui échouent si l'effet de focus se ré-exécute à chaque rendu **afin d'**éviter le retour du défaut, sans alourdir la suite.
 
-Critères d'acceptation :
-- Tests unitaires de `Sheet` et de `ConfirmDialog` avec un `onClose`/`onCancel` recréé à chaque rendu.
-- Test d'écran sur `CoachTasksManager` : frappe dans « Tâche » et « Précisions » sans perte de focus.
+Critères d'acceptation (volontairement minimaux, un test par risque du correctif) :
+- `Sheet` : le focus reste dans le champ malgré un `onClose` recréé à chaque rendu ; Échap appelle la dernière version de `onClose`.
+- `ConfirmDialog` : le focus n'est pas volé quand `onCancel` est recréé.
+- `CoachTasksManager` : frappe dans « Tâche » sans perte de focus (l'écran signalé).

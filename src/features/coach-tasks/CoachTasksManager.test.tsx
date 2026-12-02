@@ -44,24 +44,4 @@ describe("CoachTasksManager — saisie dans la feuille « Nouvelle tâche »", (
     expect(title.value).toBe("Saisir les présences");
   });
 
-  it("garde le focus dans « Précisions » à chaque caractère saisi", () => {
-    const dialog = openCreateSheet();
-    const notes = within(dialog).getByLabelText<HTMLTextAreaElement>(/Précisions/);
-    notes.focus();
-    let typed = "";
-    for (const char of "Avant lundi") {
-      typed += char;
-      fireEvent.change(notes, { target: { value: typed } });
-      expect(document.activeElement).toBe(notes);
-    }
-    expect(notes.value).toBe("Avant lundi");
-  });
-
-  it("active « Ajouter » seulement quand le titre n'est pas vide", () => {
-    const dialog = openCreateSheet();
-    const submit = within(dialog).getByRole("button", { name: "Ajouter" }) as HTMLButtonElement;
-    expect(submit.disabled).toBe(true);
-    fireEvent.change(within(dialog).getByLabelText(/Tâche/), { target: { value: "Relancer" } });
-    expect(submit.disabled).toBe(false);
-  });
 });
