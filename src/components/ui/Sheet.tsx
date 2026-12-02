@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "./cn";
 import { Portal } from "./Portal";
+import { useLatestRef } from "./useLatestRef";
 
 /**
  * Sheet/Drawer générique : feuille remontant du bas en mobile (poignée,
@@ -32,13 +33,15 @@ export function Sheet({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Lue au moment de l'événement : l'effet ne dépend que de `open` (cf. docs/user-stories/US-001).
+  const onCloseRef = useLatestRef(onClose);
 
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
       if (event.key === "Tab" && panelRef.current) {
         const focusables = panelRef.current.querySelectorAll<HTMLElement>(
           'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
@@ -66,7 +69,7 @@ export function Sheet({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, onCloseRef]);
 
   if (!open) return null;
 
