@@ -54,7 +54,7 @@ function TeamLine({ side, size, emphasis, showScore }: { side: Side; size: "sm" 
 export function OutcomeBox({ outcome }: { outcome: "win" | "loss" | "draw" | string }) {
   const word = outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Nul";
   return (
-    <span className="sheet-box" data-tone={outcome === "win" ? "success" : outcome === "loss" ? "danger" : undefined} title={word}>
+    <span className="sheet-box" data-shape="dot" data-tone={outcome === "win" ? "success" : outcome === "loss" ? "danger" : undefined} title={word}>
       <span aria-hidden>{word[0]}</span>
       <span className="sr-only">{word}</span>
     </span>

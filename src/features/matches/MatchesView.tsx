@@ -128,7 +128,7 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
       )}
 
       {homeMatches.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="stagger flex flex-col gap-3">
           <h3 className="flex items-baseline gap-2 text-lg font-medium text-foreground">
             À domicile <span className="type-numeric text-sm font-normal text-muted">{homeMatches.length}</span>
           </h3>
@@ -137,7 +137,7 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
       ) : null}
 
       {otherMatches.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="stagger flex flex-col gap-3">
           <h3 className="flex items-baseline gap-2 text-lg font-medium text-foreground">
             À l&apos;extérieur <span className="type-numeric text-sm font-normal text-muted">{otherMatches.length}</span>
           </h3>

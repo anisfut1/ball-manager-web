@@ -362,6 +362,24 @@
     border-color: color-mix(in oklab, var(--warning) 45%, transparent);
     color: var(--warning);
   }
+  /* Résultat d'un match : pastille pleine V / D / N, qui saute en place */
+  .sheet-box[data-shape="dot"] {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border-color: transparent;
+    background: var(--surface-sunken);
+    font-weight: 700;
+    animation: hop var(--duration-spring) var(--ease-spring) both;
+  }
+  .sheet-box[data-shape="dot"][data-tone="success"] {
+    background: var(--success);
+    color: #fff;
+  }
+  .sheet-box[data-shape="dot"][data-tone="danger"] {
+    background: var(--danger);
+    color: #fff;
+  }
   .sheet-box[data-filled="true"] {
     background: var(--foreground);
     border-color: var(--foreground);
@@ -407,7 +425,7 @@
 
 /* Accès licenciés : plus de décor. Seule l'entrée du contenu reste. */
 .licensed-rise {
-  animation: rise-in var(--duration-slow) var(--ease-out) both;
+  animation: spring-in var(--duration-spring) var(--ease-spring) both;
 }
 
 
@@ -527,9 +545,9 @@ nav [aria-current="page"] > span > svg {
   color: #fff;
 }
 .board .sheet-box[data-tone="danger"] {
-  background: transparent;
+  background: var(--danger);
   border-color: var(--danger);
-  color: #f39a8c;
+  color: #fff;
 }
 /* Compte à rebours : le chiffre qui change tombe en place */
 .tick {

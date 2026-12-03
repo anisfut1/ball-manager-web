@@ -137,7 +137,7 @@ export function PlanningView({
           {groupByDay(events, (e) => e.startsAt, timezone).map((g) => (
             <li key={g.key} className="flex flex-col gap-2.5">
               <h3 className="border-b border-border pb-1.5 text-[15px] font-medium text-foreground">{g.label}</h3>
-              <ul className="flex flex-col gap-2">
+              <ul className="stagger flex flex-col gap-2">
                 {g.items.map((e) => {
                   const href = e.kind === "MATCH" ? matchHref(e.id) : (trainingHref?.(e) ?? null);
                   const card = <PlanningEventCard event={e} timezone={timezone} interactive={Boolean(href)} />;

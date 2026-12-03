@@ -157,7 +157,7 @@ function GroupDetail({ group, matchBasePath, club }: { group: ResultGroup; match
         {group.results.length === 0 ? (
           <EmptyState compact icon={<Trophy />} title="Pas encore de résultat" description="Les scores apparaissent dès qu'ils sont publiés par la FFBB" />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="stagger flex flex-col gap-3">
             {group.results.map((match) => (
               <li key={match.id}>
                 <MatchCard match={match} href={`${matchBasePath}/${match.id}`} club={club} />

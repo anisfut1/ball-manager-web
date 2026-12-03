@@ -231,7 +231,7 @@ export function ActionCenter({
       ) : null}
 
       {ordered.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="stagger flex flex-col gap-3">
           {ordered.map((item) => (
             <li key={item.key}>
               <DoneShell done={isDone(item)}>{renderItem(item)}</DoneShell>
