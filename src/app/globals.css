@@ -1,28 +1,37 @@
 @import "tailwindcss";
 
 /*
- * Ball Manager — tokens. Direction « la feuille de match » : papier blanc
- * craie, encre, cases et chiffres très lisibles. Source : design-system/scsb/MASTER.md.
+ * Ball Manager — tokens. Direction « le tableau d'affichage » (refonte v3,
+ * 2026-12) : blanc froid, encre bleu nuit, blocs nuit pour les moments forts,
+ * accent du club à plat, mouvement à ressort. Source : design-system/scsb/MASTER.md.
  * Aucune couleur ni ombre en dur dans les composants : tout passe par ces variables.
  */
 
 :root {
-  /* Neutres : quasi gris, juste assez chauds pour ne pas faire écran de bureau */
-  --background: #f5f5f3;
-  --surface: #f5f5f3;
+  /* Neutres froids : le blanc d'une salle éclairée, l'encre bleu nuit */
+  --background: #f3f4f7;
+  --surface: #f3f4f7;
   --surface-raised: #ffffff;
   --surface-overlay: #ffffff;
-  --surface-muted: #eeeeeb;
-  --surface-sunken: #e8e8e4;
-  --surface-hover: #fafaf8;
+  --surface-muted: #eceef2;
+  --surface-sunken: #e3e6ec;
+  --surface-hover: #f7f8fa;
 
-  --foreground: #18181a;
-  --muted-foreground: #56564f;
-  --subtle-foreground: #6e6e67;
+  --foreground: #0b1220;
+  --muted-foreground: #4d5666;
+  --subtle-foreground: #677080;
 
-  --border: rgb(24 24 26 / 0.08);
-  --border-strong: rgb(24 24 26 / 0.14);
+  --border: rgb(11 18 32 / 0.09);
+  --border-strong: rgb(11 18 32 / 0.16);
   --hairline-highlight: transparent;
+
+  /* Nuit : barre latérale, tableau d'affichage, prochain match */
+  --night: #0a1022;
+  --night-raised: #141c33;
+  --night-line: #232c47;
+  --night-foreground: #ffffff;
+  --night-muted: #9aa6c1;
+  --night-dim: #6f7b98;
 
   /* Sémantiques (≥ 4.5:1 sur surfaces claires), toujours avec un libellé */
   --success: #16794a;
@@ -40,32 +49,34 @@
   --club-accent-text: #b8460f;
 
   /* Profondeur : surfaces + filets. Une seule ombre courte pour ce qui flotte */
-  --shadow-1: 0 1px 2px rgb(24 24 26 / 0.05);
-  --shadow-2: 0 1px 2px rgb(24 24 26 / 0.05);
-  --shadow-3: 0 8px 24px rgb(24 24 26 / 0.08);
-  --shadow-4: 0 8px 24px rgb(24 24 26 / 0.1);
+  --shadow-1: 0 1px 2px rgb(11 18 32 / 0.05);
+  --shadow-2: 0 6px 16px -8px rgb(11 18 32 / 0.16);
+  --shadow-3: 0 12px 32px -12px rgb(11 18 32 / 0.2);
+  --shadow-4: 0 24px 48px -20px rgb(11 18 32 / 0.32);
   --shadow-inset-highlight: 0 0 #0000;
 
   /* Rayons : badge et case 6, contrôle 8, carte 12, feuille 16 */
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
 
   /* Layout */
   --sidebar-width: 256px;
   --topbar-height: 56px;
-  --bottom-nav-height: 64px;
+  --bottom-nav-height: 76px;
   --content-wide: 1440px;
   --content-default: 1120px;
   --content-narrow: 880px;
 
-  /* Mouvement : une courbe, trois durées */
+  /* Mouvement : une courbe de sortie pour les couleurs, un ressort pour ce qui bouge */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --duration-fast: 120ms;
-  --duration-base: 160ms;
+  --duration-base: 180ms;
   --duration-slow: 320ms;
+  --duration-spring: 650ms;
 }
 
 /*
@@ -116,12 +127,12 @@
   --color-accent-border: var(--club-accent-border);
   --color-accent-hover: var(--club-accent-hover);
 
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  /* Plus de serif : les grands titres sont en Plex Sans 500 */
-  --font-display: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Une seule famille : Archivo, 500 pour les titres */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   /* Chiffres de tableau d'affichage : scores, horaires, rangs */
-  --font-data: var(--font-plex-condensed), var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-data: var(--font-archivo), ui-sans-serif, sans-serif;
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
@@ -138,6 +149,13 @@
   --shadow-glow-active: var(--glow-active);
 
   --ease-out: var(--ease-out);
+  --ease-spring: var(--ease-spring);
+
+  --color-night: var(--night);
+  --color-night-raised: var(--night-raised);
+  --color-night-line: var(--night-line);
+  --color-night-muted: var(--night-muted);
+  --color-night-dim: var(--night-dim);
 }
 
 @layer base {
@@ -248,8 +266,17 @@
   }
   .type-numeric {
     font-family: var(--font-data);
+    font-stretch: 78%;
     font-variant-numeric: tabular-nums;
-    font-weight: 500;
+    font-weight: 600;
+  }
+  /* Noms d'équipe sur le tableau d'affichage : seules capitales de l'interface */
+  .team-caps {
+    font-stretch: 68%;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
   }
   .text-reflow {
     overflow-wrap: anywhere;
@@ -294,9 +321,11 @@
     background: var(--surface-raised);
   }
 
-  /* calques de navigation : fond plein, plus de flou */
+  /* calques de navigation : le contenu passe dessous, flouté */
   .surface-glass {
-    background: var(--surface-overlay);
+    background: color-mix(in oklab, var(--surface-overlay) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
   }
 
   /* ancien motif de terrain : retiré */
@@ -333,21 +362,49 @@
     border-color: color-mix(in oklab, var(--warning) 45%, transparent);
     color: var(--warning);
   }
+  /* Résultat d'un match : pastille pleine V / D / N, qui saute en place */
+  .sheet-box[data-shape="dot"] {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border-color: transparent;
+    background: var(--surface-sunken);
+    font-weight: 700;
+    animation: hop var(--duration-spring) var(--ease-spring) both;
+  }
+  .sheet-box[data-shape="dot"][data-tone="success"] {
+    background: var(--success);
+    color: #fff;
+  }
+  .sheet-box[data-shape="dot"][data-tone="danger"] {
+    background: var(--danger);
+    color: #fff;
+  }
   .sheet-box[data-filled="true"] {
     background: var(--foreground);
     border-color: var(--foreground);
     color: var(--surface-raised);
   }
 
-  /* squelette : bloc fixe, rien ne brille */
+  /* squelette : un reflet traverse le bloc pendant le chargement */
   .skeleton {
+    position: relative;
+    overflow: hidden;
     border-radius: var(--radius-xs);
     background: var(--surface-muted);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.75) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: shimmer 1.4s var(--ease-out) infinite;
   }
 
   /* entrée du contenu principal, une seule fois */
   .enter {
-    animation: rise-in var(--duration-slow) var(--ease-out) both;
+    animation: spring-in var(--duration-spring) var(--ease-spring) both;
   }
 
   /* safe areas */
@@ -368,24 +425,24 @@
 
 /* Accès licenciés : plus de décor. Seule l'entrée du contenu reste. */
 .licensed-rise {
-  animation: rise-in var(--duration-slow) var(--ease-out) both;
+  animation: spring-in var(--duration-spring) var(--ease-spring) both;
 }
 
 
 /* ══ Mouvement v2 : chaque animation explique quelque chose ═══════════════
    Une seule courbe (--ease-out), trois durées. Rien ne boucle. */
 
-/* Entrée en cascade : la liste arrive une fois, de haut en bas, 30 ms d'écart. */
+/* Entrée en cascade : la liste arrive une fois, de haut en bas, avec un léger rebond. */
 .stagger > * {
-  animation: rise-in var(--duration-slow) var(--ease-out) both;
+  animation: spring-in var(--duration-spring) var(--ease-spring) both;
 }
-.stagger > *:nth-child(2) { animation-delay: 30ms; }
-.stagger > *:nth-child(3) { animation-delay: 60ms; }
-.stagger > *:nth-child(4) { animation-delay: 90ms; }
-.stagger > *:nth-child(5) { animation-delay: 120ms; }
-.stagger > *:nth-child(6) { animation-delay: 150ms; }
-.stagger > *:nth-child(7) { animation-delay: 180ms; }
-.stagger > *:nth-child(n + 8) { animation-delay: 210ms; }
+.stagger > *:nth-child(2) { animation-delay: 55ms; }
+.stagger > *:nth-child(3) { animation-delay: 110ms; }
+.stagger > *:nth-child(4) { animation-delay: 165ms; }
+.stagger > *:nth-child(5) { animation-delay: 220ms; }
+.stagger > *:nth-child(6) { animation-delay: 275ms; }
+.stagger > *:nth-child(7) { animation-delay: 330ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 385ms; }
 
 /* Pression : un léger enfoncement, comme un bouton physique. */
 .surface-card[data-interactive="true"],
@@ -393,22 +450,30 @@
   transition:
     background-color var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-spring) var(--ease-spring);
+}
+/* Survol : la carte se soulève. Pression : elle s'enfonce puis revient en rebond. */
+@media (hover: hover) and (pointer: fine) {
+  .surface-card[data-interactive="true"]:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-2);
+  }
 }
 .surface-card[data-interactive="true"]:active,
 [data-press]:active {
-  transform: scale(0.985);
+  transform: scale(0.96);
 }
 
 /* Lignes cliquables : le chevron avance de 2 px au survol. */
 .row-link .row-chevron {
   transition:
-    transform var(--duration-base) var(--ease-out),
+    transform var(--duration-spring) var(--ease-spring),
     color var(--duration-base) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .row-link:hover .row-chevron {
-    transform: translateX(2px);
+    transform: translateX(4px);
     color: var(--foreground);
   }
 }
@@ -418,13 +483,19 @@
   position: absolute;
   left: 0;
   width: 1px;
-  height: 2px;
+  height: 3px;
+  border-radius: 3px;
   transform-origin: left center;
   transform: translateX(var(--ind-x, 0)) scaleX(var(--ind-w, 0));
   pointer-events: none;
 }
 .tab-indicator[data-ready="true"] {
-  transition: transform var(--duration-slow) var(--ease-out);
+  transition: transform var(--duration-spring) var(--ease-spring);
+}
+/* L'icône de l'onglet actif saute une fois à l'arrivée. */
+nav [aria-current="page"] > svg,
+nav [aria-current="page"] > span > svg {
+  animation: hop var(--duration-spring) var(--ease-spring);
 }
 
 /* Menus et popovers : ils montent de 4 px depuis leur déclencheur. */
@@ -441,83 +512,116 @@
   }
 }
 
-/* ── Le billet de match : objet du monde, une seule fois par écran ─────── */
-.ticket {
-  --notch: 10px;
-  --stub: 112px;
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--stub);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 1px 2px rgb(24 24 26 / 0.04),
-    0 8px 24px -12px rgb(24 24 26 / 0.18);
-  /* Encoches de la perforation, découpées dans le papier */
-  -webkit-mask:
-    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-  mask:
-    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-}
-.ticket-stub {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-  background: var(--club-accent);
-  color: var(--club-accent-ink);
-}
-/* Pointillés de la perforation */
-.ticket-stub::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--notch) + 4px) auto calc(var(--notch) + 4px) 0;
-  border-left: 2px dashed rgb(255 255 255 / 0.45);
-}
-@media (max-width: 479px) {
-  .ticket {
-    --stub: 84px;
-  }
-}
-
-/* ── Le tableau d'affichage : panneau sombre de la salle ─────────────── */
+/* ── Le tableau d'affichage : bloc nuit des moments forts ───────────── */
 .board {
   position: relative;
-  border-radius: var(--radius-lg);
-  background: #18181a;
-  color: #f5f5f3;
-  box-shadow: 0 0 0 1px #000 inset;
+  border-radius: var(--radius-xl);
+  background: var(--night);
+  color: var(--night-foreground);
 }
 .board-muted {
-  color: #9a9a93;
+  color: var(--night-muted);
 }
 .board-dim {
-  color: #6e6e67;
+  color: var(--night-dim);
+}
+.board-cell {
+  border-radius: var(--radius-sm);
+  background: var(--night-raised);
 }
 /* Barre de forme sur le tableau : pastilles en creux */
 .board .sheet-box {
   width: 24px;
   height: 24px;
-  font-size: 13px;
+  border-radius: 999px;
+  font-size: 12px;
   background: transparent;
-  border-color: #3a3a37;
-  color: #9a9a93;
+  border-color: var(--night-line);
+  color: var(--night-muted);
 }
 .board .sheet-box[data-tone="success"] {
-  background: #16794a;
-  border-color: #16794a;
+  background: var(--success);
+  border-color: var(--success);
   color: #fff;
 }
 .board .sheet-box[data-tone="danger"] {
-  background: transparent;
-  border-color: #c2331f;
-  color: #f08a78;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+/* Compte à rebours : le chiffre qui change tombe en place */
+.tick {
+  display: inline-block;
+  animation: tick 450ms var(--ease-spring);
+}
+
+/* ── Zone nuit : les mêmes composants, relus sur fond sombre ─────────── */
+.night-scope {
+  --background: var(--night);
+  --surface: var(--night);
+  --surface-muted: var(--night-raised);
+  --surface-hover: var(--night-raised);
+  --foreground: #ffffff;
+  --muted-foreground: var(--night-muted);
+  --subtle-foreground: var(--night-dim);
+  --border: var(--night-line);
+  --border-strong: #34406a;
+  --surface-raised: var(--night-raised);
+  --surface-overlay: var(--night-raised);
+  background: var(--night);
+  color: var(--night-muted);
+}
+/* En-tête nuit : le contenu passe dessous, flouté */
+.night-glass {
+  background: color-mix(in oklab, var(--night) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+/* Un menu ouvert depuis une zone nuit reste une feuille claire */
+.night-scope :is([role="menu"], [role="listbox"], [role="dialog"], [data-popover]) {
+  --background: #f3f4f7;
+  --surface: #f3f4f7;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-muted: #eceef2;
+  --surface-hover: #f7f8fa;
+  --foreground: #0b1220;
+  --muted-foreground: #4d5666;
+  --subtle-foreground: #677080;
+  --border: rgb(11 18 32 / 0.09);
+  --border-strong: rgb(11 18 32 / 0.16);
+  color: var(--foreground);
+}
+
+/* ── Barre du bas flottante : pastille sous l'onglet actif ───────────── */
+.dock {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  z-index: 40;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
+}
+.dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 7px 3px;
+  border-radius: 17px;
+  background: var(--club-accent-soft);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-spring) var(--ease-spring);
+}
+.dock-item[aria-current="page"]::before {
+  opacity: 1;
+  transform: none;
+}
+.dock-item > * {
+  position: relative;
 }
 
 /* ── Transitions de page (React <ViewTransition>) ─────────────────────── */
@@ -547,7 +651,7 @@
   animation: fade-out var(--duration-fast) var(--ease-out) both;
 }
 ::view-transition-new(.page-in) {
-  animation: rise-in var(--duration-slow) var(--ease-out) var(--duration-fast) both;
+  animation: spring-in var(--duration-spring) var(--ease-spring) var(--duration-fast) both;
 }
 ::view-transition-group(.morph) {
   animation-duration: var(--duration-slow);
@@ -595,6 +699,28 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+@keyframes spring-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.975);
+  }
+}
+@keyframes hop {
+  from {
+    transform: translateY(5px) scale(0.8);
+  }
+}
+@keyframes tick {
+  from {
+    opacity: 0.3;
+    transform: translateY(-7px);
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
   }
 }
 

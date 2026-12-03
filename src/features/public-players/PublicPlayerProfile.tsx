@@ -26,7 +26,7 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
   return (
     <div className="flex flex-col gap-8">
       {/* En-tête : photo plein cadre sur fond sombre, nom en grand. */}
-      <header className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-[#141414] text-white shadow-2">
+      <header className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-night text-white shadow-2">
         <div className="flex flex-col items-center gap-5 px-5 pb-6 pt-8 text-center sm:flex-row sm:items-end sm:gap-6 sm:px-8 sm:pb-8 sm:text-left">
           <Portrait name={fullName} src={player.photoUrl} />
           <div className="flex min-w-0 flex-col gap-2">

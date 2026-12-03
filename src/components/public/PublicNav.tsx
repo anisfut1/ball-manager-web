@@ -72,7 +72,7 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
           </Link>
         );
       })}
-      <TabIndicator containerRef={ref} className="bg-foreground" />
+      <TabIndicator containerRef={ref} className="bottom-0 bg-white" />
     </nav>
   );
 }
@@ -81,10 +81,9 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
 export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
   const active = useActiveSegment(clubSlug);
   const { identity } = usePublicIdentity();
-  const ref = useRef<HTMLUListElement>(null);
   return (
-    <nav aria-label="Espace public" style={{ viewTransitionName: "bottom-nav" }} className="surface-glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border lg:hidden">
-      <ul ref={ref} className="relative mx-auto flex h-[var(--bottom-nav-height)] max-w-xl items-stretch px-2">
+    <nav aria-label="Espace public" style={{ viewTransitionName: "bottom-nav" }} className="surface-glass dock lg:hidden">
+      <ul className="mx-auto flex h-[62px] max-w-xl items-stretch px-1.5">
         {ITEMS.map((item) => {
           const isActive = active === item.segment;
           const Icon = item.icon;
@@ -94,7 +93,7 @@ export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
                 href={`/public/${clubSlug}/${item.segment}`}
                 aria-current={isActive ? "page" : undefined}
                 data-press
-                className={cn("group relative flex h-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", isActive ? "font-medium text-foreground" : "text-muted")}
+                className={cn("dock-item group relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] transition-colors duration-[var(--duration-base)]", isActive ? "font-semibold text-accent-text" : "text-muted")}
               >
                 <span className="relative inline-flex">
                   <Icon aria-hidden strokeWidth={1.5} className="size-5" />
@@ -109,7 +108,6 @@ export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
             </li>
           );
         })}
-        <TabIndicator containerRef={ref} edge="top" inset={16} className="bg-accent" />
       </ul>
     </nav>
   );

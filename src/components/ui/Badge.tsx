@@ -35,8 +35,8 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-[var(--radius-xs)] border font-medium leading-none [&_svg]:size-3.5 [&_svg]:shrink-0",
-        size === "sm" ? "h-6 px-1.5 text-xs" : "h-6 px-2 text-xs",
+        "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border font-medium leading-none [&_svg]:size-3.5 [&_svg]:shrink-0",
+        size === "sm" ? "h-6 px-2 text-xs" : "h-6 px-2.5 text-xs",
         t.box,
         className,
       )}

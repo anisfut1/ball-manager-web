@@ -338,7 +338,7 @@ function DayGroups<T>({ groups, render, itemKey, compact, unit = "matchs" }: { g
             <span className={compact ? "text-sm font-medium text-foreground" : "text-base font-medium text-foreground"}>{g.label}</span>
             {g.items.length > 1 ? <span className="type-meta">{g.items.length} {unit}</span> : null}
           </h3>
-          <ul className="flex flex-col gap-3">
+          <ul className="stagger flex flex-col gap-3">
             {g.items.map((item) => (
               <li key={itemKey(item)}>{render(item)}</li>
             ))}

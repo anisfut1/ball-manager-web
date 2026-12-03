@@ -4,8 +4,8 @@ import type { CSSProperties } from "react";
 export const FALLBACK_ACCENT = "#B8460F";
 
 /** Fond d'application le plus foncé des neutres clairs (`--surface-muted`). */
-const DARKEST_LIGHT_SURFACE = "#EEEEEB";
-const INK_DARK = "#18181A";
+const DARKEST_LIGHT_SURFACE = "#ECEEF2";
+const INK_DARK = "#0B1220";
 const INK_LIGHT = "#FFFFFF";
 
 type Rgb = [number, number, number];

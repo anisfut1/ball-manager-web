@@ -70,7 +70,7 @@ export function PublicTeamsApp({ clubSlug }: { clubSlug: string; clubName: strin
       {state.teams.length === 0 ? (
         <EmptyState title="Aucune équipe" description="Aucune équipe n'est encore associée à ton profil. Préviens le club." />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="stagger flex flex-col gap-2">
           {state.teams.map((t) => (
             <li key={t.id}>
               <Link href={`/public/${clubSlug}/equipes/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-[var(--radius-md)] border border-border bg-surface-raised px-4 py-3 shadow-1 transition-colors hover:bg-surface-muted [&_svg]:size-4">
