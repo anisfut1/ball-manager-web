@@ -7,7 +7,7 @@ export type ButtonVariant = "primary" | "ink" | "secondary" | "outline" | "ghost
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "relative inline-flex max-w-full shrink-0 select-none items-center justify-center gap-2 text-center font-medium transition-[background-color,border-color,color,transform] duration-[var(--duration-base)] ease-[var(--ease-out)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 active:scale-[0.98] [&_svg]:shrink-0";
+  "relative inline-flex max-w-full shrink-0 select-none items-center justify-center gap-2 text-center font-medium transition-[background-color,border-color,color,transform] duration-[var(--duration-spring)] ease-[var(--ease-spring)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 active:scale-[0.94] [&_svg]:shrink-0";
 
 const variants: Record<ButtonVariant, string> = {
   primary:

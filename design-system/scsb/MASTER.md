@@ -1,5 +1,13 @@
 # Ball Manager — Design System (MASTER)
 
+> **Refonte v3 (2026-12-03), « le tableau d'affichage ».** Ce qui suit est remplacé sur ces points :
+> neutres froids (`#f3f4f7`, encre `#0b1220`), blocs nuit (`--night*`, classes `.board` et `.night-scope`)
+> pour la barre latérale, le prochain match et le score ; une seule famille, Archivo variable
+> (chiffres en largeur 78 %, noms d'équipe du tableau en capitales étroites `.team-caps`) ;
+> mouvement à ressort (`--ease-spring`, 650 ms) pour les entrées, pressions, onglets et le compte à rebours ;
+> squelettes avec reflet, en-têtes floutés. Les valeurs font foi dans `src/app/globals.css`.
+
+
 > Source de vérité visuelle de ball-manager-web (et de ball-manager-app, `src/design/*`).
 > Tokens : `src/app/globals.css`. Primitives : `src/components/ui/*`. Shell : `src/components/shell/*`.
 > Méthode : [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (@heydamir), CC BY 4.0.
