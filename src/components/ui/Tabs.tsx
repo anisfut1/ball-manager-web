@@ -41,7 +41,7 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
             </Link>
           </li>
         ))}
-        <TabIndicator containerRef={ref} className="bottom-0 bg-foreground" />
+        <TabIndicator containerRef={ref} className="bottom-0 bg-accent" />
       </ul>
     </nav>
   );

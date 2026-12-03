@@ -26,7 +26,7 @@ export function PublicShell({ clubSlug, club, children }: { clubSlug: string; cl
         >
           Aller au contenu
         </a>
-        <header style={{ viewTransitionName: "site-header" }} className="surface-glass sticky top-0 z-30 border-b border-border">
+        <header style={{ viewTransitionName: "site-header" }} className="night-scope night-glass sticky top-0 z-30">
           <div className="mx-auto flex h-[var(--topbar-height)] w-full max-w-[var(--content-wide)] items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-10">
             <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
               <ClubLogo name={club.name} src={club.logoUrl} size="sm" />

@@ -65,7 +65,7 @@
   /* Layout */
   --sidebar-width: 256px;
   --topbar-height: 56px;
-  --bottom-nav-height: 64px;
+  --bottom-nav-height: 76px;
   --content-wide: 1440px;
   --content-default: 1120px;
   --content-narrow: 880px;
@@ -548,8 +548,62 @@ nav [aria-current="page"] > span > svg {
   --subtle-foreground: var(--night-dim);
   --border: var(--night-line);
   --border-strong: #34406a;
+  --surface-raised: var(--night-raised);
+  --surface-overlay: var(--night-raised);
   background: var(--night);
   color: var(--night-muted);
+}
+/* En-tête nuit : le contenu passe dessous, flouté */
+.night-glass {
+  background: color-mix(in oklab, var(--night) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+/* Un menu ouvert depuis une zone nuit reste une feuille claire */
+.night-scope :is([role="menu"], [role="listbox"], [role="dialog"], [data-popover]) {
+  --background: #f3f4f7;
+  --surface: #f3f4f7;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-muted: #eceef2;
+  --surface-hover: #f7f8fa;
+  --foreground: #0b1220;
+  --muted-foreground: #4d5666;
+  --subtle-foreground: #677080;
+  --border: rgb(11 18 32 / 0.09);
+  --border-strong: rgb(11 18 32 / 0.16);
+  color: var(--foreground);
+}
+
+/* ── Barre du bas flottante : pastille sous l'onglet actif ───────────── */
+.dock {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  z-index: 40;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
+}
+.dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 7px 3px;
+  border-radius: 17px;
+  background: var(--club-accent-soft);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-spring) var(--ease-spring);
+}
+.dock-item[aria-current="page"]::before {
+  opacity: 1;
+  transform: none;
+}
+.dock-item > * {
+  position: relative;
 }
 
 /* ── Transitions de page (React <ViewTransition>) ─────────────────────── */

@@ -34,7 +34,7 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-[#141414] px-3 pb-5 pt-6 text-white shadow-2 sm:px-6">
+      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-night px-3 pb-5 pt-6 text-white shadow-2 sm:px-6">
                 <p className="mb-5 flex items-center justify-center gap-2 text-xs font-medium text-white/70">
           <Trophy aria-hidden className="size-4" />
           {leaderboard.totalDone} table{leaderboard.totalDone > 1 ? "s" : ""} tenue{leaderboard.totalDone > 1 ? "s" : ""} cette saison
@@ -74,9 +74,9 @@ function PodiumSpot({ entry, first }: { entry: TableLeaderboardEntryDto; first: 
       <div className="relative">
         {entry.licencie.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo stockée par le club, hors domaines Next configurés
-          <img src={entry.licencie.photoUrl} alt="" className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-[#141414]", medal.ring)} />
+          <img src={entry.licencie.photoUrl} alt="" className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-night", medal.ring)} />
         ) : (
-          <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-medium text-white/75 ring-4 ring-offset-2 ring-offset-[#141414]", medal.ring)}>
+          <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-medium text-white/75 ring-4 ring-offset-2 ring-offset-night", medal.ring)}>
             {monogram(name)}
           </span>
         )}

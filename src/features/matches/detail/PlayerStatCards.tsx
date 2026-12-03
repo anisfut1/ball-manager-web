@@ -79,7 +79,7 @@ function TeamTotal({ label, value }: { label: string; value: number }) {
 function Highlight({ label, row, value, accent, href }: { label: string; row: StatRow; value: string; accent: boolean; href: string | null }) {
   const name = displayName(row);
   const body = (
-    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-[#161616] shadow-1">
+    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-night shadow-1">
       {row.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- URL de photo arbitraire fournie par le club, hors domaines Next configurés
         <img src={row.photoUrl} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
