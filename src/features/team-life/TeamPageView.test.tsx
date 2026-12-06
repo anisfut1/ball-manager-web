@@ -17,6 +17,7 @@ const overview = (canManage: boolean): TeamOverviewDto => ({
     isHome: true,
     opponent: "Agde",
     venueName: "Gymnase A",
+    venueAddress: null,
     convocation: canManage ? { sent: true, convoked: 10, confirmed: 7, declined: 1, pending: 2 } : null,
     availability: canManage ? { open: true, noResponse: 0 } : null,
   },
