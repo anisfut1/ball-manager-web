@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 
 /**
  * Menu déroulant minimal (bouton + panneau) : Échap et clic extérieur
  * ferment, `aria-expanded` sur le déclencheur. Utilisé par le switcher
  * d'espace et le menu utilisateur.
+ *
+ * Clavier : à l'ouverture le focus va sur le premier `menuitem` ; flèches
+ * haut/bas font tourner entre les `menuitem` ; Échap (ou le choix d'un
+ * élément via `close`) ferme et rend le focus au déclencheur. Échap est
+ * intercepté en phase de capture quand le menu est ouvert, pour ne fermer
+ * que le menu (et pas une `Sheet` parente).
  */
 export function Popover({
   trigger,
@@ -27,28 +33,57 @@ export function Popover({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Incrémenté à chaque fermeture « clavier / choix » : l'effet rend alors le focus au déclencheur.
+  const [restoreTick, setRestoreTick] = useState(0);
+  const closeAndRestore = useCallback(() => {
+    setOpen(false);
+    setRestoreTick((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    if (restoreTick === 0) return;
+    const trigger = rootRef.current?.firstElementChild;
+    if (trigger instanceof HTMLElement) trigger.focus();
+  }, [restoreTick]);
 
   useEffect(() => {
     if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+
     function onPointer(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        closeAndRestore();
+        return;
+      }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      if (!rootRef.current?.contains(event.target as Node)) return;
+      const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+      if (items.length === 0) return;
+      event.preventDefault();
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      const next = event.key === "ArrowDown" ? (index + 1) % items.length : index <= 0 ? items.length - 1 : index - 1;
+      items[next].focus();
     }
     document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
     };
-  }, [open]);
+  }, [open, closeAndRestore]);
 
   return (
     <div ref={rootRef} className={cn("relative", className)}>
       {trigger({ open, toggle: () => setOpen((v) => !v), "aria-expanded": open, "aria-haspopup": "menu" })}
       {open ? (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={label}
           className={cn(
@@ -58,7 +93,7 @@ export function Popover({
             panelClassName,
           )}
         >
-          {children(() => setOpen(false))}
+          {children(closeAndRestore)}
         </div>
       ) : null}
     </div>
