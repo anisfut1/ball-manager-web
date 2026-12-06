@@ -64,6 +64,7 @@ describe("Popover — focus et clavier", () => {
   it("Échap ferme et rend le focus au déclencheur", () => {
     render(<Menu />);
     openMenu();
+    item("Un").focus();
     fireEvent.keyDown(item("Un"), { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(trigger());
@@ -72,6 +73,7 @@ describe("Popover — focus et clavier", () => {
   it("choisir un élément ferme et rend le focus au déclencheur", () => {
     render(<Menu />);
     openMenu();
+    item("Deux").focus();
     fireEvent.click(item("Deux"));
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(trigger());
