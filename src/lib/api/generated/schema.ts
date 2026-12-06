@@ -15704,6 +15704,7 @@ export interface components {
             opponentName: string | null;
             opponentLogoUrl: string | null;
             venueLabel: string | null;
+            venueAddress: string | null;
             scoreHome: number | null;
             scoreAway: number | null;
             /** @enum {string} */
@@ -17179,6 +17180,7 @@ export interface components {
                 isHome: boolean | null;
                 opponent: string | null;
                 venueName: string | null;
+                venueAddress: string | null;
                 convocation: {
                     sent: boolean;
                     convoked: number;
@@ -17269,6 +17271,7 @@ export interface components {
             title: string;
             isHome: boolean | null;
             location: string | null;
+            locationAddress: string | null;
             status: string;
         };
         TrainingResponseResultDto: {

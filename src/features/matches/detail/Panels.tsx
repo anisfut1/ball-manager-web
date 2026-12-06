@@ -10,6 +10,7 @@ import { TeamLogo } from "@/components/ui/Logo";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/Table";
 import { buttonClasses } from "@/components/ui/Button";
 import type { MatchDetailsDto, MatchDocumentDto } from "@/lib/api/matches";
+import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { DOCUMENT_TYPE_LABELS, EMARQUE_STATUS, MATCH_STATUS_LABELS, REFEREE_ROLE_LABELS, TABLE_OFFICIAL_ROLE_LABELS, formatSecondsPlayed, personName } from "./labels";
 import type { ScoreboardTeam } from "./Scoreboard";
 import { PlayerStatCards } from "./PlayerStatCards";
@@ -23,7 +24,7 @@ export function InformationsPanel({ match, home, away }: { match: MatchDetailsDt
         items={[
           { label: "Rencontre", value: `N° ${match.numero ?? "?"}` },
           { label: "Journée", value: match.journee ?? "—" },
-          { label: "Lieu", value: displayName(match.venueLabel) || "À confirmer" },
+          { label: "Lieu", value: displayName(match.venueLabel) || match.venueAddress?.trim() ? <GymAddressLink label={displayName(match.venueLabel)} address={match.venueAddress} /> : "À confirmer" },
           { label: "Score", value: match.scoreHome !== null && match.scoreAway !== null ? `${home.name} ${match.scoreHome} - ${match.scoreAway} ${away.name}` : "Non disponible" },
           { label: "Statut", value: MATCH_STATUS_LABELS[match.status] ?? match.status },
         ]}

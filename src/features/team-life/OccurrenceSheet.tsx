@@ -11,6 +11,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { cn } from "@/components/ui/cn";
 import type { TrainingAttendanceValue, TrainingOccurrenceDetailDto, TrainingOccurrenceDto } from "@/lib/api/teamLife";
+import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { LocationPicker, locationBody, type LocationValue, type VenueOption } from "./LocationPicker";
 import { dateKeyOf, dayOf, locationLabel, responseLabel, timeOf } from "./labels";
 import { ChoiceButtons, type Choice } from "./ResponseButtons";
@@ -171,7 +172,7 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
             {locationLabel(t.location) ? (
               <span className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
                 <MapPin aria-hidden />
-                {locationLabel(t.location)}
+                <GymAddressLink label={t.location.label} address={t.location.address} />
               </span>
             ) : null}
           </div>
