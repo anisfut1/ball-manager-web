@@ -16,7 +16,18 @@ const CHOICES: Array<{ app: DirectionsApp; name: string }> = [
  * (Plans, Google Maps, Waze) vers l'itinéraire. Sans adresse : texte simple,
  * non cliquable. Le libellé n'est jamais envoyé comme destination.
  */
-export function GymAddressLink({ address, label, className }: { address: string | null | undefined; label?: string | null; className?: string }) {
+export function GymAddressLink({
+  address,
+  label,
+  className,
+  side = "bottom",
+}: {
+  address: string | null | undefined;
+  label?: string | null;
+  className?: string;
+  /** `top` quand un parent `overflow-hidden` rognerait le menu (ex. tableau d'affichage). */
+  side?: "bottom" | "top";
+}) {
   const text = resolveVenueLinkLabel(label, address);
 
   if (!text) {
@@ -28,6 +39,7 @@ export function GymAddressLink({ address, label, className }: { address: string 
     <Popover
       label={`Itinéraire vers ${text}`}
       className="min-w-0 max-w-full"
+      side={side}
       panelClassName="w-max"
       trigger={({ toggle, "aria-expanded": expanded, "aria-haspopup": haspopup }) => (
         <button
@@ -36,7 +48,7 @@ export function GymAddressLink({ address, label, className }: { address: string 
           aria-expanded={expanded}
           aria-haspopup={haspopup}
           aria-label={`Itinéraire vers ${text}`}
-          className={cn("max-w-full truncate text-left underline decoration-border-strong underline-offset-2 transition-colors duration-150 hover:text-accent focus-visible:text-accent", className)}
+          className={cn("max-w-full truncate text-left underline decoration-current/40 underline-offset-2 transition-colors duration-150 hover:decoration-current", className)}
         >
           {text}
         </button>

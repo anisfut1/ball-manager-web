@@ -3,6 +3,7 @@ import { TeamLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
 import { CountUp } from "@/components/motion/CountUp";
 import type { MatchDetailsDto } from "@/lib/api/matches";
+import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { displayName } from "@/lib/ui/display-name";
 import { OutcomeBox } from "../MatchCard";
 import { formatMatchLongDate, journeeLabel, matchDateParts, matchOutcome, matchStatusBadge, sideBadge } from "../match-display";
@@ -94,7 +95,11 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
         ) : null}
         <span className="flex min-w-0 items-center gap-2">
           <MapPin aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
-          <span className="truncate">{displayName(match.venueLabel) || "Lieu à confirmer"}</span>
+          {displayName(match.venueLabel) || match.venueAddress?.trim() ? (
+            <GymAddressLink label={displayName(match.venueLabel)} address={match.venueAddress} side="top" className="truncate" />
+          ) : (
+            <span className="truncate">Lieu à confirmer</span>
+          )}
         </span>
       </div>
     </section>
