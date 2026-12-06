@@ -84,3 +84,44 @@ describe("Page Équipe (Lot 4)", () => {
     expect(attendanceLabel({ absent: 0, late: 3 })).toBe("3 retards");
   });
 });
+
+describe("Page Équipe — lieu avec itinéraire", () => {
+  const training = (location: { clubVenueId: string | null; label: string | null; address: string | null }) => ({
+    id: "t1",
+    seriesId: null,
+    team: { id: "u15", name: "U15 (F)" },
+    startsAt: "2026-10-14T17:00:00.000Z",
+    endsAt: "2026-10-14T18:30:00.000Z",
+    location,
+    status: "scheduled" as const,
+    cancelReason: null,
+    isModified: false,
+    counts: null,
+    canManage: false,
+    attendance: null,
+  });
+
+  function renderWith(venueAddress: string | null, location: { clubVenueId: string | null; label: string | null; address: string | null }) {
+    const data: TeamOverviewDto = {
+      ...overview(false),
+      nextMatch: { ...overview(false).nextMatch!, venueAddress },
+      nextTraining: training(location),
+    };
+    render(
+      <TeamPageView tab="apercu" basePath="/c/sete/equipes/u15" timezone="Europe/Paris" loadOverview={() => Promise.resolve(data)} loadPlanning={vi.fn()} matchHref={(id) => `/c/sete/matchs/${id}`} manageTrainingsHref="/x" />,
+    );
+  }
+
+  it("avec adresse : prochain match et prochain entraînement ont un bouton d'itinéraire", async () => {
+    renderWith("12 rue de la Paix, 34200 Sète", { clubVenueId: null, label: "Salle B", address: "3 rue X, Agde" });
+    expect(await screen.findByRole("button", { name: "Itinéraire vers Gymnase A" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Itinéraire vers Salle B" })).toBeTruthy();
+  });
+
+  it("sans adresse : même texte qu'avant, non cliquable", async () => {
+    renderWith(null, { clubVenueId: null, label: "Salle B", address: null });
+    expect(await screen.findByText("Gymnase A")).toBeTruthy();
+    expect(screen.getByText("Salle B")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Itinéraire/ })).toBeNull();
+  });
+});

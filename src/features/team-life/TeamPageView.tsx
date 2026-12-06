@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Dumbbell, Link2, MapPin, Megaphone, Trophy } from "lucide-react";
+import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -109,9 +110,9 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
               <p className="type-meta type-numeric">{shortDateTime(m.startsAt, timezone)}</p>
               <p className="type-meta flex flex-wrap items-center gap-2">
                 {m.isHome === null ? null : <StatusBadge size="sm" tone={m.isHome ? "accent" : "neutral"}>{m.isHome ? "Domicile" : "Extérieur"}</StatusBadge>}
-                {m.venueName ? (
+                {m.venueName || m.venueAddress?.trim() ? (
                   <span className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
-                    <MapPin aria-hidden /> <span className="truncate">{m.venueName}</span>
+                    <MapPin aria-hidden /> <GymAddressLink label={m.venueName} address={m.venueAddress} className="truncate" />
                   </span>
                 ) : null}
               </p>
@@ -149,7 +150,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
               </p>
               {locationLabel(t.location) ? (
                 <p className="type-meta inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
-                  <MapPin aria-hidden /> <span className="truncate">{locationLabel(t.location)}</span>
+                  <MapPin aria-hidden /> <GymAddressLink label={t.location.label} address={t.location.address} className="truncate" />
                 </p>
               ) : null}
             </div>
