@@ -19,7 +19,7 @@ describe("resolveVenueLinkLabel", () => {
   it("sentinelle : le libellé n'entre dans aucune URL", () => {
     const label = "GYMNASE SENTINELLE - SETE";
     expect(resolveVenueLinkLabel(label, ADDRESS)).toBe(label);
-    for (const app of ["apple", "google", "waze"] as const) {
+    for (const app of ["apple", "google"] as const) {
       expect(buildDirectionsUrl(app, ADDRESS)).not.toContain("SENTINELLE");
     }
   });

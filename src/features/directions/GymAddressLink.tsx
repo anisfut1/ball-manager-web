@@ -8,12 +8,11 @@ import { resolveVenueLinkLabel } from "@/lib/directions/resolve-venue-link-label
 const CHOICES: Array<{ app: DirectionsApp; name: string }> = [
   { app: "apple", name: "Plans" },
   { app: "google", name: "Google Maps" },
-  { app: "waze", name: "Waze" },
 ];
 
 /**
  * Lieu d'un match ou d'une séance. Avec une adresse : un bouton ouvre un menu
- * (Plans, Google Maps, Waze) vers l'itinéraire. Sans adresse : texte simple,
+ * (Plans, Google Maps) vers l'itinéraire. Sans adresse : texte simple,
  * non cliquable. Le libellé n'est jamais envoyé comme destination.
  */
 export function GymAddressLink({

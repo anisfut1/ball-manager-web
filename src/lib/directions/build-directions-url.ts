@@ -1,4 +1,4 @@
-export type DirectionsApp = "apple" | "google" | "waze";
+export type DirectionsApp = "apple" | "google";
 
 /** Espaces multiples réduits, trim ; `null` si vide. */
 export function cleanAddress(address: string | null | undefined): string | null {
@@ -20,7 +20,5 @@ export function buildDirectionsUrl(app: DirectionsApp, address: string | null | 
       return `https://maps.apple.com/?daddr=${enc}`;
     case "google":
       return `https://www.google.com/maps/dir/?api=1&destination=${enc}`;
-    case "waze":
-      return `https://waze.com/ul?q=${enc}&navigate=yes`;
   }
 }

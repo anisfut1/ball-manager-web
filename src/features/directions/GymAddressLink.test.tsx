@@ -35,17 +35,17 @@ describe("GymAddressLink", () => {
     expect(screen.getByRole("button", { name: `Itinéraire vers ${ADDRESS}` })).toBeTruthy();
   });
 
-  it("trois menuitem dans l'ordre, href exacts, nouvel onglet sécurisé", () => {
+  it("exactement deux menuitem dans l'ordre, href exacts, nouvel onglet sécurisé", () => {
     render(<GymAddressLink address={ADDRESS} label="Lido" />);
     fireEvent.click(screen.getByRole("button"));
     const items = screen.getAllByRole("menuitem");
-    expect(items.map((i) => i.textContent)).toEqual(["Plans", "Google Maps", "Waze"]);
+    expect(items.map((i) => i.textContent)).toEqual(["Plans", "Google Maps"]);
     expect(items.map((i) => i.getAttribute("href"))).toEqual([
       `https://maps.apple.com/?daddr=${ENC}`,
       `https://www.google.com/maps/dir/?api=1&destination=${ENC}`,
-      `https://waze.com/ul?q=${ENC}&navigate=yes`,
     ]);
     for (const item of items) {
+      expect(item.getAttribute("href")).toMatch(/^https:\/\/(maps\.apple\.com|www\.google\.com\/maps)\//);
       expect(item.getAttribute("target")).toBe("_blank");
       expect(item.getAttribute("rel")).toBe("noopener noreferrer");
     }
@@ -54,7 +54,7 @@ describe("GymAddressLink", () => {
   it("clic sur un lien : le menu se ferme", () => {
     render(<GymAddressLink address={ADDRESS} label="Lido" />);
     fireEvent.click(screen.getByRole("button"));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Waze" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Google Maps" }));
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
