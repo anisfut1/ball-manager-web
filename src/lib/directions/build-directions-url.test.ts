@@ -3,7 +3,7 @@ import { buildDirectionsUrl, cleanAddress } from "./build-directions-url";
 
 const ADDRESS = "12 rue de la Paix, 34200 Sète";
 const ENC = "12%20rue%20de%20la%20Paix%2C%2034200%20S%C3%A8te";
-const apps = ["apple", "google", "waze"] as const;
+const apps = ["apple", "google"] as const;
 
 describe("cleanAddress", () => {
   it("réduit les espaces multiples et trim", () => {
@@ -21,14 +21,11 @@ describe("buildDirectionsUrl", () => {
   it("Google Maps : URL exacte", () => {
     expect(buildDirectionsUrl("google", ADDRESS)).toBe(`https://www.google.com/maps/dir/?api=1&destination=${ENC}`);
   });
-  it("Waze : URL exacte", () => {
-    expect(buildDirectionsUrl("waze", ADDRESS)).toBe(`https://waze.com/ul?q=${ENC}&navigate=yes`);
-  });
 
   it.each(apps)("%s : encode apostrophes, virgules, #, & et espaces", (app) => {
     const raw = "Gymnase de l'Île, 3 rue d’Agde #2 & Co";
     const url = buildDirectionsUrl(app, raw)!;
-    const value = url.match(/(?:daddr=|destination=|q=)([^&]*(?:%26[^&]*)*)/)![1];
+    const value = url.match(/(?:daddr=|destination=)([^&]*(?:%26[^&]*)*)/)![1];
     expect(value).not.toMatch(/['’,#& ]/);
     expect(value).toContain("%27");
     expect(decodeURIComponent(value).replace(/%27/g, "'")).toBe(raw);

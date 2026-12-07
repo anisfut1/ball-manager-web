@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, Check, Clock, HelpCircle, MapPin, Pencil, RotateCcw, X } from "lucide-react";
+import { Ban, Check, Clock, HelpCircle, Pencil, RotateCcw, X } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -170,10 +170,9 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
             {t.isModified ? <StatusBadge tone="warning">Modifiée</StatusBadge> : null}
             {past ? <StatusBadge tone="neutral">Terminée</StatusBadge> : null}
             {locationLabel(t.location) ? (
-              <span className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
-                <MapPin aria-hidden />
+              <div className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
                 <GymAddressLink label={t.location.label} address={t.location.address} />
-              </span>
+              </div>
             ) : null}
           </div>
 

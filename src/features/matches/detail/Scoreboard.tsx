@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { CalendarDays, Clock } from "lucide-react";
 import { TeamLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
 import { CountUp } from "@/components/motion/CountUp";
@@ -93,14 +93,14 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
             {parts.time}
           </span>
         ) : null}
-        <span className="flex min-w-0 items-center gap-2">
-          <MapPin aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+        {/* L'épingle vient de GymAddressLink : même trait et même écart (8 px) que les icônes voisines. */}
+        <div className="flex min-w-0 items-center [&_svg]:mr-1 [&_svg]:[stroke-width:1.5]">
           {displayName(match.venueLabel) || match.venueAddress?.trim() ? (
             <GymAddressLink label={displayName(match.venueLabel)} address={match.venueAddress} side="top" className="truncate" />
           ) : (
-            <span className="truncate">Lieu à confirmer</span>
+            <GymAddressLink address={null} label="Lieu à confirmer" className="truncate" />
           )}
-        </span>
+        </div>
       </div>
     </section>
   );
