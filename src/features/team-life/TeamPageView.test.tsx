@@ -122,6 +122,12 @@ describe("Page Équipe — lieu avec itinéraire", () => {
     expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(2);
   });
 
+  it("HTML valide : le menu d'itinéraire (un div) n'est dans aucun paragraphe", async () => {
+    renderWith("12 rue de la Paix, 34200 Sète", { clubVenueId: null, label: "Salle B", address: "3 rue X, Agde" });
+    expect(await screen.findAllByRole("button", { name: /^Itinéraire vers / })).toHaveLength(2);
+    expect(document.querySelectorAll("p div")).toHaveLength(0);
+  });
+
   it("sans adresse : même texte qu'avant, non cliquable", async () => {
     renderWith(null, { clubVenueId: null, label: "Salle B", address: null });
     expect(await screen.findByText("Gymnase A")).toBeTruthy();

@@ -108,14 +108,14 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
             <div className="flex flex-col gap-1">
               <p className="text-base font-medium text-foreground">{m.opponent ? `${m.isHome === false ? "À" : "Contre"} ${m.opponent}` : "Adversaire à confirmer"}</p>
               <p className="type-meta type-numeric">{shortDateTime(m.startsAt, timezone)}</p>
-              <p className="type-meta flex flex-wrap items-center gap-2">
+              <div className="type-meta flex flex-wrap items-center gap-2">
                 {m.isHome === null ? null : <StatusBadge size="sm" tone={m.isHome ? "accent" : "neutral"}>{m.isHome ? "Domicile" : "Extérieur"}</StatusBadge>}
                 {m.venueName || m.venueAddress?.trim() ? (
                   <span className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
                     <GymAddressLink label={m.venueName} address={m.venueAddress} className="truncate" />
                   </span>
                 ) : null}
-              </p>
+              </div>
             </div>
             {m.convocation ? (
               <p className="rounded-[var(--radius-md)] bg-surface-muted px-3 py-2 text-sm text-foreground">
@@ -149,9 +149,9 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
                 {timeOf(t.startsAt, timezone)}–{timeOf(t.endsAt, timezone)}
               </p>
               {locationLabel(t.location) ? (
-                <p className="type-meta inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
+                <div className="type-meta inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
                   <GymAddressLink label={t.location.label} address={t.location.address} className="truncate" />
-                </p>
+                </div>
               ) : null}
             </div>
             {t.counts ? (
