@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { MatchDetailView } from "./MatchDetailView";
+import { expectValidHtmlNesting, expectValidHtmlNestingWithMenus } from "@/features/directions/expect-valid-html-nesting";
 
 afterEach(cleanup);
 
@@ -62,6 +63,11 @@ describe("Détail d'un match — lieu", () => {
     expect(pins()).toHaveLength(2);
   });
 
+  it.each(["club", "public"] as const)("HTML valide (%s) : en-tête et Informations, menus fermés puis ouverts", (mode) => {
+    view(match({}), mode);
+    expectValidHtmlNestingWithMenus(document.body, 2);
+  });
+
   it("adresse sans libellé : l'adresse sert de texte", () => {
     view(match({ venueLabel: null }), "club");
     expect(screen.getAllByRole("button", { name: "Itinéraire vers 12 rue de la Paix, 34200 Sète" })).toHaveLength(2);
@@ -80,5 +86,6 @@ describe("Détail d'un match — lieu", () => {
     expect(screen.getByText("À confirmer")).toBeTruthy();
     // Une seule épingle : celle du repli de l'en-tête.
     expect(pins()).toHaveLength(1);
+    expectValidHtmlNesting(document.body);
   });
 });

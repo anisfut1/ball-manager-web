@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { expectValidHtmlNesting, expectValidHtmlNestingWithMenus } from "./expect-valid-html-nesting";
 import { GymAddressLink } from "./GymAddressLink";
 
 afterEach(cleanup);
@@ -44,6 +45,13 @@ describe("GymAddressLink", () => {
     expect(pin.matches(PIN)).toBe(true);
     expect(pin.getAttribute("aria-hidden")).toBe("true");
     expect(pin.classList.contains("shrink-0")).toBe(true);
+  });
+
+  it("HTML valide : menu fermé puis ouvert, et sans adresse", () => {
+    const { container } = render(<GymAddressLink address={ADDRESS} label="Lido" />);
+    expectValidHtmlNestingWithMenus(container, 1);
+    cleanup();
+    expectValidHtmlNesting(render(<GymAddressLink address={null} label="Lido" />).container);
   });
 
   it("adresse sans libellé : l'adresse sert de texte", () => {

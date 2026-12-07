@@ -94,13 +94,13 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
           </span>
         ) : null}
         {/* L'épingle vient de GymAddressLink : même trait et même écart (8 px) que les icônes voisines. */}
-        <span className="flex min-w-0 items-center [&_svg]:mr-1 [&_svg]:[stroke-width:1.5]">
+        <div className="flex min-w-0 items-center [&_svg]:mr-1 [&_svg]:[stroke-width:1.5]">
           {displayName(match.venueLabel) || match.venueAddress?.trim() ? (
             <GymAddressLink label={displayName(match.venueLabel)} address={match.venueAddress} side="top" className="truncate" />
           ) : (
             <GymAddressLink address={null} label="Lieu à confirmer" className="truncate" />
           )}
-        </span>
+        </div>
       </div>
     </section>
   );

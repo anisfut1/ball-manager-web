@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TrainingOccurrenceDetailDto } from "@/lib/api/teamLife";
 import { OccurrenceSheet } from "./OccurrenceSheet";
 import type { TeamLifeClient } from "./team-life-client";
+import { expectValidHtmlNesting, expectValidHtmlNestingWithMenus } from "@/features/directions/expect-valid-html-nesting";
 
 afterEach(cleanup);
 
@@ -38,10 +39,17 @@ describe("Fiche séance — lieu", () => {
     expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
   });
 
+  it("HTML valide : menu fermé puis ouvert", async () => {
+    renderSheet(detail);
+    await screen.findByRole("button", { name: "Itinéraire vers Salle B" });
+    expectValidHtmlNestingWithMenus(document.body, 1);
+  });
+
   it("sans adresse : une seule épingle, aucun bouton d'itinéraire", async () => {
     renderSheet({ ...detail, training: { ...detail.training, location: { clubVenueId: null, label: "Salle B", address: null } } });
     expect(await screen.findByText("Salle B")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Itinéraire/ })).toBeNull();
+    expectValidHtmlNesting(document.body);
     expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
   });
 

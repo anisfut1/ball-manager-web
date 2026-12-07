@@ -170,9 +170,9 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
             {t.isModified ? <StatusBadge tone="warning">Modifiée</StatusBadge> : null}
             {past ? <StatusBadge tone="neutral">Terminée</StatusBadge> : null}
             {locationLabel(t.location) ? (
-              <span className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
+              <div className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
                 <GymAddressLink label={t.location.label} address={t.location.address} />
-              </span>
+              </div>
             ) : null}
           </div>
 
