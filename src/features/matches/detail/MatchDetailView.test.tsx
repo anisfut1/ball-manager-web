@@ -47,12 +47,19 @@ function view(m: MatchDetailsDto, mode: "club" | "public") {
   );
 }
 
+const pins = () => document.querySelectorAll("svg.lucide-map-pin");
+
 describe("Détail d'un match — lieu", () => {
   it.each(["club", "public"] as const)("avec adresse (%s) : le lieu est un bouton d'itinéraire (en-tête et Informations)", (mode) => {
     view(match({}), mode);
     const buttons = screen.getAllByRole("button", { name: /^Itinéraire vers / });
     expect(buttons).toHaveLength(2);
-    for (const b of buttons) expect(b.textContent).toBe("Gymnase Lido - Sete");
+    for (const b of buttons) {
+      expect(b.textContent).toBe("Gymnase Lido - Sete");
+      expect(b.getAttribute("aria-label")).toBe("Itinéraire vers Gymnase Lido - Sete");
+      expect(b.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
+    }
+    expect(pins()).toHaveLength(2);
   });
 
   it("adresse sans libellé : l'adresse sert de texte", () => {
@@ -64,11 +71,14 @@ describe("Détail d'un match — lieu", () => {
     view(match({ venueAddress: null }), mode);
     expect(screen.queryByRole("button", { name: /Itinéraire/ })).toBeNull();
     expect(screen.getAllByText("Gymnase Lido - Sete")).toHaveLength(2);
+    expect(pins()).toHaveLength(2);
   });
 
   it("sans adresse ni libellé : replis inchangés", () => {
     view(match({ venueAddress: null, venueLabel: null }), "club");
     expect(screen.getByText("Lieu à confirmer")).toBeTruthy();
     expect(screen.getByText("À confirmer")).toBeTruthy();
+    // Une seule épingle : celle du repli de l'en-tête.
+    expect(pins()).toHaveLength(1);
   });
 });

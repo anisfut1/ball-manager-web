@@ -116,6 +116,10 @@ describe("Page Équipe — lieu avec itinéraire", () => {
     renderWith("12 rue de la Paix, 34200 Sète", { clubVenueId: null, label: "Salle B", address: "3 rue X, Agde" });
     expect(await screen.findByRole("button", { name: "Itinéraire vers Gymnase A" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Itinéraire vers Salle B" })).toBeTruthy();
+    for (const button of screen.getAllByRole("button", { name: /^Itinéraire vers / })) {
+      expect(button.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
+    }
+    expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(2);
   });
 
   it("sans adresse : même texte qu'avant, non cliquable", async () => {
@@ -123,5 +127,6 @@ describe("Page Équipe — lieu avec itinéraire", () => {
     expect(await screen.findByText("Gymnase A")).toBeTruthy();
     expect(screen.getByText("Salle B")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Itinéraire/ })).toBeNull();
+    expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(2);
   });
 });

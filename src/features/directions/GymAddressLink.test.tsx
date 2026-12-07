@@ -7,10 +7,16 @@ afterEach(cleanup);
 
 const ADDRESS = "12 rue de la Paix, 34200 Sète";
 const ENC = "12%20rue%20de%20la%20Paix%2C%2034200%20S%C3%A8te";
+const PIN = "svg.lucide-map-pin";
 
 describe("GymAddressLink", () => {
-  it("sans adresse : texte du libellé, ni bouton ni lien", () => {
-    render(<GymAddressLink address={null} label="Gymnase Lido" />);
+  it("sans adresse : épingle décorative et texte, ni bouton ni lien", () => {
+    const { container } = render(<GymAddressLink address={null} label="Gymnase Lido" />);
+    const pins = container.querySelectorAll(PIN);
+    expect(pins).toHaveLength(1);
+    expect(pins[0].getAttribute("aria-hidden")).toBe("true");
+    expect(pins[0].classList.contains("shrink-0")).toBe(true);
+    expect(container.textContent).toBe("Gymnase Lido");
     expect(screen.getByText("Gymnase Lido")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
@@ -28,6 +34,16 @@ describe("GymAddressLink", () => {
     expect(button.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("avec adresse : une seule épingle décorative, dans le bouton, avant le texte", () => {
+    const { container } = render(<GymAddressLink address={ADDRESS} label="Lido" />);
+    const button = screen.getByRole("button", { name: "Itinéraire vers Lido" });
+    expect(container.querySelectorAll(PIN)).toHaveLength(1);
+    const pin = button.firstElementChild!;
+    expect(pin.matches(PIN)).toBe(true);
+    expect(pin.getAttribute("aria-hidden")).toBe("true");
+    expect(pin.classList.contains("shrink-0")).toBe(true);
   });
 
   it("adresse sans libellé : l'adresse sert de texte", () => {

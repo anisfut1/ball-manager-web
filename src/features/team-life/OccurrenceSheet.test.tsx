@@ -25,7 +25,26 @@ const detail: TrainingOccurrenceDetailDto = {
   roster: [],
 };
 
+function renderSheet(data: TrainingOccurrenceDetailDto) {
+  const client = { detail: vi.fn().mockResolvedValue(data) } as unknown as TeamLifeClient;
+  render(<OccurrenceSheet occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} />);
+}
+
 describe("Fiche séance — lieu", () => {
+  it("avec adresse : une seule épingle, dans le bouton d'itinéraire", async () => {
+    renderSheet(detail);
+    const button = await screen.findByRole("button", { name: "Itinéraire vers Salle B" });
+    expect(button.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
+    expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
+  });
+
+  it("sans adresse : une seule épingle, aucun bouton d'itinéraire", async () => {
+    renderSheet({ ...detail, training: { ...detail.training, location: { clubVenueId: null, label: "Salle B", address: null } } });
+    expect(await screen.findByText("Salle B")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Itinéraire/ })).toBeNull();
+    expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
+  });
+
   it("Échap avec le menu ouvert ferme le menu, pas la fiche ; un second Échap ferme la fiche", async () => {
     const onClose = vi.fn();
     const client = { detail: vi.fn().mockResolvedValue(detail) } as unknown as TeamLifeClient;
