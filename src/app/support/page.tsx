@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage, supportEmail } from "@/features/legal/LegalPage";
 
 export const metadata: Metadata = { title: "Aide · Ball Manager", description: "Se connecter, recevoir son lien, notifications : les réponses aux questions fréquentes." };
@@ -22,7 +23,10 @@ export default function SupportPage() {
       <p>Vérifie Mon compte → Notifications dans l&apos;app, puis Réglages de l&apos;iPhone → Notifications → Ball Manager. Les notifications d&apos;un club s&apos;arrêtent si tu t&apos;en déconnectes.</p>
 
       <h2>Me déconnecter, ou arrêter</h2>
-      <p>Mon compte → « Se déconnecter » efface la session de l&apos;iPhone et arrête les notifications. Supprimer l&apos;app a le même effet. Pour la suppression de tes données, voir la page Confidentialité.</p>
+      <p>
+        Mon compte → « Se déconnecter » efface la session du téléphone et arrête les notifications. Supprimer l&apos;app a le même effet. Pour supprimer ton compte, voir la page{" "}
+        <Link className="font-medium text-accent-text underline" href="/suppression-compte">Suppression de compte</Link>.
+      </p>
 
       <h2>Contact</h2>
       <p>
