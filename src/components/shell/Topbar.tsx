@@ -23,7 +23,7 @@ export function Topbar({ sections, workspaceLabel, publicHref }: { sections: Nav
   }
 
   return (
-    <header className="surface-glass sticky top-0 z-20 hidden h-[var(--topbar-height)] items-center border-b border-border lg:flex">
+    <header style={{ viewTransitionName: "app-topbar" }} className="surface-glass sticky top-0 z-20 hidden h-[var(--topbar-height)] items-center border-b border-border lg:flex">
       <div className="flex w-full items-center justify-between gap-4 px-10">
         <nav aria-label="Fil d'Ariane" className="min-w-0">
           <ol className="flex items-center gap-1.5 text-[13px] text-muted">
@@ -53,7 +53,7 @@ export function Topbar({ sections, workspaceLabel, publicHref }: { sections: Nav
           </ol>
         </nav>
         {publicHref ? (
-          <Link href={publicHref} className="inline-flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground">
+          <Link href={publicHref} className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-[13px] font-medium text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground">
             <Globe aria-hidden className="size-4" />
             Page publique
           </Link>

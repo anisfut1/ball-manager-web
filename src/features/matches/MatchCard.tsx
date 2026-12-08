@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { TeamLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
 import type { MatchListItemDto } from "@/lib/api/matches";
+import { displayName } from "@/lib/ui/display-name";
 import { clubSideLabel, derogationBadge, journeeLabel, matchDateParts, matchOutcome, matchStatusBadge, sideBadge } from "./match-display";
 
 export interface MatchCardClub {
@@ -28,7 +29,7 @@ interface Side {
 
 function sides(match: MatchListItemDto, club: MatchCardClub): [Side, Side] {
   const ours: Side = { name: clubSideLabel(match, club.name), logoName: club.name, logoUrl: club.logoUrl, score: null, isClub: true };
-  const theirs: Side = { name: match.opponentName ?? "Adversaire à confirmer", logoName: match.opponentName ?? "?", logoUrl: match.opponentLogoUrl, score: null, isClub: false };
+  const theirs: Side = { name: displayName(match.opponentName) || "Adversaire à confirmer", logoName: match.opponentName ?? "?", logoUrl: match.opponentLogoUrl, score: null, isClub: false };
   // Ordre FFBB : domicile d'abord. Côté inconnu (null) : le club d'abord, sans badge de côté.
   const [home, away] = match.isHome === false ? [theirs, ours] : [ours, theirs];
   return [
@@ -43,9 +44,20 @@ function TeamLine({ side, size, emphasis, showScore }: { side: Side; size: "sm" 
       <TeamLogo name={side.logoName} src={side.logoUrl} size={size === "md" ? "sm" : "xs"} accent={side.isClub} />
       <span className={cn("line-clamp-2 min-w-0 flex-1 break-words leading-tight", size === "md" ? "text-sm sm:text-[15px]" : "text-sm", emphasis === "lose" ? "text-muted" : "font-medium text-foreground")}>{side.name}</span>
       {showScore ? (
-        <span className={cn("type-numeric shrink-0 tabular-nums", size === "md" ? "text-2xl" : "text-lg", emphasis === "win" ? "font-semibold text-foreground" : "text-muted")}>{side.score}</span>
+        <span className={cn("type-numeric shrink-0 tabular-nums", size === "md" ? "text-2xl" : "text-lg", emphasis === "win" ? "font-medium text-foreground" : "text-muted")}>{side.score}</span>
       ) : null}
     </div>
+  );
+}
+
+/** Case de feuille de marque : V, D ou N, avec le mot complet pour les lecteurs d'écran. */
+export function OutcomeBox({ outcome }: { outcome: "win" | "loss" | "draw" | string }) {
+  const word = outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Nul";
+  return (
+    <span className="sheet-box" data-shape="dot" data-tone={outcome === "win" ? "success" : outcome === "loss" ? "danger" : undefined} title={word}>
+      <span aria-hidden>{word[0]}</span>
+      <span className="sr-only">{word}</span>
+    </span>
   );
 }
 
@@ -98,11 +110,7 @@ export function MatchCard({
           {derog.label}
         </StatusBadge>
       ) : null}
-      {played && outcome ? (
-        <StatusBadge tone={outcome === "win" ? "success" : "neutral"} size="sm">
-          {outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Nul"}
-        </StatusBadge>
-      ) : null}
+      {played && outcome ? <OutcomeBox outcome={outcome} /> : null}
     </>
   );
 
@@ -110,7 +118,7 @@ export function MatchCard({
 
   if (variant === "tile") {
     return (
-      <Link href={href} aria-label={label} data-interactive="true" className="surface-card group flex h-full min-h-[188px] flex-col gap-4 p-4">
+      <Link href={href} aria-label={label} data-interactive="true" className="surface-card group flex h-full min-h-44 flex-col gap-4 p-4">
         <div className="flex h-6 items-center justify-between gap-2">
           <p className="type-eyebrow">{parts ? `${parts.weekday} ${parts.day} ${parts.month}` : "Date à confirmer"}</p>
           {derog ? (
@@ -120,13 +128,13 @@ export function MatchCard({
           ) : null}
         </div>
         {played ? (
-          <p className="type-numeric text-[2.5rem] font-medium leading-none text-foreground">
+          <p className="type-numeric text-[32px] leading-none text-foreground">
             {home.score}
             <span className="mx-1.5 text-subtle">–</span>
             {away.score}
           </p>
         ) : (
-          <p className="type-numeric text-[2.5rem] font-medium leading-none text-foreground">{parts?.time ?? "--:--"}</p>
+          <p className="type-numeric text-[32px] leading-none text-foreground">{parts?.time ?? "--:--"}</p>
         )}
         <div className="mt-auto flex flex-col gap-2">
           <TeamLine side={home} size="sm" emphasis={emphasis(home)} showScore={false} />
@@ -147,7 +155,7 @@ export function MatchCard({
     <Link href={href} aria-label={label} data-interactive="true" className="surface-card group flex overflow-hidden">
       {/* Rail de date : relief en creux, jour en chiffres de données */}
       {hideDate ? null : (
-        <div className={cn("flex w-16 shrink-0 flex-col items-center justify-center gap-1 border-r border-border px-1.5 py-4 sm:w-[88px]", played ? "bg-surface" : "bg-[color-mix(in_oklab,var(--club-accent)_4%,var(--surface))]")}>
+        <div className={cn("flex w-16 shrink-0 flex-col items-center justify-center gap-1 border-r border-border px-1.5 py-4 sm:w-[88px]", "bg-surface-raised")}>
           <span className="type-eyebrow">{parts?.weekday ?? "—"}</span>
           <span className="type-numeric text-[1.75rem] font-medium leading-none text-foreground">{parts?.day ?? "--"}</span>
           <span className="type-eyebrow">{parts?.month ?? ""}</span>
@@ -174,7 +182,7 @@ export function MatchCard({
           {!played ? (
             <div className="flex shrink-0 flex-col items-end border-l border-border pl-3 sm:pl-4">
               <span className="type-numeric text-2xl font-medium leading-none text-foreground sm:text-[2rem]">{parts?.time ?? "--:--"}</span>
-              <span className="type-meta mt-1">{parts ? "Coup d'envoi" : "Heure à confirmer"}</span>
+              {parts ? null : <span className="type-meta mt-1">Heure à confirmer</span>}
             </div>
           ) : null}
         </div>
@@ -182,7 +190,7 @@ export function MatchCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="type-meta flex min-w-0 items-center gap-1.5">
             <MapPin aria-hidden className="size-3.5 shrink-0 text-subtle" />
-            <span className="truncate">{match.venueLabel ?? "Lieu à confirmer"}</span>
+            <span className="truncate">{displayName(match.venueLabel) || "Lieu à confirmer"}</span>
           </span>
           <span className="flex flex-wrap gap-1.5">{badges}</span>
         </div>

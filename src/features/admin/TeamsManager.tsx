@@ -95,7 +95,7 @@ function TeamRow({ clubId, team }: { clubId: string; team: TeamDto }) {
     <li>
       <details className="group surface-card overflow-hidden [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3">
-          <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-surface text-accent-text">
+          <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface text-accent-text">
             <Shirt className="size-4" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
@@ -201,13 +201,13 @@ export function TeamsManager({ clubId, teams }: { clubId: string; teams: TeamDto
   return (
     <div className="flex flex-col gap-8">
       <Card>
-        <CardHeader icon={<Plus />} title="Nouvelle équipe" description="Enregistrez une équipe avant même son engagement FFBB confirmé." />
+        <CardHeader icon={<Plus />} title="Nouvelle équipe" description="Enregistrez une équipe avant même son engagement FFBB confirmé" />
         <CardDivider />
         <CreateTeamForm clubId={clubId} />
       </Card>
 
       <section className="flex flex-col gap-3">
-        <SectionHeader title={`Équipes (${sortedTeams.length})`} description="Ouvrez une équipe pour la renommer, la reclasser ou la désactiver." />
+        <SectionHeader title={`Équipes (${sortedTeams.length})`} description="Ouvrez une équipe pour la renommer, la reclasser ou la désactiver" />
         {sortedTeams.length === 0 ? (
           <EmptyState icon={<Shirt />} title="Aucune équipe enregistrée pour l'instant" compact />
         ) : (

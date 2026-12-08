@@ -31,7 +31,7 @@ function MatchLine({ match, timezone }: { match: TeamLifeMatchDto; timezone: str
 function Icon({ tone, children }: { tone: "accent" | "info" | "warning"; children: React.ReactNode }) {
   const cls = tone === "accent" ? "bg-accent-soft text-accent-text" : tone === "info" ? "bg-info-soft text-info" : "bg-warning-soft text-warning";
   return (
-    <span aria-hidden className={`mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] [&_svg]:size-5 ${cls}`}>
+    <span aria-hidden className={`mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] [&_svg]:size-5 ${cls}`}>
       {children}
     </span>
   );
@@ -58,9 +58,9 @@ export function AvailabilityCard({ action, timezone, value, saving, onRespond, c
         <div className="min-w-0 flex-1">
           <p className="type-eyebrow">Match · disponibilité</p>
           {action.reminded && value === null ? <ReminderBadge /> : null}
-          <p className="text-reflow text-[15.5px] font-semibold leading-snug text-foreground">{matchTitle(action.match)}</p>
+          <p className="text-reflow text-base font-medium leading-snug text-foreground">{matchTitle(action.match)}</p>
           <MatchLine match={action.match} timezone={timezone} />
-          <p className="mt-2 text-[14px] font-medium text-foreground">{action.firstName} est disponible pour ce match ?</p>
+          <p className="mt-2 text-sm font-medium text-foreground">{action.firstName} est disponible pour ce match ?</p>
         </div>
       </div>
       <AvailabilityButtons value={value} onChange={onRespond} disabled={saving} label={`Disponibilité de ${action.firstName}`} />
@@ -88,7 +88,7 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
         <div className="min-w-0 flex-1">
           <p className="type-eyebrow text-accent-text">Convocation{adult ? "" : ` · ${action.firstName}`}</p>
           {action.reminded && value === "PENDING" && !action.matchClosed ? <ReminderBadge /> : null}
-          <p className="text-reflow text-[15.5px] font-semibold leading-snug text-foreground">{snap.opponent ? `${snap.teamName} contre ${snap.opponent}` : snap.teamName}</p>
+          <p className="text-reflow text-base font-medium leading-snug text-foreground">{snap.opponent ? `${snap.teamName} contre ${snap.opponent}` : snap.teamName}</p>
           <p className="type-meta type-numeric mt-0.5">{shortDateTime(snap.startsAt, timezone)}</p>
         </div>
         {action.matchClosed ? (
@@ -98,7 +98,7 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
         ) : null}
       </div>
 
-      <dl className="grid gap-3 rounded-[14px] bg-surface-muted p-3.5 text-[14px] sm:grid-cols-2">
+      <dl className="grid gap-3 rounded-[var(--radius-md)] bg-surface-muted p-3.5 text-sm sm:grid-cols-2">
         <div>
           <dt className="type-meta">Rendez-vous</dt>
           <dd className="mt-0.5 font-medium text-foreground">
@@ -135,9 +135,9 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
           label={`Convocation de ${action.firstName}`}
         />
       )}
-      <details className="text-[13.5px]">
+      <details className="text-sm">
         <summary className="cursor-pointer text-muted hover:text-foreground">Voir le message complet</summary>
-        <p className="mt-2 whitespace-pre-line rounded-[12px] border border-border p-3 text-foreground">{c.message}</p>
+        <p className="mt-2 whitespace-pre-line rounded-[var(--radius-md)] border border-border p-3 text-foreground">{c.message}</p>
       </details>
     </Card>
   );
@@ -158,14 +158,14 @@ export function CoachMatchCard({ action, timezone, href }: { action: CoachMatchA
         ? availabilitySummary(action.availabilityCounts)
         : "Les disponibilités ne sont pas encore demandées.";
   return (
-    <Link href={href} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
       <Card variant="interactive" className="flex items-center gap-3">
         <Icon tone={action.matchChanged || (action.convocationCounts?.declined ?? 0) > 0 ? "warning" : "info"}>
           {action.matchChanged ? <AlertTriangle /> : <ClipboardList />}
         </Icon>
         <div className="min-w-0 flex-1">
           <p className="type-eyebrow">{STAGE[action.stage]}</p>
-          <p className="text-reflow text-[15px] font-semibold text-foreground">{matchTitle(action.match)}</p>
+          <p className="text-reflow text-[15px] font-medium text-foreground">{matchTitle(action.match)}</p>
           <p className="type-meta mt-0.5">
             <span className="type-numeric">{shortDateTime(action.match.startsAt, timezone)}</span> · {summary}
           </p>
@@ -186,14 +186,14 @@ export function TablesCard({ action, timezone, href }: { action: CoachMatchActio
   const t = action.tables!;
   const complete = t.filled >= t.total;
   return (
-    <Link href={href} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
       <Card variant="interactive" className="flex items-center gap-3">
         <Icon tone={complete ? "info" : "warning"}>
           <ClipboardList />
         </Icon>
         <div className="min-w-0 flex-1">
           <p className="type-eyebrow">Table de marque</p>
-          <p className="text-reflow text-[15px] font-semibold text-foreground">{matchTitle(action.match)}</p>
+          <p className="text-reflow text-[15px] font-medium text-foreground">{matchTitle(action.match)}</p>
           <p className="type-meta mt-0.5">
             <span className="type-numeric">{shortDateTime(action.match.startsAt, timezone)}</span> ·{" "}
             <span className={complete ? "font-medium text-success" : "font-medium text-warning"}>
@@ -225,9 +225,9 @@ export function LaundryDutyCard({ action, timezone, seen, saving, onSeen }: { ac
         </Icon>
         <div className="min-w-0 flex-1">
           <p className="type-eyebrow">Maillots{action.firstName ? ` · ${action.firstName}` : ""}</p>
-          <p className="text-reflow text-[15.5px] font-semibold leading-snug text-foreground">{matchTitle(action.match)}</p>
+          <p className="text-reflow text-base font-medium leading-snug text-foreground">{matchTitle(action.match)}</p>
           <p className="type-meta type-numeric mt-0.5">{shortDateTime(action.match.startsAt, timezone)}</p>
-          <p className="mt-2 text-[14px] font-medium text-foreground">Vous êtes en charge du lavage des maillots après le match.</p>
+          <p className="mt-2 text-sm font-medium text-foreground">Vous êtes en charge du lavage des maillots après le match.</p>
         </div>
       </div>
       {seen ? null : (
@@ -242,14 +242,14 @@ export function LaundryDutyCard({ action, timezone, seen, saving, onSeen }: { ac
 /** Coach : maillots à attribuer pour ce match (bouton vers la fiche match). */
 export function CoachLaundryCard({ action, timezone, href }: { action: CoachMatchAction; timezone: string; href: string }) {
   return (
-    <Link href={href} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
       <Card variant="interactive" className="flex items-center gap-3">
         <Icon tone={action.laundryAssigned ? "info" : "warning"}>
           <Shirt />
         </Icon>
         <div className="min-w-0 flex-1">
           <p className="type-eyebrow">Maillots</p>
-          <p className="text-reflow text-[15px] font-semibold text-foreground">{matchTitle(action.match)}</p>
+          <p className="text-reflow text-[15px] font-medium text-foreground">{matchTitle(action.match)}</p>
           <p className="type-meta mt-0.5">
             <span className="type-numeric">{shortDateTime(action.match.startsAt, timezone)}</span> · {action.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"}
           </p>

@@ -1,11 +1,10 @@
-import { CalendarDays, CalendarSearch, House, Route } from "lucide-react";
+import { CalendarDays, CalendarSearch, Route } from "lucide-react";
 import type { TeamDto } from "@/lib/api/clubs";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { EmptyState } from "@/components/ui/States";
-import { SectionHeader } from "@/components/ui/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
-import { HomeMatchesAgenda } from "./HomeMatchesAgenda";
-import { MatchCard, type MatchCardClub } from "./MatchCard";
+import { AgendaColumn, HomeMatchesAgenda } from "./HomeMatchesAgenda";
+import type { MatchCardClub } from "./MatchCard";
 import { MatchFilters } from "./MatchFilters";
 import { SIDE_OPTIONS, WHEN_OPTIONS, applyMatchFilters, buildFilterHref, defaultWeekend, groupMatchesByWeekend, weekendOptions, type MatchFiltersState, type WeekendGroup } from "./match-filters";
 import { JourneePicker, type JourneeOption } from "./JourneePicker";
@@ -76,7 +75,7 @@ export function MatchesView({
         <EmptyState
           icon={<CalendarSearch />}
           title={filters.when === "weekend" ? "Aucun match cette journée" : "Aucun match ne correspond"}
-          description="Élargissez la période ou retirez un filtre pour voir d'autres rencontres de la saison."
+          description="Élargissez la période ou retirez un filtre pour voir d'autres rencontres de la saison"
           action={
             filters.when === "weekend" && nextJournee ? (
               <ButtonLink href={journeeHref(nextJournee.saturday)} variant="secondary" scroll={false}>
@@ -116,7 +115,7 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
       {showHeader ? (
       <div className="surface-glass sticky top-[var(--topbar-height)] z-10 -mx-4 flex items-center justify-between gap-3 border-y border-border px-4 py-2.5 sm:mx-0 sm:rounded-[var(--radius-md)] sm:border-x sm:px-4">
         <h2 id={titleId} className="type-section flex items-center gap-2 text-foreground">
-          <CalendarDays aria-hidden className="size-4 text-accent-text" />
+          <CalendarDays aria-hidden className="size-4 text-subtle" />
           <span className="first-letter:uppercase">{group.label}</span>
         </h2>
         <span className="type-numeric shrink-0 text-xs text-muted">
@@ -129,22 +128,22 @@ function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendG
       )}
 
       {homeMatches.length > 0 ? (
-        <div className="flex flex-col gap-4">
-          <SectionHeader as="h3" icon={<House />} title="À domicile" description="Par salle — une colonne par gymnase du club." />
+        <div className="stagger flex flex-col gap-3">
+          <h3 className="flex items-baseline gap-2 text-lg font-medium text-foreground">
+            À domicile <span className="type-numeric text-sm font-normal text-muted">{homeMatches.length}</span>
+          </h3>
           <HomeMatchesAgenda matches={homeMatches} basePath={basePath} club={club} />
         </div>
       ) : null}
 
       {otherMatches.length > 0 ? (
-        <div className="flex flex-col gap-4">
-          <SectionHeader as="h3" icon={<Route />} title="À l'extérieur" />
-          <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-            {otherMatches.map((match) => (
-              <li key={match.id}>
-                <MatchCard match={match} href={`${basePath}/${match.id}`} club={club} />
-              </li>
-            ))}
-          </ul>
+        <div className="stagger flex flex-col gap-3">
+          <h3 className="flex items-baseline gap-2 text-lg font-medium text-foreground">
+            À l&apos;extérieur <span className="type-numeric text-sm font-normal text-muted">{otherMatches.length}</span>
+          </h3>
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <AgendaColumn label="Sur la route" icon={<Route strokeWidth={1.5} />} matches={otherMatches} basePath={basePath} club={club} showVenue />
+          </div>
         </div>
       ) : null}
     </section>

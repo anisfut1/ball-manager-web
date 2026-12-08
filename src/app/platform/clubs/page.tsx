@@ -51,7 +51,7 @@ export default async function PlatformClubsPage() {
   return (
     <PageContainer width="wide">
       <PageHeader
-        eyebrow="Plateforme"
+       
         title="Clubs"
         description="Réservé à l'opérateur de la plateforme. Clique sur un club pour voir et nommer ses administrateurs ; la gestion quotidienne se fait ensuite dans l'espace du club."
       />
@@ -66,7 +66,7 @@ export default async function PlatformClubsPage() {
       <section className="flex flex-col gap-4">
         <SectionHeader title="Clubs existants" />
         {clubs.length === 0 ? (
-          <EmptyState icon={<Building2 />} title="Aucun club pour l'instant" description="Créez le premier club ci-dessous." />
+          <EmptyState icon={<Building2 />} title="Aucun club pour l'instant" description="Créez le premier club ci-dessous" />
         ) : (
           <>
             {/* Desktop : tableau */}
@@ -139,12 +139,12 @@ export default async function PlatformClubsPage() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
         <Card>
-          <CardHeader icon={<Plus />} title="Créer un club" description="Onboarding d'un nouveau club, avec invitation optionnelle de son premier administrateur." />
+          <CardHeader icon={<Plus />} title="Créer un club" description="Onboarding d'un nouveau club, avec invitation optionnelle de son premier administrateur" />
           <CardDivider />
           <CreateClubForm />
         </Card>
         <Card>
-          <CardHeader icon={<Wrench />} title="Maintenance stockage" description="Opérations globales, tous clubs confondus." />
+          <CardHeader icon={<Wrench />} title="Maintenance stockage" description="Opérations globales, tous clubs confondus" />
           <CardDivider />
           <MaintenanceActions clubs={clubs} />
         </Card>

@@ -54,7 +54,7 @@ export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubI
 
       try {
         const result = await browserApi.matches.checkDerogation(clubId, matchId);
-        setStatus({ kind: "success", text: result.found ? "Vérification terminée." : "Vérification terminée — aucune dérogation trouvée pour ce match sur FBI." });
+        setStatus({ kind: "success", text: result.found ? "Vérification terminée." : "Vérification terminée, aucune dérogation trouvée pour ce match sur FBI." });
         router.refresh();
       } catch (error) {
         setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Vérification impossible." });

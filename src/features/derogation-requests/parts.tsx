@@ -17,7 +17,7 @@ export function RequestStatusBadge({ status, size = "md" }: { status: Derogation
 export function HomeAwayTag({ isHome }: { isHome: boolean | null }) {
   if (isHome === null) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-muted [&_svg]:size-3.5">
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted [&_svg]:size-3.5">
       {isHome ? <Home aria-hidden /> : <Plane aria-hidden />}
       {isHome ? "Domicile" : "Extérieur"}
     </span>
@@ -29,7 +29,7 @@ export function MatchHeadline({ match, timezone, className, trailing }: { match:
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="inline-flex h-6 items-center rounded-md bg-accent-soft px-2 text-[12px] font-semibold text-accent-text">{teamLabel(match)}</span>
+        <span className="inline-flex h-6 items-center rounded-md bg-accent-soft px-2 text-xs font-medium text-accent-text">{teamLabel(match)}</span>
         <span className="min-w-0 truncate text-[15px] font-medium text-foreground">{match.opponentName ? `vs ${match.opponentName}` : "Adversaire à confirmer"}</span>
         {trailing}
       </div>

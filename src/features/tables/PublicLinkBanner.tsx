@@ -28,11 +28,11 @@ export function PublicLinkBanner({ clubSlug }: { clubSlug: string }) {
 
   return (
     <Card variant="glow">
-      <CardHeader icon={<Link2 />} title="Lien commun à distribuer" description="Un seul lien pour tout le monde — chacun tape son nom, reçoit son lien personnel par email puis arrive sur son accueil." />
+      <CardHeader icon={<Link2 />} title="Lien commun à distribuer" description="Un seul lien pour tout le monde, chacun tape son nom, reçoit son lien personnel par email puis arrive sur son accueil" />
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
         <code className="type-numeric min-w-0 flex-1 truncate rounded-md border border-border bg-surface px-3 py-2.5 text-[13px] text-foreground">{path}</code>
         <Button variant={copied ? "success" : "primary"} onClick={copy} icon={copied ? <Check /> : <Copy />}>
-          {copied ? "Copié !" : "Copier le lien"}
+          {copied ? "Copié" : "Copier le lien"}
         </Button>
       </div>
       <p aria-live="polite" className="sr-only">

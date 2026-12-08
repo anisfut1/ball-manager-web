@@ -61,7 +61,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
         back={{ href: `/c/${clubSlug}/admin/integrations`, label: "Intégrations" }}
         eyebrow="Intégration optionnelle"
         title="FBI"
-        description={`Identifiants FBI propres à ${club.name}. Jamais partagés avec un autre club de la plateforme. FBI enrichit le calendrier FFBB déjà en place — ${club.name} fonctionne normalement sans FBI.`}
+        description={`Identifiants FBI propres à ${club.name}. Jamais partagés avec un autre club de la plateforme. FBI enrichit le calendrier FFBB déjà en place, ${club.name} fonctionne normalement sans FBI.`}
         meta={
           configured ? (
             integrations.fbi.connected ? (
@@ -83,7 +83,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
        * à jour, pas de polling client ici.
        */}
       {activeJob ? (
-        <Notice tone="info" icon={<Loader2 className="animate-spin" />} title={`En cours : ${FBI_JOB_TYPE_LABELS[activeJob.type] ?? activeJob.type} — depuis ${minutesSince(activeJob.startedAt)} min`}>
+        <Notice tone="info" icon={<Loader2 className="animate-spin" />} title={`En cours : ${FBI_JOB_TYPE_LABELS[activeJob.type] ?? activeJob.type}, depuis ${minutesSince(activeJob.startedAt)} min`}>
           Une seule connexion FBI à la fois pour ce club : les autres actions (téléchargement e-Marque, dérogations, calendrier) attendent que celle-ci se termine. Recharge la page pour actualiser.
         </Notice>
       ) : null}
@@ -95,7 +95,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <FbiCredentialsForm clubId={club.id} />
         </Card>
         <Card>
-          <CardHeader icon={<PlugZap />} title="Test de connexion" description="Vérifie que les identifiants enregistrés fonctionnent." />
+          <CardHeader icon={<PlugZap />} title="Test de connexion" description="Vérifie que les identifiants enregistrés fonctionnent" />
           <CardDivider />
           <TestFbiConnectionButton clubId={club.id} />
         </Card>
@@ -105,7 +105,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
         <Card>
           <CardHeader icon={<FileDown />} title="Documents e-Marque en attente" />
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            « Connecté » prouve juste que l&apos;identifiant/mot de passe FBI fonctionnent — ça ne récupère rien tout seul. La récupération se fait en deux étapes, chacune en tâche de fond : d&apos;abord le téléchargement des documents (feuille de match, résumé), puis leur traitement (OCR/PDF) pour en extraire composition, statistiques et officiels. Ces deux boutons les font avancer maintenant plutôt que d&apos;attendre la prochaine synchronisation automatique.
+            « Connecté » prouve juste que l&apos;identifiant/mot de passe FBI fonctionnent, ça ne récupère rien tout seul. La récupération se fait en deux étapes, chacune en tâche de fond : d&apos;abord le téléchargement des documents (feuille de match, résumé), puis leur traitement (OCR/PDF) pour en extraire composition, statistiques et officiels. Ces deux boutons les font avancer maintenant plutôt que d&apos;attendre la prochaine synchronisation automatique.
           </p>
           <CardDivider />
           <div className="flex flex-col gap-6">
@@ -124,7 +124,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <Card>
             <CardHeader icon={<CalendarSearch />} title="Vérification du calendrier" />
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              FFBB reste la seule source du calendrier — FBI est utilisé ici uniquement pour VÉRIFIER ce calendrier et détecter d&apos;éventuelles anomalies (écart de date/heure, rencontre visible d&apos;un seul côté), jamais pour le remplacer. Les anomalies détectées apparaissent sur la page Anomalies.
+              FFBB reste la seule source du calendrier, FBI est utilisé ici uniquement pour VÉRIFIER ce calendrier et détecter d&apos;éventuelles anomalies (écart de date/heure, rencontre visible d&apos;un seul côté), jamais pour le remplacer. Les anomalies détectées apparaissent sur la page Anomalies.
             </p>
             <CardDivider />
             <ReconcileFbiScheduleButton clubId={club.id} />
@@ -132,7 +132,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <Card>
             <CardHeader icon={<CalendarClock />} title="Dérogations" />
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Une seule connexion FBI vérifie toutes les demandes d&apos;un coup plutôt que match par match — état, dates, motif et réponse de l&apos;adversaire apparaissent ensuite sur la page Dérogations. Pour une demande précise, tu peux aussi ouvrir son match et cliquer « Vérifier sur FBI ».
+              Une seule connexion FBI vérifie toutes les demandes d&apos;un coup plutôt que match par match, état, dates, motif et réponse de l&apos;adversaire apparaissent ensuite sur la page Dérogations. Pour une demande précise, tu peux aussi ouvrir son match et cliquer « Vérifier sur FBI ».
             </p>
             <CardDivider />
             <CheckAllDerogationsButton clubId={club.id} />
@@ -154,7 +154,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           </p>
           <p className="type-meta mt-2 flex items-center gap-1.5">
             <ScanText aria-hidden className="size-3.5 text-subtle" />
-            Le changement de ce réglage depuis cette page n&apos;est pas encore disponible — contacte l&apos;équipe technique pour le modifier.
+            Le changement de ce réglage depuis cette page n&apos;est pas encore disponible, contacte l&apos;équipe technique pour le modifier.
           </p>
         </Card>
       ) : null}

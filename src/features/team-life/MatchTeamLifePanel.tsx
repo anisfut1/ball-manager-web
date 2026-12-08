@@ -52,7 +52,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
 
   if (hidden) return null;
   if (!data) {
-    return error ? <Notice tone="danger">{error}</Notice> : <Skeleton className="h-40 w-full rounded-[18px]" />;
+    return error ? <Notice tone="danger">{error}</Notice> : <Skeleton className="h-40 w-full rounded-[var(--radius-xl)]" />;
   }
 
   const a = data.availability;
@@ -102,7 +102,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
+          <h3 className="flex items-center gap-2 text-[15px] font-medium text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
             <Users aria-hidden /> 1. Disponibilités
           </h3>
           {!a.openedAt && !data.matchClosed ? (
@@ -129,8 +129,8 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
                 if (names.length === 0) return null;
                 return (
                   <div key={g.title}>
-                    <p className={cn("text-[12px] font-semibold uppercase tracking-wide", g.tone)}>{g.title}</p>
-                    <p className="mt-1 text-[14px] text-foreground">{names.join(", ")}</p>
+                    <p className={cn("text-xs font-medium", g.tone)}>{g.title}</p>
+                    <p className="mt-1 text-sm text-foreground">{names.join(", ")}</p>
                   </div>
                 );
               })}
@@ -144,7 +144,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
+          <h3 className="flex items-center gap-2 text-[15px] font-medium text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
             <Megaphone aria-hidden /> 2. Convocation
           </h3>
           {!data.matchClosed ? (
@@ -193,9 +193,9 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
                 ["En attente", sent.counts.pending, "text-muted"],
               ]}
             />
-            <ul className="flex flex-col divide-y divide-border rounded-[14px] border border-border">
+            <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border">
               {sent.recipients.map((r) => (
-                <li key={r.licencie.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[14px]">
+                <li key={r.licencie.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
                   <span className="min-w-0 truncate text-foreground">
                     {r.licencie.firstName} {r.licencie.lastName}
                   </span>
@@ -218,7 +218,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
 
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
+          <h3 className="flex items-center gap-2 text-[15px] font-medium text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
             <Shirt aria-hidden /> 3. Maillots
           </h3>
           {!data.matchClosed ? (
@@ -228,8 +228,8 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
           ) : null}
         </div>
         {data.laundry.assignee ? (
-          <div className="rounded-[12px] bg-surface-muted px-3.5 py-3">
-            <p className="text-[14.5px] font-medium text-foreground">{data.laundry.assignee.label}</p>
+          <div className="rounded-[var(--radius-md)] bg-surface-muted px-3.5 py-3">
+            <p className="text-[15px] font-medium text-foreground">{data.laundry.assignee.label}</p>
             <p className="type-meta">
               {data.laundry.assignee.seasonCount <= 1 ? "1er lavage cette saison" : `${data.laundry.assignee.seasonCount}e lavage cette saison`}
               {data.laundry.assignee.seenAt ? " · a vu l'information" : ""}
@@ -274,9 +274,9 @@ function Counts({ items }: { items: (readonly [string, number, string])[] }) {
   return (
     <dl className="grid grid-cols-4 gap-2">
       {items.map(([label, value, tone]) => (
-        <div key={label} className="flex flex-col items-center rounded-[12px] border border-border bg-surface-raised px-1 py-2.5 text-center">
-          <dd className={cn("type-numeric text-[20px] font-semibold", tone)}>{value}</dd>
-          <dt className="text-[11.5px] font-medium leading-tight text-muted">{label}</dt>
+        <div key={label} className="flex flex-col items-center rounded-[var(--radius-md)] border border-border bg-surface-raised px-1 py-2.5 text-center">
+          <dd className={cn("type-numeric text-xl font-medium", tone)}>{value}</dd>
+          <dt className="text-xs font-medium leading-tight text-muted">{label}</dt>
         </div>
       ))}
     </dl>

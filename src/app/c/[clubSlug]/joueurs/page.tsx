@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/Badge";
 import { LicenceImportPanel } from "@/features/licencies/LicenceImportPanel";
 import { ClaimRequestsPanel } from "@/features/tables/ClaimRequestsPanel";
+import { AccountLinksPanel } from "@/features/accounts/AccountLinksPanel";
 import { RosterBoard } from "@/features/licencies/RosterBoard";
 import { AddPersonButton } from "@/features/licencies/AddPersonButton";
 
@@ -28,13 +29,15 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
   const { clubSlug } = await params;
   const club = await requireClubContext(clubSlug);
   const isAdmin = isClubAdmin(club.roles);
-  const [licencies, teams, importStatus, claimRequests] = await Promise.all([
+  const [licencies, teams, importStatus, claimRequests, accountLinkRequests] = await Promise.all([
     api.licencies.list(club.id),
     api.clubs.teams(club.id),
     // Écran admin seulement ; un échec n'empêche jamais d'afficher la liste.
     isAdmin ? api.licencies.importStatus(club.id).catch(() => null) : Promise.resolve(null),
     // Demandes de lien vers une nouvelle adresse : visibles ici (liste des joueurs) et dans Tables de marque → Accès publics.
     isAdmin ? api.tables.claimRequests(club.id).catch(() => []) : Promise.resolve([]),
+    // Comptes qui suivent un licencié (actifs tout de suite ; le club peut les retirer).
+    isAdmin ? api.accountLinks.list(club.id, "active").catch(() => []) : Promise.resolve([]),
   ]);
 
   return (
@@ -57,16 +60,17 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
           ) : null
         }
       />
+      {isAdmin ? <AccountLinksPanel clubId={club.id} links={accountLinkRequests} /> : null}
       {isAdmin ? <ClaimRequestsPanel clubId={club.id} requests={claimRequests} /> : null}
       {isAdmin ? <LicenceImportPanel clubId={club.id} clubSlug={clubSlug} initialStatus={importStatus} /> : null}
       {licencies.length === 0 ? (
         <EmptyState
           icon={<Users />}
           title="Aucun licencié pour l'instant"
-          description="Les licencié·e·s du club sont créé·e·s automatiquement à partir des documents e-Marque importés (numéro de licence lu sur une feuille de match), ou peuvent être ajouté·e·s manuellement par un·e administrateur·rice."
+          description="Les licencié·e·s du club sont créé·e·s automatiquement à partir des documents e-Marque importés (numéro de licence lu sur une feuille de match), ou peuvent être ajouté·e·s manuellement par un·e administrateur·rice"
         />
       ) : (
-        <RosterBoard clubId={club.id} clubSlug={clubSlug} licencies={licencies} teams={teams} isAdmin={isAdmin} />
+        <RosterBoard clubId={club.id} clubSlug={clubSlug} licencies={licencies} teams={teams} isAdmin={isAdmin} accountLicencieIds={isAdmin ? accountLinkRequests.map((l) => l.licencieId) : undefined} />
       )}
     </PageContainer>
   );

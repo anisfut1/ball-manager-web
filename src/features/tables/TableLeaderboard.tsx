@@ -23,7 +23,7 @@ const MEDAL: Record<number, { ring: string; badge: string; label: string }> = {
 export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard: TableLeaderboardDto; playerBasePath?: string }) {
   const { entries } = leaderboard;
   if (entries.length === 0) {
-    return <EmptyState icon={<ClipboardList />} title="Pas encore de table tenue cette saison" description="Le classement apparaîtra dès les premières tables de marque passées." />;
+    return <EmptyState icon={<ClipboardList />} title="Pas encore de table tenue cette saison" description="Le classement apparaîtra dès les premières tables de marque passées" />;
   }
 
   const podium = entries.slice(0, 3);
@@ -34,16 +34,15 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[24px] border border-border bg-[#141414] px-3 pb-5 pt-6 text-white shadow-2 sm:px-6">
-        <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_50%_0%,var(--club-accent)_0%,transparent_70%)] opacity-60" />
-        <p className="mb-5 flex items-center justify-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-white/70">
+      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-night px-3 pb-5 pt-6 text-white shadow-2 sm:px-6">
+                <p className="mb-5 flex items-center justify-center gap-2 text-xs font-medium text-white/70">
           <Trophy aria-hidden className="size-4" />
           {leaderboard.totalDone} table{leaderboard.totalDone > 1 ? "s" : ""} tenue{leaderboard.totalDone > 1 ? "s" : ""} cette saison
         </p>
         <ol className={cn("mx-auto grid max-w-xl items-end gap-2 sm:gap-4", podiumOrder.length === 3 ? "grid-cols-3" : podiumOrder.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
           {podiumOrder.map((e) => (
             <li key={e.licencie.id} className="min-w-0">
-              <MaybeLink href={href(e)} className="rounded-[18px]">
+              <MaybeLink href={href(e)} className="rounded-[var(--radius-xl)]">
                 <PodiumSpot entry={e} first={e === podium[0]} />
               </MaybeLink>
             </li>
@@ -75,23 +74,23 @@ function PodiumSpot({ entry, first }: { entry: TableLeaderboardEntryDto; first: 
       <div className="relative">
         {entry.licencie.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo stockée par le club, hors domaines Next configurés
-          <img src={entry.licencie.photoUrl} alt="" className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-[#141414]", medal.ring)} />
+          <img src={entry.licencie.photoUrl} alt="" className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-night", medal.ring)} />
         ) : (
-          <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-semibold text-white/75 ring-4 ring-offset-2 ring-offset-[#141414]", medal.ring)}>
+          <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-medium text-white/75 ring-4 ring-offset-2 ring-offset-night", medal.ring)}>
             {monogram(name)}
           </span>
         )}
-        <span className={cn("type-numeric absolute -bottom-2 left-1/2 inline-flex size-7 -translate-x-1/2 items-center justify-center rounded-full text-[13px] font-bold shadow-1", medal.badge)}>
+        <span className={cn("type-numeric absolute -bottom-2 left-1/2 inline-flex size-7 -translate-x-1/2 items-center justify-center rounded-full text-[13px] font-medium shadow-1", medal.badge)}>
           {entry.rank}
-          <span className="sr-only"> — médaille {medal.label.toLowerCase()}</span>
+          <span className="sr-only">, médaille {medal.label.toLowerCase()}</span>
         </span>
       </div>
       <div className="mt-2 flex w-full min-w-0 flex-col">
         <span className="truncate text-[13px] text-white/80">{entry.licencie.firstName}</span>
-        <span className={cn("truncate font-semibold uppercase", first ? "text-[15px]" : "text-[13px]")}>{entry.licencie.lastName}</span>
+        <span className={cn("truncate font-medium", first ? "text-[15px]" : "text-[13px]")}>{entry.licencie.lastName}</span>
       </div>
-      <span className={cn("type-numeric rounded-full bg-white/10 px-2.5 py-1 font-semibold leading-none", first ? "text-lg" : "text-[15px]")}>
-        {entry.done} <span className="text-[11px] font-medium text-white/70">table{entry.done > 1 ? "s" : ""}</span>
+      <span className={cn("type-numeric rounded-full bg-white/10 px-2.5 py-1 font-medium leading-none", first ? "text-lg" : "text-[15px]")}>
+        {entry.done} <span className="text-xs font-medium text-white/70">table{entry.done > 1 ? "s" : ""}</span>
       </span>
     </div>
   );
@@ -101,18 +100,18 @@ function Row({ entry, linked }: { entry: TableLeaderboardEntryDto; linked: boole
   const name = `${entry.licencie.firstName} ${entry.licencie.lastName}`;
   return (
     <div className={cn("flex min-h-16 items-center gap-3 px-3 py-2.5", linked && "transition-colors hover:bg-surface-muted")}>
-      <span className="type-numeric w-7 shrink-0 text-center text-[15px] font-semibold text-muted">{entry.rank}</span>
+      <span className="type-numeric w-7 shrink-0 text-center text-[15px] font-medium text-muted">{entry.rank}</span>
       <PersonAvatar name={name} src={entry.licencie.photoUrl} size="md" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-medium text-foreground">{name}</p>
-        <p className="type-meta truncate text-[12.5px]">
+        <p className="type-meta truncate text-[13px]">
           {entry.byRole.map((r) => `${TABLE_ROLE_LABELS[r.role]} ×${r.count}`).join(" · ")}
           {entry.upcoming > 0 ? ` · ${entry.upcoming} à venir` : ""}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end">
-        <span className="type-numeric text-2xl font-semibold leading-none text-foreground">{entry.done}</span>
-        <span className="type-meta text-[11px]">table{entry.done > 1 ? "s" : ""}</span>
+        <span className="type-numeric text-2xl font-medium leading-none text-foreground">{entry.done}</span>
+        <span className="type-meta text-xs">table{entry.done > 1 ? "s" : ""}</span>
       </div>
       {linked ? <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" /> : null}
     </div>

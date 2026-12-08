@@ -52,7 +52,7 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
     setRemovingRole(role);
     try {
       await client.unassign(match.match.id, role);
-      onChanged("Affectation retirée — poste remis à « À attribuer ».");
+      onChanged("Affectation retirée, poste remis à « À attribuer ».");
     } catch (error) {
       onChanged(error instanceof ApiError ? error.message : "Retrait impossible.");
     } finally {
@@ -83,7 +83,7 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
   return (
     <Card data-glow={match.hasConflict || undefined}>
       <div className="flex items-start gap-3">
-        <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-[12px] border border-border bg-surface py-2">
+        <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface py-2">
           <span className="type-eyebrow">{parts?.weekday ?? "—"}</span>
           <span className="type-numeric text-xl font-medium leading-tight text-foreground">{parts?.time ?? "--:--"}</span>
         </div>
@@ -133,7 +133,7 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
                 </label>
               ) : undefined
             }
-            notice={role === "REFEREE" && match.refereeNotNeeded ? "Arbitre officiel FFBB déjà désigné — aucune affectation nécessaire." : undefined}
+            notice={role === "REFEREE" && match.refereeNotNeeded ? "Arbitre officiel FFBB déjà désigné, aucune affectation nécessaire." : undefined}
           />
         ))}
       </div>

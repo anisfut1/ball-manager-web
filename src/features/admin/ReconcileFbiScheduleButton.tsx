@@ -35,11 +35,11 @@ export function ReconcileFbiScheduleButton({ clubId }: { clubId: string }) {
         const result = await browserApi.integrations.processFbiJobs(clubId);
 
         if (result.succeeded > 0) {
-          setStatus({ kind: "success", text: "Vérification terminée — voir les anomalies éventuelles sur la page Anomalies." });
+          setStatus({ kind: "success", text: "Vérification terminée, voir les anomalies éventuelles sur la page Anomalies." });
         } else if (result.failed > 0) {
-          setStatus({ kind: "error", text: "La vérification a échoué — voir la page Anomalies e-Marque/FBI pour plus de détails." });
+          setStatus({ kind: "error", text: "La vérification a échoué, voir la page Anomalies e-Marque/FBI pour plus de détails." });
         } else {
-          setStatus({ kind: "pending", text: "Vérification empilée — elle démarrera au prochain traitement des jobs FBI." });
+          setStatus({ kind: "pending", text: "Vérification empilée, elle démarrera au prochain traitement des jobs FBI." });
         }
 
         router.refresh();

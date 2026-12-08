@@ -1,30 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { PLATFORM_NAME } from "@/config/site";
-import { Geist, Geist_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { PwaRegister } from "@/features/pwa/PwaRegister";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/** Interface et chiffres : une seule famille variable (graisse et largeur). design-system/scsb/MASTER.md §4. */
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/** Codes et identifiants (rare). */
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
-});
-
-/** Display éditorial (titres de page, scoreboard) — design-system/scsb/MASTER.md §4. */
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-/** Données chiffrées (scores, horaires, KPI) — chiffres tabulaires. */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -42,12 +33,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f4f3ef",
+  themeColor: "#f3f4f7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="fr" className={`${archivo.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <PwaRegister />

@@ -17,7 +17,7 @@ export interface FilterOption {
 }
 
 const triggerClass =
-  "inline-flex h-10 min-w-0 items-center gap-2 rounded-md border border-border bg-surface-raised px-3 text-sm text-foreground shadow-1 transition-[border-color,box-shadow] duration-150 hover:border-border-strong aria-expanded:border-accent aria-expanded:shadow-glow-xs [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex h-10 min-w-0 items-center gap-2 rounded-md border border-border bg-surface-raised px-3 text-sm text-foreground shadow-1 transition-[border-color,box-shadow] duration-150 hover:border-border-strong aria-expanded:border-accent [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Menu déroulant de liens (Lieu). */
 function OptionMenu({ label, icon, options }: { label: string; icon: React.ReactNode; options: FilterOption[] }) {
@@ -39,7 +39,7 @@ function OptionMenu({ label, icon, options }: { label: string; icon: React.React
         options.map((option) => (
           <Link key={option.href} role="menuitemradio" aria-checked={option.active} href={option.href} scroll={false} onClick={close} className={menuItemClass}>
             <span className="flex-1">{option.label}</span>
-            {option.active ? <Check aria-hidden className="!text-accent-text" /> : null}
+            {option.active ? <Check aria-hidden className="!text-subtle" /> : null}
           </Link>
         ))
       }
@@ -74,7 +74,7 @@ function TeamCombobox({ options, onPick, autoFocus = true }: { options: FilterOp
             }
           }}
           placeholder="Rechercher une équipe"
-          className="h-10 w-full rounded-[9px] border border-border bg-surface pl-9 pr-3 text-[16px] outline-none focus-visible:border-accent focus-visible:shadow-glow-xs sm:text-sm"
+          className="h-10 w-full rounded-[var(--radius-sm)] border border-border bg-surface pl-9 pr-3 text-base outline-none focus-visible:border-accent sm:text-sm"
         />
       </label>
       <div role="listbox" aria-label="Équipes" className="max-h-72 overflow-y-auto">
@@ -82,7 +82,7 @@ function TeamCombobox({ options, onPick, autoFocus = true }: { options: FilterOp
         {filtered.map((option) => (
           <Link key={option.href} role="option" aria-selected={option.active} href={option.href} scroll={false} onClick={onPick} className={menuItemClass}>
             <span className="flex-1 truncate">{option.label}</span>
-            {option.active ? <Check aria-hidden className="!text-accent-text" /> : null}
+            {option.active ? <Check aria-hidden className="!text-subtle" /> : null}
           </Link>
         ))}
       </div>
@@ -108,7 +108,7 @@ export function MatchFilters({ when, side, teams, resetHref }: { when: SegmentIt
       <div className="flex items-center gap-2 md:hidden">
         <SegmentedControl items={when} label="Période" className="flex-1" />
         <Button variant="secondary" onClick={() => setSheetOpen(true)} icon={<SlidersHorizontal />} className="relative shrink-0 px-3" aria-label={`Filtres${extraCount ? ` (${extraCount} actifs)` : ""}`}>
-          {extraCount ? <span className="type-numeric inline-flex size-5 items-center justify-center rounded-full bg-accent text-[11px] text-accent-ink">{extraCount}</span> : null}
+          {extraCount ? <span className="type-numeric inline-flex size-5 items-center justify-center rounded-full bg-accent text-xs text-accent-ink">{extraCount}</span> : null}
         </Button>
       </div>
       <Sheet
@@ -138,7 +138,7 @@ export function MatchFilters({ when, side, teams, resetHref }: { when: SegmentIt
                   aria-current={option.active ? "true" : undefined}
                   className={cn(
                     "flex min-h-11 items-center justify-center rounded-md border px-2 text-center text-[13px] font-medium transition-colors duration-150",
-                    option.active ? "border-accent-border bg-accent-soft text-accent-text shadow-glow-xs" : "border-border bg-surface-raised text-muted",
+                    option.active ? "border-foreground bg-foreground text-surface-raised" : "border-border bg-surface-raised text-muted",
                   )}
                 >
                   {option.label === "Tous les lieux" ? "Tous" : option.label}

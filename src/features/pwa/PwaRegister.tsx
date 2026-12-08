@@ -67,7 +67,7 @@ export function PwaRegister() {
       {offline ? (
         <div role="status" className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-surface-raised px-4 py-2 text-sm text-foreground shadow-3">
           <WifiOff aria-hidden className="size-4 text-warning" />
-          Hors ligne — les données affichées peuvent être dépassées
+          Hors ligne, les données affichées peuvent être dépassées
         </div>
       ) : null}
       {waiting ? (

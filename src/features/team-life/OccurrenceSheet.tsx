@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, Check, Clock, HelpCircle, MapPin, Pencil, RotateCcw, X } from "lucide-react";
+import { Ban, Check, Clock, HelpCircle, Pencil, RotateCcw, X } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -11,6 +11,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { cn } from "@/components/ui/cn";
 import type { TrainingAttendanceValue, TrainingOccurrenceDetailDto, TrainingOccurrenceDto } from "@/lib/api/teamLife";
+import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { LocationPicker, locationBody, type LocationValue, type VenueOption } from "./LocationPicker";
 import { dateKeyOf, dayOf, locationLabel, responseLabel, timeOf } from "./labels";
 import { ChoiceButtons, type Choice } from "./ResponseButtons";
@@ -156,7 +157,7 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
         </div>
       ) : mode === "cancel" ? (
         <div className="flex flex-col gap-4">
-          <p className="text-[14px] text-foreground">La séance restera visible, marquée « annulée ». Plus personne ne pourra y répondre.</p>
+          <p className="text-sm text-foreground">La séance restera visible, marquée « annulée ». Plus personne ne pourra y répondre.</p>
           <Field label="Motif" optional hint="Visible par l'équipe (ex. gymnase indisponible).">
             {(props) => <Input {...props} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />}
           </Field>
@@ -165,14 +166,13 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2">
-            {t.status === "cancelled" ? <StatusBadge tone="danger">Annulée{t.cancelReason ? ` — ${t.cancelReason}` : ""}</StatusBadge> : null}
+            {t.status === "cancelled" ? <StatusBadge tone="danger">Annulée{t.cancelReason ? `, ${t.cancelReason}` : ""}</StatusBadge> : null}
             {t.isModified ? <StatusBadge tone="warning">Modifiée</StatusBadge> : null}
             {past ? <StatusBadge tone="neutral">Terminée</StatusBadge> : null}
             {locationLabel(t.location) ? (
-              <span className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
-                <MapPin aria-hidden />
-                {locationLabel(t.location)}
-              </span>
+              <div className="type-meta inline-flex items-center gap-1 [&_svg]:size-3.5">
+                <GymAddressLink label={t.location.label} address={t.location.address} />
+              </div>
             ) : null}
           </div>
 
@@ -187,9 +187,9 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
                   ["Sans réponse", t.counts.noResponse, "text-muted"],
                 ] as const
               ).map(([label, value, tone]) => (
-                <div key={label} className="flex flex-col items-center rounded-[12px] border border-border bg-surface-raised px-1 py-2.5 text-center">
-                  <dd className={cn("type-numeric text-[20px] font-semibold", tone)}>{value}</dd>
-                  <dt className="text-[11.5px] font-medium text-muted">{label}</dt>
+                <div key={label} className="flex flex-col items-center rounded-[var(--radius-md)] border border-border bg-surface-raised px-1 py-2.5 text-center">
+                  <dd className={cn("type-numeric text-xl font-medium", tone)}>{value}</dd>
+                  <dt className="text-xs font-medium text-muted">{label}</dt>
                 </div>
               ))}
             </dl>
@@ -201,12 +201,12 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
           {detail.roster.length === 0 ? (
             <p className="type-meta">Aucun joueur n&apos;est rattaché à cette équipe pour l&apos;instant (liste des joueurs).</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface-raised">
+            <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
               {detail.roster.map((r) => (
                 <li key={r.licencie.id} className="flex flex-col gap-2 px-3 py-2.5">
                   <div className="flex items-center gap-3">
                     <PersonAvatar name={`${r.licencie.firstName} ${r.licencie.lastName}`} src={r.licencie.photoUrl} size="sm" />
-                    <span className="min-w-0 flex-1 truncate text-[14px] text-foreground">
+                    <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                       {r.licencie.firstName} {r.licencie.lastName}
                     </span>
                     <ResponsePill response={r.response} />

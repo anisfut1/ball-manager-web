@@ -70,8 +70,8 @@ function displayName(row: StatRow): string {
 function TeamTotal({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col">
-      <dd className="type-numeric text-xl font-semibold text-foreground">{value}</dd>
-      <dt className="type-meta text-[11.5px]">{label}</dt>
+      <dd className="type-numeric text-xl font-medium text-foreground">{value}</dd>
+      <dt className="type-meta text-xs">{label}</dt>
     </div>
   );
 }
@@ -79,7 +79,7 @@ function TeamTotal({ label, value }: { label: string; value: number }) {
 function Highlight({ label, row, value, accent, href }: { label: string; row: StatRow; value: string; accent: boolean; href: string | null }) {
   const name = displayName(row);
   const body = (
-    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[16px] border border-border bg-[#161616] shadow-1">
+    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-night shadow-1">
       {row.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- URL de photo arbitraire fournie par le club, hors domaines Next configurés
         <img src={row.photoUrl} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
@@ -87,8 +87,8 @@ function Highlight({ label, row, value, accent, href }: { label: string; row: St
         <span
           aria-hidden
           className={cn(
-            "absolute inset-0 -z-10 flex items-start justify-center pt-[22%] text-[34px] font-semibold text-white/25",
-            accent ? "bg-[radial-gradient(110%_80%_at_50%_0%,var(--club-accent)_0%,#161616_75%)]" : "bg-[radial-gradient(110%_80%_at_50%_0%,#4a4a4a_0%,#161616_75%)]",
+            "absolute inset-0 -z-10 flex items-start justify-center pt-[22%] text-[32px] font-medium text-white/25",
+            accent ? "bg-[#1c1c1e]" : "bg-[#1c1c1e]",
           )}
         >
           {initials(name)}
@@ -97,16 +97,16 @@ function Highlight({ label, row, value, accent, href }: { label: string; row: St
       <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
       {href ? <ChevronRight aria-hidden className="absolute right-1.5 top-1.5 size-4 text-white/80" /> : null}
       <div className="flex flex-col gap-0.5 p-2 text-white">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-white/70">{label}</span>
-        <span className="type-numeric text-[15px] font-bold leading-tight">{value}</span>
-        <span className="truncate text-[11.5px] text-white/85">
+        <span className="text-[11px] font-medium text-white/70">{label}</span>
+        <span className="type-numeric text-[15px] font-medium leading-tight">{value}</span>
+        <span className="truncate text-xs text-white/85">
           #{row.jerseyNumber ?? "?"} {row.lastName ?? name}
         </span>
       </div>
     </article>
   );
   return href ? (
-    <Link href={href} className="block rounded-[16px]">
+    <Link href={href} className="block rounded-[var(--radius-md)]">
       {body}
     </Link>
   ) : (
@@ -124,16 +124,16 @@ function PlayerRow({ row, href }: { row: StatRow; href: string | null }) {
           <span className="type-numeric mr-1.5 text-muted">#{row.jerseyNumber ?? "?"}</span>
           {href ? <span className="underline decoration-border-strong underline-offset-4">{name}</span> : name}
         </p>
-        <p className="type-meta type-numeric truncate text-[12.5px]">
+        <p className="type-meta type-numeric truncate text-[13px]">
           {formatSecondsPlayed(row.secondsPlayed)} · {row.threePointsMade ?? "—"}×3 pts · {row.twoPointsInteriorMade ?? "—"} int · {row.twoPointsExteriorMade ?? "—"} ext · {row.freeThrowsMade ?? "—"} LF · {row.foulsCommitted ?? "—"} f.
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end">
-        <span className="type-numeric text-2xl font-semibold leading-none text-foreground">{row.points ?? "—"}</span>
-        <span className="type-meta text-[11px]">pts</span>
+        <span className="type-numeric text-2xl font-medium leading-none text-foreground">{row.points ?? "—"}</span>
+        <span className="type-meta text-xs">pts</span>
       </div>
       {href ? (
-        <span className="type-meta flex shrink-0 items-center text-[11.5px] text-accent-text">
+        <span className="type-meta flex shrink-0 items-center text-xs text-accent-text">
           Fiche
           <ChevronRight aria-hidden className="size-4" />
         </span>

@@ -53,9 +53,9 @@ function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={club.name}
+       
         title="Entraînements"
-        description="Les créneaux de ton équipe et les réponses des joueurs."
+        description="Les créneaux de ton équipe et les réponses des joueurs"
         actions={
           <ButtonLink href={`/public/${clubSlug}/planning`} variant="ghost" icon={<CalendarRange />}>
             Planning

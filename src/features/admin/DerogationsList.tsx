@@ -228,7 +228,7 @@ function MatchDerogationsCard({
              * `categoryLabel` si l'équipe du club n'a pas pu être
              * résolue (match non retrouvé côté FFBB).
              */}
-            {match.teamName ?? match.categoryLabel ? ` (${match.teamName ?? match.categoryLabel})` : ""} — vs {match.opponentName ?? "?"}
+            {match.teamName ?? match.categoryLabel ? ` (${match.teamName ?? match.categoryLabel})` : ""} contre {match.opponentName ?? "?"}
           </Link>
         </h2>
         {/*
@@ -247,7 +247,7 @@ function MatchDerogationsCard({
       <div className="surface-panel mt-4 flex flex-col gap-2 p-4">
         <p className="type-eyebrow">Horaire officiel actuel</p>
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-lg font-semibold text-foreground first-letter:uppercase">{match.matchDatetime ? formatOfficialSchedule(match.matchDatetime) : "Date inconnue"}</p>
+          <p className="text-lg font-medium text-foreground first-letter:uppercase">{match.matchDatetime ? formatOfficialSchedule(match.matchDatetime) : "Date inconnue"}</p>
           {match.matchDatetime ? (
             <StatusBadge tone={isPast ? "neutral" : "accent"} size="sm">
               {isPast ? "Match passé" : "À venir"}
@@ -337,7 +337,7 @@ function DerogationEntry({
       <div className="flex flex-col gap-5 border-t border-border px-4 py-4">
         {derogation.scheduleConflict ? (
           <Notice tone="danger" title="Conflit de créneau (un créneau de match dure 2h)">
-            Un match {derogation.scheduleConflict.teamName ? `de l'équipe ${derogation.scheduleConflict.teamName} ` : ""}est déjà prévu sur le créneau {formatSlotRange(derogation.scheduleConflict.matchDatetime)} — Rencontre{" "}
+            Un match {derogation.scheduleConflict.teamName ? `de l'équipe ${derogation.scheduleConflict.teamName} ` : ""}est déjà prévu sur le créneau {formatSlotRange(derogation.scheduleConflict.matchDatetime)}, Rencontre{" "}
             {derogation.scheduleConflict.numero ?? "?"} vs {derogation.scheduleConflict.opponentName ?? "?"}.
           </Notice>
         ) : null}
@@ -392,12 +392,12 @@ function FilterButton({ active, onClick, count, children }: { active: boolean; o
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] border px-3 text-[13px] font-medium transition-[background-color,border-color,box-shadow,color] duration-150",
-        active ? "border-accent-border bg-accent-soft text-accent-text shadow-glow-xs" : "border-border bg-surface-raised text-muted shadow-1 hover:border-border-strong hover:text-foreground",
+        "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border px-3 text-[13px] font-medium transition-[background-color,border-color,box-shadow,color] duration-150",
+        active ? "border-foreground bg-foreground text-surface-raised" : "border-border bg-surface-raised text-muted shadow-1 hover:border-border-strong hover:text-foreground",
       )}
     >
       {children}
-      <span className={cn("type-numeric rounded-full px-1.5 text-[11px] leading-5", active ? "bg-surface-raised/70" : "bg-surface-muted")}>{count}</span>
+      <span className={cn("type-numeric rounded-full px-1.5 text-xs leading-5", active ? "bg-surface-raised/70" : "bg-surface-muted")}>{count}</span>
     </button>
   );
 }

@@ -49,7 +49,7 @@ export default async function MatchsPage({
       <PageHeader
         eyebrow="Saison en cours"
         title="Matchs"
-        description="Calendrier, résultats et compositions, synchronisés depuis la FFBB et FBI."
+        description="Calendrier, résultats et compositions, synchronisés depuis la FFBB et FBI"
         actions={
           <>
             {isAdmin ? (

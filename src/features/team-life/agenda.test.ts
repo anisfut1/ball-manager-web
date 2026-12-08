@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildAgenda } from "./agenda";
 
 const match = (id: string, at: string) => ({ match: { id, matchDatetime: at } as never, relations: ["PLAYER" as const] });
-const ev = (kind: "MATCH" | "TRAINING", id: string, team: string, at: string) => ({ kind, id, team: { id: team, name: team }, startsAt: at, endsAt: null, title: "x", isHome: null, location: null, status: "scheduled", forFirstNames: ["Lina"] });
+const ev = (kind: "MATCH" | "TRAINING", id: string, team: string, at: string) => ({ kind, id, team: { id: team, name: team }, startsAt: at, endsAt: null, title: "x", isHome: null, location: null, locationAddress: null, status: "scheduled", forFirstNames: ["Lina"] });
 
 describe("Mon agenda : matchs + entraînements", () => {
   it("mêle entraînements et matchs par date, sans doubler un match déjà affiché, avec la relation (coach / joueur)", () => {

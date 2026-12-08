@@ -4,9 +4,8 @@ import { cn } from "./cn";
 type CardVariant = "default" | "interactive" | "glow" | "muted";
 
 /**
- * Carte signature (design-system/scsb/MASTER.md §6) : ombre diffuse → filet
- * hairline → highlight interne → surface → contenu → overlay/micro-glow accent.
- * `interactive` = survol/pression premium ; `glow` = état mis en avant permanent.
+ * Carte : papier blanc, filet, ombre d'un pixel (design-system/scsb/MASTER.md).
+ * `interactive` = fond qui s'éclaircit au survol ; `glow` = mise en avant par un filet net.
  */
 export function Card({ variant = "default", padded = true, className, children, ...props }: { variant?: CardVariant; padded?: boolean } & ComponentProps<"div">) {
   if (variant === "muted") {
@@ -28,7 +27,7 @@ export function Card({ variant = "default", padded = true, className, children, 
   );
 }
 
-/** En-tête de carte : icône en médaillon optionnelle, titre, description, actions à droite. */
+/** En-tête de carte : icône optionnelle, titre, description, actions à droite. */
 export function CardHeader({
   icon,
   title,
@@ -56,19 +55,22 @@ export function CardHeader({
   );
 }
 
-/** Médaillon d'icône : petite surface en relief, icône accent. */
+/**
+ * Emplacement d'icône : l'icône seule, à la couleur du texte. Plus de
+ * médaillon en relief ; seules les teintes sémantiques gardent leur couleur.
+ */
 export function IconMedallion({ children, tone = "accent", size = "md", className }: { children: ReactNode; tone?: "accent" | "neutral" | "success" | "warning" | "danger" | "info"; size?: "sm" | "md" | "lg"; className?: string }) {
   const tones = {
-    accent: "text-accent-text bg-accent-soft border-accent-border",
-    neutral: "text-muted bg-surface border-border",
-    success: "text-success bg-success-soft border-[color-mix(in_oklab,var(--success)_22%,transparent)]",
-    warning: "text-warning bg-warning-soft border-[color-mix(in_oklab,var(--warning)_24%,transparent)]",
-    danger: "text-danger bg-danger-soft border-[color-mix(in_oklab,var(--danger)_22%,transparent)]",
-    info: "text-info bg-info-soft border-[color-mix(in_oklab,var(--info)_22%,transparent)]",
+    accent: "text-muted",
+    neutral: "text-muted",
+    success: "text-success",
+    warning: "text-warning",
+    danger: "text-danger",
+    info: "text-info",
   } as const;
-  const sizes = { sm: "size-8 rounded-[10px] [&_svg]:size-4", md: "size-10 rounded-md [&_svg]:size-[18px]", lg: "size-12 rounded-[14px] [&_svg]:size-5" } as const;
+  const sizes = { sm: "size-5 [&_svg]:size-4", md: "size-5 [&_svg]:size-[18px]", lg: "size-6 [&_svg]:size-5" } as const;
   return (
-    <span aria-hidden className={cn("inline-flex shrink-0 items-center justify-center border shadow-[inset_0_1px_0_rgb(255_255_255/0.7)]", tones[tone], sizes[size], className)}>
+    <span aria-hidden className={cn("inline-flex shrink-0 items-center justify-center [&_svg]:stroke-[1.5]", tones[tone], sizes[size], className)}>
       {children}
     </span>
   );

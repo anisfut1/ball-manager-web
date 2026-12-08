@@ -13,7 +13,7 @@ export function Toast({ message, tone = "success" }: { message: ReactNode; tone?
       <p
         role={tone === "danger" ? "alert" : "status"}
         className={cn(
-          "pointer-events-auto flex max-w-md items-start gap-2.5 rounded-[14px] border border-border bg-surface-raised px-4 py-3 text-sm text-foreground shadow-3 [animation:rise-in_var(--duration-slow)_var(--ease-out)] [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0",
+          "pointer-events-auto flex max-w-md items-start gap-2.5 rounded-[var(--radius-md)] border border-border bg-surface-raised px-4 py-3 text-sm text-foreground shadow-3 [animation:rise-in_var(--duration-slow)_var(--ease-out)] [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0",
         )}
       >
         <span aria-hidden className="inline-flex">{icons[tone]}</span>

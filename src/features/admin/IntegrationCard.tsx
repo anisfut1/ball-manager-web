@@ -33,7 +33,7 @@ export function IntegrationCard({
           {icon}
         </IconMedallion>
         <div className="text-reflow flex-1">
-          <h2 className="text-base font-semibold tracking-tight text-foreground">{name}</h2>
+          <h2 className="text-base font-medium text-foreground">{name}</h2>
           <p className="type-meta mt-0.5">{role}</p>
         </div>
         <StatusBadge tone={status.tone} icon={status.icon}>

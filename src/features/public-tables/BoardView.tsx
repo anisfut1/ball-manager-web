@@ -83,8 +83,8 @@ export function BoardView({
         title="Tables de marque"
         description={
           <>
-            Bonjour <span className="font-medium text-foreground">{me.firstName} {me.lastName}</span> —{" "}
-            {canManage ? "en tant que coach / admin du club, tu peux désigner, remplacer ou retirer n'importe qui (toi compris) sur les matchs à domicile." : "positionne-toi sur un poste libre des matchs à domicile."}
+            <span className="font-medium text-foreground">{me.firstName} {me.lastName}</span>.{" "}
+            {canManage ? "Coach ou admin : tu peux désigner, remplacer ou retirer n'importe qui sur les matchs à domicile" : "Positionne-toi sur un poste libre des matchs à domicile"}
           </>
         }
         actions={
@@ -123,7 +123,7 @@ export function BoardView({
       {matches === null ? (
         <ListSkeleton rows={3} />
       ) : matches.length === 0 ? (
-        <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Passe à la journée suivante pour voir les prochains matchs." />
+        <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Passe à la journée suivante pour voir les prochains matchs" />
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {matches.map((match) =>

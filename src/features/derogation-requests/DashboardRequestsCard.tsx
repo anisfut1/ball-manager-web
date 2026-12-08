@@ -33,12 +33,12 @@ export function DashboardRequestsCard({ requests, manager, href }: { requests: D
       <dl className="grid grid-cols-3 gap-2">
         {rows.map((row) => (
           <div key={row.label} className={cn("flex flex-col gap-1 rounded-[var(--radius-md)] border px-3 py-2.5", row.highlight && row.value > 0 ? "border-accent-border bg-accent-softer" : "border-border bg-surface")}>
-            <dt className="text-[11.5px] font-medium leading-tight text-muted">{row.label}</dt>
-            <dd className="type-numeric text-[22px] font-medium leading-none text-foreground">{row.value}</dd>
+            <dt className="text-xs font-medium leading-tight text-muted">{row.label}</dt>
+            <dd className="type-numeric text-2xl font-medium leading-none text-foreground">{row.value}</dd>
           </div>
         ))}
       </dl>
-      <Link href={href} className="inline-flex items-center gap-1.5 self-start text-[13.5px] font-medium text-accent-text underline-offset-4 hover:underline">
+      <Link href={href} className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-accent-text underline-offset-4 hover:underline">
         Ouvrir les dérogations
         <ArrowRight aria-hidden className="size-4" />
       </Link>

@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
-import { Check, Lock } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { LogIn, Lock, Search } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { ClubLogo } from "@/components/ui/Logo";
 import { Notice } from "@/components/ui/Notice";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { LicensedAccessSteps } from "./LicensedAccessSteps";
 import { LicensedSearchCard } from "./LicensedSearchCard";
+import { AccountAuthForm } from "@/features/accounts/AccountAuthForm";
 import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
 
 /**
@@ -20,97 +22,69 @@ import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
  * étapes passent sous la carte. Desktop : hero à gauche, carte à droite.
  */
 export function LicensedAccessGate({ module, description, notice }: { module: LicensedAccessModuleId; description?: string; notice?: ReactNode }) {
-  const { clubSlug, club, linkExpired } = usePublicIdentity();
+  const { clubSlug, club, linkExpired, account, refresh } = usePublicIdentity();
+  const [signingIn, setSigningIn] = useState(false);
+  const pendingOnly = account ? account.people.length > 0 && account.people.every((p) => p.status === "pending") : false;
   const config = licensedAccessModules[module];
-  const Icon = config.icon;
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="licensed-gate relative mx-auto w-full max-w-[1080px] py-1 sm:py-4 lg:py-14">
-      <LicensedBackdrop />
-
-      <div className="relative grid items-center gap-x-16 gap-y-5 [grid-template-areas:'hero'_'card'_'steps'] lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-y-8 lg:[grid-template-areas:'hero_card'_'steps_card']">
-        <div className="licensed-rise flex flex-col gap-3 [grid-area:hero] lg:gap-5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {/* Le nom du club est déjà dans l'en-tête sur mobile. */}
-            <span className="hidden min-w-0 items-center gap-2 lg:inline-flex">
-              <ClubLogo name={club.name} src={club.logoUrl} size="xs" />
-              <span className="truncate text-[13px] font-semibold text-foreground">{club.name}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-softer px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-text">
-              <Lock aria-hidden className="size-3" strokeWidth={2.5} />
-              Accès réservé aux licenciés
-            </span>
+    <section aria-labelledby={titleId} className="mx-auto grid w-full max-w-[1080px] py-2 sm:py-4 lg:min-h-[calc(100dvh-var(--topbar-height)-180px)] lg:content-center lg:py-12">
+      <div className="grid items-start gap-x-20 gap-y-6 [grid-template-areas:'hero'_'card'_'steps'] lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:[grid-template-areas:'hero_card'_'steps_card']">
+        <div className="licensed-rise flex flex-col gap-3 [grid-area:hero] lg:gap-4">
+          {/* Le nom du club est déjà dans l'en-tête sur mobile. */}
+          <span className="hidden min-w-0 items-center gap-2.5 lg:inline-flex">
+            <ClubLogo name={club.name} src={club.logoUrl} size="sm" />
+            <span className="truncate text-[15px] font-medium text-foreground">{club.name}</span>
+          </span>
+          <div className="min-w-0">
+            <h1 id={titleId} className="type-display text-foreground">
+              {config.title}
+            </h1>
           </div>
-
-          <div className="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-6">
-            {/* Bulles flottantes : module (+ club sur desktop). Décoratives. */}
-            <div aria-hidden className="relative shrink-0">
-              <span className="licensed-bubble licensed-float inline-flex size-12 items-center justify-center rounded-[16px] text-accent-text lg:size-20 lg:rounded-[24px]">
-                <Icon className="size-6 lg:size-9" strokeWidth={1.75} />
-              </span>
-              <span className="licensed-float-late absolute -right-12 top-7 hidden lg:block">
-                <span className="licensed-bubble inline-flex size-12 items-center justify-center rounded-full p-1.5">
-                  <ClubLogo name={club.name} src={club.logoUrl} size="sm" className="border-0 shadow-none" />
-                </span>
-              </span>
-              <span className="licensed-orb-dot absolute -left-5 -top-3 hidden size-3 rounded-full lg:block" />
-              <span className="licensed-orb-dot absolute -bottom-4 left-24 hidden size-2 rounded-full lg:block" />
-            </div>
-            <div className="min-w-0">
-              <h1 id={titleId} className="text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px] lg:text-[52px]">
-                {config.title}
-              </h1>
-              {config.audience ? <p className="mt-1.5 text-[12.5px] font-medium text-muted lg:hidden">{config.audience}</p> : null}
-            </div>
-          </div>
-
-          <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted lg:text-[18px]">{description ?? config.description}</p>
-          {config.audience ? (
-            <p className="hidden w-fit items-center gap-2 rounded-full border border-border bg-surface-raised/70 px-3 py-1.5 text-[13px] font-medium text-foreground lg:inline-flex">
-              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-              {config.audience}
-            </p>
-          ) : null}
+          <p className="max-w-[44ch] text-[15px] text-muted lg:text-lg">{description ?? config.description}</p>
+          <p className="flex items-center gap-2 text-[13px] text-muted">
+            <Lock aria-hidden strokeWidth={1.5} className="size-3.5" />
+            {config.audience ?? "Réservé aux licenciés du club et à leurs parents"}
+          </p>
         </div>
 
-        <div className="licensed-rise flex flex-col gap-3 [grid-area:card] lg:self-center" style={{ animationDelay: "90ms" }}>
+        <div className="licensed-rise flex flex-col gap-3 [grid-area:card]" style={{ animationDelay: "60ms" }}>
           {linkExpired ? (
             <div role="alert">
-              <Notice tone="warning" title="Lien expiré, demandez-en un nouveau">
-                Retrouve ton nom ci-dessous pour recevoir un lien tout neuf par e-mail.
+              <Notice tone="warning" title="Ton lien a expiré">
+                Retrouve ton nom ci-dessous et connecte-toi avec ton compte, ou crée-le en une minute
               </Notice>
             </div>
           ) : null}
           {notice}
-          <LicensedSearchCard clubSlug={clubSlug} clubName={club.name} returnTo={config.returnTo} />
-          <p className="px-2 text-center text-[12.5px] leading-relaxed text-muted">
-            <span className="mr-1.5 inline-flex size-4 translate-y-[3px] items-center justify-center rounded-full bg-success-soft align-top text-success">
-              <Check aria-hidden className="size-3" strokeWidth={3} />
-            </span>
-            Connexion mémorisée ensuite sur cet appareil, sans mot de passe.
-          </p>
+          {account && pendingOnly ? (
+            <Notice tone="info" title="Demande en cours de validation">
+              Ton compte ({account.email}) attend la validation du club. Tu y auras accès dès qu&apos;un administrateur accepte.
+            </Notice>
+          ) : null}
+          {signingIn && !account ? (
+            <div className="relative w-full rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-1 sm:p-6">
+              <AccountAuthForm clubSlug={clubSlug} initialMode="sign-in" onAuthenticated={refresh} />
+            </div>
+          ) : (
+            <LicensedSearchCard clubSlug={clubSlug} clubName={club.name} returnTo={config.returnTo} />
+          )}
+          {!account ? (
+            <div className="flex w-full items-center justify-between gap-3 px-1 py-1">
+              <span className="text-sm text-muted">{signingIn ? "Pas encore de compte" : "Tu as déjà un compte"}</span>
+              <Button size="sm" variant="secondary" icon={signingIn ? <Search /> : <LogIn />} onClick={() => setSigningIn((v) => !v)}>
+                {signingIn ? "Retrouver mon nom" : "Se connecter"}
+              </Button>
+            </div>
+          ) : null}
         </div>
 
-        <LicensedAccessSteps className="[grid-area:steps] lg:self-start" />
+        <div className="flex flex-col gap-4 [grid-area:steps]">
+          <LicensedAccessSteps />
+          <p className="max-w-[44ch] text-[13px] text-muted">Un compte par personne, chaque parent peut avoir le sien. La connexion reste mémorisée sur cet appareil.</p>
+        </div>
       </div>
     </section>
-  );
-}
-
-/**
- * Ambiance de fond : nacre très légèrement teintée par l'accent du club,
- * trame de points estompée, halos et orbes lents. Pur CSS (aucun canvas),
- * figé si l'utilisateur réduit les animations.
- */
-function LicensedBackdrop() {
-  return (
-    <div aria-hidden className="licensed-backdrop pointer-events-none absolute inset-y-[-6rem] left-1/2 w-screen -translate-x-1/2 overflow-hidden">
-      <span className="licensed-grid absolute inset-0" />
-      <span className="licensed-halo licensed-halo-a absolute" />
-      <span className="licensed-halo licensed-halo-b absolute" />
-      <span className="licensed-orb licensed-orb-a absolute" />
-      <span className="licensed-orb licensed-orb-b absolute" />
-    </div>
   );
 }

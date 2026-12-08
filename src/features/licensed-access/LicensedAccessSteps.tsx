@@ -1,15 +1,15 @@
 import { cn } from "@/components/ui/cn";
 
-const STEPS = ["Retrouve ton nom", "Reçois ton lien sécurisé", "Accède à ton espace"];
+const STEPS = ["Retrouve ta fiche avec ton nom", "Crée ton compte avec ton email", "Confirme avec le code reçu"];
 
-/** Le parcours en un coup d'œil (moins de 5 secondes de lecture). */
+/** Le parcours en trois lignes de texte, sans décor. */
 export function LicensedAccessSteps({ className }: { className?: string }) {
   return (
-    <ol aria-label="Comment ça marche" className={cn("grid grid-cols-3 gap-2 sm:gap-3", className)}>
+    <ol aria-label="Comment ça marche" className={cn("flex flex-col gap-2 text-sm text-muted", className)}>
       {STEPS.map((label, index) => (
-        <li key={label} className="licensed-rise flex flex-col gap-2 rounded-[14px] border border-border/80 bg-surface-raised/60 px-3 py-3 backdrop-blur-sm" style={{ animationDelay: `${240 + index * 70}ms` }}>
-          <span className="type-numeric inline-flex size-6 items-center justify-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent-text">{index + 1}</span>
-          <span className="text-[12.5px] font-medium leading-snug text-foreground sm:text-[13.5px]">{label}</span>
+        <li key={label} className="flex items-baseline gap-3">
+          <span className="type-numeric w-3 text-foreground">{index + 1}</span>
+          <span>{label}</span>
         </li>
       ))}
     </ol>

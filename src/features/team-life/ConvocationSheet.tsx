@@ -116,7 +116,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
     step === "select" ? (
       <div className="flex items-center justify-between gap-3">
         <p className="type-meta">
-          <span className="type-numeric font-semibold text-foreground">{selected.size}</span> sélectionné{selected.size > 1 ? "s" : ""}
+          <span className="type-numeric font-medium text-foreground">{selected.size}</span> sélectionné{selected.size > 1 ? "s" : ""}
         </p>
         <Button variant="primary" disabled={!ready || selected.size === 0} onClick={() => setStep("meeting")}>
           Continuer
@@ -149,7 +149,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
       ) : step === "select" ? (
         <div className="flex flex-col gap-3">
           {data.availability.roster.length === 0 ? <p className="type-meta">Aucun joueur n&apos;est rattaché à cette équipe (liste des joueurs).</p> : null}
-          <ul className="flex flex-col divide-y divide-border rounded-[14px] border border-border bg-surface-raised">
+          <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
             {data.availability.roster.map((r) => {
               const checked = selected.has(r.licencie.id);
               const badge = AVAILABILITY_BADGE[r.response ?? "NONE"];
@@ -169,7 +169,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
                         })
                       }
                     />
-                    <span className={cn("min-w-0 flex-1 truncate text-[14.5px]", checked ? "font-medium text-foreground" : "text-muted")}>
+                    <span className={cn("min-w-0 flex-1 truncate text-[15px]", checked ? "font-medium text-foreground" : "text-muted")}>
                       {r.licencie.firstName} {r.licencie.lastName}
                     </span>
                     <StatusBadge size="sm" tone={badge.tone}>
@@ -188,7 +188,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
         </div>
       ) : step === "meeting" ? (
         <div className="flex flex-col gap-4">
-          <div className="rounded-[14px] bg-surface-muted p-3.5 text-[14px]">
+          <div className="rounded-[var(--radius-md)] bg-surface-muted p-3.5 text-sm">
             <p className="type-meta">{match.isHome === false ? "Match à l'extérieur" : "Match à domicile"}</p>
             <p className="mt-0.5 font-medium text-foreground">
               <span className="type-numeric">{matchTime}</span>
@@ -226,8 +226,8 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
         error ? <FormMessage tone="danger">{error}</FormMessage> : <ListSkeleton rows={4} />
       ) : (
         <div className="flex flex-col gap-4">
-          <p className="text-[14.5px] text-foreground">
-            <span className="type-numeric font-semibold">{preview.recipientsCount}</span> joueur{preview.recipientsCount > 1 ? "s" : ""} convoqué{preview.recipientsCount > 1 ? "s" : ""}.
+          <p className="text-[15px] text-foreground">
+            <span className="type-numeric font-medium">{preview.recipientsCount}</span> joueur{preview.recipientsCount > 1 ? "s" : ""} convoqué{preview.recipientsCount > 1 ? "s" : ""}.
           </p>
           {preview.unavailableSelected.length ? (
             <FormMessage tone="info">
@@ -235,7 +235,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
             </FormMessage>
           ) : null}
           {preview.blockers.map((b) => (
-            <p key={b} className="flex items-start gap-2 text-[14px] font-medium text-danger [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0">
+            <p key={b} className="flex items-start gap-2 text-sm font-medium text-danger [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:shrink-0">
               <AlertTriangle aria-hidden />
               {b}
             </p>
@@ -243,7 +243,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
           {preview.samples.map((sample) => (
             <div key={sample.audience} className="flex flex-col gap-1.5">
               <p className="type-eyebrow">{sample.audience === "GUARDIAN" ? "Voici ce que recevra un parent" : "Voici ce que recevra un joueur majeur"}</p>
-              <p className="whitespace-pre-line rounded-[14px] border border-border bg-surface-raised p-3.5 text-[14px] leading-relaxed text-foreground">{sample.text}</p>
+              <p className="whitespace-pre-line rounded-[var(--radius-md)] border border-border bg-surface-raised p-3.5 text-sm leading-relaxed text-foreground">{sample.text}</p>
             </div>
           ))}
           <p className="type-meta">Envoi dans l&apos;application : la convocation apparaît tout de suite sur l&apos;accueil de chaque famille.</p>

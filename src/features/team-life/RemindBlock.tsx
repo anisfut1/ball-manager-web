@@ -62,11 +62,11 @@ export function RemindBlock({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[12px] border border-border bg-surface-muted px-3.5 py-3">
-      <p className="text-[13.5px] text-foreground">
+    <div className="flex flex-col gap-2.5 rounded-[var(--radius-md)] border border-border bg-surface-muted px-3.5 py-3">
+      <p className="text-sm text-foreground">
         <span className="font-medium">{firstNames.length} sans réponse</span> : {firstNames.join(", ")}
       </p>
-      {remindedAt ? <p className="type-meta">Relancé {shortDateTime(remindedAt, timezone).toLowerCase()} — visible sur leur accueil.</p> : null}
+      {remindedAt ? <p className="type-meta">Relancé {shortDateTime(remindedAt, timezone).toLowerCase()}, visible sur leur accueil.</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant={remindedAt ? "secondary" : "primary"} icon={<BellRing />} loading={busy} onClick={() => void remind()}>
           {remindedAt ? "Relancer à nouveau" : `Relancer (${firstNames.length})`}

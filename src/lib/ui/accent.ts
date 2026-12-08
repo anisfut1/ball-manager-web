@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 
 /** Repli plateforme quand un club n'a pas (ou a une mauvaise) couleur — voir design-system/scsb/MASTER.md §3.3. */
-export const FALLBACK_ACCENT = "#2F5BFF";
+export const FALLBACK_ACCENT = "#B8460F";
 
 /** Fond d'application le plus foncé des neutres clairs (`--surface-muted`). */
-const DARKEST_LIGHT_SURFACE = "#ECEAE4";
-const INK_DARK = "#17171A";
+const DARKEST_LIGHT_SURFACE = "#ECEEF2";
+const INK_DARK = "#0B1220";
 const INK_LIGHT = "#FFFFFF";
 
 type Rgb = [number, number, number];

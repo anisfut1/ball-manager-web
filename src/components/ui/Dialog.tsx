@@ -12,6 +12,7 @@ import { AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
 import { cn } from "./cn";
 import { Portal } from "./Portal";
+import { useLatestRef } from "./useLatestRef";
 
 /**
  * Modale centrée (alertdialog) pour les confirmations destructives —
@@ -39,13 +40,14 @@ export function ConfirmDialog({
   const titleId = useId();
   const descId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const onCancelRef = useLatestRef(onCancel);
 
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     cancelRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape") onCancelRef.current();
     }
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
@@ -55,7 +57,7 @@ export function ConfirmDialog({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [open, onCancel]);
+  }, [open, onCancelRef]);
 
   if (!open) return null;
 
@@ -73,7 +75,7 @@ export function ConfirmDialog({
           tabIndex={-1}
           aria-label={cancelLabel}
           onClick={onCancel}
-          className="absolute inset-0 cursor-default bg-[rgb(23_23_26/0.32)] backdrop-blur-[2px] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
+          className="absolute inset-0 cursor-default bg-[rgb(23_23_26/0.32)] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
         />
         <div className="pb-safe relative w-full max-w-md rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-4 [animation:rise-in_var(--duration-slow)_var(--ease-out)] sm:p-6">
           <div className="flex items-start gap-4">
@@ -92,7 +94,7 @@ export function ConfirmDialog({
               {description ? (
                 <div
                   id={descId}
-                  className="text-[13.5px] leading-relaxed text-muted"
+                  className="text-sm leading-relaxed text-muted"
                 >
                   {description}
                 </div>

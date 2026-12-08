@@ -8,5 +8,5 @@ import mark from "./ball-manager-mark.png";
  * (src/app/favicon.ico, icon.png, apple-icon.png).
  */
 export function BrandMark({ className }: { className?: string }) {
-  return <Image src={mark} alt="" aria-hidden width={32} height={32} loading="eager" className={cn("inline-block size-8 shrink-0 rounded-[10px]", className)} />;
+  return <Image src={mark} alt="" aria-hidden width={32} height={32} loading="eager" className={cn("inline-block size-8 shrink-0 rounded-[var(--radius-sm)]", className)} />;
 }

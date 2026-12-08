@@ -139,7 +139,7 @@ export function ActionCenter({
     return (
       <section aria-label="À faire" className="flex flex-col gap-3">
         <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-36 w-full rounded-[18px]" />
+        <Skeleton className="h-36 w-full rounded-[var(--radius-xl)]" />
       </section>
     );
   }
@@ -224,14 +224,14 @@ export function ActionCenter({
             <CheckCircle2 />
           </span>
           <div className="min-w-0">
-            <p className="text-[15px] font-semibold text-foreground">Tout est à jour</p>
+            <p className="text-[15px] font-medium text-foreground">Tout est à jour</p>
             <p className="type-meta">{items.length ? "Tout ce qui était demandé est fait." : "Aucune réponse attendue pour le moment."}</p>
           </div>
         </Card>
       ) : null}
 
       {ordered.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="stagger flex flex-col gap-3">
           {ordered.map((item) => (
             <li key={item.key}>
               <DoneShell done={isDone(item)}>{renderItem(item)}</DoneShell>
@@ -276,12 +276,12 @@ function DoneShell({ done, children }: { done: boolean; children: React.ReactNod
   return (
     <div
       className={cn(
-        "relative rounded-[18px] transition-[opacity,outline-color] duration-200",
+        "relative rounded-[var(--radius-xl)] transition-[opacity,outline-color] duration-200",
         done && "opacity-70 outline outline-2 outline-[color-mix(in_oklab,var(--success)_45%,transparent)] hover:opacity-100 focus-within:opacity-100 [&_.surface-card]:bg-success-soft",
       )}
     >
       {done ? (
-        <span className="pointer-events-none absolute -top-2.5 right-4 z-10 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[11.5px] shadow-1 font-semibold text-white [&_svg]:size-3.5">
+        <span className="pointer-events-none absolute -top-2.5 right-4 z-10 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-xs shadow-1 font-medium text-white [&_svg]:size-3.5">
           <CheckCircle2 aria-hidden /> Fait
         </span>
       ) : null}
@@ -302,12 +302,12 @@ function TrainingResponseCard({ action, timezone, value, saving, showTeam, onRes
   return (
     <Wrapper className={compact ? "flex flex-col gap-3" : "flex flex-col gap-3.5"}>
       <div className="flex items-start gap-3">
-        <span aria-hidden className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft text-accent-text [&_svg]:size-5">
+        <span aria-hidden className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-surface-muted text-muted [&_svg]:size-5">
           <Dumbbell />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-reflow text-[15.5px] font-semibold leading-snug text-foreground">
-            {action.firstName} — entraînement {relativeDay(t.startsAt, timezone)} <span className="type-numeric">{timeOf(t.startsAt, timezone)}</span>
+          <p className="text-reflow text-base font-medium leading-snug text-foreground">
+            {action.firstName}, entraînement {relativeDay(t.startsAt, timezone)} <span className="type-numeric">{timeOf(t.startsAt, timezone)}</span>
           </p>
           <p className="type-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             {showTeam ? <span>{t.team.name}</span> : null}
@@ -337,14 +337,14 @@ function CoachSummaryCard({ action, timezone, href }: { action: CoachAction; tim
   const t = action.training;
   const counts = t.counts;
   return (
-    <Link href={href} className="block rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
       <Card variant="interactive" className="flex items-center gap-3">
-        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-info-soft text-info [&_svg]:size-5">
+        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-info-soft text-info [&_svg]:size-5">
           <ClipboardCheck />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-reflow text-[15px] font-semibold text-foreground">
-            {t.team.name} — entraînement {relativeDay(t.startsAt, timezone)} <span className="type-numeric">{timeOf(t.startsAt, timezone)}</span>
+          <p className="text-reflow text-[15px] font-medium text-foreground">
+            {t.team.name}, entraînement {relativeDay(t.startsAt, timezone)} <span className="type-numeric">{timeOf(t.startsAt, timezone)}</span>
           </p>
           <p className="type-meta mt-0.5">{counts ? countsSummary(counts) : "Réponses de l'équipe"}</p>
         </div>

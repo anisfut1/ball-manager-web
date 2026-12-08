@@ -117,7 +117,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
             Quel match veux-tu déplacer ?
           </h2>
           {context.eligibleMatches.length === 0 ? (
-            <EmptyState compact icon={<CalendarSearch />} title="Aucun match à venir" description="Aucun match à venir n'est programmé pour tes équipes." />
+            <EmptyState compact icon={<CalendarSearch />} title="Aucun match à venir" description="Aucun match à venir n'est programmé pour tes équipes" />
           ) : (
             <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
               {context.eligibleMatches.map((m) => (
@@ -128,7 +128,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
                       className="flex min-h-16 items-center gap-3 rounded-[var(--radius-md)] border border-dashed border-border bg-surface px-4 py-3 transition-colors duration-150 hover:border-border-strong"
                     >
                       <MatchHeadline match={m} timezone={tz} className="flex-1" />
-                      <span className="flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-accent-text">
+                      <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
                         Demande en cours
                         <ChevronRight aria-hidden className="size-4" />
                       </span>
@@ -147,7 +147,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
                       aria-pressed={m.id === matchId}
                       className={cn(
                         "flex min-h-16 w-full items-center gap-3 rounded-[var(--radius-md)] border bg-surface-raised px-4 py-3 text-left shadow-1 transition-[border-color,box-shadow] duration-150",
-                        m.id === matchId ? "border-accent shadow-glow-xs" : "border-border hover:border-border-strong",
+                        m.id === matchId ? "border-accent" : "border-border hover:border-border-strong",
                       )}
                     >
                       <MatchHeadline match={m} timezone={tz} className="flex-1" />
@@ -191,7 +191,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
       {step === 2 && match && date ? (
         <section aria-labelledby="step-slot" className="flex flex-col gap-3">
           <h2 id="step-slot" className="type-section text-foreground">
-            {formatDayLongCapitalized(`${date}T12:00:00Z`, "UTC")} — quel créneau ?
+            {formatDayLongCapitalized(`${date}T12:00:00Z`, "UTC")}, quel créneau ?
           </h2>
           <SlotChooser source={source} matchId={match.id} date={date} timezone={tz} venues={context.venues} value={slot} onChange={setSlot} />
           <Footer onBack={() => go(1)} backLabel="Changer de date">
@@ -213,7 +213,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
               <SummaryItem label="Nouveau créneau demandé" strong>
                 {formatDayLongCapitalized(slot.startAt, tz)} · {slot.localStart} → {slot.localEnd}
               </SummaryItem>
-              <SummaryItem label="Gymnase">{slot.venueName ?? "À l'extérieur — à confirmer avec le club adverse"}</SummaryItem>
+              <SummaryItem label="Gymnase">{slot.venueName ?? "À l'extérieur, à confirmer avec le club adverse"}</SummaryItem>
               <SummaryItem label="Demande formulée par">{askName ? requesterName.trim() || "—" : context.requesterDisplayName}</SummaryItem>
             </dl>
             {match.isHome === false ? <Notice tone="info">{AWAY_NOTICE}</Notice> : null}
@@ -221,7 +221,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
           </Card>
 
           {askName ? (
-            <Field label="Ton prénom" required hint="Affiché au coordinateur : « Demande formulée par … ».">
+            <Field label="Ton prénom" required hint="Affiché au coordinateur : « Demande formulée par … »">
               {(props) => <Input {...props} value={requesterName} maxLength={80} onChange={(e) => setRequesterName(e.target.value)} autoComplete="given-name" className="max-w-sm" />}
             </Field>
           ) : null}
@@ -249,7 +249,7 @@ export function SummaryItem({ label, children, strong }: { label: string; childr
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <dt className="type-eyebrow">{label}</dt>
-      <dd className={cn("text-reflow text-[15px]", strong ? "font-semibold text-foreground" : "text-foreground")}>{children}</dd>
+      <dd className={cn("text-reflow text-[15px]", strong ? "font-medium text-foreground" : "text-foreground")}>{children}</dd>
     </div>
   );
 }
@@ -285,8 +285,8 @@ export function Stepper({ step, onStep }: { step: StepIndex; onStep: (i: StepInd
                 aria-current={current ? "step" : undefined}
                 className="group flex w-full flex-col gap-1.5 text-left disabled:cursor-default"
               >
-                <span className={cn("h-1 rounded-full transition-colors duration-200", current ? "bg-accent shadow-[0_0_10px_var(--club-accent-glow)]" : done ? "bg-accent/55 group-hover:bg-accent" : "bg-border")} />
-                <span className={cn("hidden text-[12.5px] sm:block", current ? "font-medium text-foreground" : done ? "text-muted group-hover:text-foreground" : "text-subtle")}>
+                <span className={cn("h-1 rounded-full transition-colors duration-200", current ? "bg-accent" : done ? "bg-accent/55 group-hover:bg-accent" : "bg-border")} />
+                <span className={cn("hidden text-[13px] sm:block", current ? "font-medium text-foreground" : done ? "text-muted group-hover:text-foreground" : "text-subtle")}>
                   {i + 1}. {label}
                 </span>
               </button>

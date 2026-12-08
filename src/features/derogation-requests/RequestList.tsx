@@ -52,7 +52,7 @@ export function RequestSections({
             title={
               <span className="flex items-center gap-2">
                 {section.title}
-                <span className="type-numeric rounded-full bg-surface-muted px-2 text-[12px] leading-6 text-muted">{section.requests.length}</span>
+                <span className="type-numeric rounded-full bg-surface-muted px-2 text-xs leading-6 text-muted">{section.requests.length}</span>
               </span>
             }
             description={section.description}
@@ -73,7 +73,7 @@ export function RequestSections({
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted hover:text-foreground">
             <Archive aria-hidden className="size-4" />
             Archives
-            <span className="type-numeric rounded-full bg-surface-muted px-2 text-[12px] leading-6 text-muted">{archived.length}</span>
+            <span className="type-numeric rounded-full bg-surface-muted px-2 text-xs leading-6 text-muted">{archived.length}</span>
             <span className="type-meta font-normal">— demandes terminées, annulées ou dont le match est passé</span>
             <ChevronDown aria-hidden className="size-4 transition-transform duration-150 group-open:rotate-180" />
           </summary>
@@ -102,19 +102,19 @@ export function RequestCard({ request: r, manager, timezone, href, now }: { requ
       href={href}
       className="group relative flex h-full flex-col gap-3 rounded-[var(--radius-lg)] border border-border bg-surface-raised p-4 shadow-1 transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-2"
     >
-      {attention ? <span aria-hidden className="absolute left-0 top-4 h-8 w-[3px] rounded-r-full bg-accent shadow-[0_0_10px_var(--club-accent-glow)]" /> : null}
+      {attention ? <span aria-hidden className="absolute left-0 top-4 h-8 w-[3px] rounded-r-full bg-accent" /> : null}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex h-6 items-center rounded-md bg-accent-soft px-2 text-[12px] font-semibold text-accent-text">{teamLabel(r.match)}</span>
+          <span className="inline-flex h-6 items-center rounded-md bg-accent-soft px-2 text-xs font-medium text-accent-text">{teamLabel(r.match)}</span>
           <span className="min-w-0 truncate text-[15px] font-medium text-foreground">{r.match.opponentName ? `vs ${r.match.opponentName}` : "Adversaire à confirmer"}</span>
         </div>
         <RequestStatusBadge status={r.status} size="sm" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="type-numeric text-muted line-through decoration-subtle/70">{formatShortDateTime(r.originalScheduledAt, timezone)}</span>
         <ArrowRight aria-label="vers" className="size-3.5 shrink-0 text-subtle" />
-        <span className="type-numeric font-semibold text-foreground">{formatShortDateTime(r.requestedStartAt, timezone)}</span>
+        <span className="type-numeric font-medium text-foreground">{formatShortDateTime(r.requestedStartAt, timezone)}</span>
       </div>
 
       <p className="type-meta flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -143,8 +143,8 @@ export function RequestCard({ request: r, manager, timezone, href, now }: { requ
             {r.lastMessage.type === "USER" ? <span className="font-medium text-foreground">{r.lastMessage.authorDisplayName} : </span> : null}
             {r.lastMessage.excerpt}
           </p>
-          <span className="type-numeric shrink-0 text-[12px] text-subtle">{formatRelative(r.lastMessageAt, now, timezone)}</span>
-          <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle transition-transform duration-150 group-hover:translate-x-0.5" />
+          <span className="type-numeric shrink-0 text-xs text-subtle">{formatRelative(r.lastMessageAt, now, timezone)}</span>
+          <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle transition-transform duration-150" />
         </div>
       ) : null}
     </Link>

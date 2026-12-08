@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage, supportEmail } from "@/features/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Confidentialité — Ball Manager", description: "Données traitées par Ball Manager (site et app iPhone), et vos droits." };
+export const metadata: Metadata = { title: "Confidentialité · Ball Manager", description: "Données traitées par Ball Manager (site, app iPhone et Android), et vos droits." };
 
 /**
  * Politique de confidentialité : décrit UNIQUEMENT ce que fait le code
@@ -11,48 +12,55 @@ export const metadata: Metadata = { title: "Confidentialité — Ball Manager", 
 export default function PrivacyPage() {
   const email = supportEmail();
   return (
-    <LegalPage title="Confidentialité" updated="octobre 2026">
+    <LegalPage title="Confidentialité" updated="décembre 2026">
       <p>
-        Ball Manager aide les clubs de basket à organiser la vie de leurs équipes : matchs, entraînements, convocations, tables de marque et dérogations. Le site et l&apos;app iPhone utilisent les mêmes données, gérées par ton club.
+        Ball Manager aide les clubs de basket à organiser la vie de leurs équipes : matchs, entraînements, convocations, tables de marque et dérogations. Le site et l&apos;app, sur iPhone et Android, utilisent les mêmes données, gérées par ton club.
       </p>
 
       <h2>Les données utilisées</h2>
       <ul>
-        <li>Fiche licencié fournie par le club : nom, prénom, date de naissance, numéro de licence, équipe, et si le club les a saisis, email, téléphone et photo.</li>
+        <li>Fiche licencié fournie par le club : nom, prénom, date de naissance, numéro de licence, sexe, catégorie, équipe, et si le club les a saisis, email, téléphone et photo.</li>
+        <li>Si tu crées un compte : ton adresse e-mail, ton mot de passe et les licenciés que tu suis.</li>
         <li>Tes réponses : disponibilités, réponses aux convocations, présences aux entraînements, messages des demandes de dérogation.</li>
         <li>Résultats et statistiques des matchs, issus de la FFBB (calendrier, feuilles de marque).</li>
-        <li>Données techniques de l&apos;app : une session de connexion par iPhone, la version de l&apos;app, et si tu les actives, le jeton de notifications fourni par Apple.</li>
+        <li>Données techniques de l&apos;app : tes sessions de connexion, la version de l&apos;app, et sur iPhone, si tu les actives, le jeton de notifications fourni par Apple.</li>
       </ul>
 
       <h2>Pas de suivi publicitaire</h2>
       <p>Aucune publicité, aucun outil de mesure d&apos;audience, aucun suivi entre applications ou sites. Les données ne sont ni vendues ni partagées à des fins commerciales.</p>
 
-      <h2>Connexion sans mot de passe</h2>
+      <h2>Connexion</h2>
       <p>
-        L&apos;accès se fait par un lien personnel envoyé par email par le club. Dans l&apos;app, ce lien est échangé contre une session propre à l&apos;iPhone, rangée dans le trousseau d&apos;Apple ; seule une empreinte de cette session est conservée par Ball Manager. Elle expire après 180 jours sans utilisation, et la déconnexion la supprime aussitôt.
+        Tu peux créer un compte avec ton adresse e-mail et un mot de passe. Tu peux aussi te connecter avec le lien personnel envoyé par le club. Sur ton téléphone, la session est rangée dans le stockage sécurisé du système. Avec un lien personnel, Ball Manager ne conserve qu&apos;une empreinte de la session. Elle expire après 180 jours sans utilisation, et la déconnexion la désactive aussitôt.
       </p>
 
       <h2>Notifications</h2>
       <p>
-        Les notifications sont facultatives et demandées seulement après ta connexion. Leur texte reste court et ne contient aucun nom. Tu peux les couper dans l&apos;app (Mon compte) ou dans les Réglages de l&apos;iPhone ; la déconnexion les arrête aussi.
+        Les notifications sont facultatives, disponibles sur iPhone seulement, et demandées après ta connexion. Leur texte reste court et ne contient aucun nom. Tu peux les couper dans les Réglages de l&apos;iPhone ; la déconnexion les arrête aussi.
       </p>
 
       <h2>Mineurs</h2>
       <p>
-        Beaucoup de licenciés sont mineurs. Le parent ou le joueur n&apos;accède qu&apos;à sa propre fiche et à celles de ses enfants, prouvées par leur lien personnel. Les noms des joueurs apparaissent dans l&apos;espace du club (équipes, matchs, statistiques) ; l&apos;email, le téléphone et la date de naissance ne sont jamais montrés aux autres familles.
+        Beaucoup de licenciés sont mineurs. Avec un compte, on retrouve un licencié par son nom et on déclare que c&apos;est soi-même ou son enfant. Le club peut vérifier et retirer un rattachement. Les noms des joueurs apparaissent sur les pages publiques du club (équipes, matchs, statistiques) ; le téléphone, la date de naissance et l&apos;adresse e-mail complète ne sont pas montrés aux autres familles. Les autres familles voient le nom, le prénom, l&apos;équipe et la photo.
       </p>
 
       <h2>Hébergement et prestataires techniques</h2>
       <ul>
-        <li>Base de données : Supabase (Union européenne).</li>
-        <li>Site et API : Vercel.</li>
-        <li>Emails : Resend.</li>
+        <li>Base de données : Supabase (Union européenne – Irlande).</li>
+        <li>Site et API : Vercel (fonctions hébergées à Dublin).</li>
+        <li>Emails : Resend (prestataire basé aux États-Unis).</li>
         <li>Notifications iPhone : service de notifications d&apos;Apple (APNs).</li>
       </ul>
 
+      <h2>Supprimer ton compte</h2>
+      <p>
+        Tu peux le faire sur le site, dans l&apos;app, ou le demander par e-mail. La fiche licencié du club est conservée. Détails :{" "}
+        <Link className="font-medium text-accent-text underline" href="/suppression-compte">Suppression de compte</Link>.
+      </p>
+
       <h2>Tes droits</h2>
       <p>
-        Tu peux demander l&apos;accès, la correction ou la suppression de tes données. Le club garde ce qu&apos;il doit conserver pour la fédération (licence, feuilles de match officielles).{" "}
+        Tu peux demander l&apos;accès, la correction ou la suppression de tes données. La fiche sportive reste gérée par le club.{" "}
         {email ? (
           <>
             Écris à <a className="font-medium text-accent-text underline" href={`mailto:${email}`}>{email}</a> ou contacte directement ton club.
@@ -61,6 +69,7 @@ export default function PrivacyPage() {
           <>Contacte directement ton club.</>
         )}
       </p>
+      <p>Ball Manager est édité par Rida Messaoudene. Tu peux aussi adresser une réclamation à la CNIL (cnil.fr).</p>
     </LegalPage>
   );
 }

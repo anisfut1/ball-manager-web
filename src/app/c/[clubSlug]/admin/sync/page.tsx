@@ -51,9 +51,9 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
   return (
     <PageContainer width="wide">
       <PageHeader
-        eyebrow="Administration"
+       
         title="Synchronisation"
-        description={`Suivi des dernières exécutions automatiques pour ${club.name}. Tableau de bord de lecture — les jobs tournent seuls (cron côté ball-manager-back), sans intervention nécessaire ici.`}
+        description={`Suivi des dernières exécutions automatiques pour ${club.name}. Tableau de bord de lecture, les jobs tournent seuls (cron côté ball-manager-back), sans intervention nécessaire ici.`}
         meta={
           lastRun ? (
             <StatusBadge tone={RUN_STATUS[lastRun.status]?.tone ?? "neutral"} icon={RUN_STATUS[lastRun.status]?.icon}>
@@ -70,7 +70,7 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
             const count = statusCounts.get(status) ?? 0;
             return (
               <div key={status} className={count > 0 ? "surface-card flex flex-col gap-2 p-4" : "surface-panel flex flex-col gap-2 p-4"}>
-                <dt className="flex items-center gap-2 text-[12.5px] text-muted">
+                <dt className="flex items-center gap-2 text-[13px] text-muted">
                   <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${count === 0 ? "bg-border-strong" : meta.tone === "success" ? "bg-success" : meta.tone === "danger" ? "bg-danger" : meta.tone === "warning" ? "bg-warning" : meta.tone === "info" ? "bg-info" : "bg-subtle"}`} />
                   {meta.label}
                 </dt>
@@ -90,7 +90,7 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
               const took = duration(run.startedAt, run.finishedAt);
               return (
                 <li key={run.id} className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-start sm:gap-4">
-                  <span className="type-numeric inline-flex h-7 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-[11px] font-semibold tracking-wider text-foreground">{run.provider.toUpperCase()}</span>
+                  <span className="type-numeric inline-flex h-7 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-xs font-medium text-foreground">{run.provider.toUpperCase()}</span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground">
                       <span className="flex items-center gap-1.5">

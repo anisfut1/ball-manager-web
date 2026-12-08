@@ -68,7 +68,7 @@ export function hasDerogationAccess(identity: PublicIdentity): boolean {
  * public — retour du club, 2026-10-01 : coachs et coordinateur désignés
  * depuis /joueurs, sans compte. Mêmes écrans que l'espace club.
  */
-function PublicRequestsHome({ clubSlug, clubName, identity, onForget }: { clubSlug: string; clubName: string; identity: PublicIdentity; onForget: () => void }) {
+function PublicRequestsHome({ clubSlug, identity, onForget }: { clubSlug: string; clubName: string; identity: PublicIdentity; onForget: () => void }) {
   const source = useMemo<DerogationSource>(() => ({ kind: "public", clubSlug, token: identity.token }), [clubSlug, identity.token]);
   const [data, setData] = useState<{ context: DerogationContextDto; requests: DerogationRequestSummaryDto[] } | null>(null);
   const [error, setError] = useState<ApiError | Error | null>(null);
@@ -98,7 +98,7 @@ function PublicRequestsHome({ clubSlug, clubName, identity, onForget }: { clubSl
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={clubName}
+       
         title="Dérogations"
         description={
           manager
