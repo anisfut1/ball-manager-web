@@ -8,6 +8,7 @@ vi.mock("@supabase/ssr", () => ({
 }));
 
 import { proxy } from "./proxy";
+import { PUBLIC_PATHS } from "./config/site";
 
 function request(path: string) {
   return new NextRequest(`https://app.example.test${path}`);
@@ -53,5 +54,16 @@ describe("proxy (garde d'authentification)", () => {
 
     expect(getClaims).toHaveBeenCalledTimes(1);
     expect(getUser).not.toHaveBeenCalled();
+  });
+
+  it("/suppression-compte est publique, une route privée le reste", async () => {
+    getClaims.mockResolvedValue({ data: null, error: { message: "no session" } });
+
+    expect((await proxy(request("/suppression-compte"))).headers.get("location")).toBeNull();
+    expect((await proxy(request("/c/sete/dashboard"))).headers.get("location")).toContain("/login");
+  });
+
+  it("PUBLIC_PATHS : une seule entrée de plus, /suppression-compte", () => {
+    expect(PUBLIC_PATHS).toEqual(["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/confidentialite", "/support", "/suppression-compte"]);
   });
 });
