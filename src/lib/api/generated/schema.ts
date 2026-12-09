@@ -14348,6 +14348,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clubs/{clubId}/account-links/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description File « à valider » : demandes en attente et liens sans preuve à vérifier (fiches staff réservées au club_admin) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountLinkQueueDto"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/clubs/{clubId}/account-links/{linkId}/accept": {
         parameters: {
             query?: never;
@@ -14370,7 +14435,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Rattachement accepté */
+                /** @description Rattachement validé (source admin) ; 403 STAFF_LINK_REQUIRES_ADMIN (fiche staff, hors club_admin) ou SELF_DECISION ; 409 LINK_NOT_PENDING */
                 204: {
                     headers: {
                         [name: string]: unknown;
@@ -14434,7 +14499,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Rattachement refusé */
+                /** @description Demande refusée, définitivement sans preuve forte ; 403 STAFF_LINK_REQUIRES_ADMIN ; 409 LINK_NOT_PENDING */
                 204: {
                     headers: {
                         [name: string]: unknown;
@@ -17465,6 +17530,23 @@ export interface components {
             /** @enum {string} */
             source: "email_match" | "personal_link" | "device_session" | "invite" | "admin" | "request";
             createdAt: string;
+        };
+        AccountLinkQueueDto: {
+            items: components["schemas"]["AccountLinkQueueItemDto"][];
+        };
+        AccountLinkQueueItemDto: {
+            id: string;
+            licencieId: string;
+            firstName: string;
+            lastName: string;
+            requesterEmail: string | null;
+            /** @enum {string} */
+            status: "pending" | "active";
+            /** @enum {string} */
+            source: "request";
+            isStaff: boolean;
+            createdAt: string;
+            canDecide: boolean;
         };
         RemoveAccountFromClubResultDto: {
             accountDeleted: boolean;
