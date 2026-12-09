@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Aide · Ball Manager", description: 
 export default function SupportPage() {
   const email = supportEmail();
   return (
-    <LegalPage title="Aide" updated="octobre 2026">
+    <LegalPage title="Aide" updated="décembre 2026">
       <h2>Comment me connecter ?</h2>
       <p>
         Choisis ton club, puis « Recevoir un lien de connexion » : retrouve ton nom (ou celui de ton enfant), et le lien arrive à l&apos;adresse connue du club. Ouvre-le sur l&apos;iPhone : l&apos;app s&apos;ouvre directement, connectée. Si tu es déjà connecté sur le site dans Safari, « Continuer avec Ball Manager » suffit.
