@@ -12,6 +12,7 @@ export type AccountPersonDto = components["schemas"]["AccountPersonDto"];
 export type AccountLinkResultDto = components["schemas"]["AccountLinkResultDto"];
 export type AccountInviteDto = components["schemas"]["AccountInviteDto"];
 export type AdminAccountLinkDto = components["schemas"]["AdminAccountLinkDto"];
+export type AccountLinkQueueItemDto = components["schemas"]["AccountLinkQueueItemDto"];
 
 const club = (slug: string) => `/v1/public/clubs/${encodeURIComponent(slug)}/account`;
 
@@ -69,6 +70,12 @@ export function deleteAccount(slug: string, accessToken: string): Promise<void> 
 export async function listAccountLinks(fetcher: ApiFetcher, clubId: string, status?: "active" | "pending" | "refused"): Promise<AdminAccountLinkDto[]> {
   const { links } = await fetcher<{ links: AdminAccountLinkDto[] }>(`/v1/clubs/${encodeURIComponent(clubId)}/account-links${status ? `?status=${status}` : ""}`);
   return links;
+}
+
+/** File « à valider » du club : demandes en attente et liens sans preuve (fiches staff réservées au club_admin). */
+export async function listAccountLinkQueue(fetcher: ApiFetcher, clubId: string): Promise<AccountLinkQueueItemDto[]> {
+  const { items } = await fetcher<{ items: AccountLinkQueueItemDto[] }>(`/v1/clubs/${encodeURIComponent(clubId)}/account-links/queue`);
+  return items;
 }
 
 export async function decideAccountLink(fetcher: ApiFetcher, clubId: string, linkId: string, decision: "accept" | "refuse"): Promise<void> {

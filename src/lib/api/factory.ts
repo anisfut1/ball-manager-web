@@ -32,6 +32,7 @@ export function createApi(fetcher: ApiFetcher) {
     /** Comptes de l'espace licencié rattachés aux fiches (file « Demandes de rattachement »). */
     accountLinks: {
       list: (clubId: string, status?: "active" | "pending" | "refused") => accounts.listAccountLinks(fetcher, clubId, status),
+      queue: (clubId: string) => accounts.listAccountLinkQueue(fetcher, clubId),
       decide: (clubId: string, linkId: string, decision: "accept" | "refuse") => accounts.decideAccountLink(fetcher, clubId, linkId, decision),
       remove: (clubId: string, linkId: string) => accounts.removeAccountLink(fetcher, clubId, linkId),
       removeAccount: (clubId: string, linkId: string) => accounts.removeAccountFromClub(fetcher, clubId, linkId),
