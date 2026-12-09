@@ -1,0 +1,127 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Hourglass, ShieldAlert, Unlink, X } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { StatusBadge } from "@/components/ui/Badge";
+import { FormMessage } from "@/components/ui/Field";
+import { SectionHeader } from "@/components/ui/PageHeader";
+import { PersonAvatar } from "@/components/ui/Avatar";
+import { useConfirm } from "@/components/ui/Dialog";
+import { browserApi } from "@/lib/api/browserClient";
+import { ApiError } from "@/lib/api/errors";
+import type { AccountLinkQueueItemDto } from "@/lib/api/accounts";
+
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
+
+const ERROR_MESSAGES: Record<string, string> = {
+  STAFF_LINK_REQUIRES_ADMIN: "Seul un administrateur peut valider cette fiche.",
+  SELF_DECISION: "Tu ne peux pas valider ta propre demande.",
+  LINK_NOT_PENDING: "Cette demande a déjà été traitée.",
+};
+
+type Action = "accept" | "refuse" | "remove";
+
+/**
+ * « Demandes de rattachement » : un compte qui demande à suivre un licencié sans
+ * preuve reste EN ATTENTE jusqu'à la décision du club (valider ou refuser). Les
+ * anciens rattachements sans preuve restent actifs : le club peut les confirmer ou
+ * les retirer. Réservé à `club_admin` et `correspondant_club` (la page ne l'affiche
+ * qu'à eux ; `items` vaut `null` si le chargement a échoué : message d'erreur, jamais
+ * un faux « Aucune demande »). Seuls le nom de la fiche, l'e-mail du COMPTE demandeur et la date sont
+ * montrés : jamais date de naissance, téléphone ni e-mail de la fiche.
+ */
+export function AccountLinkQueue({ clubId, items }: { clubId: string; items: AccountLinkQueueItemDto[] | null }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
+
+  async function act(item: AccountLinkQueueItemDto, action: Action) {
+    const name = `${item.firstName} ${item.lastName}`;
+    if (action === "refuse" || action === "remove") {
+      const ok = await confirm(
+        action === "refuse"
+          ? { title: `Refuser la demande pour ${name} ?`, description: "Ce compte n'aura aucun accès et ne pourra pas redemander ce rattachement sans preuve.", confirmLabel: "Refuser", destructive: true }
+          : { title: `Retirer ce rattachement à ${name} ?`, description: "Ce compte n'aura plus accès à cette fiche et ne pourra pas le redemander sans preuve.", confirmLabel: "Retirer", destructive: true },
+      );
+      if (!ok) return;
+    }
+    setBusy(`${item.id}:${action}`);
+    setError(null);
+    try {
+      if (action === "remove") await browserApi.accountLinks.remove(clubId, item.id);
+      else await browserApi.accountLinks.decide(clubId, item.id, action);
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(ERROR_MESSAGES[err.code] ?? err.message);
+        if (err.code === "LINK_NOT_PENDING") router.refresh();
+      } else {
+        setError("Action impossible pour le moment.");
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <section aria-labelledby="account-link-queue-title" className="flex flex-col gap-3">
+      <SectionHeader
+        id="account-link-queue-title"
+        title="Demandes de rattachement"
+        description="Ces comptes demandent à suivre un licencié sans preuve. Valide ou refuse chaque demande."
+        icon={<Hourglass />}
+        action={items && items.length > 0 ? <StatusBadge tone="info">{items.length}</StatusBadge> : undefined}
+      />
+      {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
+      {items === null ? (
+        <FormMessage tone="danger">Impossible de charger les demandes de rattachement. Réessaie dans un instant.</FormMessage>
+      ) : items.length === 0 ? (
+        <p className="type-meta">Aucune demande en attente.</p>
+      ) : (
+        <ul className="surface-card divide-y divide-border overflow-hidden">
+          {items.map((item) => {
+            const name = `${item.firstName} ${item.lastName}`;
+            const pending = item.status === "pending";
+            const locked = busy !== null;
+            return (
+              <li key={item.id} aria-label={name} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <PersonAvatar name={name} size="sm" />
+                <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-sm font-medium text-foreground">{name}</span>
+                    {pending ? <StatusBadge tone="info" size="sm" icon={<Hourglass />}>En attente</StatusBadge> : <StatusBadge tone="warning" size="sm">Sans preuve</StatusBadge>}
+                    {item.isStaff ? <StatusBadge tone="danger" size="sm" icon={<ShieldAlert />}>Droits de gestion</StatusBadge> : null}
+                  </div>
+                  <span className="type-meta truncate">
+                    Compte : {item.requesterEmail ?? "sans adresse"} · {pending ? "demandé" : "depuis"} le {dateFormat.format(new Date(item.createdAt))}
+                  </span>
+                  {item.isStaff ? <span className="type-meta text-warning">Cette fiche donne des droits de gestion : seul un administrateur peut valider.</span> : null}
+                </div>
+                {item.canDecide ? (
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="secondary" icon={<Check />} loading={busy === `${item.id}:accept`} disabled={locked} aria-label={pending ? `Valider la demande pour ${name}` : `Confirmer le rattachement de ${name}`} onClick={() => void act(item, "accept")}>
+                      {pending ? "Valider" : "Confirmer"}
+                    </Button>
+                    {pending ? (
+                      <Button size="sm" variant="ghost" icon={<X />} loading={busy === `${item.id}:refuse`} disabled={locked} aria-label={`Refuser la demande pour ${name}`} onClick={() => void act(item, "refuse")}>
+                        Refuser
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="ghost" icon={<Unlink />} loading={busy === `${item.id}:remove`} disabled={locked} aria-label={`Retirer le rattachement de ${name}`} onClick={() => void act(item, "remove")}>
+                        Retirer
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {confirmDialog}
+    </section>
+  );
+}

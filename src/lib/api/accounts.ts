@@ -12,6 +12,7 @@ export type AccountPersonDto = components["schemas"]["AccountPersonDto"];
 export type AccountLinkResultDto = components["schemas"]["AccountLinkResultDto"];
 export type AccountInviteDto = components["schemas"]["AccountInviteDto"];
 export type AdminAccountLinkDto = components["schemas"]["AdminAccountLinkDto"];
+export type AccountLinkQueueItemDto = components["schemas"]["AccountLinkQueueItemDto"];
 
 const club = (slug: string) => `/v1/public/clubs/${encodeURIComponent(slug)}/account`;
 
@@ -71,11 +72,17 @@ export async function listAccountLinks(fetcher: ApiFetcher, clubId: string, stat
   return links;
 }
 
+/** File « à valider » du club : demandes en attente et liens sans preuve (fiches staff réservées au club_admin). */
+export async function listAccountLinkQueue(fetcher: ApiFetcher, clubId: string): Promise<AccountLinkQueueItemDto[]> {
+  const { items } = await fetcher<{ items: AccountLinkQueueItemDto[] }>(`/v1/clubs/${encodeURIComponent(clubId)}/account-links/queue`);
+  return items;
+}
+
 export async function decideAccountLink(fetcher: ApiFetcher, clubId: string, linkId: string, decision: "accept" | "refuse"): Promise<void> {
   await fetcher(`/v1/clubs/${encodeURIComponent(clubId)}/account-links/${encodeURIComponent(linkId)}/${decision}`, { method: "POST" });
 }
 
-/** Retire un rattachement : accès coupé, nouvelle demande bloquée (rétablissable par « accept »). */
+/** Retire un rattachement : accès coupé, nouvelle demande sans preuve bloquée (le refus est définitif : « accept » répond 409). */
 export async function removeAccountLink(fetcher: ApiFetcher, clubId: string, linkId: string): Promise<void> {
   await fetcher(`/v1/clubs/${encodeURIComponent(clubId)}/account-links/${encodeURIComponent(linkId)}`, { method: "DELETE" });
 }
