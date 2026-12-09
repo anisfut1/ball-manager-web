@@ -28,10 +28,11 @@ type Action = "accept" | "refuse" | "remove";
  * preuve reste EN ATTENTE jusqu'à la décision du club (valider ou refuser). Les
  * anciens rattachements sans preuve restent actifs : le club peut les confirmer ou
  * les retirer. Réservé à `club_admin` et `correspondant_club` (la page ne l'affiche
- * qu'à eux). Seuls le nom de la fiche, l'e-mail du COMPTE demandeur et la date sont
+ * qu'à eux ; `items` vaut `null` si le chargement a échoué : message d'erreur, jamais
+ * un faux « Aucune demande »). Seuls le nom de la fiche, l'e-mail du COMPTE demandeur et la date sont
  * montrés : jamais date de naissance, téléphone ni e-mail de la fiche.
  */
-export function AccountLinkQueue({ clubId, items }: { clubId: string; items: AccountLinkQueueItemDto[] }) {
+export function AccountLinkQueue({ clubId, items }: { clubId: string; items: AccountLinkQueueItemDto[] | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,10 +73,12 @@ export function AccountLinkQueue({ clubId, items }: { clubId: string; items: Acc
         title="Demandes de rattachement"
         description="Ces comptes demandent à suivre un licencié sans preuve. Valide ou refuse chaque demande."
         icon={<Hourglass />}
-        action={items.length > 0 ? <StatusBadge tone="info">{items.length}</StatusBadge> : undefined}
+        action={items && items.length > 0 ? <StatusBadge tone="info">{items.length}</StatusBadge> : undefined}
       />
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
-      {items.length === 0 ? (
+      {items === null ? (
+        <FormMessage tone="danger">Impossible de charger les demandes de rattachement. Réessaie dans un instant.</FormMessage>
+      ) : items.length === 0 ? (
         <p className="type-meta">Aucune demande en attente.</p>
       ) : (
         <ul className="surface-card divide-y divide-border overflow-hidden">

@@ -41,7 +41,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
     isAdmin ? api.tables.claimRequests(club.id).catch(() => []) : Promise.resolve([]),
     // Comptes qui suivent un licencié (actifs tout de suite ; le club peut les retirer).
     isAdmin ? api.accountLinks.list(club.id, "active").catch(() => []) : Promise.resolve([]),
-    // `null` si l'appel échoue : le bloc est alors masqué (jamais un faux « aucune demande »).
+    // `null` si l'appel échoue : le bloc affiche un message d'erreur (jamais un faux « aucune demande »).
     canReviewLinks ? api.accountLinks.queue(club.id).catch(() => null) : Promise.resolve(null),
   ]);
 
@@ -65,7 +65,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
           ) : null
         }
       />
-      {linkQueue ? <AccountLinkQueue clubId={club.id} items={linkQueue} /> : null}
+      {canReviewLinks ? <AccountLinkQueue clubId={club.id} items={linkQueue} /> : null}
       {isAdmin ? <AccountLinksPanel clubId={club.id} links={accountLinkRequests} /> : null}
       {isAdmin ? <ClaimRequestsPanel clubId={club.id} requests={claimRequests} /> : null}
       {isAdmin ? <LicenceImportPanel clubId={club.id} clubSlug={clubSlug} initialStatus={importStatus} /> : null}

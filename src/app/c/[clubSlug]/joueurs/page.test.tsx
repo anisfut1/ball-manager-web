@@ -17,7 +17,7 @@ vi.mock("@/lib/api/server", () => ({ api }));
 vi.mock("@/features/licencies/LicenceImportPanel", () => ({ LicenceImportPanel: () => <div data-testid="import" /> }));
 vi.mock("@/features/tables/ClaimRequestsPanel", () => ({ ClaimRequestsPanel: () => <div data-testid="claims" /> }));
 vi.mock("@/features/accounts/AccountLinksPanel", () => ({ AccountLinksPanel: () => <div data-testid="linked" /> }));
-vi.mock("@/features/accounts/AccountLinkQueue", () => ({ AccountLinkQueue: ({ items }: { items: unknown[] }) => <div data-testid="queue">{items.length}</div> }));
+vi.mock("@/features/accounts/AccountLinkQueue", () => ({ AccountLinkQueue: ({ items }: { items: unknown[] | null }) => <div data-testid="queue">{items === null ? "erreur" : items.length}</div> }));
 vi.mock("@/features/licencies/RosterBoard", () => ({ RosterBoard: () => <div data-testid="roster" /> }));
 vi.mock("@/features/licencies/AddPersonButton", () => ({ AddPersonButton: () => <div data-testid="add" /> }));
 
@@ -64,11 +64,11 @@ describe("page Joueurs — file des demandes de rattachement", () => {
     for (const id of ["linked", "claims", "import"]) expect(screen.queryByTestId(id)).toBeNull();
   });
 
-  it("une erreur de la file n'empêche pas d'afficher la page, sans faux « aucune demande »", async () => {
+  it("une erreur de la file garde le bloc (items null) et le reste de la page", async () => {
     roles = ["club_admin"];
     queue.mockRejectedValue(new Error("boom"));
     await renderPage();
     expect(screen.getByTestId("roster")).toBeTruthy();
-    expect(screen.queryByTestId("queue")).toBeNull();
+    expect(screen.getByTestId("queue").textContent).toBe("erreur");
   });
 });

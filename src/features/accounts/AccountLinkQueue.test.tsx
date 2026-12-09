@@ -66,6 +66,14 @@ describe("AccountLinkQueue — affichage", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
+  it("chargement en échec (items null) : message d'erreur, ni liste ni « Aucune demande »", () => {
+    render(<AccountLinkQueue clubId="club-1" items={null} />);
+    expect(screen.getByRole("alert").textContent).toBe("Impossible de charger les demandes de rattachement. Réessaie dans un instant.");
+    expect(screen.getByText("Demandes de rattachement")).toBeTruthy();
+    expect(screen.queryByText(/Aucune demande/)).toBeNull();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
   it("liste vide : message neutre", () => {
     render(<AccountLinkQueue clubId="club-1" items={[]} />);
     expect(screen.getByText("Aucune demande en attente.")).toBeTruthy();
