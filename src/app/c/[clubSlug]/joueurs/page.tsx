@@ -1,12 +1,13 @@
 import { Users } from "lucide-react";
 import { requireClubContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
-import { isClubAdmin } from "@/lib/permissions/roles";
+import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/Badge";
 import { LicenceImportPanel } from "@/features/licencies/LicenceImportPanel";
 import { ClaimRequestsPanel } from "@/features/tables/ClaimRequestsPanel";
+import { AccountLinkQueue } from "@/features/accounts/AccountLinkQueue";
 import { AccountLinksPanel } from "@/features/accounts/AccountLinksPanel";
 import { RosterBoard } from "@/features/licencies/RosterBoard";
 import { AddPersonButton } from "@/features/licencies/AddPersonButton";
@@ -29,7 +30,9 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
   const { clubSlug } = await params;
   const club = await requireClubContext(clubSlug);
   const isAdmin = isClubAdmin(club.roles);
-  const [licencies, teams, importStatus, claimRequests, accountLinkRequests] = await Promise.all([
+  // File « Demandes de rattachement » : club_admin et correspondant_club seulement (le back filtre les fiches staff pour le second).
+  const canReviewLinks = hasAnyRole(club.roles, ["club_admin", "correspondant_club"]);
+  const [licencies, teams, importStatus, claimRequests, accountLinkRequests, linkQueue] = await Promise.all([
     api.licencies.list(club.id),
     api.clubs.teams(club.id),
     // Écran admin seulement ; un échec n'empêche jamais d'afficher la liste.
@@ -38,6 +41,8 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
     isAdmin ? api.tables.claimRequests(club.id).catch(() => []) : Promise.resolve([]),
     // Comptes qui suivent un licencié (actifs tout de suite ; le club peut les retirer).
     isAdmin ? api.accountLinks.list(club.id, "active").catch(() => []) : Promise.resolve([]),
+    // `null` si l'appel échoue : le bloc est alors masqué (jamais un faux « aucune demande »).
+    canReviewLinks ? api.accountLinks.queue(club.id).catch(() => null) : Promise.resolve(null),
   ]);
 
   return (
@@ -60,6 +65,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
           ) : null
         }
       />
+      {linkQueue ? <AccountLinkQueue clubId={club.id} items={linkQueue} /> : null}
       {isAdmin ? <AccountLinksPanel clubId={club.id} links={accountLinkRequests} /> : null}
       {isAdmin ? <ClaimRequestsPanel clubId={club.id} requests={claimRequests} /> : null}
       {isAdmin ? <LicenceImportPanel clubId={club.id} clubSlug={clubSlug} initialStatus={importStatus} /> : null}
