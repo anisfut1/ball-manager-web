@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { getPublicMatch, listPublicMatchDocuments } from "@/lib/api/publicMatches";
+import { getPublicViewerProof } from "@/lib/api/publicViewer";
 import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { MatchDetailView } from "@/features/matches/detail/MatchDetailView";
@@ -28,11 +29,12 @@ export default async function PublicMatchDetailPage({
   const { clubSlug, id } = await params;
   const tab = parseMatchTab((await searchParams).tab);
 
+  const viewer = await getPublicViewerProof(clubSlug);
   let club;
   let match: MatchDetailsDto;
   try {
     // Aucune dérogation en vue publique (retour du club, 2026-10-01) : jamais chargée ici.
-    [club, match] = await Promise.all([getPublicClub(clubSlug), getPublicMatch(clubSlug, id)]);
+    [club, match] = await Promise.all([getPublicClub(clubSlug), getPublicMatch(clubSlug, id, viewer)]);
   } catch (error) {
     if (error instanceof ApiError && error.isNotFound) notFound();
     throw error;

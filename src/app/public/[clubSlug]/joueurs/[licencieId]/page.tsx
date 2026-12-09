@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { getPublicPlayer, type PublicPlayerProfileDto } from "@/lib/api/publicMatches";
+import { getPublicViewerProof } from "@/lib/api/publicViewer";
 import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { PublicPlayerProfile } from "@/features/public-players/PublicPlayerProfile";
@@ -9,10 +10,11 @@ import { PublicPlayerProfile } from "@/features/public-players/PublicPlayerProfi
 export default async function PublicPlayerPage({ params }: { params: Promise<{ clubSlug: string; licencieId: string }> }) {
   const { clubSlug, licencieId } = await params;
 
+  const viewer = await getPublicViewerProof(clubSlug);
   let club;
   let profile: PublicPlayerProfileDto;
   try {
-    [club, profile] = await Promise.all([getPublicClub(clubSlug), getPublicPlayer(clubSlug, licencieId)]);
+    [club, profile] = await Promise.all([getPublicClub(clubSlug), getPublicPlayer(clubSlug, licencieId, viewer)]);
   } catch (error) {
     if (error instanceof ApiError && error.isNotFound) notFound();
     throw error;
