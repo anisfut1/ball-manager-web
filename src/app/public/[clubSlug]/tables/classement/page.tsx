@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import { getTableLeaderboard } from "@/lib/api/publicTables";
 import { getPublicViewerProof } from "@/lib/api/publicViewer";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { TableLeaderboard } from "@/features/tables/TableLeaderboard";
+
+/** Page de personnes : ni indexée ni suivie (pas de Disallow dans robots.txt, sinon les robots ne liraient pas ce noindex). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Classement des tables de marque, visible de tous sans identification (retour du club, 2026-10-08).
