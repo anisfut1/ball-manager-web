@@ -15,11 +15,7 @@ import { LicensedSearchCard } from "@/features/licensed-access/LicensedSearchCar
 import { AccountAuthForm } from "./AccountAuthForm";
 import { getAccountAccessToken, signOutAccount } from "@/lib/account/client";
 import { createInvite, deleteAccount, unlinkLicencie, type AccountInviteDto, type AccountPersonDto } from "@/lib/api/accounts";
-import { ApiError } from "@/lib/api/errors";
-
-function messageOf(err: unknown): string {
-  return err instanceof ApiError && err.status < 500 ? err.message : "Impossible pour le moment. Réessaie dans un instant.";
-}
+import { accountErrorMessage } from "./messages";
 
 /**
  * `/public/{slug}/compte` — Mon compte : licenciés suivis, invitation d'un
@@ -67,7 +63,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       }
       return await run(accessToken);
     } catch (err) {
-      setError(messageOf(err));
+      setError(accountErrorMessage(err));
       return undefined;
     } finally {
       setBusy(null);

@@ -15,10 +15,12 @@ import type { AdminAccountLinkDto } from "@/lib/api/accounts";
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
 
 /**
- * « Comptes rattachés » : un compte suit un licencié dès qu'il le demande,
- * sans validation. Le club garde la main après coup : retirer un rattachement
- * (accès coupé, nouvelle demande bloquée) ou retirer le compte entier du club
- * (supprimé s'il ne suit personne ailleurs). Replié par défaut.
+ * « Comptes rattachés » : un compte suit un licencié avec une preuve (adresse de la
+ * fiche, lien personnel…) ou après validation du club ; les anciens rattachements
+ * sans preuve restent actifs (voir « Demandes de rattachement »). Le club garde la
+ * main : retirer un rattachement (accès coupé, nouvelle demande sans preuve bloquée)
+ * ou retirer le compte entier du club (supprimé s'il ne suit personne ailleurs).
+ * Replié par défaut.
  */
 export function AccountLinksPanel({ clubId, links }: { clubId: string; links: AdminAccountLinkDto[] }) {
   const router = useRouter();

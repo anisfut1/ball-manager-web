@@ -82,7 +82,7 @@ export async function decideAccountLink(fetcher: ApiFetcher, clubId: string, lin
   await fetcher(`/v1/clubs/${encodeURIComponent(clubId)}/account-links/${encodeURIComponent(linkId)}/${decision}`, { method: "POST" });
 }
 
-/** Retire un rattachement : accès coupé, nouvelle demande bloquée (rétablissable par « accept »). */
+/** Retire un rattachement : accès coupé, nouvelle demande sans preuve bloquée (le refus est définitif : « accept » répond 409). */
 export async function removeAccountLink(fetcher: ApiFetcher, clubId: string, linkId: string): Promise<void> {
   await fetcher(`/v1/clubs/${encodeURIComponent(clubId)}/account-links/${encodeURIComponent(linkId)}`, { method: "DELETE" });
 }
