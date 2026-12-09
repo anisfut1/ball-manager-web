@@ -41,7 +41,13 @@ export default function PrivacyPage() {
 
       <h2>Mineurs</h2>
       <p>
-        Beaucoup de licenciés sont mineurs. Avec un compte, on retrouve un licencié par son nom et on déclare que c&apos;est soi-même ou son enfant. Le club peut vérifier et retirer un rattachement. Les noms des joueurs apparaissent sur les pages publiques du club (équipes, matchs, statistiques) ; le téléphone, la date de naissance et l&apos;adresse e-mail complète ne sont pas montrés aux autres familles. Les autres familles voient le nom, le prénom, l&apos;équipe et la photo.
+        Beaucoup de licenciés sont mineurs. Avec un compte, on retrouve un licencié par son nom et on déclare que c&apos;est soi-même ou son enfant. Sans preuve, la demande doit être validée par le club avant de donner accès ; le club peut aussi retirer un rattachement.
+      </p>
+      <p>
+        Sur les pages publiques du club, un visiteur sans compte voit les joueurs sous la forme « prénom + initiale du nom », sans photo. Il ne peut pas ouvrir la fiche d&apos;un mineur. Ces pages (fiches joueurs, détail des matchs, classement des tables) ne sont pas indexées par les moteurs de recherche.
+      </p>
+      <p>
+        Les membres connectés du club, avec un compte confirmé, un lien personnel ou un accès d&apos;administration, voient les noms complets, les équipes et les photos. Le téléphone, la date de naissance et l&apos;adresse e-mail complète ne sont jamais montrés aux autres familles.
       </p>
 
       <h2>Hébergement et prestataires techniques</h2>

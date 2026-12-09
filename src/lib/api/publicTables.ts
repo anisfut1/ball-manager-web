@@ -1,5 +1,6 @@
 import { apiFetch, FBI_WRITE_TIMEOUT_MS } from "./client";
 import { publicFetch } from "./publicTokenTransport";
+import { viewerInit, type PublicViewerProof } from "./publicViewerProof";
 import type { components } from "./generated/schema";
 import type { DerogationListItemDto, RespondToDerogationDto, RespondToDerogationResultDto } from "./derogations";
 import type { CreateDerogationDto, CreateDerogationResultDto } from "./matches";
@@ -149,9 +150,9 @@ export async function createPublicDerogation(clubSlug: string, token: string, ma
 export type TableLeaderboardDto = components["schemas"]["TableLeaderboardDto"];
 export type TableLeaderboardEntryDto = components["schemas"]["TableLeaderboardEntryDto"];
 
-/** GET .../table-leaderboard — classement des tables tenues cette saison, visible de tous (aucun jeton). */
-export async function getTableLeaderboard(clubSlug: string): Promise<TableLeaderboardDto> {
-  return apiFetch<TableLeaderboardDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/table-leaderboard`);
+/** GET .../table-leaderboard — classement des tables tenues cette saison, visible de tous ; données réduites sans preuve de visiteur du club. */
+export async function getTableLeaderboard(clubSlug: string, viewer?: PublicViewerProof): Promise<TableLeaderboardDto> {
+  return apiFetch<TableLeaderboardDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/table-leaderboard`, viewerInit(viewer));
 }
 
 export type PublicLicencieMatch = components["schemas"]["LicencieSearchResultDto"]["licencies"][number];

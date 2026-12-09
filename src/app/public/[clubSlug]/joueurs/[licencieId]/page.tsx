@@ -1,18 +1,24 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { getPublicPlayer, type PublicPlayerProfileDto } from "@/lib/api/publicMatches";
+import { getPublicViewerProof } from "@/lib/api/publicViewer";
 import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { PublicPlayerProfile } from "@/features/public-players/PublicPlayerProfile";
+
+/** Page de personnes : ni indexée ni suivie (pas de Disallow dans robots.txt, sinon les robots ne liraient pas ce noindex). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Fiche joueur publique, sans compte (retour du club, 2026-10-08) — voir ball-manager-back `GET /v1/public/clubs/:clubSlug/players/:licencieId`. */
 export default async function PublicPlayerPage({ params }: { params: Promise<{ clubSlug: string; licencieId: string }> }) {
   const { clubSlug, licencieId } = await params;
 
+  const viewer = await getPublicViewerProof(clubSlug);
   let club;
   let profile: PublicPlayerProfileDto;
   try {
-    [club, profile] = await Promise.all([getPublicClub(clubSlug), getPublicPlayer(clubSlug, licencieId)]);
+    [club, profile] = await Promise.all([getPublicClub(clubSlug), getPublicPlayer(clubSlug, licencieId, viewer)]);
   } catch (error) {
     if (error instanceof ApiError && error.isNotFound) notFound();
     throw error;

@@ -1,4 +1,5 @@
 import { apiFetch } from "./client";
+import { viewerInit, type PublicViewerProof } from "./publicViewerProof";
 import type { TeamDto } from "./clubs";
 import type { DerogationStatusDto, MatchDetailsDto, MatchDocumentDto, MatchListItemDto } from "./matches";
 import { matchesFilterSearchParams, type ListMatchesParams } from "./matches";
@@ -66,8 +67,8 @@ export async function listPublicMatches(clubSlug: string, params: ListMatchesPar
 }
 
 /** GET /v1/public/clubs/:clubSlug/matches/:matchId */
-export async function getPublicMatch(clubSlug: string, matchId: string): Promise<MatchDetailsDto> {
-  return apiFetch<MatchDetailsDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/matches/${matchId}`);
+export async function getPublicMatch(clubSlug: string, matchId: string, viewer?: PublicViewerProof): Promise<MatchDetailsDto> {
+  return apiFetch<MatchDetailsDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/matches/${matchId}`, viewerInit(viewer));
 }
 
 /** GET /v1/public/clubs/:clubSlug/matches/:matchId/documents — `downloadUrl` toujours `null` (jamais d'URL signée en public, voir docs/PUBLIC_MATCHES.md). */
@@ -93,6 +94,6 @@ export type PublicPlayerProfileDto = components["schemas"]["PublicPlayerProfileD
 export type PublicPlayerMatchDto = components["schemas"]["PublicPlayerMatchDto"];
 
 /** GET /v1/public/clubs/:clubSlug/players/:licencieId */
-export function getPublicPlayer(clubSlug: string, licencieId: string): Promise<PublicPlayerProfileDto> {
-  return apiFetch<PublicPlayerProfileDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/players/${encodeURIComponent(licencieId)}`);
+export function getPublicPlayer(clubSlug: string, licencieId: string, viewer?: PublicViewerProof): Promise<PublicPlayerProfileDto> {
+  return apiFetch<PublicPlayerProfileDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/players/${encodeURIComponent(licencieId)}`, viewerInit(viewer));
 }

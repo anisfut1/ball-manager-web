@@ -12,7 +12,7 @@ import { TABLE_ROLE_LABELS } from "./role-labels";
  * Classement des tables de marque (retour du club, 2026-10-08 : « visible de
  * tous, top 3 en surbrillance avec leur tête »). Podium pour le top 3
  * (1er au centre, plus grand), puis la liste. Ex æquo = même rang, donné
- * par l'API. `playerBasePath` : lien vers la fiche joueur (publique ou club).
+ * par l'API. `playerBasePath` : lien vers la fiche joueur (publique ou club) ; absent = aucun lien (visiteur anonyme : l'identifiant d'un mineur est aléatoire et mène à une 404). Clés par position : des entrées réduites peuvent partager un nom.
  */
 const MEDAL: Record<number, { ring: string; badge: string; label: string }> = {
   1: { ring: "ring-[#E7B416]", badge: "bg-[#E7B416] text-[#3a2c00]", label: "Or" },
@@ -40,8 +40,8 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
           {leaderboard.totalDone} table{leaderboard.totalDone > 1 ? "s" : ""} tenue{leaderboard.totalDone > 1 ? "s" : ""} cette saison
         </p>
         <ol className={cn("mx-auto grid max-w-xl items-end gap-2 sm:gap-4", podiumOrder.length === 3 ? "grid-cols-3" : podiumOrder.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
-          {podiumOrder.map((e) => (
-            <li key={e.licencie.id} className="min-w-0">
+          {podiumOrder.map((e, i) => (
+            <li key={`podium-${i}-${e.licencie.id}`} className="min-w-0">
               <MaybeLink href={href(e)} className="rounded-[var(--radius-xl)]">
                 <PodiumSpot entry={e} first={e === podium[0]} />
               </MaybeLink>
@@ -52,8 +52,8 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
 
       {rest.length > 0 ? (
         <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-raised shadow-1" aria-label="Suite du classement">
-          {rest.map((e) => (
-            <li key={e.licencie.id}>
+          {rest.map((e, i) => (
+            <li key={`rest-${i}-${e.licencie.id}`}>
               <MaybeLink href={href(e)}>
                 <Row entry={e} linked={Boolean(href(e))} />
               </MaybeLink>
