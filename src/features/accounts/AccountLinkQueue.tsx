@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Hourglass, ShieldAlert, Unlink, X } from "lucide-react";
+import { Check, ChevronDown, Hourglass, ShieldAlert, Unlink, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
 import { FormMessage } from "@/components/ui/Field";
-import { SectionHeader } from "@/components/ui/PageHeader";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { useConfirm } from "@/components/ui/Dialog";
 import { browserApi } from "@/lib/api/browserClient";
@@ -37,6 +36,13 @@ export function AccountLinkQueue({ clubId, items }: { clubId: string; items: Acc
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
+  // L'état replié/déplié vit ici : il survit à `router.refresh()` tant que l'utilisateur reste sur la page.
+  const [open, setOpen] = useState(false);
+  const [pendingOpen, setPendingOpen] = useState(true);
+  const [noProofOpen, setNoProofOpen] = useState(false);
+  const pendingItems = (items ?? []).filter((i) => i.status === "pending");
+  const noProofItems = (items ?? []).filter((i) => i.status !== "pending");
+  const hasItems = pendingItems.length + noProofItems.length > 0;
 
   async function act(item: AccountLinkQueueItemDto, action: Action) {
     const name = `${item.firstName} ${item.lastName}`;
@@ -66,61 +72,97 @@ export function AccountLinkQueue({ clubId, items }: { clubId: string; items: Acc
     }
   }
 
+  function renderItem(item: AccountLinkQueueItemDto) {
+    const name = `${item.firstName} ${item.lastName}`;
+          const pending = item.status === "pending";
+          const locked = busy !== null;
+          return (
+            <li key={item.id} aria-label={name} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <PersonAvatar name={name} size="sm" />
+              <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="truncate text-sm font-medium text-foreground">{name}</span>
+                  {pending ? <StatusBadge tone="info" size="sm" icon={<Hourglass />}>En attente</StatusBadge> : <StatusBadge tone="warning" size="sm">Sans preuve</StatusBadge>}
+                  {item.isStaff ? <StatusBadge tone="danger" size="sm" icon={<ShieldAlert />}>Droits de gestion</StatusBadge> : null}
+                </div>
+                <span className="type-meta truncate">
+                  Compte : {item.requesterEmail ?? "sans adresse"} · {pending ? "demandé" : "depuis"} le {dateFormat.format(new Date(item.createdAt))}
+                </span>
+                {item.isStaff ? <span className="type-meta text-warning">Cette fiche donne des droits de gestion : seul un administrateur peut valider.</span> : null}
+              </div>
+              {item.canDecide ? (
+                <div className="flex gap-2">
+                  <Button size="sm" variant="secondary" icon={<Check />} loading={busy === `${item.id}:accept`} disabled={locked} aria-label={pending ? `Valider la demande pour ${name}` : `Confirmer le rattachement de ${name}`} onClick={() => void act(item, "accept")}>
+                    {pending ? "Valider" : "Confirmer"}
+                  </Button>
+                  {pending ? (
+                    <Button size="sm" variant="ghost" icon={<X />} loading={busy === `${item.id}:refuse`} disabled={locked} aria-label={`Refuser la demande pour ${name}`} onClick={() => void act(item, "refuse")}>
+                      Refuser
+                    </Button>
+                  ) : (
+                    <Button size="sm" variant="ghost" icon={<Unlink />} loading={busy === `${item.id}:remove`} disabled={locked} aria-label={`Retirer le rattachement de ${name}`} onClick={() => void act(item, "remove")}>
+                      Retirer
+                    </Button>
+                  )}
+                </div>
+              ) : null}
+            </li>
+          );
+  }
+
+  function group(id: string, label: string, list: AccountLinkQueueItemDto[], expanded: boolean, toggle: () => void) {
+    if (list.length === 0) return null;
+    return (
+      <div className="flex flex-col gap-2">
+        <button type="button" aria-expanded={expanded} aria-controls={id} onClick={toggle} className="focus-ring flex w-full items-center justify-between gap-2 rounded-md px-1 py-1 text-left text-sm font-medium text-foreground">
+          {label} ({list.length})
+          <ChevronDown aria-hidden className={`size-4 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`} />
+        </button>
+        {expanded ? (
+          <ul id={id} className="surface-card divide-y divide-border overflow-hidden">
+            {list.map(renderItem)}
+          </ul>
+        ) : null}
+      </div>
+    );
+  }
+
+  const title = (
+    <>
+      <span aria-hidden className="inline-flex text-subtle [&_svg]:size-4 [&_svg]:stroke-[1.5]"><Hourglass /></span>
+      Demandes de rattachement
+    </>
+  );
+
   return (
     <section aria-labelledby="account-link-queue-title" className="flex flex-col gap-3">
-      <SectionHeader
-        id="account-link-queue-title"
-        title="Demandes de rattachement"
-        description="Ces comptes demandent à suivre un licencié sans preuve. Valide ou refuse chaque demande."
-        icon={<Hourglass />}
-        action={items && items.length > 0 ? <StatusBadge tone="info">{items.length}</StatusBadge> : undefined}
-      />
-      {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
-      {items === null ? (
-        <FormMessage tone="danger">Impossible de charger les demandes de rattachement. Réessaie dans un instant.</FormMessage>
-      ) : items.length === 0 ? (
-        <p className="type-meta">Aucune demande en attente.</p>
-      ) : (
-        <ul className="surface-card divide-y divide-border overflow-hidden">
-          {items.map((item) => {
-            const name = `${item.firstName} ${item.lastName}`;
-            const pending = item.status === "pending";
-            const locked = busy !== null;
-            return (
-              <li key={item.id} aria-label={name} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <PersonAvatar name={name} size="sm" />
-                <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-sm font-medium text-foreground">{name}</span>
-                    {pending ? <StatusBadge tone="info" size="sm" icon={<Hourglass />}>En attente</StatusBadge> : <StatusBadge tone="warning" size="sm">Sans preuve</StatusBadge>}
-                    {item.isStaff ? <StatusBadge tone="danger" size="sm" icon={<ShieldAlert />}>Droits de gestion</StatusBadge> : null}
-                  </div>
-                  <span className="type-meta truncate">
-                    Compte : {item.requesterEmail ?? "sans adresse"} · {pending ? "demandé" : "depuis"} le {dateFormat.format(new Date(item.createdAt))}
-                  </span>
-                  {item.isStaff ? <span className="type-meta text-warning">Cette fiche donne des droits de gestion : seul un administrateur peut valider.</span> : null}
-                </div>
-                {item.canDecide ? (
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="secondary" icon={<Check />} loading={busy === `${item.id}:accept`} disabled={locked} aria-label={pending ? `Valider la demande pour ${name}` : `Confirmer le rattachement de ${name}`} onClick={() => void act(item, "accept")}>
-                      {pending ? "Valider" : "Confirmer"}
-                    </Button>
-                    {pending ? (
-                      <Button size="sm" variant="ghost" icon={<X />} loading={busy === `${item.id}:refuse`} disabled={locked} aria-label={`Refuser la demande pour ${name}`} onClick={() => void act(item, "refuse")}>
-                        Refuser
-                      </Button>
-                    ) : (
-                      <Button size="sm" variant="ghost" icon={<Unlink />} loading={busy === `${item.id}:remove`} disabled={locked} aria-label={`Retirer le rattachement de ${name}`} onClick={() => void act(item, "remove")}>
-                        Retirer
-                      </Button>
-                    )}
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <div className="text-reflow">
+        <h2 id="account-link-queue-title" className="type-section text-foreground">
+          {items !== null && hasItems ? (
+            <button type="button" aria-expanded={open} aria-controls="account-link-queue-body" onClick={() => setOpen((v) => !v)} className="focus-ring flex w-full flex-wrap items-center gap-2 rounded-md text-left">
+              <span className="flex items-center gap-2">{title}</span>
+              {pendingItems.length > 0 ? <StatusBadge tone="info" size="sm">{pendingItems.length} en attente</StatusBadge> : null}
+              {noProofItems.length > 0 ? <StatusBadge tone="warning" size="sm">{noProofItems.length} sans preuve</StatusBadge> : null}
+              <ChevronDown aria-hidden className={`ml-auto size-4 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
+            </button>
+          ) : (
+            <span className="flex items-center gap-2">{title}</span>
+          )}
+        </h2>
+        {items === null ? null : hasItems ? (
+          <p className="type-meta mt-0.5">Ouvre pour valider ou refuser les demandes des comptes qui veulent suivre un licencié.</p>
+        ) : (
+          <p className="type-meta mt-0.5">Aucune demande</p>
+        )}
+      </div>
+      {items === null ? <FormMessage tone="danger">Impossible de charger les demandes de rattachement. Réessaie dans un instant.</FormMessage> : null}
+      {items !== null && hasItems && open ? (
+        <div id="account-link-queue-body" className="flex flex-col gap-3">
+          {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
+          {group("account-link-queue-pending", "En attente", pendingItems, pendingOpen, () => setPendingOpen((v) => !v))}
+          {group("account-link-queue-noproof", "Sans preuve", noProofItems, noProofOpen, () => setNoProofOpen((v) => !v))}
+        </div>
+      ) : null}
       {confirmDialog}
     </section>
   );
