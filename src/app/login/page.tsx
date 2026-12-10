@@ -4,12 +4,14 @@ import { PLATFORM_NAME } from "@/config/site";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { SheetPreview } from "@/components/brand/SheetPreview";
 import { LoginForm } from "@/features/auth/LoginForm";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();
+  const redirectTo = safeRedirectPath((await searchParams).redirectTo);
 
   if (user) {
-    redirect("/");
+    redirect(redirectTo);
   }
 
   return (
@@ -24,7 +26,7 @@ export default async function LoginPage() {
           <h1 className="type-display text-foreground">Connexion à l&apos;espace club</h1>
           <p className="mt-2 text-[15px] text-muted">Pour les comptes créés par le club</p>
           <div className="mt-8">
-            <LoginForm />
+            <LoginForm redirectTo={redirectTo === "/" ? undefined : redirectTo} />
           </div>
         </div>
 
