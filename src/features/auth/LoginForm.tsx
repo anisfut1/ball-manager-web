@@ -11,12 +11,13 @@ import { Notice } from "@/components/ui/Notice";
 
 const initialState: AuthActionResult = { error: null };
 
-export function LoginForm() {
+export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(signInAction, initialState);
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="flex w-full flex-col gap-5">
+      {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
       <Field label="Email" required>
         {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" />}
       </Field>

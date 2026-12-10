@@ -30,6 +30,12 @@ describe("proxy (garde d'authentification)", () => {
     expect(location.searchParams.get("redirectTo")).toBe("/c/sete/dashboard");
   });
 
+  it("garde aussi la requête dans la destination (PDF Réservation salle ouvert depuis l'app)", async () => {
+    getClaims.mockResolvedValue({ data: null, error: { message: "no session" } });
+    const response = await proxy(request("/c/sete/matchs/reservation-salle?mois=2026-12&pdf=1"));
+    expect(new URL(response.headers.get("location")!).searchParams.get("redirectTo")).toBe("/c/sete/matchs/reservation-salle?mois=2026-12&pdf=1");
+  });
+
   it("laisse passer un utilisateur dont le JWT est valide", async () => {
     getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } }, error: null });
 

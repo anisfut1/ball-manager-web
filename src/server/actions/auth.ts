@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { signInWithPassword, signOut, type AuthActionResult } from "@/lib/auth/service";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 
 /**
  * Server Actions : couche fine appelée par les formulaires. Toute la logique
@@ -22,7 +23,8 @@ export async function signInAction(_prevState: AuthActionResult, formData: FormD
     return result;
   }
 
-  redirect("/");
+  // Retour à la page demandée avant la connexion (ex. le PDF « Réservation salle » ouvert depuis l'app).
+  redirect(safeRedirectPath(formData.get("redirectTo")));
 }
 
 export async function signOutAction(): Promise<void> {

@@ -6,7 +6,7 @@ import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { ClubLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
-import { PrintBookingButton } from "@/features/matches/PrintBookingButton";
+import { AutoPrintBooking, PrintBookingButton } from "@/features/matches/PrintBookingButton";
 import { buildBookingGrid, monthKey, monthLabel, monthRange, parseBookingMonth, shiftMonth, shortVenue, type BookingCell } from "@/features/matches/venue-booking";
 
 /** Mois d'une saison de basket (septembre → juin) autour du mois affiché. */
@@ -40,6 +40,7 @@ export default async function VenueBookingPage({ params, searchParams }: { param
 
   return (
     <PageContainer width="wide">
+      {query.pdf === "1" ? <AutoPrintBooking /> : null}
       <div className="booking-screen-only flex flex-col gap-5">
         <PageHeader
          
