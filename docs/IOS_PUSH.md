@@ -1,6 +1,6 @@
 # Notifications push de l'app mobile Ball Manager
 
-APNs direct : pas de OneSignal, pas de Firebase, pas de service push Expo. Le code serveur est dans `ball-manager-back/src/modules/push/`, le code de l'app dans `ball-manager-app/src/push/` (voir `ball-manager-app/docs/PUSH.md`).
+iOS passe par APNs directement, sans Firebase ; Android (à partir de la 1.0.8) passe par Firebase Cloud Messaging, avec l'initialisation automatique et Firebase Analytics désactivés. Pas de OneSignal ni de service push Expo. Le code serveur est dans `ball-manager-back/src/modules/push/`, le code de l'app dans `ball-manager-app/src/push/` (voir `ball-manager-app/docs/PUSH.md`).
 
 ## Parcours
 

@@ -13,4 +13,12 @@ describe("/support", () => {
     expect(text).toContain("efface la session du téléphone");
     expect(text).not.toContain("voir la page Confidentialité");
   });
+
+  it("indique où couper les notifications sur iPhone et sur Android", () => {
+    render(<SupportPage />);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Réglages → Notifications → Ball Manager sur iPhone");
+    expect(text).toContain("Paramètres → Notifications → Ball Manager sur Android");
+    expect(text).not.toContain("puis Réglages de l'iPhone");
+  });
 });
