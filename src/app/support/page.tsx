@@ -20,7 +20,7 @@ export default function SupportPage() {
       <p>Dans l&apos;app : Mon compte → « Ajouter un enfant ». Chaque enfant est ajouté avec son propre lien.</p>
 
       <h2>Les notifications n&apos;arrivent pas</h2>
-      <p>Vérifie Mon compte → Notifications dans l&apos;app, puis Réglages de l&apos;iPhone → Notifications → Ball Manager. Les notifications d&apos;un club s&apos;arrêtent si tu t&apos;en déconnectes.</p>
+      <p>Vérifie Mon compte → Notifications dans l&apos;app, puis dans les réglages de ton téléphone : Réglages → Notifications → Ball Manager sur iPhone, Paramètres → Notifications → Ball Manager sur Android. Les notifications d&apos;un club s&apos;arrêtent si tu t&apos;en déconnectes.</p>
 
       <h2>Me déconnecter, ou arrêter</h2>
       <p>
