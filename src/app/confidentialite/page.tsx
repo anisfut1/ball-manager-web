@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         <li>Si tu crées un compte : ton adresse e-mail, ton mot de passe et les licenciés que tu suis.</li>
         <li>Tes réponses : disponibilités, réponses aux convocations, présences aux entraînements, messages des demandes de dérogation.</li>
         <li>Résultats et statistiques des matchs, issus de la FFBB (calendrier, feuilles de marque).</li>
-        <li>Données techniques de l&apos;app : tes sessions de connexion, la version de l&apos;app, et sur iPhone, si tu les actives, le jeton de notifications fourni par Apple.</li>
+        <li>Données techniques de l&apos;app : tes sessions de connexion, la version de l&apos;app et, si tu actives les notifications, un identifiant de notification fourni par Apple (iPhone) ou par Google (Android). Cet identifiant n&apos;est créé qu&apos;une fois connecté, et seulement si les notifications sont autorisées.</li>
       </ul>
 
       <h2>Pas de suivi publicitaire</h2>
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
 
       <h2>Notifications</h2>
       <p>
-        Les notifications sont facultatives, disponibles sur iPhone seulement, et demandées après ta connexion. Leur texte reste court et ne contient aucun nom. Tu peux les couper dans les Réglages de l&apos;iPhone ; la déconnexion les arrête aussi.
+        Les notifications sont facultatives, sur iPhone comme sur Android. Selon ton téléphone, une autorisation t&apos;est demandée une seule fois, après ta connexion. Leur texte reste court et ne contient aucun nom. Tu peux les couper dans les réglages de ton téléphone. Te déconnecter les arrête aussi sur ce téléphone, même sans réseau : l&apos;arrêt est confirmé dès que le téléphone retrouve une connexion.
       </p>
 
       <h2>Mineurs</h2>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
         <li>Base de données : Supabase (Union européenne – Irlande).</li>
         <li>Site et API : Vercel (fonctions hébergées à Dublin).</li>
         <li>Emails : Resend (prestataire basé aux États-Unis).</li>
-        <li>Notifications iPhone : service de notifications d&apos;Apple (APNs).</li>
+        <li>Notifications : Apple (Apple Push Notification service) sur iPhone, Google (Firebase Cloud Messaging) sur Android.</li>
       </ul>
 
       <h2>Supprimer ton compte</h2>

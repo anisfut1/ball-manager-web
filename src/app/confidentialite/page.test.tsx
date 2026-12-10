@@ -46,4 +46,16 @@ describe("/confidentialite", () => {
     expect(text()).toContain("voient les noms complets, les équipes et les photos.");
     expect(text()).toContain("décembre 2026");
   });
+
+  it("décrit les notifications sur iPhone et Android (Apple et Google)", () => {
+    render(<PrivacyPage />);
+    expect(text()).toContain("un identifiant de notification fourni par Apple (iPhone) ou par Google (Android).");
+    expect(text()).toContain("Cet identifiant n'est créé qu'une fois connecté, et seulement si les notifications sont autorisées.");
+    expect(text()).toContain("Les notifications sont facultatives, sur iPhone comme sur Android.");
+    expect(text()).toContain("une autorisation t'est demandée une seule fois, après ta connexion.");
+    expect(text()).toContain("Te déconnecter les arrête aussi sur ce téléphone, même sans réseau : l'arrêt est confirmé dès que le téléphone retrouve une connexion.");
+    expect(text()).toContain("Notifications : Apple (Apple Push Notification service) sur iPhone, Google (Firebase Cloud Messaging) sur Android.");
+    expect(text()).not.toContain("sur iPhone seulement");
+    expect(text()).toContain("Mise à jour : décembre 2026");
+  });
 });
