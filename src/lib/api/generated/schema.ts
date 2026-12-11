@@ -2854,16 +2854,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Lien personnel envoyé par email à l'adresse connue (adresse masquée) */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["RequestPersonalLinkResultDto"];
-                    };
-                };
-                /** @description Fiche sans adresse : demande transmise aux administrateurs, rien n'est envoyé (pendingApproval) */
+                /** @description Demande reçue : même réponse dans tous les cas (lien envoyé, validation par le club, ou rien) */
                 202: {
                     headers: {
                         [name: string]: unknown;
@@ -2872,7 +2863,7 @@ export interface paths {
                         "application/json": components["schemas"]["RequestPersonalLinkResultDto"];
                     };
                 };
-                /** @description Requête invalide ou email requis (EMAIL_REQUIRED) */
+                /** @description Requête invalide */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2881,7 +2872,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Introuvable */
+                /** @description Club introuvable */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2890,26 +2881,8 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Nom déjà choisi sans adresse email connue (ALREADY_CLAIMED) */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorEnvelope"];
-                    };
-                };
-                /** @description Lien envoyé il y a moins d'une minute (LINK_RECENTLY_SENT) */
+                /** @description Trop de demandes (RATE_LIMITED) */
                 429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorEnvelope"];
-                    };
-                };
-                /** @description Envoi refusé par le service d'email (EMAIL_SEND_FAILED) */
-                502: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -4932,7 +4905,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Profil mis à jour (champs admin, ou contact/photo si le licencié lui-même) */
+                /** @description Profil mis à jour (champs admin, ou contact si le licencié lui-même ; photoUrl ignoré) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -11366,7 +11339,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Jeton APNs enregistré pour cette session */
+                /** @description Jeton push enregistré pour cette session */
                 204: {
                     headers: {
                         [name: string]: unknown;
@@ -11495,7 +11468,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Notification de test vers cet iPhone seulement (sent / not_configured / no_token / failed) */
+                /** @description Notification de test vers ce téléphone seulement : « sur cet iPhone » pour iOS, « sur ce téléphone » pour Android (sent / not_configured / no_token / failed) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -11689,6 +11662,71 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/clubs/{clubSlug}/auth/admin-session/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Compte connecté administrateur de ce club : son jeton sert directement aux routes /v1/clubs/{clubId}/… */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountAdminDto"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13466,6 +13504,80 @@ export interface paths {
                 };
                 /** @description Trop de demandes */
                 429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ferme la session de ce jeton de rafraîchissement, et elle seule. 204 : la session est fermée ou n'existait plus. 400 INVALID_REFRESH_TOKEN : chaîne qui n'est pas un jeton. 503 : réessayer avec le même jeton. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SignOutAccountDto"];
+                };
+            };
+            responses: {
+                /** @description Session fermée */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Conflit métier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Trop de demandes */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Fermeture non confirmée (SIGN_OUT_UNAVAILABLE) : garder le jeton et réessayer */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -16102,6 +16214,8 @@ export interface components {
                 lastName: string;
             };
             requestedEmail: string | null;
+            /** @description La fiche a déjà une adresse (jamais renvoyée), calculé à la lecture */
+            licencieHasEmail: boolean;
             createdAt: string;
             expiresAt: string;
         };
@@ -16116,6 +16230,7 @@ export interface components {
             sent: boolean;
             maskedEmail: string | null;
             pendingApproval: boolean;
+            message: string;
         };
         RequestPersonalLinkDto: {
             /** Format: email */
@@ -17185,8 +17300,13 @@ export interface components {
         };
         PutPushTokenDto: {
             token: string;
+            /**
+             * @default ios
+             * @enum {string}
+             */
+            platform: "ios" | "android";
             /** @enum {string} */
-            environment: "development" | "production";
+            environment?: "development" | "production";
             appVersion?: string;
         };
         PushTestResultDto: {
@@ -17217,6 +17337,11 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        AccountAdminDto: {
+            /** Format: uuid */
+            clubId: string;
+            email: string | null;
         };
         RefreshAdminSessionDto: {
             refreshToken: string;
@@ -17469,6 +17594,9 @@ export interface components {
         RefreshAccountDto: {
             refreshToken: string;
         };
+        SignOutAccountDto: {
+            refreshToken: string;
+        };
         AccountDto: {
             id: string;
             email: string | null;
@@ -17509,12 +17637,22 @@ export interface components {
         };
         AccountPushTokenDto: {
             token: string;
+            /**
+             * @default ios
+             * @enum {string}
+             */
+            platform: "ios" | "android";
             /** @enum {string} */
-            environment: "development" | "production";
+            environment?: "development" | "production";
             appVersion?: string;
         };
         AccountPushTokenRefDto: {
             token: string;
+            /**
+             * @default ios
+             * @enum {string}
+             */
+            platform: "ios" | "android";
         };
         AdminAccountLinkListDto: {
             links: components["schemas"]["AdminAccountLinkDto"][];

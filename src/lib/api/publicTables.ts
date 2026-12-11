@@ -50,10 +50,11 @@ export async function getPublicClub(clubSlug: string): Promise<PublicClubDto> {
 
 /**
  * POST .../licencies/:licencieId/request-link — envoie le lien personnel
- * PAR EMAIL uniquement (retour du club, 2026-10-01) : le jeton n'est jamais
- * dans la réponse, seulement l'adresse masquée. `email` n'est utilisé par
- * le serveur que si aucune adresse n'est encore connue (sinon `400
- * EMAIL_REQUIRED` est renvoyé quand il en faut une).
+ * PAR EMAIL uniquement (retour du club, 2026-10-01). Réponse toujours 202 et
+ * identique quelle que soit la fiche : plus de 409 ni de `EMAIL_REQUIRED`,
+ * ni jeton ni adresse dans la réponse. Un `email` différent de celui de la
+ * fiche, ou saisi pour une fiche sans adresse, peut ouvrir une demande qu'un
+ * club_admin doit valider.
  */
 export async function requestPersonalLink(clubSlug: string, licencieId: string, params: { email?: string | null; returnTo: PublicLinkTarget }): Promise<RequestPersonalLinkResultDto> {
   return apiFetch<RequestPersonalLinkResultDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/licencies/${licencieId}/request-link`, {
