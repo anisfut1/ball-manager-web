@@ -16,7 +16,7 @@
  */
 
 export interface SecurityHeadersOptions {
-  /** `NEXT_PUBLIC_SUPABASE_URL` (authentification navigateur, src/lib/supabase/browser.ts:11). */
+  /** `NEXT_PUBLIC_SUPABASE_URL` : authentification navigateur (src/lib/supabase/browser.ts:11) et photos signées du stockage (`img-src`). */
   supabaseUrl?: string;
   /** `NEXT_PUBLIC_CLUB_MANAGER_API_URL` (client HTTP, src/lib/api/client.ts:47). */
   apiUrl?: string;
@@ -43,18 +43,20 @@ export function originOf(url: string | undefined): string | null {
 }
 
 export function buildCspReportOnly(options: SecurityHeadersOptions = {}): string {
-  const connect = ["'self'", ...[originOf(options.supabaseUrl), originOf(options.apiUrl), ...(options.extraConnectOrigins ?? []).map(originOf)].filter((o): o is string => o !== null)];
+  const supabase = originOf(options.supabaseUrl);
+  const connect = ["'self'", ...[supabase, originOf(options.apiUrl), ...(options.extraConnectOrigins ?? []).map(originOf)].filter((o): o is string => o !== null)];
   const unique = (list: string[]) => [...new Set(list)];
 
   const directives: Array<[string, string[]]> = [
     ["default-src", ["'self'"]],
     ["script-src", ["'self'", "'unsafe-inline'", ...(options.isDev ? ["'unsafe-eval'"] : [])]],
     ["style-src", ["'self'", "'unsafe-inline'"]],
-    // Images : `data:` (logo de club téléversé converti en data URL, ClubAppearanceForm.tsx:19,50) et `blob:`.
-    // Logos DISTANTS (<img src> d'hôtes hétérogènes : Logo.tsx:56-57, Avatar.tsx:11) volontairement NON autorisés
+    // Images : `data:` (logo de club téléversé converti en data URL, ClubAppearanceForm.tsx:19,50), `blob:` et
+    // l'origine Supabase (URL signées des photos de licenciés, PhotoWithFallback.tsx).
+    // Logos DISTANTS (<img src> d'hôtes hétérogènes : Logo.tsx:56-57) volontairement NON autorisés
     // ici : en Report-Only, chaque hôte réel apparaît dans la console du navigateur comme une violation, ce qui
     // permet d'établir la liste exacte avant d'en décider (docs/migration/12-csp-report-only.md, décision 1).
-    ["img-src", ["'self'", "data:", "blob:"]],
+    ["img-src", ["'self'", "data:", "blob:", ...(supabase ? [supabase] : [])]],
     // next/font/google télécharge les polices au build et les sert depuis 'self' (src/app/layout.tsx:3-26).
     ["font-src", ["'self'"]],
     ["connect-src", unique(connect)],

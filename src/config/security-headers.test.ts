@@ -29,9 +29,12 @@ describe("buildCspReportOnly", () => {
     for (const d of ["frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "default-src 'self'", "font-src 'self'"]) expect(csp).toContain(d);
   });
 
-  it("n'autorise aucun logo distant en img-src (les hôtes réels doivent apparaître en violation)", () => {
-    expect(csp).toContain("img-src 'self' data: blob:;");
-    expect(csp).not.toMatch(/img-src[^;]*https:/);
+  it("autorise en img-src l'origine Supabase (photos signées) et aucune autre origine distante", () => {
+    expect(csp).toContain("img-src 'self' data: blob: https://abcd1234.supabase.co;");
+  });
+
+  it("sans URL Supabase : img-src limité à 'self', data: et blob:", () => {
+    expect(buildCspReportOnly({ apiUrl: options.apiUrl })).toContain("img-src 'self' data: blob:;");
   });
 
   it("n'a ni report-uri ni report-to (aucun collecteur : un rapport contiendrait l'URL, donc un éventuel jeton)", () => {
