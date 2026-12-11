@@ -15,7 +15,7 @@ import type { TeamTab } from "./team-tab";
  * ceux qui la gèrent. Plusieurs enfants sur l'appareil : on essaie chaque
  * lien jusqu'à celui qui donne accès à l'équipe.
  */
-export function PublicTeamPageApp({ clubSlug, teamId, timezone, tab }: { clubSlug: string; teamId: string; timezone: string; tab: TeamTab }) {
+export function PublicTeamPageApp({ clubSlug, clubName, teamId, timezone, tab }: { clubSlug: string; clubName: string; teamId: string; timezone: string; tab: TeamTab }) {
   const { identity } = usePublicIdentity();
   const token = identity?.token;
   const loadOverview = useCallback(async () => {
@@ -44,6 +44,7 @@ export function PublicTeamPageApp({ clubSlug, teamId, timezone, tab }: { clubSlu
       tab={tab}
       basePath={`/public/${clubSlug}/equipes/${teamId}`}
       timezone={timezone}
+      calendar={{ clubSlug, clubName }}
       loadOverview={loadOverview}
       loadPlanning={loadPlanning}
       matchHref={(id) => `/public/${clubSlug}/matchs/${id}`}

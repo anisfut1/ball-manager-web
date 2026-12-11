@@ -12,7 +12,7 @@ export default async function PublicTeamPage({ params, searchParams }: { params:
   const club = await getPublicClub(clubSlug);
   return (
     <PageContainer className="gap-6">
-      <PublicTeamPageApp clubSlug={clubSlug} teamId={teamId} timezone={club.timezone} tab={teamTabOf(query.vue)} />
+      <PublicTeamPageApp clubSlug={clubSlug} clubName={club.name} teamId={teamId} timezone={club.timezone} tab={teamTabOf(query.vue)} />
     </PageContainer>
   );
 }
