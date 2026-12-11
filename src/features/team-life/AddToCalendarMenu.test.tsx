@@ -63,6 +63,10 @@ describe("AddToCalendarMenu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Copier le lien" }));
     await waitFor(() => expect(screen.getByText("Lien copié")).toBeTruthy());
     expect(writeText).toHaveBeenCalledWith(links.httpsUrl);
+    expect(screen.getByText("Lien copié").closest('[aria-live="polite"]')).toBeTruthy();
+    expect(screen.getByText("Lien copié").closest('[role="menu"]')).toBeNull();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger());
   });
 
   it("Copier le lien : presse-papiers refusé → message d'échec", async () => {
@@ -72,6 +76,9 @@ describe("AddToCalendarMenu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Copier le lien" }));
     await waitFor(() => expect(screen.getByText(/Copie impossible/)).toBeTruthy());
     expect(screen.queryByText("Lien copié")).toBeNull();
+    expect(screen.getByText(/Copie impossible/).closest('[aria-live="polite"]')).toBeTruthy();
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger());
   });
 
   it("Échap ferme le menu et rend le focus au bouton", () => {
@@ -84,9 +91,18 @@ describe("AddToCalendarMenu", () => {
     expect(document.activeElement).toBe(trigger());
   });
 
-  it("affiche la ligne d'aide", () => {
+  it("la ligne d'aide est présente, hors du menu", () => {
     render(<AddToCalendarMenu {...props} />);
     open();
-    expect(screen.getByText("La mise à jour peut prendre quelques heures selon votre agenda.")).toBeTruthy();
+    const help = screen.getByText("La mise à jour peut prendre quelques heures selon votre agenda.");
+    expect(help.closest('[role="menu"]')).toBeNull();
+  });
+
+  it("le menu ne contient que des éléments role=menuitem", () => {
+    render(<AddToCalendarMenu {...props} />);
+    open();
+    const children = Array.from(screen.getByRole("menu").children);
+    expect(children).toHaveLength(4);
+    for (const child of children) expect(child.getAttribute("role")).toBe("menuitem");
   });
 });
