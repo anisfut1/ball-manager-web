@@ -2,13 +2,18 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TeamOverviewDto } from "@/lib/api/teamLife";
+import { ClubTeamPageApp } from "./ClubTeamPageApp";
 import { TeamPageView } from "./TeamPageView";
 
 afterEach(cleanup);
 
+vi.mock("@/lib/api/browserClient", () => ({
+  browserApi: { teamLife: { teamOverview: () => Promise.resolve(overview), planning: vi.fn() } },
+}));
+
 const overview: TeamOverviewDto = { team: { id: "t1", name: "U15 2 M" }, canManage: false, nextMatch: null, nextTraining: null, roster: [] };
 
-function renderPage(calendar?: { clubSlug: string; clubName: string }) {
+function renderPage(calendar: { clubSlug: string; clubName: string }) {
   render(
     <TeamPageView
       tab="apercu"
@@ -28,9 +33,8 @@ describe("Page Équipe — Ajouter à mon agenda", () => {
     expect(await screen.findByRole("button", { name: "Ajouter à mon agenda" })).toBeTruthy();
   });
 
-  it("espace club (sans calendar) : aucun bouton", async () => {
-    renderPage();
-    await screen.findByRole("heading", { name: "U15 2 M" });
-    expect(screen.queryByRole("button", { name: "Ajouter à mon agenda" })).toBeNull();
+  it("espace club (ClubTeamPageApp) : le bouton est affiché", async () => {
+    render(<ClubTeamPageApp clubId="c1" clubSlug="sete" clubName="SC Sète Basket" teamId="t1" timezone="Europe/Paris" tab="apercu" canManageTrainings={false} />);
+    expect(await screen.findByRole("button", { name: "Ajouter à mon agenda" })).toBeTruthy();
   });
 });

@@ -14,7 +14,7 @@ export default async function ClubTeamPage({ params, searchParams }: { params: P
   const club = await requireClubContext(clubSlug);
   return (
     <PageContainer className="gap-6">
-      <ClubTeamPageApp clubId={club.id} clubSlug={clubSlug} teamId={teamId} timezone={club.timezone} tab={teamTabOf(query.vue)} canManageTrainings={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES)} />
+      <ClubTeamPageApp clubId={club.id} clubSlug={clubSlug} clubName={club.name} teamId={teamId} timezone={club.timezone} tab={teamTabOf(query.vue)} canManageTrainings={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES)} />
     </PageContainer>
   );
 }
