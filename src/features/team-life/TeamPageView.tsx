@@ -13,6 +13,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import type { PlanningDto, PlanningEventDto, TeamOverviewDto } from "@/lib/api/teamLife";
 import { convocationSummary, locationLabel, relativeDay, shortDateTime, timeOf } from "./labels";
+import { AddToCalendarMenu } from "./AddToCalendarMenu";
 import { PlanningView } from "./PlanningView";
 
 import type { TeamTab } from "./team-tab";
@@ -32,6 +33,7 @@ export function TeamPageView({
   matchHref,
   trainingHref,
   manageTrainingsHref,
+  calendar,
 }: {
   tab: TeamTab;
   /** URL de la page (sans `?vue=`) pour les onglets. */
@@ -43,6 +45,8 @@ export function TeamPageView({
   trainingHref?: (event: PlanningEventDto) => string | null;
   /** Coach / admin : gestion des entraînements de l'équipe. */
   manageTrainingsHref?: string;
+  /** Espace public : affiche « Ajouter à mon agenda » (flux .ics des matchs de l'équipe). */
+  calendar?: { clubSlug: string; clubName: string };
 }) {
   const [state, setState] = useState<{ data: TeamOverviewDto | null; error: Error | null } | null>(null);
 
@@ -72,6 +76,11 @@ export function TeamPageView({
           {players.length} joueur{players.length > 1 ? "s" : ""}
           {coaches.length ? ` · ${coaches.length} coach${coaches.length > 1 ? "s" : ""}` : ""}
         </p>
+        {calendar ? (
+          <div className="mt-2">
+            <AddToCalendarMenu clubSlug={calendar.clubSlug} clubName={calendar.clubName} teamId={team.team.id} teamName={team.team.name} />
+          </div>
+        ) : null}
       </div>
       <SegmentedControl
         label="Sections de l'équipe"
