@@ -277,7 +277,7 @@ Types de jobs FBI (`src/jobs/`) : découverte/téléchargement e-Marque, vérifi
 | Synchronisation | `sync_runs`, `sync_locks` |
 | Diagnostic | `debug_image_captures`, `emarque_debug_cells` |
 
-Stockage : `licencie-photos` (public, 512 Ko max, WebP/JPEG/PNG). Les feuilles e-Marque ne sont pas conservées après lecture.
+Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Les feuilles e-Marque ne sont pas conservées après lecture.
 
 ---
 
