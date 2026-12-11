@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { cn } from "@/components/ui/cn";
+import { PhotoWithFallback } from "@/components/ui/PhotoWithFallback";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { formatSecondsPlayed } from "./labels";
 
@@ -80,20 +81,23 @@ function Highlight({ label, row, value, accent, href }: { label: string; row: St
   const name = displayName(row);
   const body = (
     <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-night shadow-1">
-      {row.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- URL de photo arbitraire fournie par le club, hors domaines Next configurés
-        <img src={row.photoUrl} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
-      ) : (
-        <span
-          aria-hidden
-          className={cn(
-            "absolute inset-0 -z-10 flex items-start justify-center pt-[22%] text-[32px] font-medium text-white/25",
-            accent ? "bg-[#1c1c1e]" : "bg-[#1c1c1e]",
-          )}
-        >
-          {initials(name)}
-        </span>
-      )}
+      <PhotoWithFallback
+        src={row.photoUrl}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 -z-10 size-full object-cover"
+        fallback={
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-0 -z-10 flex items-start justify-center pt-[22%] text-[32px] font-medium text-white/25",
+              accent ? "bg-[#1c1c1e]" : "bg-[#1c1c1e]",
+            )}
+          >
+            {initials(name)}
+          </span>
+        }
+      />
       <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
       {href ? <ChevronRight aria-hidden className="absolute right-1.5 top-1.5 size-4 text-white/80" /> : null}
       <div className="flex flex-col gap-0.5 p-2 text-white">

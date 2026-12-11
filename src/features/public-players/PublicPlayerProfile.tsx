@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CalendarDays, ChevronRight, ClipboardList, Flame, Megaphone, Shirt, Trophy } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { SectionHeader } from "@/components/ui/PageHeader";
+import { PhotoWithFallback } from "@/components/ui/PhotoWithFallback";
 import { cn } from "@/components/ui/cn";
 import { TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
 import type { PublicPlayerMatchDto, PublicPlayerProfileDto } from "@/lib/api/publicMatches";
@@ -159,14 +160,17 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
 
 function Portrait({ name, src }: { name: string; src: string | null }) {
   const box = "size-32 shrink-0 rounded-[28px] border-2 border-white/15 shadow-2 sm:size-36";
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element -- photo stockée par le club, hors domaines Next configurés
-    return <img src={src} alt={`Photo de ${name}`} className={cn(box, "object-cover")} />;
-  }
   return (
-    <span aria-hidden className={cn(box, "flex items-center justify-center bg-white/10 text-4xl font-medium text-white/70")}>
-      {monogram(name)}
-    </span>
+    <PhotoWithFallback
+      src={src}
+      alt={`Photo de ${name}`}
+      className={cn(box, "object-cover")}
+      fallback={
+        <span aria-hidden className={cn(box, "flex items-center justify-center bg-white/10 text-4xl font-medium text-white/70")}>
+          {monogram(name)}
+        </span>
+      }
+    />
   );
 }
 

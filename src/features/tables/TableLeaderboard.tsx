@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ChevronRight, ClipboardList, Trophy } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/States";
+import { PhotoWithFallback } from "@/components/ui/PhotoWithFallback";
 import { cn } from "@/components/ui/cn";
 import type { TableLeaderboardDto, TableLeaderboardEntryDto } from "@/lib/api/publicTables";
 import { monogram } from "@/lib/ui/accent";
@@ -72,14 +73,16 @@ function PodiumSpot({ entry, first }: { entry: TableLeaderboardEntryDto; first: 
   return (
     <div className={cn("flex flex-col items-center gap-2 text-center", first ? "pb-1" : "pb-0")}>
       <div className="relative">
-        {entry.licencie.photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- photo stockée par le club, hors domaines Next configurés
-          <img src={entry.licencie.photoUrl} alt="" className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-night", medal.ring)} />
-        ) : (
-          <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-medium text-white/75 ring-4 ring-offset-2 ring-offset-night", medal.ring)}>
-            {monogram(name)}
-          </span>
-        )}
+        <PhotoWithFallback
+          src={entry.licencie.photoUrl}
+          alt=""
+          className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-night", medal.ring)}
+          fallback={
+            <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-medium text-white/75 ring-4 ring-offset-2 ring-offset-night", medal.ring)}>
+              {monogram(name)}
+            </span>
+          }
+        />
         <span className={cn("type-numeric absolute -bottom-2 left-1/2 inline-flex size-7 -translate-x-1/2 items-center justify-center rounded-full text-[13px] font-medium shadow-1", medal.badge)}>
           {entry.rank}
           <span className="sr-only">, médaille {medal.label.toLowerCase()}</span>
