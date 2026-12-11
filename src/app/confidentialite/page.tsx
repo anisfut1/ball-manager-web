@@ -47,7 +47,10 @@ export default function PrivacyPage() {
         Sur les pages publiques du club, un visiteur sans compte voit les joueurs sous la forme « prénom + initiale du nom », sans photo. Il ne peut pas ouvrir la fiche d&apos;un mineur. Ces pages (fiches joueurs, détail des matchs, classement des tables) ne sont pas indexées par les moteurs de recherche.
       </p>
       <p>
-        Les membres connectés du club, avec un compte confirmé, un lien personnel ou un accès d&apos;administration, voient les noms complets, les équipes et les photos. Le téléphone, la date de naissance et l&apos;adresse e-mail complète ne sont jamais montrés aux autres familles.
+        Les membres connectés du club, avec un compte confirmé, un lien personnel ou un accès d&apos;administration, voient les noms complets et les équipes. Le téléphone, la date de naissance et l&apos;adresse e-mail complète ne sont jamais montrés aux autres familles.
+      </p>
+      <p>
+        Les photos ne sont visibles que par les membres du club autorisés, jamais par un visiteur non connecté. La photo d&apos;un mineur, ou d&apos;un licencié sans date de naissance, n&apos;est visible que par son équipe, ses coachs, les admins du club et les comptes rattachés à sa fiche. Les liens vers les photos sont temporaires.
       </p>
 
       <h2>Hébergement et prestataires techniques</h2>
