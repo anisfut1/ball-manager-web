@@ -53,7 +53,8 @@ export function LicencieProfileEditForm({
 
     startTransition(async () => {
       try {
-        const contactFields = { photoUrl: photoUrl.trim() || null, email: email.trim() || null, phone: phone.trim() || null };
+        // Jamais `photoUrl` : l'URL reçue est signée et temporaire ; la photo ne change que par `PhotoUploader` (POST/DELETE …/photo).
+        const contactFields = { email: email.trim() || null, phone: phone.trim() || null };
         const body =
           mode === "admin"
             ? { ...contactFields, firstName, lastName, licenseNumber: licenseNumber.trim() || null, birthDate: birthDate || null, active, teamId: teamId || null }

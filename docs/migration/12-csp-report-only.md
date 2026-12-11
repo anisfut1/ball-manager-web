@@ -15,7 +15,7 @@ Surcoût : **508 octets** d'en-têtes par réponse (mesuré sur la valeur servie
 
 ## 2. La politique (Report-Only) et ses sources, preuves à l'appui
 ```
-default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: <origine Supabase>;
 font-src 'self'; connect-src 'self' <origine Supabase> <origine API>; frame-src 'none'; object-src 'none';
 base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 ```
@@ -24,7 +24,7 @@ base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 | `script-src 'self' 'unsafe-inline'` (+ `'unsafe-eval'` en `next dev` seulement) | Next injecte des scripts inline d'hydratation ; aucun script tiers : aucun `<Script>`, `<script>` ni domaine externe dans `src/` (grep). Sans nonce (docs Next « Without Nonces ») | `node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md:417-452` ; absence de `<Script` (grep) |
 | `style-src 'self' 'unsafe-inline'` | attributs `style` React (positions du planning, couleur d'accent par club) et styles injectés | `VenuePlanning.tsx:91,98,109,152`, `app/page.tsx:68`, `DaySummary.tsx:57` |
 | `font-src 'self'` | `next/font/google` **télécharge les polices au build et les sert depuis le site** : aucun appel à Google Fonts à l'exécution | `src/app/layout.tsx:3-26` (Geist, Geist Mono, Instrument Serif, Space Grotesk) |
-| `img-src 'self' data: blob:` | `'self'` : icônes et `BrandMark` (`next/image`, image locale) ; `data:` : logo de club téléversé converti en data URL ; `blob:` : prévisualisation. **Logos distants volontairement non autorisés** (voir décision 1) | `BrandMark.tsx:1,11` ; `ClubAppearanceForm.tsx:19,50,105` ; `Logo.tsx:56-57` et `Avatar.tsx:11` (`<img src>` distants : « logos distants hétérogènes (FFBB/Storage) ») |
+| `img-src 'self' data: blob: <Supabase>` | `'self'` : icônes et `BrandMark` (`next/image`, image locale) ; `data:` : logo de club téléversé converti en data URL ; `blob:` : prévisualisation ; origine de `NEXT_PUBLIC_SUPABASE_URL` : URL signées des photos de licenciés. **Les autres hôtes distants (logos) restent volontairement non autorisés** (voir décision 1) | `BrandMark.tsx:1,11` ; `ClubAppearanceForm.tsx:19,50,105` ; `PhotoWithFallback.tsx` (photos) ; `Logo.tsx:56-57` (`<img src>` distants : « logos distants hétérogènes (FFBB/Storage) ») |
 | `connect-src 'self' <Supabase> <API>` | origine de `NEXT_PUBLIC_SUPABASE_URL` (authentification navigateur) et de `NEXT_PUBLIC_CLUB_MANAGER_API_URL` (tous les appels API depuis le navigateur). Pas de `wss:` : aucun Realtime (`.channel(`/`WebSocket` absents) | `lib/supabase/browser.ts:11`, `lib/api/client.ts:47`, `lib/api/config.ts:8`, `config/env.public.ts:50-52` |
 | `frame-src 'none'` | aucun iframe | grep `<iframe` négatif |
 | `object-src 'none'`, `base-uri 'self'` | durcissement standard | — |
@@ -39,7 +39,7 @@ Aucun `report-uri` n'est configuré : les violations n'apparaissent **que dans l
 ## 4. Décisions (Q-021 : **toutes les recommandations acceptées le 2026-10-07**)
 | # | Décision | Options | Recommandation |
 |---|---|---|---|
-| **1** | **Logos distants** (`Logo.tsx:57`, `Avatar.tsx:11`) : quels hôtes autoriser en `img-src` ? | (a) liste d'hôtes relevée via §3 ; (b) `https:` (large, peu protecteur : n'importe quel hôte) ; (c) proxy/stockage maison des logos (changement d'architecture) | **(a)** après relevé ; (b) seulement si la liste est instable. Aujourd'hui **aucune liste fiable dans le dépôt** (hôte du CDN des logos FFBB inconnu) |
+| **1** | **Logos distants** (`Logo.tsx:57`) : quels hôtes autoriser en `img-src` ? | (a) liste d'hôtes relevée via §3 ; (b) `https:` (large, peu protecteur : n'importe quel hôte) ; (c) proxy/stockage maison des logos (changement d'architecture) | **(a)** après relevé ; (b) seulement si la liste est instable. Aujourd'hui **aucune liste fiable dans le dépôt** (hôte du CDN des logos FFBB inconnu) |
 | **2** | `X-Frame-Options: DENY` en mode **appliqué** ? (`frame-ancestors` en Report-Only n'est pas garanti d'être évalué) | oui / non | **Oui**, si vous confirmez que le front n'est intégré dans aucun iframe (non vérifiable depuis le dépôt) |
 | **3** | `Strict-Transport-Security` | laisser à Vercel / le poser | **Laisser à Vercel** (vérifier avec `curl -I https://<domaine-du-front>` : l'en-tête doit être présent) |
 | **4** | **Collecteur de rapports** ? | aucun (console seule) / Route Handler qui journalise des rapports **nettoyés** / service tiers | **Aucun pour l'instant.** Un rapport contient `document-uri`, donc la **query string**, donc un éventuel `?token=` (R-014). Si vous en voulez un : il doit **supprimer la query string avant toute écriture** |
@@ -53,7 +53,7 @@ Aucun `report-uri` n'est configuré : les violations n'apparaissent **que dans l
 ## 6. Relevé des hôtes de logos et passage en mode bloquant avec nonce (plan, **rien n'est exécuté**)
 
 ### 6.1 Procédure de relevé des hôtes de logos (à faire par le propriétaire, via la console)
-Objectif : la liste exacte des hôtes d'images distantes (`Logo.tsx:56-57`, `Avatar.tsx:11`) à mettre en `img-src`. **Prérequis** : build déployé avec les en-têtes (production ou prévisualisation Vercel) ; navigateur de bureau sans extension qui modifie les pages (mode navigation privée recommandé).
+Objectif : la liste exacte des hôtes d'images distantes (`Logo.tsx:56-57`) à mettre en `img-src`. **Prérequis** : build déployé avec les en-têtes (production ou prévisualisation Vercel) ; navigateur de bureau sans extension qui modifie les pages (mode navigation privée recommandé).
 1. Ouvrir DevTools → Console, filtre « Erreurs » (les violations Report-Only sont préfixées `[Report Only]`), cocher « Conserver le journal ».
 2. Parcourir, **connecté en admin de club**, puis **déconnecté** : `/login`, `/c/<club>/dashboard`, `/c/<club>/matchs` (toutes les pages de la liste), `/c/<club>/resultats` (tous les onglets/équipes), `/c/<club>/admin/settings`, `/c/<club>/joueurs`, `/public/<club>/matchs`, un match ouvert (`/public/<club>/matchs/<id>`), `/public/<club>/resultats`. Faire défiler pour déclencher le chargement des images.
 3. Coller ce script dans la console **après** le parcours, pour lister les hôtes d'images effectivement affichées (il ne lit que des noms d'hôtes) :

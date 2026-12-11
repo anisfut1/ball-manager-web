@@ -43,8 +43,16 @@ describe("/confidentialite", () => {
     expect(text()).toContain("un visiteur sans compte voit les joueurs sous la forme « prénom + initiale du nom », sans photo.");
     expect(text()).toContain("Il ne peut pas ouvrir la fiche d'un mineur.");
     expect(text()).toContain("ne sont pas indexées par les moteurs de recherche");
-    expect(text()).toContain("voient les noms complets, les équipes et les photos.");
+    expect(text()).toContain("voient les noms complets et les équipes.");
+    expect(text()).not.toContain("les équipes et les photos");
     expect(text()).toContain("décembre 2026");
+  });
+
+  it("décrit l'accès restreint aux photos : membres autorisés, mineurs, liens temporaires", () => {
+    render(<PrivacyPage />);
+    expect(text()).toContain("Les photos ne sont visibles que par les membres du club autorisés, jamais par un visiteur non connecté.");
+    expect(text()).toContain("La photo d'un mineur, ou d'un licencié sans date de naissance, n'est visible que par son équipe, ses coachs, les admins du club et les comptes rattachés à sa fiche.");
+    expect(text()).toContain("Les liens vers les photos sont temporaires.");
   });
 
   it("décrit les notifications sur iPhone et Android (Apple et Google)", () => {

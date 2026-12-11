@@ -91,7 +91,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - Liste des licenciés : **mise à jour automatique depuis FBI chaque jour** (licences validées, export Excel de « Gestion des licences ») avec un bouton « Mettre à jour depuis FBI », ou dépôt du fichier Excel FBI tel quel ; ajout manuel, suppression ; rattachement aux équipes (glisser-déposer + rattachement automatique par catégorie). Un import n'efface rien et ne modifie jamais nom, email, équipe ou rôles.
 - Fiche joueur (club) : identité, contact (admin ou la personne elle-même), photo, tous ses matchs et ses statistiques, lien personnel (admin).
 - **Photo** : choisie depuis un fichier (PNG, JPEG…), recadrée et compressée dans le navigateur (WebP 512 px, ~25 Ko), stockée par l'API (512 Ko maximum), l'ancienne photo est supprimée.
-- **Fiche publique** : nom, prénom, photo, équipes, chiffres de la saison, meilleur match, prochain match, 10 derniers matchs, tables tenues. Jamais de date de naissance, de coordonnées ni de numéro de licence ; les matchs « à vérifier » sont exclus.
+- **Fiche publique** : nom, prénom, photo (membres autorisés seulement, jamais un visiteur non connecté), équipes, chiffres de la saison, meilleur match, prochain match, 10 derniers matchs, tables tenues. Jamais de date de naissance, de coordonnées ni de numéro de licence ; les matchs « à vérifier » sont exclus.
 - Écrans : `/joueurs`, `/joueurs/{id}`, `/public/{club}/joueurs/{id}`.
 - API : `GET|POST /clubs/{id}/licencies`, `GET|DELETE …/licencies/{lid}`, `PATCH …/profile`, `POST|DELETE …/photo`, `POST …/import`, `POST …/import/file`, `POST …/import/fbi`, `GET …/import/status`, `POST …/auto-assign-teams`, `GET /public/clubs/{slug}/players/{lid}`.
 
@@ -113,7 +113,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - « **Me positionner quand même** » : un joueur dont l'équipe joue sur le créneau peut s'inscrire ; le conflit reste affiché.
 - Espace public avec lien personnel : se positionner / se retirer ; coachs et admins désignent n'importe qui.
 - Photo de la fiche dans le rond de chaque affectation et suggestion.
-- **Classement** de la saison (tables tenues, ex æquo au même rang), podium du top 3 avec photos, visible de tous.
+- **Classement** de la saison (tables tenues, ex æquo au même rang), podium du top 3, visible de tous (photos réservées aux membres autorisés).
 - Écrans : `/tables`, `/tables/classement`, `/tables/public-access` (club) ; `/public/{club}/tables`, `/public/{club}/tables/classement`.
 - API : `GET /clubs/{id}/table-assignments`, `GET …/table-suggestions`, `PUT|DELETE …/table-assignments/{role}`, `PUT …/referee-status`, `…/public-access…`, équivalents publics, `GET /public/clubs/{slug}/table-leaderboard`.
 
@@ -307,7 +307,7 @@ Variables : `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_REPLY_TO` (facultative), `P
 | A-5 | Accès FBI dépendant du Mac du club (IP Vercel bloquée par FBI) | Élevé | Worker dédié toujours allumé (mini-PC / VPS dont l'IP est acceptée), supervision |
 | A-6 | Anti-rafale « mot de passe oublié » en mémoire, par instance | Faible | Limiteur partagé (table ou Redis) si abus constaté |
 | A-7 | Recherche d'un compte par email en parcourant les comptes (`listUsers`) | Faible | Fonction SQL dédiée quand le nombre de comptes grandira |
-| A-8 | Photos visibles publiquement, joueurs souvent mineurs | Info | **Couvert** : le club fait signer une autorisation de droit à l'image (décision du 2026-10-08) |
+| A-8 | Photos de licenciés, joueurs souvent mineurs | Info | **Accès restreint** (lot P-4) : photos réservées aux membres du club autorisés, jamais à un visiteur non connecté ; celle d'un mineur, ou d'une fiche sans date de naissance, à son équipe, ses coachs, les admins du club et les comptes rattachés à sa fiche ; URL signées valables 1 h |
 | A-13 | Annuaire complet des licenciés lisible sans compte (`GET …/licencies`, risque R-013 de `docs/migration/`) | Élevé | **Corrigé** le 2026-10-08 : recherche prénom + nom (5 résultats max, initiale du nom), ancien endpoint fermé (`410`) |
 | A-14 | Revendication d'une fiche sans adresse connue : le lien part à l'adresse saisie sans validation (risque R-018 de `docs/migration/11` §7.9) | Moyen | **Corrigé** le 2026-10-08 : aucun envoi automatique, la demande attend la décision d'un admin (« Demandes à valider » sur `/tables/public-access`, expiration 14 jours, 5 demandes/h par IP) |
 | A-9 | Tables de diagnostic encore présentes (`debug_image_captures`, `emarque_debug_cells`, `fbi_probe_*`, `fbi_session_traces`) | Faible | Purge planifiée ou suppression |
