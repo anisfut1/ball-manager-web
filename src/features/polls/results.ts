@@ -16,7 +16,7 @@ export function toggleCategory(selection: readonly (string | null)[], category: 
   return selection.includes(category) ? selection.filter((c) => c !== category) : [...selection, category];
 }
 
-/** Options 1, 2, 3 empilées ; au-delà, barres simples par option. */
+/** Options 1, 2, 3 empilées (choix unique seulement) ; sinon une barre simple par option. */
 export const MAX_STACKED_OPTIONS = 3;
 export const MIN_LABEL_SHARE = 10;
 
@@ -24,6 +24,8 @@ export type ChartMode = "stacked" | "options" | "rate";
 
 export function chartMode(results: Pick<PollResultsDto, "answerType" | "options">): ChartMode {
   if (results.answerType === "text") return "rate";
+  // Choix multiple : un répondant peut cocher plusieurs options, une barre empilée compterait des personnes en double.
+  if (results.answerType === "multiple") return "options";
   return results.options.length > MAX_STACKED_OPTIONS ? "options" : "stacked";
 }
 

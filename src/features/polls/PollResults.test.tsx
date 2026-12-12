@@ -123,6 +123,22 @@ describe("graphique — cas particuliers", () => {
     expect(figure.querySelector('[data-row="U11"] [data-segment="none"]')).toBeTruthy();
   });
 
+  it("choix multiple : une barre simple par option, part des répondants, jamais plus de 100 %", () => {
+    // 22 répondants ; 22 + 21 + 5 = 48 cases cochées : la somme des options dépasse largement `answered`.
+    const options = [{ id: OUI, label: "Oui", count: 22 }, { id: NON, label: "Non", count: 21 }, { id: "00000000-0000-4000-8000-000000000003", label: "Peut-être", count: 5 }];
+    view(results({ answerType: "multiple", options, byCategory: [{ ...results().byCategory[0]!, options }] }));
+    const figure = screen.getByRole("figure");
+    expect(figure.querySelectorAll("[data-option-bar]")).toHaveLength(3);
+    expect(figure.querySelector(`[data-row="U11"] [data-segment="${OUI}"]`)).toBeNull();
+    const shares = [...figure.querySelectorAll("[data-option-bar]")].map((b) => Number(b.getAttribute("data-share")));
+    expect(shares[0]).toBeCloseTo(100, 1);
+    expect(shares[1]).toBeCloseTo(95.45, 1);
+    expect(Math.max(...shares)).toBeLessThanOrEqual(100);
+    expect(within(figure).getByText("21 · 95 % des répondants")).toBeTruthy();
+    // Le taux de réponse par catégorie reste affiché.
+    expect(figure.querySelector('[data-row="U11"] [data-segment="answered"]')).toBeTruthy();
+  });
+
   it("texte libre : taux de réponse seulement", () => {
     view(results({ answerType: "text", options: [], byCategory: [{ ...results().byCategory[0]!, options: [] }] }));
     const figure = screen.getByRole("figure");

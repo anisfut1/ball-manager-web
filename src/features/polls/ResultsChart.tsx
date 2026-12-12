@@ -67,7 +67,7 @@ export function ResultsChart({ results, selection, onToggleCategory, onClearSele
     mode === "stacked"
       ? [...optionSeries.map((o, i) => ({ key: o.id, label: o.label, series: i as 0 | 1 | 2 })), { key: "none", label: "Sans réponse", series: "none" as const }]
       : [
-          { key: "answered", label: mode === "options" ? "Réponses" : "Ont répondu", series: 0 as const },
+          { key: "answered", label: "Ont répondu", series: 0 as const },
           { key: "none", label: "Sans réponse", series: "none" as const },
         ];
 
@@ -78,7 +78,7 @@ export function ResultsChart({ results, selection, onToggleCategory, onClearSele
           Réponses par catégorie
         </h2>
         <ul aria-label="Légende" className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-foreground">
-          {(mode === "options" ? legend.filter((l) => l.key !== "none") : legend).map((item) => (
+          {legend.map((item) => (
             <li key={item.key} className="flex items-center gap-1.5">
               <Swatch series={item.series} />
               {item.label}
@@ -88,17 +88,21 @@ export function ResultsChart({ results, selection, onToggleCategory, onClearSele
 
         {mode === "options" ? (
           <div className="flex flex-col gap-3">
-            <p className="type-meta">Par option, sur l&apos;ensemble de la sélection</p>
+            <p className="type-meta">Par option, part des répondants</p>
             {results.options.map((option) => {
-              const share = Math.min(100, (option.count / Math.max(1, results.totals.reachable)) * 100);
-              const text = `${option.label} : ${option.count} sur ${results.totals.reachable}, ${percent(option.count, results.totals.reachable)} %`;
+              // Part des répondants (pas de la somme des options) : jamais plus de 100 %.
+              const rate = percent(option.count, results.totals.answered);
+              const share = results.totals.answered > 0 ? Math.min(100, (option.count / results.totals.answered) * 100) : 0;
+              const text = `${option.label} : ${option.count} sur ${results.totals.answered} répondants, ${rate} % des répondants`;
               return (
                 <div key={option.id} className="grid grid-cols-[minmax(72px,150px)_minmax(0,1fr)_auto] items-center gap-3">
                   <span className="text-sm text-foreground">{option.label}</span>
                   <div className="flex h-7 w-full">
                     <button type="button" data-option-bar={option.id} data-share={share.toFixed(2)} aria-label={text} style={{ width: `${share}%` }} onMouseEnter={() => setDetail(text)} onFocus={() => setDetail(text)} onMouseLeave={() => setDetail(null)} onBlur={() => setDetail(null)} className="h-full min-w-[2px] rounded-[4px] bg-chart-1 outline-none focus-visible:ring-2 focus-visible:ring-foreground" />
                   </div>
-                  <span className="type-numeric text-sm text-foreground">{option.count}</span>
+                  <span className="type-numeric text-sm text-foreground">
+                    {option.count} · {rate} % des répondants
+                  </span>
                 </div>
               );
             })}
