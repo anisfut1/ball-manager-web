@@ -3,6 +3,12 @@ import type { components } from "./generated/schema";
 
 /** Sondages du club (espace club_admin / correspondant_club). Contrat : le back fait foi. */
 export type PollDto = components["schemas"]["PollDto"];
+/**
+ * Élément de `GET /polls`. `answered` et `noResponse` sont ajoutés par le back
+ * (PR « polls list answered ») mais absents de l'openapi de prod au moment du lot 5 :
+ * facultatifs ici, à retirer après une régénération des types qui les contient.
+ */
+export type PollListItemDto = PollDto & { answered?: number; noResponse?: number };
 export type PollOptionDto = components["schemas"]["PollOptionDto"];
 export type PollAnswerType = components["schemas"]["PollAnswerType"];
 export type PollAudienceDto = components["schemas"]["PollAudienceDto"];
@@ -50,8 +56,8 @@ export async function listPollCategories(fetcher: ApiFetcher, clubId: string): P
   return (await fetcher<{ categories: PollCategoryDto[] }>(`${base(clubId)}/categories`)).categories;
 }
 
-export async function listPolls(fetcher: ApiFetcher, clubId: string, scope: PollScope = "club"): Promise<PollDto[]> {
-  return (await fetcher<{ polls: PollDto[] }>(`${base(clubId)}${query({ scope })}`)).polls;
+export async function listPolls(fetcher: ApiFetcher, clubId: string, scope: PollScope = "club"): Promise<PollListItemDto[]> {
+  return (await fetcher<{ polls: PollListItemDto[] }>(`${base(clubId)}${query({ scope })}`)).polls;
 }
 
 export function getPoll(fetcher: ApiFetcher, clubId: string, pollId: string): Promise<PollDto> {
