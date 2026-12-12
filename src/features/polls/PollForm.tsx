@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, X } from "lucide-react";
+import type { PollAudiencePreviewDto, PollAudienceDto, PollCategoryDto, PollDto, CreatePollDto } from "@/lib/api/polls";
+import type { TeamDto } from "@/lib/api/clubs";
+import { Button, IconButton } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/Field";
+import { Notice } from "@/components/ui/Notice";
+import { SectionHeader } from "@/components/ui/PageHeader";
+import { cn } from "@/components/ui/cn";
+import { zonedIso } from "@/features/derogation-requests/labels";
+import { ChoiceSegments } from "./ChoiceSegments";
+import { audienceOf, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
+import { formatDateTime, plural } from "./format";
+import { PhonePreview } from "./PhonePreview";
+
+export interface PollFormClient {
+  audiencePreview: (audience: PollAudienceDto) => Promise<PollAudiencePreviewDto>;
+  create: (body: CreatePollDto) => Promise<PollDto>;
+  update: (pollId: string, body: CreatePollDto) => Promise<PollDto>;
+  send: (pollId: string) => Promise<PollDto>;
+}
+
+const PREVIEW_DEBOUNCE_MS = 300;
+
+export function PollForm({ client, clubSlug, timezone, categories, teams, initial }: { client: PollFormClient; clubSlug: string; timezone: string; categories: PollCategoryDto[]; teams: TeamDto[]; initial?: PollDto }) {
+  const router = useRouter();
+  const [form, setForm] = useState<PollFormState>(() => (initial ? formFromPoll(initial, timezone) : emptyForm(new Date(), timezone)));
+  const [pollId, setPollId] = useState<string | null>(initial?.id ?? null);
+  const [submitted, setSubmitted] = useState(false);
+  const [serverErrors, setServerErrors] = useState<FieldErrors>({});
+  // Chiffres rattachés à l'audience qu'ils décrivent : périmés dès qu'elle change.
+  const [previewed, setPreviewed] = useState<{ key: string; value: PollAudiencePreviewDto } | null>(null);
+  const [busy, setBusy] = useState<"save" | "send" | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const errors: FieldErrors = { ...(submitted ? validate(form) : {}), ...serverErrors };
+  const audience = useMemo(() => audienceOf(form), [form]);
+  const audienceKey = JSON.stringify(audience);
+
+  function change(patch: Partial<PollFormState>) {
+    setForm((current) => ({ ...current, ...patch }));
+    setServerErrors({});
+  }
+
+  // Chiffres de l'audience : rappelés à chaque changement, après 300 ms sans frappe.
+  useEffect(() => {
+    const target = audienceKey ? (JSON.parse(audienceKey) as PollAudienceDto | null) : null;
+    if (!target) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      client.audiencePreview(target).then(
+        (result) => {
+          if (!cancelled) setPreviewed({ key: audienceKey, value: result });
+        },
+        (error: unknown) => {
+          if (cancelled) return;
+          setServerErrors((current) => ({ ...current, ...toFieldError(error) }));
+        },
+      );
+    }, PREVIEW_DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [audienceKey, client]);
+
+  async function persist(): Promise<PollDto | null> {
+    setSubmitted(true);
+    if (Object.keys(validate(form)).length > 0) return null;
+    try {
+      const body = toPollBody(form, timezone);
+      const saved = pollId ? await client.update(pollId, body) : await client.create(body);
+      setPollId(saved.id);
+      return saved;
+    } catch (error) {
+      setServerErrors(toFieldError(error));
+      return null;
+    }
+  }
+
+  async function saveDraft() {
+    setBusy("save");
+    const saved = await persist();
+    setBusy(null);
+    if (saved) router.push(`/c/${clubSlug}/sondages/${saved.id}`);
+  }
+
+  function askToSend() {
+    setSubmitted(true);
+    if (Object.keys(validate(form)).length > 0) return;
+    setConfirming(true);
+  }
+
+  async function send() {
+    setConfirming(false);
+    setBusy("send");
+    const saved = await persist();
+    if (saved) {
+      try {
+        await client.send(saved.id);
+        router.push(`/c/${clubSlug}/sondages/${saved.id}`);
+        return;
+      } catch (error) {
+        setServerErrors(toFieldError(error));
+      }
+    }
+    setBusy(null);
+  }
+
+  const preview = previewed && previewed.key === audienceKey ? previewed.value : null;
+  const reachable = preview?.reachable ?? null;
+  const closesLabel = form.closeDate && form.closeTime ? formatDateTime(zonedIso(form.closeDate, form.closeTime, timezone), timezone) : null;
+  const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <form
+        noValidate
+        onSubmit={(event) => event.preventDefault()}
+        className="surface-card flex flex-col divide-y divide-border"
+        aria-label={initial ? "Modifier le sondage" : "Nouveau sondage"}
+      >
+        <section className="flex flex-col gap-4 p-4 sm:p-6">
+          <SectionHeader title="Question" />
+          <Field label="Intitulé" required error={errors.question} hint={`${form.question.length} / ${MAX_QUESTION}`}>
+            {(props) => <Input {...props} value={form.question} maxLength={MAX_QUESTION + 50} onChange={(e) => change({ question: e.target.value })} />}
+          </Field>
+          <Field label="Précisions" optional error={errors.details} hint={`${form.details.length} / ${MAX_DETAILS}`}>
+            {(props) => <Textarea {...props} value={form.details} onChange={(e) => change({ details: e.target.value })} />}
+          </Field>
+        </section>
+
+        <section className="flex flex-col gap-4 p-4 sm:p-6">
+          <SectionHeader title="Réponses" />
+          <ChoiceSegments
+            label="Type de réponse"
+            value={form.answerType}
+            onChange={(answerType) => change({ answerType })}
+            items={[
+              { value: "single", label: "Choix unique" },
+              { value: "multiple", label: "Choix multiple" },
+              { value: "text", label: "Texte libre" },
+            ]}
+          />
+          {form.answerType === "text" ? (
+            <p className="type-meta">Chaque licencié répond par un court texte. Aucun choix à prévoir.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-2">
+                {form.options.map((option, index) => (
+                  <li key={index} className="flex items-center gap-2">
+                    <Input aria-label={`Choix ${index + 1}`} aria-invalid={errors.options ? true : undefined} value={option} onChange={(e) => change({ options: form.options.map((o, i) => (i === index ? e.target.value : o)) })} />
+                    {form.options.length > 2 ? (
+                      <IconButton label={`Retirer le choix ${index + 1}`} onClick={() => change({ options: form.options.filter((_, i) => i !== index) })}>
+                        <X strokeWidth={1.5} />
+                      </IconButton>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              {errors.options ? (
+                <p role="alert" className="text-[13px] font-medium text-danger">
+                  {errors.options}
+                </p>
+              ) : null}
+              <Button variant="ghost" size="sm" className="self-start" icon={<Plus />} disabled={form.options.length >= MAX_OPTIONS} onClick={() => change({ options: [...form.options, ""] })}>
+                Ajouter un choix
+              </Button>
+            </div>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-4 p-4 sm:p-6">
+          <SectionHeader title="Destinataires" />
+          <ChoiceSegments
+            label="Destinataires"
+            value={form.audienceType}
+            onChange={(audienceType) => change({ audienceType })}
+            items={[
+              { value: "all", label: "Tous les licenciés" },
+              { value: "categories", label: "Catégories" },
+              { value: "teams", label: "Équipes" },
+              { value: "staff", label: "Staff" },
+            ]}
+          />
+          {form.audienceType === "categories" ? (
+            <div role="group" aria-label="Catégories" className="flex flex-wrap gap-2">
+              {categories.map((c) => {
+                const on = form.categories.includes(c.category);
+                return (
+                  <button
+                    key={String(c.category)}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => change({ categories: toggle(form.categories, c.category) })}
+                    className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}
+                  >
+                    {c.label}
+                    <span className="type-numeric opacity-70">{c.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+          {form.audienceType === "teams" ? (
+            <div role="group" aria-label="Équipes" className="grid gap-x-4 sm:grid-cols-2">
+              {teams.map((team) => (
+                <Checkbox key={team.id} label={team.name} checked={form.teamIds.includes(team.id)} onChange={() => change({ teamIds: toggle(form.teamIds, team.id) })} />
+              ))}
+            </div>
+          ) : null}
+          {errors.audience ? (
+            <p role="alert" className="text-[13px] font-medium text-danger">
+              {errors.audience}
+            </p>
+          ) : null}
+          <dl aria-label="Effectifs de l'audience" className="grid grid-cols-3 divide-x divide-border rounded-[var(--radius-md)] border border-border">
+            <Count label="Licenciés ciblés" value={preview?.targeted ?? null} />
+            <Count label="Joignables dans l'app" value={preview?.reachable ?? null} />
+            <Count label="Sans compte rattaché" value={preview?.unreachable ?? null} warning />
+          </dl>
+          <Notice tone="info">Un licencié mineur reçoit le sondage via les comptes de ses parents. Les licenciés sans compte apparaîtront dans « Non joignables ».</Notice>
+        </section>
+
+        <section className="flex flex-col gap-4 p-4 sm:p-6">
+          <SectionHeader title="Clôture et relances" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Date de fin" required error={errors.closesAt} hint={`Heure de ${timezone}`}>
+              {(props) => <Input {...props} type="date" value={form.closeDate} onChange={(e) => change({ closeDate: e.target.value })} />}
+            </Field>
+            <Field label="Heure de fin" required>
+              {(props) => <Input {...props} type="time" value={form.closeTime} onChange={(e) => change({ closeTime: e.target.value })} />}
+            </Field>
+          </div>
+          <Field label="Résultats visibles par">
+            {(props) => (
+              <Select {...props} value={form.resultsVisibility} onChange={(e) => change({ resultsVisibility: e.target.value as PollFormState["resultsVisibility"] })}>
+                <option value="staff">Le staff seulement</option>
+                <option value="respondents">Tous les répondants</option>
+              </Select>
+            )}
+          </Field>
+          <Checkbox label="Relance automatique 48 h avant la clôture" description="Seulement aux licenciés sans réponse. Vous pourrez aussi relancer à la main." checked={form.autoRemind} onChange={(e) => change({ autoRemind: e.target.checked })} />
+        </section>
+
+        <footer className="flex flex-col gap-3 p-4 sm:p-6">
+          {errors.action ? <FormMessage tone="danger">{errors.action}</FormMessage> : null}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="secondary" loading={busy === "save"} disabled={busy !== null} onClick={saveDraft}>
+              Enregistrer le brouillon
+            </Button>
+            <Button variant="primary" loading={busy === "send"} disabled={busy !== null} onClick={askToSend}>
+              {reachable === null ? "Envoyer" : `Envoyer pour ${plural(reachable, "licencié")}`}
+            </Button>
+          </div>
+        </footer>
+      </form>
+
+      <aside className="lg:sticky lg:top-6">
+        <PhonePreview question={form.question} answerType={form.answerType} options={form.options} closesLabel={closesLabel} />
+      </aside>
+
+      <ConfirmDialog
+        open={confirming}
+        title="Envoyer ce sondage ?"
+        description={`${reachable === null ? "Les licenciés joignables" : `${plural(reachable, "licencié joignable", "licenciés joignables")}`} recevront une notification. Il ne pourra plus être modifié.`}
+        confirmLabel="Envoyer"
+        onConfirm={send}
+        onCancel={() => setConfirming(false)}
+      />
+    </div>
+  );
+}
+
+function Count({ label, value, warning }: { label: string; value: number | null; warning?: boolean }) {
+  return (
+    <div className="flex flex-col gap-1 p-3 sm:p-4">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className={cn("type-numeric text-[28px] leading-none", warning ? "text-warning" : "text-foreground")}>{value ?? "—"}</dd>
+    </div>
+  );
+}
