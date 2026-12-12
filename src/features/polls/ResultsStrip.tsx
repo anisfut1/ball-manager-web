@@ -1,6 +1,6 @@
 import type { PollResultsDto } from "@/lib/api/polls";
 import { StatCard, StatStrip } from "@/components/ui/StatCard";
-import { formatDateTime, percent } from "./format";
+import { expectedCount, formatDateTime, responseRate } from "./format";
 
 /** Quatre chiffres : tout vient de `totals` (filtre inclus) ; « Sans réponse » = joignables sans réponse. */
 export function ResultsStrip({ results, timezone, now = new Date() }: { results: PollResultsDto; timezone: string; now?: Date }) {
@@ -10,7 +10,7 @@ export function ResultsStrip({ results, timezone, now = new Date() }: { results:
   return (
     <StatStrip label="Chiffres des réponses">
       <div data-testid="stat-answered">
-        <StatCard bare label="Ont répondu" value={totals.answered} hint={`sur ${totals.reachable} joignables, ${percent(totals.answered, totals.reachable)} %`} />
+        <StatCard bare label="Ont répondu" value={totals.answered} hint={`sur ${expectedCount(totals.answered, totals.noResponse)} attendus, ${responseRate(totals.answered, totals.noResponse)} %`} />
       </div>
       <div data-testid="stat-noResponse">
         <StatCard bare label="Sans réponse" value={totals.noResponse} tone="warning" hint="à relancer" />

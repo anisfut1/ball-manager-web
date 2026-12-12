@@ -4,13 +4,13 @@ import type { PollListItemDto } from "@/lib/api/polls";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
-import { displayStatus, formatDateTime, percent, STATUS_LABELS, STATUS_TONES } from "./format";
+import { displayStatus, expectedCount, formatDateTime, responseRate, STATUS_LABELS, STATUS_TONES } from "./format";
 
-/** « 12 / 38 joignables » ; seulement « 38 joignables » si le back n'envoie pas encore `answered`. */
-function responseRate(poll: PollListItemDto): string | null {
+/** « 12 / 38 attendus · 32 % » ; seulement « 38 joignables » si le back n'envoie pas encore `answered` et `noResponse`. */
+function rateText(poll: PollListItemDto): string | null {
   if (poll.reachable === null) return null;
-  if (poll.answered === undefined) return `${poll.reachable} joignables`;
-  return `${poll.answered} / ${poll.reachable} joignables · ${percent(poll.answered, poll.reachable)} %`;
+  if (poll.answered === undefined || poll.noResponse === undefined) return `${poll.reachable} joignables`;
+  return `${poll.answered} / ${expectedCount(poll.answered, poll.noResponse)} attendus · ${responseRate(poll.answered, poll.noResponse)} %`;
 }
 
 export function PollList({ polls, scope, clubSlug, timezone }: { polls: PollListItemDto[]; scope: "club" | "team"; clubSlug: string; timezone: string }) {
@@ -35,7 +35,7 @@ export function PollList({ polls, scope, clubSlug, timezone }: { polls: PollList
     <ul className="surface-card divide-y divide-border overflow-hidden">
       {polls.map((poll) => {
         const status = displayStatus(poll);
-        const rate = responseRate(poll);
+        const rate = rateText(poll);
         return (
           <li key={poll.id}>
             <Link href={`/c/${clubSlug}/sondages/${poll.id}`} className="flex items-center gap-4 px-4 py-4 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:px-5">

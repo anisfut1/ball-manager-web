@@ -1,5 +1,5 @@
 import type { PollResultsDto } from "@/lib/api/polls";
-import { percent } from "./format";
+import { expectedCount, percent } from "./format";
 
 /** `?categories=U11,_none` → `["U11", null]` (`_none` = Sans catégorie). */
 export function parseCategories(raw: string | string[] | null | undefined): (string | null)[] {
@@ -34,7 +34,8 @@ export interface ChartRow {
   label: string;
   /** `undefined` : ligne « Tout le club » / « Sélection ». */
   category?: string | null;
-  reachable: number;
+  /** Attendus : répondu + joignables sans réponse (dénominateur du taux de réponse). */
+  expected: number;
   answered: number;
   /** Joignables sans réponse (jamais `targeted − answered`). */
   noResponse: number;
@@ -44,8 +45,8 @@ export interface ChartRow {
 export function chartRows(results: PollResultsDto, selection: readonly (string | null)[]): ChartRow[] {
   const { totals } = results;
   return [
-    { key: "all", label: selection.length ? "Sélection" : "Tout le club", reachable: totals.reachable, answered: totals.answered, noResponse: totals.noResponse, options: results.options },
-    ...results.byCategory.map((c) => ({ key: String(c.category), label: c.label, category: c.category, reachable: c.reachable, answered: c.answered, noResponse: c.noResponse, options: c.options })),
+    { key: "all", label: selection.length ? "Sélection" : "Tout le club", expected: expectedCount(totals.answered, totals.noResponse), answered: totals.answered, noResponse: totals.noResponse, options: results.options },
+    ...results.byCategory.map((c) => ({ key: String(c.category), label: c.label, category: c.category, expected: expectedCount(c.answered, c.noResponse), answered: c.answered, noResponse: c.noResponse, options: c.options })),
   ];
 }
 
@@ -69,7 +70,7 @@ export function stackedSegments(row: ChartRow): Segment[] {
     .filter((p) => p.value > 0)
     .map((p) => {
       const share = total > 0 ? (p.value / total) * 100 : 0;
-      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label} · ${p.label} : ${p.value} sur ${row.reachable}, ${percent(p.value, row.reachable)} %` };
+      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label} · ${p.label} : ${p.value} sur ${row.expected}, ${percent(p.value, row.expected)} %` };
     });
 }
 
@@ -84,6 +85,6 @@ export function rateSegments(row: ChartRow): Segment[] {
     .filter((p) => p.value > 0)
     .map((p) => {
       const share = total > 0 ? (p.value / total) * 100 : 0;
-      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label} · ${p.label} : ${p.value} sur ${row.reachable}, ${percent(p.value, row.reachable)} %` };
+      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label} · ${p.label} : ${p.value} sur ${row.expected}, ${percent(p.value, row.expected)} %` };
     });
 }

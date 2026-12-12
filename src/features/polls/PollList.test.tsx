@@ -12,12 +12,12 @@ const poll = (over: Partial<PollListItemDto> = {}): PollListItemDto => ({
 afterEach(cleanup);
 
 describe("PollList", () => {
-  it("ligne : question, statut, clôture au fuseau du club et taux A / R joignables", () => {
-    render(<PollList polls={[poll({ answered: 12 })]} scope="club" clubSlug="demo" timezone="Europe/Paris" />);
+  it("ligne : question, statut, clôture au fuseau du club et taux répondu / attendus", () => {
+    render(<PollList polls={[poll({ answered: 12, noResponse: 26 })]} scope="club" clubSlug="demo" timezone="Europe/Paris" />);
     expect(screen.getByRole("link", { name: /Quel jour pour le repas/ }).getAttribute("href")).toBe("/c/demo/sondages/p1");
     expect(screen.getByText("Ouvert")).toBeTruthy();
     expect(screen.getByText(/Clôture le 20 déc\., 18:00/)).toBeTruthy();
-    expect(screen.getByText(/12 \/ 38 joignables/)).toBeTruthy();
+    expect(screen.getByText(/12 \/ 38 attendus · 32 %/)).toBeTruthy();
   });
 
   it("sans `answered` (back pas encore déployé) : seulement « R joignables »", () => {

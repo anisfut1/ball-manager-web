@@ -23,7 +23,17 @@ export function displayStatus(poll: Pick<PollDto, "status" | "open">): PollDispl
 
 export const STATUS_TONES: Record<PollDisplayStatus, BadgeTone> = { draft: "neutral", open: "success", closed: "neutral" };
 
-/** Taux entier en pourcentage (0 si personne n'est joignable). */
+/** Personnes dont on attend une réponse : ceux qui ont répondu (même un non joignable) plus les joignables sans réponse. */
+export function expectedCount(answered: number, noResponse: number): number {
+  return answered + noResponse;
+}
+
+/** Taux de réponse : répondu / attendus. Ne dépasse jamais 100 %, même quand un non joignable répond. */
+export function responseRate(answered: number, noResponse: number): number {
+  return percent(answered, expectedCount(answered, noResponse));
+}
+
+/** Taux entier en pourcentage (0 si le dénominateur est nul). */
 export function percent(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
 }

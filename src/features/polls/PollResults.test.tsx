@@ -44,7 +44,7 @@ describe("bandeau de chiffres", () => {
   it("vient de totals ; « Sans réponse » = noResponse, pas targeted − answered", () => {
     view(results());
     expect(stat("answered").getByLabelText("22")).toBeTruthy();
-    expect(stat("answered").getByText("sur 38 joignables, 58 %")).toBeTruthy();
+    expect(stat("answered").getByText("sur 40 attendus, 55 %")).toBeTruthy();
     expect(stat("noResponse").getByLabelText("18")).toBeTruthy(); // 43 − 22 = 21 : jamais affiché
     expect(stat("noResponse").getByText("à relancer")).toBeTruthy();
     expect(stat("unreachable").getByLabelText("3")).toBeTruthy();
@@ -59,6 +59,23 @@ describe("bandeau de chiffres", () => {
     cleanup();
     view(results({ reminders: { used: 3, max: 3, nextAllowedAt: null, history: [] } }));
     expect(stat("reminders").getByText("limite atteinte")).toBeTruthy();
+  });
+});
+
+describe("taux de réponse", () => {
+  it("14 joignables, 1 réponse d'un joignable et 1 d'un non joignable : 2 / 15, soit 13 %, jamais plus de 100 %", () => {
+    const totals = { targeted: 20, reachable: 14, unreachable: 6, answered: 2, noResponse: 13, unreachableNoResponse: 5 };
+    view(results({ totals, byCategory: [{ category: "U11", label: "U11", targeted: 20, reachable: 14, answered: 2, noResponse: 13, unreachableNoResponse: 5, options: [{ id: OUI, label: "Oui", count: 2 }, { id: NON, label: "Non", count: 0 }] }] }));
+    expect(stat("answered").getByText("sur 15 attendus, 13 %")).toBeTruthy();
+    const row = screen.getByRole("figure").querySelector('[data-row="U11"]') as HTMLElement;
+    expect(within(row).getByText("13 %")).toBeTruthy();
+    expect(within(row).getByText("2 / 15")).toBeTruthy();
+  });
+
+  it("tous les joignables ont répondu et un non joignable aussi : 100 %, pas davantage", () => {
+    const totals = { targeted: 10, reachable: 8, unreachable: 2, answered: 9, noResponse: 0, unreachableNoResponse: 1 };
+    view(results({ totals, byCategory: [] }));
+    expect(stat("answered").getByText("sur 9 attendus, 100 %")).toBeTruthy();
   });
 });
 

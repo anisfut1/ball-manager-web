@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import type { PollResultsDto } from "@/lib/api/polls";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
 import { cn } from "@/components/ui/cn";
-import { percent } from "./format";
+import { percent, responseRate } from "./format";
 import { chartMode, chartRows, rateSegments, stackedSegments, type ChartRow, type Segment } from "./results";
 
 const SERIES_CLASS: Record<Segment["series"], string> = {
@@ -117,9 +117,9 @@ export function ResultsChart({ results, selection, onToggleCategory, onClearSele
               <div className="col-start-2 sm:col-start-auto">
                 <Bar segments={mode === "stacked" ? stackedSegments(row) : rateSegments(row)} onDetail={setDetail} />
               </div>
-              <span className="type-numeric col-start-2 text-sm text-foreground sm:col-start-auto">{percent(row.answered, row.reachable)} %</span>
+              <span className="type-numeric col-start-2 text-sm text-foreground sm:col-start-auto">{responseRate(row.answered, row.noResponse)} %</span>
               <span className="type-numeric col-start-2 text-[13px] text-muted sm:col-start-auto">
-                {row.answered} / {row.reachable}
+                {row.answered} / {row.expected}
               </span>
             </div>
           ))}
@@ -143,7 +143,7 @@ export function ResultsChart({ results, selection, onToggleCategory, onClearSele
                   </Th>
                 ))}
                 <Th align="right">Sans réponse</Th>
-                <Th align="right">Répondu / joignables</Th>
+                <Th align="right">Répondu / attendus</Th>
               </Tr>
             </THead>
             <TBody>
@@ -159,7 +159,7 @@ export function ResultsChart({ results, selection, onToggleCategory, onClearSele
                     {row.noResponse}
                   </Td>
                   <Td align="right" numeric>
-                    {row.answered} / {row.reachable}
+                    {row.answered} / {row.expected}
                   </Td>
                 </Tr>
               ))}
