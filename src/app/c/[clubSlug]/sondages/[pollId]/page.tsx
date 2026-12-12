@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { requireClubContext } from "@/lib/tenancy/club-context";
-import { hasAnyRole } from "@/lib/permissions/roles";
+import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
 import { StatusBadge } from "@/components/ui/Badge";
-import { ButtonLink } from "@/components/ui/Button";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { displayStatus, formatDateTime, STATUS_LABELS, STATUS_TONES } from "@/features/polls/format";
+import { ANSWER_TYPE_LABELS, AUDIENCE_LABELS, displayStatus, formatDateTime, STATUS_LABELS, STATUS_TONES } from "@/features/polls/format";
+import { BrowserDraftActions, BrowserPollActions, BrowserRecipients } from "@/features/polls/BrowserPanels";
 import { PollResults } from "@/features/polls/PollResults";
+import { ReminderHistory } from "@/features/polls/ReminderHistory";
 import { parseCategories } from "@/features/polls/results";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
 
@@ -37,12 +38,20 @@ export default async function PollDetailPage({ params, searchParams }: { params:
           title={poll.question}
           meta={<StatusBadge tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</StatusBadge>}
           description={`Clôture le ${formatDateTime(poll.closesAt, timezone)}`}
-          actions={
-            <ButtonLink href={`${base}/${pollId}/modifier`} variant="secondary">
-              Modifier
-            </ButtonLink>
-          }
+          actions={<BrowserDraftActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} />}
         />
+        <section aria-label="Résumé du brouillon" className="surface-card flex flex-col gap-3 p-4 text-sm sm:p-6">
+          {poll.details ? <p className="text-foreground">{poll.details}</p> : null}
+          <p className="text-muted">
+            {ANSWER_TYPE_LABELS[poll.answerType]}
+            {poll.options.length ? ` : ${poll.options.map((o) => o.label).join(", ")}` : ""}
+          </p>
+          <p className="text-muted">
+            Destinataires : {AUDIENCE_LABELS[poll.audience.type]}
+            {poll.audience.categories.length ? ` (${poll.audience.categories.map((c) => c ?? "Sans catégorie").join(", ")})` : ""}
+          </p>
+          <p className="text-muted">Relance automatique 48 h avant la clôture : {poll.autoRemind ? "oui" : "non"}</p>
+        </section>
       </PageContainer>
     );
   }
@@ -65,8 +74,11 @@ export default async function PollDetailPage({ params, searchParams }: { params:
           </>
         }
         description={`Clôture le ${formatDateTime(poll.closesAt, timezone)}${poll.sentAt ? ` · envoyé le ${formatDateTime(poll.sentAt, timezone)}` : ""}`}
+        actions={<BrowserPollActions clubId={club.id} pollId={pollId} open={poll.open} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
       />
       <PollResults results={results} categoryOptions={categoryOptions} timezone={timezone} />
+      <BrowserRecipients clubId={club.id} pollId={pollId} results={results} timezone={timezone} open={poll.open} />
+      <ReminderHistory reminders={results.reminders} autoRemind={poll.autoRemind} open={poll.open} timezone={timezone} />
     </PageContainer>
   );
 }

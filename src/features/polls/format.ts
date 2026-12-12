@@ -31,3 +31,6 @@ export function percent(part: number, whole: number): number {
 export function plural(n: number, one: string, many: string = `${one}s`): string {
   return `${n} ${n > 1 ? many : one}`;
 }
+
+export const ANSWER_TYPE_LABELS = { single: "Choix unique", multiple: "Choix multiple", text: "Texte libre" } as const;
+export const AUDIENCE_LABELS = { all: "tous les licenciés", categories: "catégories", teams: "équipes", staff: "staff" } as const;
