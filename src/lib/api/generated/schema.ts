@@ -19823,6 +19823,8 @@ export interface components {
             targeted: number | null;
             reachable: number | null;
             teams?: components["schemas"]["PollTeamDto"][];
+            answered?: number;
+            noResponse?: number;
         };
         PollOptionDto: {
             /** Format: uuid */

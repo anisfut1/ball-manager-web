@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { ChevronRight, Vote } from "lucide-react";
-import type { PollListItemDto } from "@/lib/api/polls";
+import type { PollDto } from "@/lib/api/polls";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
 import { displayStatus, expectedCount, formatDateTime, responseRate, STATUS_LABELS, STATUS_TONES } from "./format";
 
 /** « 12 / 38 attendus · 32 % » ; seulement « 38 joignables » si le back n'envoie pas encore `answered` et `noResponse`. */
-function rateText(poll: PollListItemDto): string | null {
+function rateText(poll: PollDto): string | null {
   if (poll.reachable === null) return null;
   if (poll.answered === undefined || poll.noResponse === undefined) return `${poll.reachable} joignables`;
   return `${poll.answered} / ${expectedCount(poll.answered, poll.noResponse)} attendus · ${responseRate(poll.answered, poll.noResponse)} %`;
 }
 
-export function PollList({ polls, scope, clubSlug, timezone }: { polls: PollListItemDto[]; scope: "club" | "team"; clubSlug: string; timezone: string }) {
+export function PollList({ polls, scope, clubSlug, timezone }: { polls: PollDto[]; scope: "club" | "team"; clubSlug: string; timezone: string }) {
   if (polls.length === 0) {
     return scope === "club" ? (
       <EmptyState

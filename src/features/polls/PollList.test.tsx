@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { PollListItemDto } from "@/lib/api/polls";
+import type { PollDto } from "@/lib/api/polls";
 import { PollList } from "./PollList";
 
-const poll = (over: Partial<PollListItemDto> = {}): PollListItemDto => ({
+const poll = (over: Partial<PollDto> = {}): PollDto => ({
   id: "p1", scope: "club", question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [], audience: { type: "all", categories: [], teamIds: [] },
   status: "sent", resultsVisibility: "staff", autoRemind: true, open: true, closesAt: "2026-12-20T17:00:00.000Z", sentAt: "2026-12-10T10:00:00.000Z", closedAt: null, createdAt: "2026-12-09T10:00:00.000Z", targeted: 40, reachable: 38, ...over,
 });
