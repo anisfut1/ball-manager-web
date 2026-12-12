@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch, ApiError, type ApiRequestInit } from "./client";
+import { apiFetch, apiFetchBlob, ApiError, type ApiRequestInit } from "./client";
 import { getBrowserAccessToken, refreshBrowserAccessToken } from "./auth.browser";
 import { createApi } from "./factory";
 
@@ -51,4 +51,32 @@ async function browserFetcher<T>(path: string, init: Omit<ApiRequestInit, "acces
   }
 }
 
-export const browserApi = createApi(browserFetcher);
+/** Même jeton et même reprise sur 401 que `browserFetcher`, pour un fichier. */
+async function browserBlobFetcher(path: string, init: Omit<ApiRequestInit, "accessToken"> = {}): Promise<Blob> {
+  const accessToken = await getBrowserAccessToken();
+
+  try {
+    return await apiFetchBlob(path, { ...init, accessToken });
+  } catch (error) {
+    if (!(error instanceof ApiError) || !error.isUnauthorized) {
+      throw error;
+    }
+
+    const refreshedToken = await refreshBrowserAccessToken();
+    if (!refreshedToken) {
+      redirectToLogin();
+      throw error;
+    }
+
+    try {
+      return await apiFetchBlob(path, { ...init, accessToken: refreshedToken });
+    } catch (retryError) {
+      if (retryError instanceof ApiError && retryError.isUnauthorized) {
+        redirectToLogin();
+      }
+      throw retryError;
+    }
+  }
+}
+
+export const browserApi = createApi(browserFetcher, browserBlobFetcher);

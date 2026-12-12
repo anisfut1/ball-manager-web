@@ -1,4 +1,4 @@
-import type { ApiFetcher } from "./client";
+import type { ApiBlobFetcher, ApiFetcher } from "./client";
 import * as clubs from "./clubs";
 import * as me from "./me";
 import * as matches from "./matches";
@@ -15,6 +15,7 @@ import * as derogationRequests from "./derogationRequests";
 import * as members from "./members";
 import * as accounts from "./accounts";
 import * as coachTasks from "./coachTasks";
+import * as polls from "./polls";
 import { clubTeamLife } from "./teamLife";
 import type * as teamLife from "./teamLife";
 
@@ -26,7 +27,7 @@ import type * as teamLife from "./teamLife";
  * (src/lib/api/browserClient.ts) — seule la façon d'obtenir le jeton
  * d'accès diffère entre les deux (voir auth.server.ts / auth.browser.ts).
  */
-export function createApi(fetcher: ApiFetcher) {
+export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
   return {
     me: () => me.getMe(fetcher),
     /** Comptes de l'espace licencié rattachés aux fiches (file « Demandes de rattachement »). */
@@ -44,6 +45,25 @@ export function createApi(fetcher: ApiFetcher) {
       create: (clubId: string, body: coachTasks.CreateCoachTaskDto) => coachTasks.createCoachTask(fetcher, clubId, body),
       update: (clubId: string, taskId: string, body: coachTasks.UpdateCoachTaskDto) => coachTasks.updateCoachTask(fetcher, clubId, taskId, body),
       remove: (clubId: string, taskId: string) => coachTasks.deleteCoachTask(fetcher, clubId, taskId),
+    },
+    /** Sondages du club (club_admin et correspondant_club). `exportCsv` : client navigateur seulement. */
+    polls: {
+      categories: (clubId: string) => polls.listPollCategories(fetcher, clubId),
+      list: (clubId: string, scope?: polls.PollScope) => polls.listPolls(fetcher, clubId, scope),
+      get: (clubId: string, pollId: string) => polls.getPoll(fetcher, clubId, pollId),
+      create: (clubId: string, body: polls.CreatePollDto) => polls.createPoll(fetcher, clubId, body),
+      update: (clubId: string, pollId: string, body: polls.UpdatePollDto) => polls.updatePoll(fetcher, clubId, pollId, body),
+      remove: (clubId: string, pollId: string) => polls.deletePoll(fetcher, clubId, pollId),
+      audiencePreview: (clubId: string, audience: polls.PollAudienceDto) => polls.previewPollAudience(fetcher, clubId, audience),
+      send: (clubId: string, pollId: string) => polls.sendPoll(fetcher, clubId, pollId),
+      close: (clubId: string, pollId: string) => polls.closePoll(fetcher, clubId, pollId),
+      results: (clubId: string, pollId: string, categories?: readonly (string | null)[]) => polls.getPollResults(fetcher, clubId, pollId, categories),
+      recipients: (clubId: string, pollId: string, params?: polls.PollRecipientsParams) => polls.listPollRecipients(fetcher, clubId, pollId, params),
+      remind: (clubId: string, pollId: string, body: polls.PollRemindDto) => polls.remindPoll(fetcher, clubId, pollId, body),
+      exportCsv: (clubId: string, pollId: string, categories?: readonly (string | null)[]) => {
+        if (!blobFetcher) throw new Error("Export indisponible côté serveur : utilisez browserApi.");
+        return polls.exportPollCsv(blobFetcher, clubId, pollId, categories);
+      },
     },
     clubs: {
       list: () => clubs.listClubs(fetcher),
