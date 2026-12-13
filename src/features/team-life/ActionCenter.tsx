@@ -14,6 +14,7 @@ import { publicTeamLife, type ActionCenterActionDto, type ActionCenterDto, type 
 import { getDeviceTokens, removeDeviceTokens } from "@/lib/publicToken";
 import { countsSummary, locationLabel, relativeDay, timeOf } from "./labels";
 import { AvailabilityCard, CoachLaundryCard, CoachMatchCard, ConvocationCard, LaundryDutyCard, TablesCard, type LaundryDutyAction, type AvailabilityAction, type ConvocationAction } from "./MatchActionCards";
+import { isPollDone, PollActionCard, type ClubPollCardAction } from "@/features/polls/PollActionCard";
 import { ResponseButtons } from "./ResponseButtons";
 
 type ResponseAction = Extract<ActionCenterActionDto, { type: "TRAINING_RESPONSE" }>;
@@ -164,6 +165,9 @@ export function ActionCenter({
       items.push({ key: `laundry-c-${a.match.id}`, kind: "coach-laundry", action: a, doneAtLoad: a.laundryAssigned });
     } else if (a.type === "LAUNDRY_DUTY") {
       items.push({ key: `laundry-${a.match.id}:${a.licencieId}`, kind: "laundry", action: a, doneAtLoad: a.seenAt !== null });
+    } else if (a.type === "CLUB_POLL") {
+      // Sondage ouvert : une carte quel que soit le nombre de personnes ; « fait » quand tout le monde a répondu.
+      items.push({ key: `poll-${a.poll.id}`, kind: "poll", action: a, doneAtLoad: isPollDone(a) });
     } else if (a.type === "COACH_TRAINING_SUMMARY") items.push({ key: `coach-${a.training.id}`, kind: "coach-training", action: a, doneAtLoad: false });
   }
   const isDone = (item: HomeItem): boolean => {
@@ -187,6 +191,7 @@ export function ActionCenter({
       const a = item.action;
       return <LaundryDutyCard action={a} timezone={timezone} seen={isDone(item)} saving={saving[item.key] === true} onSeen={() => void markSeen(item.key, a)} />;
     }
+    if (item.kind === "poll") return <PollActionCard action={item.action} timezone={timezone} href={`/public/${clubSlug}/sondages/${item.action.poll.id}`} />;
     return renderAnswer(item.key, item.action);
   };
 
@@ -263,7 +268,8 @@ type HomeItem =
   | { key: string; kind: "tables"; action: CoachMatchAction; doneAtLoad: boolean }
   | { key: string; kind: "coach-laundry"; action: CoachMatchAction; doneAtLoad: boolean }
   | { key: string; kind: "laundry"; action: LaundryDutyAction; doneAtLoad: boolean }
-  | { key: string; kind: "coach-training"; action: CoachAction; doneAtLoad: boolean };
+  | { key: string; kind: "coach-training"; action: CoachAction; doneAtLoad: boolean }
+  | { key: string; kind: "poll"; action: ClubPollCardAction; doneAtLoad: boolean };
 
 /** Convocation envoyée, match inchangé, aucun refus à gérer : rien à faire pour le coach. */
 function coachMatchDone(a: CoachMatchAction): boolean {
