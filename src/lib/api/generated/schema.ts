@@ -16002,6 +16002,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clubs/{clubId}/polls/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Équipes actives ayant au moins un licencié actif, avec leurs effectifs */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PollTeamOptionListDto"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Réservé à club_admin et correspondant_club (POLL_MANAGER_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/clubs/{clubId}/polls/categories": {
         parameters: {
             query?: never;
@@ -19785,6 +19850,19 @@ export interface components {
         };
         CoachTaskWeekDto: {
             week?: string;
+        };
+        PollTeamOptionListDto: {
+            teams: components["schemas"]["PollTeamOptionDto"][];
+        };
+        PollTeamOptionDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: string | null;
+            /** @enum {string|null} */
+            sexe: "M" | "F" | null;
+            targeted: number;
+            reachable: number;
         };
         PollCategoryListDto: {
             categories: components["schemas"]["PollCategoryDto"][];

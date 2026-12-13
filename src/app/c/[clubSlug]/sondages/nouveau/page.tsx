@@ -7,12 +7,12 @@ import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
 export default async function NewPollPage({ params }: { params: Promise<{ clubSlug: string }> }) {
   const { clubSlug } = await params;
   const club = await requireAnyClubRoleContext(clubSlug, POLL_MANAGER_ROLES);
-  const [categories, teams] = await Promise.all([api.polls.categories(club.id), api.clubs.teams(club.id)]);
+  const [categories, teams] = await Promise.all([api.polls.categories(club.id), api.polls.teams(club.id)]);
 
   return (
     <PageContainer width="wide" className="gap-6">
       <PageHeader back={{ href: `/c/${clubSlug}/sondages`, label: "Sondages" }} title="Nouveau sondage" description="Posez votre question, choisissez les destinataires et la date de fin." />
-      <AdminPollForm clubId={club.id} clubSlug={clubSlug} timezone={club.timezone || "Europe/Paris"} categories={categories} teams={teams.filter((t) => t.active)} />
+      <AdminPollForm clubId={club.id} clubSlug={clubSlug} timezone={club.timezone || "Europe/Paris"} categories={categories} teams={teams} />
     </PageContainer>
   );
 }

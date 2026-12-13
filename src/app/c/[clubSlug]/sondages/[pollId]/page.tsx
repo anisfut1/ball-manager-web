@@ -12,10 +12,11 @@ import { parseCategories } from "@/features/polls/results";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
 
 /**
- * Détail et résultats d'un sondage. Cette URL est aussi le lien des
- * notifications envoyées aux licenciés : un membre qui n'est ni `club_admin`
- * ni `correspondant_club` est redirigé vers le tableau de bord. Le lot 6
- * y remplacera la redirection par l'écran de réponse.
+ * Détail et résultats d'un sondage (gestion du club). Les notifications envoyées aux
+ * licenciés pointent vers l'espace licencié (`/public/{slug}/sondages/{id}`). Ce lien
+ * `/c/…` peut encore arriver à un licencié (anciennes notifications, lien partagé) :
+ * un membre qui n'est ni `club_admin` ni `correspondant_club` est redirigé vers le
+ * tableau de bord.
  */
 export default async function PollDetailPage({ params, searchParams }: { params: Promise<{ clubSlug: string; pollId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { clubSlug, pollId } = await params;

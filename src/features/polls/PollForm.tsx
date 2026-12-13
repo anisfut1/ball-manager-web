@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import type { PollAudiencePreviewDto, PollAudienceDto, PollCategoryDto, PollDto, CreatePollDto } from "@/lib/api/polls";
-import type { TeamDto } from "@/lib/api/clubs";
 import { Button, IconButton } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/Field";
@@ -17,6 +16,13 @@ import { audienceOf, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUES
 import { formatDateTime, plural } from "./format";
 import { PhonePreview } from "./PhonePreview";
 
+/** Équipe proposée : celles de `GET /polls/teams` (actives, avec au moins un licencié actif), `reachable` = joignables dans l'app. */
+export interface TeamChoice {
+  id: string;
+  name: string;
+  reachable?: number;
+}
+
 export interface PollFormClient {
   audiencePreview: (audience: PollAudienceDto) => Promise<PollAudiencePreviewDto>;
   create: (body: CreatePollDto) => Promise<PollDto>;
@@ -26,7 +32,7 @@ export interface PollFormClient {
 
 const PREVIEW_DEBOUNCE_MS = 300;
 
-export function PollForm({ client, clubSlug, timezone, categories, teams, initial }: { client: PollFormClient; clubSlug: string; timezone: string; categories: PollCategoryDto[]; teams: TeamDto[]; initial?: PollDto }) {
+export function PollForm({ client, clubSlug, timezone, categories, teams, initial }: { client: PollFormClient; clubSlug: string; timezone: string; categories: PollCategoryDto[]; teams: TeamChoice[]; initial?: PollDto }) {
   const router = useRouter();
   const [form, setForm] = useState<PollFormState>(() => (initial ? formFromPoll(initial, timezone) : emptyForm(new Date(), timezone)));
   const [pollId, setPollId] = useState<string | null>(initial?.id ?? null);
@@ -208,8 +214,17 @@ export function PollForm({ client, clubSlug, timezone, categories, teams, initia
           ) : null}
           {form.audienceType === "teams" ? (
             <div role="group" aria-label="Équipes" className="grid gap-x-4 sm:grid-cols-2">
+              {teams.length === 0 ? <p className="type-meta sm:col-span-2">Aucune équipe n&apos;a de licencié actif pour l&apos;instant.</p> : null}
               {teams.map((team) => (
-                <Checkbox key={team.id} label={team.name} checked={form.teamIds.includes(team.id)} onChange={() => change({ teamIds: toggle(form.teamIds, team.id) })} />
+                <Checkbox
+                  key={team.id}
+                  label={
+                    <>
+                      {team.name}
+                      {team.reachable !== undefined ? <span className="ml-2 text-xs font-normal text-muted">{plural(team.reachable, "joignable")}</span> : null}
+                    </>
+                  }
+                  checked={form.teamIds.includes(team.id)} onChange={() => change({ teamIds: toggle(form.teamIds, team.id) })} />
               ))}
             </div>
           ) : null}

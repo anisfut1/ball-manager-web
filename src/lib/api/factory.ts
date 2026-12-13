@@ -49,6 +49,7 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
     /** Sondages du club (club_admin et correspondant_club). `exportCsv` : client navigateur seulement. */
     polls: {
       categories: (clubId: string) => polls.listPollCategories(fetcher, clubId),
+      teams: (clubId: string) => polls.listPollTeams(fetcher, clubId),
       list: (clubId: string, scope?: polls.PollScope) => polls.listPolls(fetcher, clubId, scope),
       get: (clubId: string, pollId: string) => polls.getPoll(fetcher, clubId, pollId),
       create: (clubId: string, body: polls.CreatePollDto) => polls.createPoll(fetcher, clubId, body),
@@ -127,7 +128,8 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
       removeLaundry: (clubId: string, matchId: string) => clubTeamLife.removeLaundry(fetcher, clubId, matchId),
       match: (clubId: string, matchId: string) => clubTeamLife.match(fetcher, clubId, matchId),
       openAvailability: (clubId: string, matchId: string) => clubTeamLife.openAvailability(fetcher, clubId, matchId),
-      remind: (clubId: string, matchId: string) => clubTeamLife.remind(fetcher, clubId, matchId),
+      remind: (clubId: string, matchId: string, message?: string) => clubTeamLife.remind(fetcher, clubId, matchId, message),
+      remindTraining: (clubId: string, occurrenceId: string, message?: string) => clubTeamLife.remindTraining(fetcher, clubId, occurrenceId, message),
       saveDraft: (clubId: string, matchId: string, body: teamLife.PutConvocationDraftDto) => clubTeamLife.saveDraft(fetcher, clubId, matchId, body),
       preview: (clubId: string, matchId: string) => clubTeamLife.preview(fetcher, clubId, matchId),
       send: (clubId: string, matchId: string) => clubTeamLife.send(fetcher, clubId, matchId),

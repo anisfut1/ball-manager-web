@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import type { ActionCenterDto } from "@/lib/api/teamLife";
+import { ActionCenter } from "@/features/team-life/ActionCenter";
+
+afterEach(cleanup);
+
+type Poll = Extract<ActionCenterDto["actions"][number], { type: "CLUB_POLL" }>;
+const answered = { optionIds: ["o1"], textAnswer: null, updatedAt: "2099-01-01T10:00:00.000Z" };
+const poll = (over: Partial<Poll["poll"]> = {}, people: Poll["people"] = [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: null, reminded: false }]): Poll => ({
+  type: "CLUB_POLL",
+  poll: { id: "p1", scope: "club", question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [{ id: "o1", label: "Vendredi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: null, ...over },
+  people,
+});
+const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({
+  people: [
+    { tokenIndex: 0, licencieId: "lina", firstName: "Lina", lastName: "M", team: null, coachTeams: [] },
+    { tokenIndex: 1, licencieId: "adam", firstName: "Adam", lastName: "M", team: null, coachTeams: [] },
+  ] as ActionCenterDto["people"],
+  canAddRelative: false,
+  invalidTokenIndexes: [],
+  actions,
+  upcoming: [],
+});
+const view = (data: ActionCenterDto) => render(<ActionCenter clubSlug="sete" timezone="Europe/Paris" data={data} tokens={["a", "b"]} failed={false} />);
+
+describe("carte d'accueil CLUB_POLL", () => {
+  it("une carte pour deux personnes : « Pour Lina et Adam », à faire, lien vers l'écran de réponse", () => {
+    view(dto(poll()));
+    expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);
+    expect(screen.getByText(/Pour Lina et Adam · Jusqu'au .* 20 déc\. à 20:00/)).toBeTruthy();
+    expect(screen.getByText("Sondage du club")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Répondre/ }).getAttribute("href")).toBe("/public/sete/sondages/p1");
+    expect(screen.queryByText("Fait")).toBeNull();
+    expect(screen.queryByText("Tout est à jour")).toBeNull();
+  });
+
+  it("une personne a répondu, pas l'autre : toujours à faire", () => {
+    view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: null, reminded: false }])));
+    expect(screen.queryByText("Fait")).toBeNull();
+    expect(screen.getByRole("link", { name: /Répondre/ })).toBeTruthy();
+  });
+
+  it("tout le monde a répondu : « Fait », « Modifier ma réponse », rien d'autre à faire", () => {
+    view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: answered, reminded: false }])));
+    expect(screen.getByText("Fait")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Modifier ma réponse/ }).getAttribute("href")).toBe("/public/sete/sondages/p1");
+    expect(screen.getByText("Tout est à jour")).toBeTruthy();
+  });
+
+  it("relancé : badge d'alerte « Le club attend ta réponse » ; équipe : nom de l'équipe et « Ton coach attend ta réponse »", () => {
+    view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: true }])));
+    expect(screen.getByText("Le club attend ta réponse")).toBeTruthy();
+    cleanup();
+    view(dto(poll({ scope: "team", teamName: "U15 (F)" }, [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: true }])));
+    expect(screen.getByText("U15 (F)")).toBeTruthy();
+    expect(screen.getByText("Ton coach attend ta réponse")).toBeTruthy();
+    expect(screen.queryByText("Le club attend ta réponse")).toBeNull();
+  });
+
+  it("pas d'alerte si la personne relancée a déjà répondu", () => {
+    view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: true }])));
+    expect(screen.queryByText("Le club attend ta réponse")).toBeNull();
+  });
+
+  it("rangement : le sondage à faire passe avant le sondage fait", () => {
+    const done = poll({ id: "p-done", question: "Déjà répondu ?" }, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: false }]);
+    view(dto(done, poll({ id: "p-todo", question: "À répondre ?" })));
+    const items = screen.getAllByRole("listitem");
+    expect(within(items[0]!).getByText("À répondre ?")).toBeTruthy();
+    expect(within(items[1]!).getByText("Déjà répondu ?")).toBeTruthy();
+  });
+});

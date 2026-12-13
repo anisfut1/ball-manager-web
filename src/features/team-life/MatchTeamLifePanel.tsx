@@ -72,14 +72,10 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
     }
   }
 
-  async function remind() {
-    setError(null);
-    try {
-      setData(await client.remind(matchId));
-      flash("Relance enregistrée : « Le coach attend ta réponse » s'affiche sur leur accueil.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Relance impossible.");
-    }
+  /** Les erreurs remontent au bloc de relance, qui les traduit à côté du bouton. */
+  async function remind(message?: string) {
+    setData(await client.remind(matchId, message));
+    flash("Relance envoyée : les familles reçoivent une notification et « Le coach attend ta réponse » s'affiche sur leur accueil.");
   }
 
   function flash(message: string) {
@@ -136,7 +132,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
               })}
             </div>
             {!sent && !data.matchClosed ? (
-              <RemindBlock kind="availability" match={data.match} firstNames={a.roster.filter((x) => x.response === null).map((x) => x.licencie.firstName)} remindedAt={a.remindedAt} timezone={timezone} onRemind={remind} />
+              <RemindBlock kind="availability" match={data.match} firstNames={a.roster.filter((x) => x.response === null).map((x) => x.licencie.firstName)} remindedAt={a.remindedAt} reminders={a.reminders} timezone={timezone} onRemind={remind} />
             ) : null}
           </>
         )}
@@ -210,7 +206,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
               Envoyée{sent.revision > 1 ? ` (mise à jour n° ${sent.revision - 1})` : ""}.
             </p>
             {!data.matchClosed ? (
-              <RemindBlock kind="convocation" match={data.match} firstNames={sent.recipients.filter((x) => x.response === "PENDING").map((x) => x.licencie.firstName)} remindedAt={sent.remindedAt} timezone={timezone} onRemind={remind} />
+              <RemindBlock kind="convocation" match={data.match} firstNames={sent.recipients.filter((x) => x.response === "PENDING").map((x) => x.licencie.firstName)} remindedAt={sent.remindedAt} reminders={sent.reminders} timezone={timezone} onRemind={remind} />
             ) : null}
           </>
         )}

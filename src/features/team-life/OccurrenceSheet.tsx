@@ -10,10 +10,11 @@ import { Sheet } from "@/components/ui/Sheet";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { cn } from "@/components/ui/cn";
-import type { TrainingAttendanceValue, TrainingOccurrenceDetailDto, TrainingOccurrenceDto } from "@/lib/api/teamLife";
+import type { ReminderStatusDto, TrainingAttendanceValue, TrainingOccurrenceDetailDto, TrainingOccurrenceDto } from "@/lib/api/teamLife";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { LocationPicker, locationBody, type LocationValue, type VenueOption } from "./LocationPicker";
 import { dateKeyOf, dayOf, locationLabel, responseLabel, timeOf } from "./labels";
+import { RemindBlock } from "./RemindBlock";
 import { ChoiceButtons, type Choice } from "./ResponseButtons";
 import type { TeamLifeClient } from "./team-life-client";
 
@@ -36,6 +37,8 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  // Relances de la séance : le détail ne porte pas le quota, il vient de la réponse à la première relance (le back refuse au-delà).
+  const [reminders, setReminders] = useState<ReminderStatusDto>({ used: 0, max: 3, nextAllowedAt: null, history: [] });
   const [edit, setEdit] = useState<{ date: string; startTime: string; endTime: string; location: LocationValue } | null>(null);
 
   useEffect(() => {
@@ -56,6 +59,11 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
   }, [client, occurrenceId]);
 
   const t = detail?.training;
+
+  async function remindTraining(message?: string) {
+    const result = await client.remindTraining(occurrenceId, message);
+    setReminders(result.reminders);
+  }
 
   async function run(action: () => Promise<TrainingOccurrenceDto>) {
     setBusy(true);
@@ -195,6 +203,17 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
             </dl>
           ) : null}
 
+          {t.canManage && t.status === "scheduled" && !started && t.counts && t.counts.noResponse > 0 ? (
+            <RemindBlock
+              text={`Rappel : merci de répondre pour l'entraînement ${t.team.name} du ${dayOf(t.startsAt, timezone)} à ${timeOf(t.startsAt, timezone)} sur Ball Manager. En attente : ${waiting(detail).join(", ")}.`}
+              firstNames={waiting(detail)}
+              remindedAt={reminders.history.reduce<string | null>((latest, h) => (!latest || Date.parse(h.at) > Date.parse(latest) ? h.at : latest), null)}
+              reminders={reminders}
+              timezone={timezone}
+              onRemind={remindTraining}
+            />
+          ) : null}
+
           {started && t.status === "scheduled" && detail.roster.length ? (
             <p className="type-meta">Présence réelle : tout le monde est « Présent » par défaut, marque seulement les retards et les absents. La pastille à droite rappelle la réponse donnée avant la séance.</p>
           ) : null}
@@ -228,6 +247,11 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
       )}
     </Sheet>
   );
+}
+
+/** Prénoms des joueurs sans réponse (effectif de la séance). */
+function waiting(detail: TrainingOccurrenceDetailDto): string[] {
+  return detail.roster.filter((r) => r.response === null).map((r) => r.licencie.firstName);
 }
 
 const ATTENDANCE_CHOICES: Choice<TrainingAttendanceValue>[] = [
