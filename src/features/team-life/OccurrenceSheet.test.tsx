@@ -24,6 +24,7 @@ const detail: TrainingOccurrenceDetailDto = {
     attendance: null,
   },
   roster: [],
+  reminders: { used: 0, max: 3, nextAllowedAt: null, history: [] },
 };
 
 function renderSheet(data: TrainingOccurrenceDetailDto) {

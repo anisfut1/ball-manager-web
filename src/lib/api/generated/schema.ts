@@ -16431,7 +16431,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Brouillon supprimé */
+                /** @description Sondage supprimé définitivement (brouillon, envoyé ou clos) */
                 204: {
                     headers: {
                         [name: string]: unknown;
@@ -17790,6 +17790,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/clubs/{clubSlug}/team-polls/{pollId}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                    pollId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TeamPollRequestDto"];
+                };
+            };
+            responses: {
+                /** @description Sondage supprimé définitivement */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Conflit métier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -19099,6 +19185,7 @@ export interface components {
         TrainingOccurrenceDetailDto: {
             training: components["schemas"]["TrainingOccurrenceDto"];
             roster: components["schemas"]["TrainingRosterEntryDto"][];
+            reminders: components["schemas"]["ReminderStatusDto"];
         };
         TrainingOccurrenceDto: {
             id: string;
@@ -19144,22 +19231,6 @@ export interface components {
         TrainingResponseValue: "PRESENT" | "ABSENT" | "UNCERTAIN" | null;
         /** @enum {string|null} */
         TrainingAttendanceValue: "PRESENT" | "LATE" | "ABSENT" | null;
-        UpdateTrainingOccurrenceDto: {
-            /** Format: date */
-            date: string;
-            startTime: string;
-            endTime: string;
-            /** Format: uuid */
-            clubVenueId?: string | null;
-            locationLabel?: string | null;
-        };
-        CancelTrainingOccurrenceDto: {
-            reason?: string | null;
-        };
-        TrainingRemindResultDto: {
-            reminded: number;
-            reminders: components["schemas"]["ReminderStatusDto"];
-        };
         ReminderStatusDto: {
             used: number;
             max: number;
@@ -19178,6 +19249,22 @@ export interface components {
             } | null;
             count: number;
             message: string | null;
+        };
+        UpdateTrainingOccurrenceDto: {
+            /** Format: date */
+            date: string;
+            startTime: string;
+            endTime: string;
+            /** Format: uuid */
+            clubVenueId?: string | null;
+            locationLabel?: string | null;
+        };
+        CancelTrainingOccurrenceDto: {
+            reason?: string | null;
+        };
+        TrainingRemindResultDto: {
+            reminded: number;
+            reminders: components["schemas"]["ReminderStatusDto"];
         };
         RemindBodyDto: {
             message?: string | null;
@@ -20039,6 +20126,8 @@ export interface components {
             people: components["schemas"]["PollPublicPerson"][];
             open: boolean;
             results: components["schemas"]["PollPublicResultsDto"];
+            /** @enum {string} */
+            resultsVisibility: "staff" | "respondents";
         };
         PollPublicResultsDto: {
             answered: number;

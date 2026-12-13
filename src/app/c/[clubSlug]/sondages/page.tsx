@@ -4,6 +4,7 @@ import { api } from "@/lib/api/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { PollDeletedToast } from "@/features/polls/PollDeletedToast";
 import { PollList } from "@/features/polls/PollList";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
 
@@ -35,6 +36,7 @@ export default async function PollsPage({ params, searchParams }: { params: Prom
           { href: `${base}?scope=team`, label: "Équipes", active: scope === "team" },
         ]}
       />
+      <PollDeletedToast />
       <PollList polls={polls} scope={scope} clubSlug={clubSlug} timezone={club.timezone || "Europe/Paris"} />
     </PageContainer>
   );

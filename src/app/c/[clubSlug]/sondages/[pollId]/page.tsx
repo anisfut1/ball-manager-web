@@ -75,7 +75,7 @@ export default async function PollDetailPage({ params, searchParams }: { params:
           </>
         }
         description={`Clôture le ${formatDateTime(poll.closesAt, timezone)}${poll.sentAt ? ` · envoyé le ${formatDateTime(poll.sentAt, timezone)}` : ""}`}
-        actions={<BrowserPollActions clubId={club.id} pollId={pollId} open={poll.open} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
+        actions={<BrowserPollActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} scope={poll.scope === "team" ? "team" : "club"} open={poll.open} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
       />
       <PollResults results={results} categoryOptions={categoryOptions} timezone={timezone} />
       <BrowserRecipients clubId={club.id} pollId={pollId} results={results} timezone={timezone} open={poll.open} />

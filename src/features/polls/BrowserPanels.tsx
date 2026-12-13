@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
 import type { PollResultsDto } from "@/lib/api/polls";
+import { DeletePollAction } from "./DeletePollAction";
 import { DraftActions } from "./DraftActions";
 import { PollActions, type PollActionsClient } from "./PollActions";
 import { RecipientsPanel, type RecipientsClient } from "./RecipientsPanel";
@@ -11,7 +12,7 @@ import { parseCategories } from "./results";
 
 /** Câblage des composants du détail sur l'API navigateur (JWT). */
 
-export function BrowserPollActions({ clubId, pollId, open, canExport, timezone, results }: { clubId: string; pollId: string; open: boolean; canExport: boolean; timezone: string; results: PollResultsDto }) {
+export function BrowserPollActions({ clubId, clubSlug, pollId, scope, open, canExport, timezone, results }: { clubId: string; clubSlug: string; pollId: string; scope: "club" | "team"; open: boolean; canExport: boolean; timezone: string; results: PollResultsDto }) {
   const searchParams = useSearchParams();
   const client = useMemo<PollActionsClient>(
     () => ({
@@ -21,7 +22,12 @@ export function BrowserPollActions({ clubId, pollId, open, canExport, timezone, 
     }),
     [clubId],
   );
-  return <PollActions client={client} pollId={pollId} open={open} canExport={canExport} timezone={timezone} noResponse={results.totals.noResponse} quota={results.reminders} selection={parseCategories(searchParams.get("categories"))} />;
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      <PollActions client={client} pollId={pollId} open={open} canExport={canExport} timezone={timezone} noResponse={results.totals.noResponse} quota={results.reminders} selection={parseCategories(searchParams.get("categories"))} />
+      <DeletePollAction clubSlug={clubSlug} pollId={pollId} scope={scope} answered={results.totals.answered} remove={(id) => browserApi.polls.remove(clubId, id)} />
+    </div>
+  );
 }
 
 export function BrowserRecipients({ clubId, pollId, results, timezone, open }: { clubId: string; pollId: string; results: PollResultsDto; timezone: string; open: boolean }) {
