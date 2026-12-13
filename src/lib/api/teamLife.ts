@@ -17,6 +17,8 @@ export type TrainingSlotInput = components["schemas"]["TrainingSlotInput"];
 export type CreateTrainingSeriesDto = components["schemas"]["CreateTrainingSeriesDto"];
 export type UpdateTrainingSeriesDto = components["schemas"]["UpdateTrainingSeriesDto"];
 export type TrainingOccurrenceDto = components["schemas"]["TrainingOccurrenceDto"];
+export type TrainingRemindResultDto = components["schemas"]["TrainingRemindResultDto"];
+export type ReminderStatusDto = components["schemas"]["ReminderStatusDto"];
 export type TrainingOccurrenceDetailDto = components["schemas"]["TrainingOccurrenceDetailDto"];
 export type UpdateTrainingOccurrenceDto = components["schemas"]["UpdateTrainingOccurrenceDto"];
 export type TrainingResponseResultDto = components["schemas"]["TrainingResponseResultDto"];
@@ -78,11 +80,19 @@ export const clubTeamLife = {
   removeLaundry: (f: ApiFetcher, clubId: string, matchId: string) => f<LaundryDto>(`${clubBase(clubId)}/matches/${matchId}/laundry`, { method: "DELETE" }),
   match: (f: ApiFetcher, clubId: string, matchId: string) => f<MatchTeamLifeDto>(`${clubBase(clubId)}/matches/${matchId}`),
   openAvailability: (f: ApiFetcher, clubId: string, matchId: string) => f<MatchTeamLifeDto>(`${clubBase(clubId)}/matches/${matchId}/availability/open`, { method: "POST" }),
-  remind: (f: ApiFetcher, clubId: string, matchId: string) => f<MatchTeamLifeDto>(`${clubBase(clubId)}/matches/${matchId}/remind`, { method: "POST" }),
+  /** Relance des sans réponse ; le message facultatif (≤ 300) est gardé dans l'historique, jamais dans la notification. */
+  remind: (f: ApiFetcher, clubId: string, matchId: string, message?: string) => f<MatchTeamLifeDto>(`${clubBase(clubId)}/matches/${matchId}/remind`, { method: "POST", body: remindBody(message) }),
+  remindTraining: (f: ApiFetcher, clubId: string, occurrenceId: string, message?: string) => f<TrainingRemindResultDto>(`${clubBase(clubId)}/trainings/${occurrenceId}/remind`, { method: "POST", body: remindBody(message) }),
   saveDraft: (f: ApiFetcher, clubId: string, matchId: string, body: PutConvocationDraftDto) => f<MatchTeamLifeDto>(`${clubBase(clubId)}/matches/${matchId}/convocation/draft`, { method: "PUT", body }),
   preview: (f: ApiFetcher, clubId: string, matchId: string) => f<ConvocationPreviewDto>(`${clubBase(clubId)}/matches/${matchId}/convocation/preview`, { method: "POST" }),
   send: (f: ApiFetcher, clubId: string, matchId: string) => f<MatchTeamLifeDto>(`${clubBase(clubId)}/matches/${matchId}/convocation/send`, { method: "POST" }),
 };
+
+/** Corps facultatif d'une relance : rien si le message est vide. */
+function remindBody(message?: string): { message: string } | undefined {
+  const text = message?.trim();
+  return text ? { message: text } : undefined;
+}
 
 // ── Espace public (lien personnel, jamais de jeton Supabase) ───────────
 
@@ -107,7 +117,8 @@ export const publicTeamLife = {
   markLaundrySeen: (clubSlug: string, token: string, matchId: string) => publicFetch<unknown>(`${publicBase(clubSlug)}/matches/${matchId}/laundry/seen`, token, { method: "POST" }),
   match: (clubSlug: string, token: string, matchId: string) => publicFetch<MatchTeamLifeDto>(`${publicBase(clubSlug)}/matches/${matchId}`, token),
   openAvailability: (clubSlug: string, token: string, matchId: string) => publicFetch<MatchTeamLifeDto>(`${publicBase(clubSlug)}/matches/${matchId}/availability/open`, token, { method: "POST" }),
-  remind: (clubSlug: string, token: string, matchId: string) => publicFetch<MatchTeamLifeDto>(`${publicBase(clubSlug)}/matches/${matchId}/remind`, token, { method: "POST" }),
+  remind: (clubSlug: string, token: string, matchId: string, message?: string) => publicFetch<MatchTeamLifeDto>(`${publicBase(clubSlug)}/matches/${matchId}/remind`, token, { method: "POST", body: remindBody(message) }),
+  remindTraining: (clubSlug: string, token: string, occurrenceId: string, message?: string) => publicFetch<TrainingRemindResultDto>(`${publicBase(clubSlug)}/trainings/${occurrenceId}/remind`, token, { method: "POST", body: remindBody(message) }),
   saveDraft: (clubSlug: string, token: string, matchId: string, body: PutConvocationDraftDto) => publicFetch<MatchTeamLifeDto>(`${publicBase(clubSlug)}/matches/${matchId}/convocation/draft`, token, { method: "PUT", body }),
   preview: (clubSlug: string, token: string, matchId: string) => publicFetch<ConvocationPreviewDto>(`${publicBase(clubSlug)}/matches/${matchId}/convocation/preview`, token, { method: "POST" }),
   send: (clubSlug: string, token: string, matchId: string) => publicFetch<MatchTeamLifeDto>(`${publicBase(clubSlug)}/matches/${matchId}/convocation/send`, token, { method: "POST" }),

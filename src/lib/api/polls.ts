@@ -1,4 +1,5 @@
-import type { ApiBlobFetcher, ApiFetcher } from "./client";
+import { apiFetch, type ApiBlobFetcher, type ApiFetcher } from "./client";
+import { accountAccessFor } from "./publicTokenTransport";
 import type { components } from "./generated/schema";
 
 /** Sondages du club (espace club_admin / correspondant_club). Contrat : le back fait foi. */
@@ -17,6 +18,12 @@ export type PollRecipientListDto = components["schemas"]["PollRecipientListDto"]
 export type PollRecipientDto = components["schemas"]["PollRecipientDto"];
 export type PollRemindDto = components["schemas"]["PollRemindDto"];
 export type PollRemindResultDto = components["schemas"]["PollRemindResultDto"];
+
+export type PollTeamOptionDto = components["schemas"]["PollTeamOptionDto"];
+export type PollPublicDto = components["schemas"]["PollPublicDto"];
+export type PollPublicPerson = components["schemas"]["PollPublicPerson"];
+export type PollPublicDetailDto = components["schemas"]["PollPublicDetailDto"];
+export type PollRespondDto = components["schemas"]["PollRespondDto"];
 
 export type PollScope = "club" | "team";
 
@@ -48,6 +55,11 @@ function query(params: Record<string, string | number | undefined>): string {
 
 export async function listPollCategories(fetcher: ApiFetcher, clubId: string): Promise<PollCategoryDto[]> {
   return (await fetcher<{ categories: PollCategoryDto[] }>(`${base(clubId)}/categories`)).categories;
+}
+
+/** Équipes proposables : actives, avec au moins un licencié actif. */
+export async function listPollTeams(fetcher: ApiFetcher, clubId: string): Promise<PollTeamOptionDto[]> {
+  return (await fetcher<{ teams: PollTeamOptionDto[] }>(`${base(clubId)}/teams`)).teams;
 }
 
 export async function listPolls(fetcher: ApiFetcher, clubId: string, scope: PollScope = "club"): Promise<PollDto[]> {
@@ -100,3 +112,15 @@ export function remindPoll(fetcher: ApiFetcher, clubId: string, pollId: string, 
 export function exportPollCsv(blobFetcher: ApiBlobFetcher, clubId: string, pollId: string, categories?: readonly (string | null)[]): Promise<Blob> {
   return blobFetcher(`${base(clubId)}/${pollId}/export.csv${query({ categories: categories?.length ? categoriesParam(categories) : undefined })}`);
 }
+
+// ── Espace licencié : répondre (les liens de l'appareil voyagent dans le corps, jamais dans l'URL) ──
+
+const publicBase = (clubSlug: string, pollId: string) => `/v1/public/clubs/${encodeURIComponent(clubSlug)}/polls/${encodeURIComponent(pollId)}`;
+
+export const publicPolls = {
+  /** Détail pour les personnes suivies : 404 `POLL_NOT_FOUND` si aucune n'est destinataire. */
+  detail: async (clubSlug: string, tokens: string[], pollId: string) => apiFetch<PollPublicDetailDto>(publicBase(clubSlug, pollId), { method: "POST", body: { tokens }, accessToken: await accountAccessFor(tokens) }),
+  /** Répond (ou modifie) pour une personne ; 409 `POLL_CLOSED`, 400 `POLL_ANSWER_INVALID`. */
+  respond: async (clubSlug: string, tokens: string[], pollId: string, answer: Omit<PollRespondDto, "tokens">) =>
+    apiFetch<PollPublicDetailDto>(`${publicBase(clubSlug, pollId)}/respond`, { method: "POST", body: { tokens, ...answer }, accessToken: await accountAccessFor(tokens) }),
+};

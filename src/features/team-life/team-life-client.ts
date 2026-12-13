@@ -1,5 +1,5 @@
 import { browserApi } from "@/lib/api/browserClient";
-import { publicTeamLife, type LaundryCandidateDto, type LaundryDto, type TrainingAttendanceValue, type ConvocationPreviewDto, type MatchTeamLifeDto, type PutConvocationDraftDto, type CreateTrainingSeriesDto, type PeriodQuery, type TrainingOccurrenceDetailDto, type TrainingOccurrenceDto, type TrainingSeriesDto, type UpdateTrainingOccurrenceDto, type UpdateTrainingSeriesDto } from "@/lib/api/teamLife";
+import { publicTeamLife, type LaundryCandidateDto, type LaundryDto, type TrainingAttendanceValue, type TrainingRemindResultDto, type ConvocationPreviewDto, type MatchTeamLifeDto, type PutConvocationDraftDto, type CreateTrainingSeriesDto, type PeriodQuery, type TrainingOccurrenceDetailDto, type TrainingOccurrenceDto, type TrainingSeriesDto, type UpdateTrainingOccurrenceDto, type UpdateTrainingSeriesDto } from "@/lib/api/teamLife";
 
 /**
  * Gestion des entraînements d'une équipe, quel que soit le point d'entrée :
@@ -26,8 +26,10 @@ export interface TeamLifeClient {
   // Lot 2 : disponibilités et convocation d'un match.
   match(matchId: string): Promise<MatchTeamLifeDto>;
   openAvailability(matchId: string): Promise<MatchTeamLifeDto>;
-  /** Relance les sans réponse (Home des familles concernées) — aucun email / push en V1. */
-  remind(matchId: string): Promise<MatchTeamLifeDto>;
+  /** Relance les sans réponse : notification générique + « attend ta réponse » sur l'accueil ; le message facultatif reste dans l'historique. */
+  remind(matchId: string, message?: string): Promise<MatchTeamLifeDto>;
+  /** Relance les sans réponse d'une séance (même règles : 12 h entre deux relances, 3 au plus). */
+  remindTraining(occurrenceId: string, message?: string): Promise<TrainingRemindResultDto>;
   saveDraft(matchId: string, body: PutConvocationDraftDto): Promise<MatchTeamLifeDto>;
   preview(matchId: string): Promise<ConvocationPreviewDto>;
   send(matchId: string): Promise<MatchTeamLifeDto>;
@@ -51,7 +53,8 @@ export function clubTeamLifeClient(clubId: string): TeamLifeClient {
     removeLaundry: (matchId) => api.removeLaundry(clubId, matchId),
     match: (matchId) => api.match(clubId, matchId),
     openAvailability: (matchId) => api.openAvailability(clubId, matchId),
-    remind: (matchId) => api.remind(clubId, matchId),
+    remind: (matchId, message) => api.remind(clubId, matchId, message),
+    remindTraining: (occurrenceId, message) => api.remindTraining(clubId, occurrenceId, message),
     saveDraft: (matchId, body) => api.saveDraft(clubId, matchId, body),
     preview: (matchId) => api.preview(clubId, matchId),
     send: (matchId) => api.send(clubId, matchId),
@@ -76,7 +79,8 @@ export function publicTeamLifeClient(clubSlug: string, token: string): TeamLifeC
     removeLaundry: (matchId) => api.removeLaundry(clubSlug, token, matchId),
     match: (matchId) => api.match(clubSlug, token, matchId),
     openAvailability: (matchId) => api.openAvailability(clubSlug, token, matchId),
-    remind: (matchId) => api.remind(clubSlug, token, matchId),
+    remind: (matchId, message) => api.remind(clubSlug, token, matchId, message),
+    remindTraining: (occurrenceId, message) => api.remindTraining(clubSlug, token, occurrenceId, message),
     saveDraft: (matchId, body) => api.saveDraft(clubSlug, token, matchId, body),
     preview: (matchId) => api.preview(clubSlug, token, matchId),
     send: (matchId) => api.send(clubSlug, token, matchId),
