@@ -18,6 +18,12 @@
   --surface-hover: #f7f8fa;
 
   --foreground: #0b1220;
+
+  /* Graphiques : 3 séries + « Sans réponse » (--surface-sunken, filet --border-strong).
+     --chart-2 est fixe, jamais --club-accent. Le 3e est sous 3:1 sur blanc : valeurs écrites. */
+  --chart-1: var(--info);
+  --chart-2: #b8460f;
+  --chart-3: #5f9ad6;
   --muted-foreground: #4d5666;
   --subtle-foreground: #677080;
 
@@ -104,6 +110,9 @@
   --color-surface-overlay: var(--surface-overlay);
   --color-surface-muted: var(--surface-muted);
   --color-surface-sunken: var(--surface-sunken);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
   --color-surface-hover: var(--surface-hover);
   --color-muted: var(--muted-foreground);
   --color-subtle: var(--subtle-foreground);

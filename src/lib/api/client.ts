@@ -42,12 +42,12 @@ function withTimeout(signal: AbortSignal | null | undefined, timeoutMs: number):
  * composant. `T` est laissé au type généré (`components["schemas"][...]`)
  * par les modules de src/lib/api/*.ts, jamais deviné à la main.
  */
-export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
+async function apiRequest(path: string, init: ApiRequestInit, accept: string): Promise<Response> {
   const { accessToken, body, headers, timeoutMs, ...rest } = init;
   const url = new URL(path, CLUB_MANAGER_API_URL);
 
   const requestHeaders = new Headers(headers);
-  requestHeaders.set("Accept", "application/json");
+  requestHeaders.set("Accept", accept);
   // Fichier déposé (ex. export Excel FBI) : envoyé tel quel, le navigateur pose lui-même le Content-Type multipart.
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (body !== undefined && !isFormData) {
@@ -77,6 +77,12 @@ export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Prom
     throw await toApiError(response);
   }
 
+  return response;
+}
+
+export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
+  const response = await apiRequest(path, init, "application/json");
+
   if (response.status === 204) {
     return undefined as T;
   }
@@ -84,8 +90,20 @@ export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Prom
   return (await response.json()) as T;
 }
 
+/**
+ * Même appel, même authentification et mêmes erreurs (`ApiError`,
+ * `ApiUnreachableError`) qu'`apiFetch`, mais renvoie le corps tel quel :
+ * téléchargement d'un fichier (ex. export CSV d'un sondage).
+ */
+export async function apiFetchBlob(path: string, init: ApiRequestInit = {}): Promise<Blob> {
+  return (await apiRequest(path, init, "*/*")).blob();
+}
+
 /** Type d'une fonction d'appel déjà liée à un jeton d'accès (serveur ou navigateur, voir server.ts / browserClient.ts). */
 export type ApiFetcher = <T>(path: string, init?: Omit<ApiRequestInit, "accessToken">) => Promise<T>;
+
+/** Comme `ApiFetcher`, pour un fichier (`Blob`). */
+export type ApiBlobFetcher = (path: string, init?: Omit<ApiRequestInit, "accessToken">) => Promise<Blob>;
 
 export { ApiError, ApiUnreachableError };
 

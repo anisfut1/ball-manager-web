@@ -1,6 +1,7 @@
 import type { ClubRole } from "@/lib/permissions/roles";
 import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
+import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
 
 /**
  * Configuration de navigation (sérialisable : passée des Server Components
@@ -26,6 +27,7 @@ export type NavIcon =
   | "venues"
   | "settings"
   | "tasks"
+  | "polls"
   | "platform"
   | "clubs";
 
@@ -64,6 +66,11 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSecti
   // Demandes de dérogation internes (coach → coordinateur), retour du club 2026-10-01.
   if (hasAnyRole(roles, DEROGATION_REQUEST_ROLES)) {
     main.push({ href: `${base}/derogations`, label: "Dérogations", icon: "derogations", prefix: true });
+  }
+
+  // Sondages du club : club_admin et correspondant_club (hors « Administration », réservée au club_admin).
+  if (hasAnyRole(roles, POLL_MANAGER_ROLES)) {
+    main.push({ href: `${base}/sondages`, label: "Sondages", icon: "polls", prefix: true });
   }
 
   const sections: NavSection[] = [{ items: main }];

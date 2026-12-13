@@ -18,12 +18,14 @@ import {
   Shirt,
   Trophy,
   Users,
+  Vote,
   type LucideIcon,
 } from "lucide-react";
 import type { NavIcon } from "./nav";
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
+  polls: Vote,
   matches: CalendarDays,
   results: Trophy,
   planning: CalendarRange,
