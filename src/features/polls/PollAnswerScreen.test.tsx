@@ -19,6 +19,7 @@ function detail(over: Partial<PollPublicDetailDto> & { answerType?: "single" | "
     people: [person("lina", "Lina")],
     open: true,
     results: null,
+    resultsVisibility: "staff",
     ...rest,
   };
 }
@@ -40,9 +41,24 @@ describe("en-tête et mentions", () => {
   });
 
   it("sondage d'équipe : le nom de l'équipe ; résultats visibles : mention adaptée", () => {
-    view(detail({ scope: "team", results: { answered: 3, options: [{ id: O1, label: "Vendredi", count: 3 }, { id: O2, label: "Samedi", count: 0 }] } }));
+    view(detail({ scope: "team", resultsVisibility: "respondents", results: { answered: 3, options: [{ id: O1, label: "Vendredi", count: 3 }, { id: O2, label: "Samedi", count: 0 }] } }));
     expect(screen.getByText("U15 (F)")).toBeTruthy();
     expect(screen.getByText("Les résultats sont visibles par les répondants.")).toBeTruthy();
+  });
+});
+
+describe("mention de visibilité des résultats", () => {
+  it("staff : seul le staff voit les réponses, même si des résultats sont présents", () => {
+    view(detail({ resultsVisibility: "staff", results: { answered: 1, options: [{ id: O1, label: "Vendredi", count: 1 }, { id: O2, label: "Samedi", count: 0 }] } }));
+    expect(screen.getByText("Seul le staff du club voit les réponses.")).toBeTruthy();
+    expect(screen.queryByText("Les résultats sont visibles par les répondants.")).toBeNull();
+  });
+
+  it("répondants sans résultats (pas encore répondu) : mention « répondants », pas de barres", () => {
+    view(detail({ resultsVisibility: "respondents", results: null }));
+    expect(screen.getByText("Les résultats sont visibles par les répondants.")).toBeTruthy();
+    expect(screen.queryByText("Seul le staff du club voit les réponses.")).toBeNull();
+    expect(document.querySelector("[data-result-bar]")).toBeNull();
   });
 });
 

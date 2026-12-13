@@ -183,7 +183,7 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
           </Button>
           <div className="flex flex-col gap-0.5">
             <p className="type-meta">Tu peux changer ta réponse jusqu&apos;à la clôture.</p>
-            <p className="type-meta">{detail.results ? "Les résultats sont visibles par les répondants." : "Seul le staff du club voit les réponses."}</p>
+            <p className="type-meta">{detail.resultsVisibility === "respondents" ? "Les résultats sont visibles par les répondants." : "Seul le staff du club voit les réponses."}</p>
           </div>
         </Card>
       ) : null}
