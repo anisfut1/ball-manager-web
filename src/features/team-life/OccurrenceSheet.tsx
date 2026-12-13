@@ -37,8 +37,8 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
-  // Relances de la séance : le détail ne porte pas le quota, il vient de la réponse à la première relance (le back refuse au-delà).
-  const [reminders, setReminders] = useState<ReminderStatusDto>({ used: 0, max: 3, nextAllowedAt: null, history: [] });
+  // Relances de la séance : quota porté par le détail dès l'ouverture, mis à jour avec la réponse de chaque relance.
+  const [reminders, setReminders] = useState<ReminderStatusDto | null>(null);
   const [edit, setEdit] = useState<{ date: string; startTime: string; endTime: string; location: LocationValue } | null>(null);
 
   useEffect(() => {
@@ -50,6 +50,7 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
         setPast(new Date(d.training.endsAt).getTime() < Date.now());
         setStarted(new Date(d.training.startsAt).getTime() <= Date.now());
         setMarks(Object.fromEntries(d.roster.map((r) => [r.licencie.id, r.attendance])));
+        setReminders(d.reminders);
         setDetail(d);
       })
       .catch((err: unknown) => !cancelled && setLoadError(err instanceof Error ? err.message : "Chargement impossible."));
@@ -59,6 +60,7 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
   }, [client, occurrenceId]);
 
   const t = detail?.training;
+  const quota = reminders ?? detail?.reminders;
 
   async function remindTraining(message?: string) {
     const result = await client.remindTraining(occurrenceId, message);
@@ -203,12 +205,12 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
             </dl>
           ) : null}
 
-          {t.canManage && t.status === "scheduled" && !started && t.counts && t.counts.noResponse > 0 ? (
+          {t.canManage && t.status === "scheduled" && !started && t.counts && t.counts.noResponse > 0 && quota ? (
             <RemindBlock
               text={`Rappel : merci de répondre pour l'entraînement ${t.team.name} du ${dayOf(t.startsAt, timezone)} à ${timeOf(t.startsAt, timezone)} sur Ball Manager. En attente : ${waiting(detail).join(", ")}.`}
               firstNames={waiting(detail)}
-              remindedAt={reminders.history.reduce<string | null>((latest, h) => (!latest || Date.parse(h.at) > Date.parse(latest) ? h.at : latest), null)}
-              reminders={reminders}
+              remindedAt={quota.history.reduce<string | null>((latest, h) => (!latest || Date.parse(h.at) > Date.parse(latest) ? h.at : latest), null)}
+              reminders={quota}
               timezone={timezone}
               onRemind={remindTraining}
             />
