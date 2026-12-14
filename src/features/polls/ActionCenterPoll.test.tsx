@@ -8,8 +8,9 @@ afterEach(cleanup);
 
 type Poll = Extract<ActionCenterDto["actions"][number], { type: "CLUB_POLL" }>;
 const answered = { optionIds: ["o1"], textAnswer: null, updatedAt: "2099-01-01T10:00:00.000Z" };
-const poll = (over: Partial<Poll["poll"]> = {}, people: Poll["people"] = [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: null, reminded: false }]): Poll => ({
+const poll = (over: Partial<Poll["poll"]> = {}, people: Poll["people"] = [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: null, reminded: false }], open = true): Poll => ({
   type: "CLUB_POLL",
+  open,
   poll: { id: "p1", scope: "club", question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [{ id: "o1", label: "Vendredi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: null, ...over },
   people,
 });
@@ -70,5 +71,30 @@ describe("carte d'accueil CLUB_POLL", () => {
     const items = screen.getAllByRole("listitem");
     expect(within(items[0]!).getByText("À répondre ?")).toBeTruthy();
     expect(within(items[1]!).getByText("Déjà répondu ?")).toBeTruthy();
+  });
+
+  it("sondage clos avant sa fin : badge « Clos », lecture seule, après le sondage à faire, jamais « Fait » ni d'alerte", () => {
+    const closed = poll({ id: "p-closed", question: "Déjà clos ?" }, [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: true }], false);
+    view(dto(closed, poll({ id: "p-todo", question: "À répondre ?" })));
+    const items = screen.getAllByRole("listitem");
+    expect(within(items[0]!).getByText("À répondre ?")).toBeTruthy();
+    expect(within(items[1]!).getByText("Déjà clos ?")).toBeTruthy();
+    expect(within(items[1]!).getByText("Clos")).toBeTruthy();
+    expect(within(items[1]!).getByText(/Visible jusqu'au/)).toBeTruthy();
+    expect(within(items[1]!).getByRole("link", { name: /Voir le sondage/ }).getAttribute("href")).toBe("/public/sete/sondages/p-closed");
+    expect(within(items[1]!).queryByText("Fait")).toBeNull();
+    expect(within(items[1]!).queryByText("Le club attend ta réponse")).toBeNull();
+    expect(within(items[1]!).queryByRole("link", { name: /Répondre/ })).toBeNull();
+  });
+
+  it("seul un sondage clos : plus rien à faire, « Tout est à jour »", () => {
+    view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: false }], false)));
+    expect(screen.getByText("Tout est à jour")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Voir le sondage/ })).toBeTruthy();
+  });
+
+  it("sondage ouvert : pas de badge « Clos »", () => {
+    view(dto(poll()));
+    expect(screen.queryByText("Clos")).toBeNull();
   });
 });
