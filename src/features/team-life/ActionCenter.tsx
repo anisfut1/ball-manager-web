@@ -166,8 +166,9 @@ export function ActionCenter({
     } else if (a.type === "LAUNDRY_DUTY") {
       items.push({ key: `laundry-${a.match.id}:${a.licencieId}`, kind: "laundry", action: a, doneAtLoad: a.seenAt !== null });
     } else if (a.type === "CLUB_POLL") {
-      // Sondage ouvert : une carte quel que soit le nombre de personnes ; « fait » quand tout le monde a répondu.
-      items.push({ key: `poll-${a.poll.id}`, kind: "poll", action: a, doneAtLoad: isPollDone(a) });
+      // Une carte quel que soit le nombre de personnes ; « fait » quand tout le monde a répondu. Un sondage clos
+      // (lecture seule, visible jusqu'à sa date de fin) n'attend plus rien : il passe après le reste, sans « Fait ».
+      items.push({ key: `poll-${a.poll.id}`, kind: "poll", action: a, doneAtLoad: !a.open || isPollDone(a) });
     } else if (a.type === "COACH_TRAINING_SUMMARY") items.push({ key: `coach-${a.training.id}`, kind: "coach-training", action: a, doneAtLoad: false });
   }
   const isDone = (item: HomeItem): boolean => {
@@ -239,7 +240,7 @@ export function ActionCenter({
         <ul className="stagger flex flex-col gap-3">
           {ordered.map((item) => (
             <li key={item.key}>
-              <DoneShell done={isDone(item)}>{renderItem(item)}</DoneShell>
+              <DoneShell done={isDone(item) && !(item.kind === "poll" && !item.action.open)}>{renderItem(item)}</DoneShell>
             </li>
           ))}
         </ul>
