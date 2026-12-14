@@ -18,12 +18,13 @@ export function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`;
 }
 
-/** Carte « À faire » d'un sondage ouvert : une carte par sondage, quel que soit le nombre de personnes suivies. */
+/** Carte d'un sondage : une par sondage, quel que soit le nombre de personnes suivies. Clos avant sa fin : lecture seule. */
 export function PollActionCard({ action, timezone, href }: { action: ClubPollCardAction; timezone: string; href: string }) {
   const { poll } = action;
   const team = poll.scope === "team";
   const done = isPollDone(action);
-  const waiting = action.people.some((p) => p.reminded && p.currentResponse === null);
+  const closed = !action.open;
+  const waiting = !closed && action.people.some((p) => p.reminded && p.currentResponse === null);
   return (
     <Card className="flex flex-col gap-3.5">
       <div className="flex items-start gap-3">
@@ -35,6 +36,7 @@ export function PollActionCard({ action, timezone, href }: { action: ClubPollCar
             <StatusBadge size="sm" tone="info">
               {team && poll.teamName ? poll.teamName : "Sondage du club"}
             </StatusBadge>
+            {closed ? <StatusBadge size="sm" tone="neutral">Clos</StatusBadge> : null}
             {waiting ? (
               <StatusBadge size="sm" tone="warning">
                 {team ? "Ton coach attend ta réponse" : "Le club attend ta réponse"}
@@ -43,12 +45,12 @@ export function PollActionCard({ action, timezone, href }: { action: ClubPollCar
           </div>
           <p className="text-reflow text-base font-medium leading-snug text-foreground">{poll.question}</p>
           <p className="type-meta mt-0.5">
-            Pour {joinNames(action.people.map((p) => p.firstName))} · Jusqu&apos;au {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
+            Pour {joinNames(action.people.map((p) => p.firstName))} · {closed ? "Visible jusqu'au" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
           </p>
         </div>
       </div>
-      <ButtonLink href={href} variant={done ? "secondary" : "primary"} iconRight={<ArrowRight />} className="self-start">
-        {done ? "Modifier ma réponse" : "Répondre"}
+      <ButtonLink href={href} variant={done || closed ? "secondary" : "primary"} iconRight={<ArrowRight />} className="self-start">
+        {closed ? "Voir le sondage" : done ? "Modifier ma réponse" : "Répondre"}
       </ButtonLink>
     </Card>
   );
