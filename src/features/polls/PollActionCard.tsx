@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { ActionCenterActionDto } from "@/lib/api/teamLife";
 import { dayOf, timeOf } from "@/features/team-life/labels";
+import { pollHeading } from "./format";
 
 export type ClubPollCardAction = Extract<ActionCenterActionDto, { type: "CLUB_POLL" }>;
 
@@ -21,6 +22,7 @@ export function joinNames(names: readonly string[]): string {
 /** Carte d'un sondage : une par sondage, quel que soit le nombre de personnes suivies. Clos avant sa fin : lecture seule. */
 export function PollActionCard({ action, timezone, href }: { action: ClubPollCardAction; timezone: string; href: string }) {
   const { poll } = action;
+  const { heading, sub } = pollHeading(poll);
   const team = poll.scope === "team";
   const done = isPollDone(action);
   const closed = !action.open;
@@ -43,7 +45,8 @@ export function PollActionCard({ action, timezone, href }: { action: ClubPollCar
               </StatusBadge>
             ) : null}
           </div>
-          <p className="text-reflow text-base font-medium leading-snug text-foreground">{poll.question}</p>
+          <p className="text-reflow text-base font-medium leading-snug text-foreground">{heading}</p>
+          {sub ? <p className="text-reflow mt-0.5 text-sm text-muted">{sub}</p> : null}
           <p className="type-meta mt-0.5">
             Pour {joinNames(action.people.map((p) => p.firstName))} · {closed ? "Visible jusqu'au" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
           </p>

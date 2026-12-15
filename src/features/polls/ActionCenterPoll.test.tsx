@@ -27,6 +27,15 @@ const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({
 const view = (data: ActionCenterDto) => render(<ActionCenter clubSlug="sete" timezone="Europe/Paris" data={data} tokens={["a", "b"]} failed={false} />);
 
 describe("carte d'accueil CLUB_POLL", () => {
+  it("titre sur la carte, question en dessous ; sans titre, la question n'est pas répétée", () => {
+    view(dto(poll({ title: "Repas de Noël" })));
+    expect(screen.getByText("Repas de Noël")).toBeTruthy();
+    expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);
+    cleanup();
+    view(dto(poll({ title: null })));
+    expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);
+  });
+
   it("une carte pour deux personnes : « Pour Lina et Adam », à faire, lien vers l'écran de réponse", () => {
     view(dto(poll()));
     expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);

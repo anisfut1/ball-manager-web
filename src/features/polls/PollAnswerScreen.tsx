@@ -11,7 +11,7 @@ import { cn } from "@/components/ui/cn";
 import { ApiError } from "@/lib/api/client";
 import type { PollPublicDetailDto, PollPublicPerson, PollRespondDto } from "@/lib/api/polls";
 import { dayOf, timeOf } from "@/features/team-life/labels";
-import { percent } from "./format";
+import { percent, pollHeading } from "./format";
 
 export const MAX_TEXT_ANSWER = 1000;
 
@@ -45,6 +45,7 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
   const [closed, setClosed] = useState(false);
 
   const { poll, people } = detail;
+  const { heading, sub } = pollHeading(poll);
   const readOnly = !detail.open || closed;
   const person = people.find((p) => p.licencieId === personId) ?? people[0];
   const team = poll.scope === "team";
@@ -102,7 +103,8 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
             {readOnly ? "Clos" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
           </span>
         </div>
-        <h1 className="type-title text-reflow text-foreground">{poll.question}</h1>
+        <h1 className="type-title text-reflow text-foreground">{heading}</h1>
+        {sub ? <p className="text-reflow text-[17px] text-foreground">{sub}</p> : null}
         {poll.details ? <p className="text-reflow whitespace-pre-line text-[15px] text-muted">{poll.details}</p> : null}
       </header>
 

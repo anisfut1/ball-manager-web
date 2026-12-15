@@ -20,6 +20,13 @@ describe("PollList", () => {
     expect(screen.getByText(/12 \/ 38 attendus · 32 %/)).toBeTruthy();
   });
 
+  it("titre d'abord, question en dessous ; sans titre, la question seule sans répétition", () => {
+    render(<PollList polls={[poll({ id: "a", title: "Repas de Noël", question: "Quel jour ?" }), poll({ id: "b", title: null, question: "Sans titre Q" })]} scope="club" clubSlug="demo" timezone="Europe/Paris" />);
+    expect(screen.getByText("Repas de Noël")).toBeTruthy();
+    expect(screen.getByText("Quel jour ?")).toBeTruthy();
+    expect(screen.getAllByText("Sans titre Q")).toHaveLength(1);
+  });
+
   it("sans `answered` (back pas encore déployé) : seulement « R joignables »", () => {
     render(<PollList polls={[poll()]} scope="club" clubSlug="demo" timezone="Europe/Paris" />);
     expect(screen.getByText(/38 joignables/)).toBeTruthy();

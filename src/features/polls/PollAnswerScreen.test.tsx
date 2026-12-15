@@ -40,6 +40,17 @@ describe("en-tête et mentions", () => {
     expect(screen.getByText("Seul le staff du club voit les réponses.")).toBeTruthy();
   });
 
+  it("titre en en-tête, question en dessous ; sans titre, la question seule", () => {
+    const d = detail();
+    view({ ...d, poll: { ...d.poll, title: "Repas de Noël" } });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Repas de Noël");
+    expect(screen.getByText("Quel jour pour le repas ?")).toBeTruthy();
+    cleanup();
+    view(detail());
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quel jour pour le repas ?");
+    expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);
+  });
+
   it("sondage d'équipe : le nom de l'équipe ; résultats visibles : mention adaptée", () => {
     view(detail({ scope: "team", resultsVisibility: "respondents", results: { answered: 3, options: [{ id: O1, label: "Vendredi", count: 3 }, { id: O2, label: "Samedi", count: 0 }] } }));
     expect(screen.getByText("U15 (F)")).toBeTruthy();
