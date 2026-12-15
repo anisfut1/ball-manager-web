@@ -60,7 +60,7 @@ describe("Supprimer dans les actions du détail", () => {
     ["clos, club_admin", true, false],
     ["clos, correspondant", false, false],
   ])("présent pour un sondage %s", async (_label, canExport, open) => {
-    render(<BrowserPollActions clubId="c1" clubSlug="demo" pollId="p1" scope="team" open={open} canExport={canExport} timezone="Europe/Paris" results={results} />);
+    render(<BrowserPollActions clubId="c1" clubSlug="demo" pollId="p1" scope="team" open={open} canReopen={false} closesAt="2026-12-20T19:00:00.000Z" canExport={canExport} timezone="Europe/Paris" results={results} />);
     fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
     expect(screen.getByText("Ses 7 réponses et son historique de relances seront effacés. Cette action est irréversible.")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Supprimer" }));

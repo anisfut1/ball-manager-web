@@ -25,6 +25,8 @@ export function ConfirmDialog({
   confirmLabel = "Confirmer",
   cancelLabel = "Annuler",
   destructive,
+  confirmDisabled,
+  confirmLoading,
   onConfirm,
   onCancel,
 }: {
@@ -34,6 +36,8 @@ export function ConfirmDialog({
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  confirmDisabled?: boolean;
+  confirmLoading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -111,6 +115,8 @@ export function ConfirmDialog({
             </Button>
             <Button
               variant={destructive ? "danger" : "primary"}
+              disabled={confirmDisabled}
+              loading={confirmLoading}
               onClick={onConfirm}
             >
               {confirmLabel}

@@ -12,11 +12,12 @@ import { parseCategories } from "./results";
 
 /** Câblage des composants du détail sur l'API navigateur (JWT). */
 
-export function BrowserPollActions({ clubId, clubSlug, pollId, scope, open, canExport, timezone, results }: { clubId: string; clubSlug: string; pollId: string; scope: "club" | "team"; open: boolean; canExport: boolean; timezone: string; results: PollResultsDto }) {
+export function BrowserPollActions({ clubId, clubSlug, pollId, scope, open, canReopen, closesAt, canExport, timezone, results }: { clubId: string; clubSlug: string; pollId: string; scope: "club" | "team"; open: boolean; canReopen: boolean; closesAt: string; canExport: boolean; timezone: string; results: PollResultsDto }) {
   const searchParams = useSearchParams();
   const client = useMemo<PollActionsClient>(
     () => ({
       close: (id) => browserApi.polls.close(clubId, id),
+      reopen: (id, closesAt) => browserApi.polls.reopen(clubId, id, closesAt),
       remind: (id, body) => browserApi.polls.remind(clubId, id, body),
       exportCsv: (id, categories) => browserApi.polls.exportCsv(clubId, id, categories),
     }),
@@ -24,7 +25,7 @@ export function BrowserPollActions({ clubId, clubSlug, pollId, scope, open, canE
   );
   return (
     <div className="flex flex-wrap items-start gap-2">
-      <PollActions client={client} pollId={pollId} open={open} canExport={canExport} timezone={timezone} noResponse={results.totals.noResponse} quota={results.reminders} selection={parseCategories(searchParams.get("categories"))} />
+      <PollActions client={client} pollId={pollId} open={open} canReopen={canReopen} closesAt={closesAt} canExport={canExport} timezone={timezone} noResponse={results.totals.noResponse} quota={results.reminders} selection={parseCategories(searchParams.get("categories"))} />
       <DeletePollAction clubSlug={clubSlug} pollId={pollId} scope={scope} answered={results.totals.answered} remove={(id) => browserApi.polls.remove(clubId, id)} />
     </div>
   );

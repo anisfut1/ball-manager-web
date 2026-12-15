@@ -1,18 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Lock } from "lucide-react";
 import type { PollDto, PollRemindDto, PollRemindResultDto } from "@/lib/api/polls";
 import { Button } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { FormMessage } from "@/components/ui/Field";
+import { Toast } from "@/components/ui/Toast";
 import { dateKeyOf } from "@/features/team-life/labels";
+import { ReopenPollAction } from "./ReopenPollAction";
 import { RemindButton } from "./RemindButton";
 import type { ReminderQuota } from "./remind";
 
 export interface PollActionsClient {
   close: (pollId: string) => Promise<PollDto>;
+  reopen: (pollId: string, closesAt?: string) => Promise<PollDto>;
   remind: (pollId: string, body: PollRemindDto) => Promise<PollRemindResultDto>;
   exportCsv: (pollId: string, categories?: readonly (string | null)[]) => Promise<Blob>;
 }
@@ -30,11 +33,18 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 /** Actions de l'en-tête : exporter (club_admin seulement), clore, relancer les sans réponse du filtre courant. */
-export function PollActions({ client, pollId, open, canExport, timezone, noResponse, quota, selection }: { client: PollActionsClient; pollId: string; open: boolean; canExport: boolean; timezone: string; noResponse: number; quota: ReminderQuota; selection: readonly (string | null)[] }) {
+export function PollActions({ client, pollId, open, canReopen = false, closesAt, canExport, timezone, noResponse, quota, selection }: { client: PollActionsClient; pollId: string; open: boolean; canReopen?: boolean; closesAt?: string; canExport: boolean; timezone: string; noResponse: number; quota: ReminderQuota; selection: readonly (string | null)[] }) {
   const router = useRouter();
   const [confirm, confirmDialog] = useConfirm();
   const [busy, setBusy] = useState<"export" | "close" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reopened, setReopened] = useState(false);
+
+  useEffect(() => {
+    if (!reopened) return;
+    const timer = setTimeout(() => setReopened(false), 4000);
+    return () => clearTimeout(timer);
+  }, [reopened]);
 
   async function exportCsv() {
     setBusy("export");
@@ -76,10 +86,24 @@ export function PollActions({ client, pollId, open, canExport, timezone, noRespo
             Clore
           </Button>
         ) : null}
+        {canReopen && !open && closesAt ? (
+          <ReopenPollAction
+            pollId={pollId}
+            closesAt={closesAt}
+            timezone={timezone}
+            reopen={client.reopen}
+            onReopened={() => {
+              // Recharge le détail (et invalide le cache du routeur, donc la liste) puis confirme.
+              router.refresh();
+              setReopened(true);
+            }}
+          />
+        ) : null}
         {open ? <RemindButton client={client} pollId={pollId} quota={quota} timezone={timezone} count={noResponse} label={`Relancer les ${noResponse} sans réponse`} categories={selection} /> : null}
       </div>
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       {confirmDialog}
+      {reopened ? <Toast message="Sondage rouvert" /> : null}
     </>
   );
 }

@@ -7,6 +7,7 @@ import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { ANSWER_TYPE_LABELS, AUDIENCE_LABELS, displayStatus, formatDateTime, pollHeading, STATUS_LABELS, STATUS_TONES } from "@/features/polls/format";
 import { BrowserDraftActions, BrowserPollActions, BrowserRecipients } from "@/features/polls/BrowserPanels";
 import { PollResults } from "@/features/polls/PollResults";
+import { canReopen } from "@/features/polls/reopen";
 import { ReminderHistory } from "@/features/polls/ReminderHistory";
 import { parseCategories } from "@/features/polls/results";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
@@ -77,7 +78,7 @@ export default async function PollDetailPage({ params, searchParams }: { params:
           </>
         }
         description={withSub(`Clôture le ${formatDateTime(poll.closesAt, timezone)}${poll.sentAt ? ` · envoyé le ${formatDateTime(poll.sentAt, timezone)}` : ""}`)}
-        actions={<BrowserPollActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} scope={poll.scope === "team" ? "team" : "club"} open={poll.open} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
+        actions={<BrowserPollActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} scope={poll.scope === "team" ? "team" : "club"} open={poll.open} canReopen={canReopen(poll)} closesAt={poll.closesAt} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
       />
       <PollResults results={results} categoryOptions={categoryOptions} timezone={timezone} />
       <BrowserRecipients clubId={club.id} pollId={pollId} results={results} timezone={timezone} open={poll.open} />
