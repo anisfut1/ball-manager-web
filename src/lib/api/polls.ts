@@ -10,6 +10,9 @@ export type PollAudienceDto = components["schemas"]["PollAudienceDto"];
 export type PollAudienceType = components["schemas"]["PollAudienceType"];
 export type PollResultsVisibility = components["schemas"]["PollResultsVisibility"];
 export type PollCategoryDto = components["schemas"]["PollCategoryDto"];
+export type PollGroupDto = components["schemas"]["PollGroupDto"];
+export type PollAudienceGroup = components["schemas"]["PollAudienceGroup"];
+export type PollCategoryListDto = components["schemas"]["PollCategoryListDto"];
 export type PollAudiencePreviewDto = components["schemas"]["PollAudiencePreviewDto"];
 export type CreatePollDto = components["schemas"]["CreatePollDto"];
 export type UpdatePollDto = components["schemas"]["UpdatePollDto"];
@@ -53,8 +56,9 @@ function query(params: Record<string, string | number | undefined>): string {
   return qs ? `?${qs}` : "";
 }
 
-export async function listPollCategories(fetcher: ApiFetcher, clubId: string): Promise<PollCategoryDto[]> {
-  return (await fetcher<{ categories: PollCategoryDto[] }>(`${base(clubId)}/categories`)).categories;
+/** Catégories d'âge et groupes (Staff puis Coachs) proposés comme destinataires. */
+export async function listPollCategories(fetcher: ApiFetcher, clubId: string): Promise<PollCategoryListDto> {
+  return fetcher<PollCategoryListDto>(`${base(clubId)}/categories`);
 }
 
 /** Équipes proposables : actives, avec au moins un licencié actif. */

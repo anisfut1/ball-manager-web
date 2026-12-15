@@ -36,7 +36,7 @@ function results(over: Partial<PollResultsDto> = {}): PollResultsDto {
     ...over,
   };
 }
-const categoryOptions = [{ category: "U11", label: "U11" }, { category: null, label: "Sans catégorie" }];
+const categoryOptions = [{ category: "U11", label: "U11", count: 25 }, { category: null, label: "Sans catégorie", count: 18 }];
 const view = (r: PollResultsDto) => render(<PollResults results={r} categoryOptions={categoryOptions} timezone="Europe/Paris" />);
 const stat = (id: string) => within(screen.getByTestId(`stat-${id}`));
 
@@ -171,14 +171,73 @@ describe("filtre par catégories (URL)", () => {
     expect(push).toHaveBeenCalledWith("/c/demo/sondages/p1?categories=U11", { scroll: false });
   });
 
-  it("filtre : « Sans catégorie » devient _none, s'ajoute à la sélection, « Toutes » l'efface", () => {
+  it("sans filtre : bouton « Catégories : toutes », panneau fermé, aucun groupe Staff ou Coachs", () => {
+    view(results());
+    const button = screen.getByRole("button", { name: "Catégories : toutes" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("group", { name: "Filtrer par catégorie" })).toBeNull();
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const panel = within(screen.getByRole("group", { name: "Filtrer par catégorie" }));
+    expect(panel.getAllByRole("button", { pressed: false }).map((b) => b.textContent)).toEqual(["U11" + "25", "Sans catégorie" + "18"]);
+    expect(panel.queryByRole("button", { name: /Staff|Coachs/ })).toBeNull();
+  });
+
+  it("filtre actif : pastille, étiquettes ; la croix retire la catégorie et recharge sans ouvrir le panneau", () => {
+    search = "categories=U11,_none&status=no_response";
+    view(results());
+    const button = screen.getByRole("button", { name: /^Catégories/ });
+    expect(button.textContent).toBe("Catégories2");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    const tags = within(screen.getByRole("list", { name: "Catégories filtrées" }));
+    expect(tags.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["U11", "Sans catégorie"]);
+    fireEvent.click(tags.getByRole("button", { name: "Retirer U11" }));
+    expect(push).toHaveBeenLastCalledWith("/c/demo/sondages/p1?categories=_none&status=no_response", { scroll: false });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Tout effacer" }));
+    expect(push).toHaveBeenLastCalledWith("/c/demo/sondages/p1?status=no_response", { scroll: false });
+  });
+
+  it("panneau : la sélection ne s'applique qu'avec « Appliquer », puis le focus revient au bouton", () => {
     search = "categories=U11&status=no_response";
     view(results());
-    expect(within(screen.getByRole("group", { name: "Filtrer par catégorie" })).getByRole("button", { name: "U11", pressed: true })).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("group", { name: "Filtrer par catégorie" })).getByRole("button", { name: "Sans catégorie" }));
+    const button = screen.getByRole("button", { name: /^Catégories/ });
+    fireEvent.click(button);
+    const panel = within(screen.getByRole("group", { name: "Filtrer par catégorie" }));
+    expect(panel.getByRole("button", { name: /^U11/, pressed: true })).toBeTruthy();
+    fireEvent.click(panel.getByRole("button", { name: /^Sans catégorie/ }));
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(panel.getByRole("button", { name: "Appliquer" }));
     expect(push).toHaveBeenLastCalledWith("/c/demo/sondages/p1?categories=U11%2C_none&status=no_response", { scroll: false });
-    fireEvent.click(screen.getByRole("button", { name: "Toutes" }));
-    expect(push).toHaveBeenLastCalledWith("/c/demo/sondages/p1?status=no_response", { scroll: false });
+    expect(screen.queryByRole("group", { name: "Filtrer par catégorie" })).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("panneau : « Tout effacer » vide la sélection en cours sans l'appliquer ; Appliquer envoie la liste vide", () => {
+    search = "categories=U11";
+    view(results());
+    fireEvent.click(screen.getByRole("button", { name: /^Catégories/ }));
+    const panel = within(screen.getByRole("group", { name: "Filtrer par catégorie" }));
+    fireEvent.click(panel.getByRole("button", { name: "Tout effacer" }));
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(panel.getByRole("button", { name: "Appliquer" }));
+    expect(push).toHaveBeenLastCalledWith("/c/demo/sondages/p1", { scroll: false });
+  });
+
+  it("Échap ferme sans appliquer et rend le focus au bouton ; le clic extérieur ferme aussi", () => {
+    view(results());
+    const button = screen.getByRole("button", { name: "Catégories : toutes" });
+    fireEvent.click(button);
+    fireEvent.click(within(screen.getByRole("group", { name: "Filtrer par catégorie" })).getByRole("button", { name: /^U11/ }));
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(screen.queryByRole("group", { name: "Filtrer par catégorie" })).toBeNull();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("group", { name: "Filtrer par catégorie" })).toBeNull();
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("avec un filtre, la première ligne s'appelle « Sélection »", () => {

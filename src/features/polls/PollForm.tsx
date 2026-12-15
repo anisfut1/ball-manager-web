@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
-import type { PollAudiencePreviewDto, PollAudienceDto, PollCategoryDto, PollDto, CreatePollDto } from "@/lib/api/polls";
+import type { PollAudiencePreviewDto, PollAudienceDto, PollCategoryDto, PollGroupDto, PollDto, CreatePollDto } from "@/lib/api/polls";
 import { Button, IconButton } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/Field";
@@ -12,9 +12,10 @@ import { SectionHeader } from "@/components/ui/PageHeader";
 import { cn } from "@/components/ui/cn";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import { ChoiceSegments } from "./ChoiceSegments";
-import { audienceOf, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
+import { audienceOf, audienceSummary, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
 import { formatDateTime, plural } from "./format";
 import { PhonePreview } from "./PhonePreview";
+import { ChoiceChip, PickerDisclosure, TextAction } from "./PickerDisclosure";
 
 /** Équipe proposée : celles de `GET /polls/teams` (actives, avec au moins un licencié actif), `reachable` = joignables dans l'app. */
 export interface TeamChoice {
@@ -32,7 +33,7 @@ export interface PollFormClient {
 
 const PREVIEW_DEBOUNCE_MS = 300;
 
-export function PollForm({ client, clubSlug, timezone, categories, teams, initial }: { client: PollFormClient; clubSlug: string; timezone: string; categories: PollCategoryDto[]; teams: TeamChoice[]; initial?: PollDto }) {
+export function PollForm({ client, clubSlug, timezone, categories, groups, teams, initial }: { client: PollFormClient; clubSlug: string; timezone: string; categories: PollCategoryDto[]; groups: PollGroupDto[]; teams: TeamChoice[]; initial?: PollDto }) {
   const router = useRouter();
   const [form, setForm] = useState<PollFormState>(() => (initial ? formFromPoll(initial, timezone) : emptyForm(new Date(), timezone)));
   const [pollId, setPollId] = useState<string | null>(initial?.id ?? null);
@@ -120,6 +121,7 @@ export function PollForm({ client, clubSlug, timezone, categories, teams, initia
   const preview = previewed && previewed.key === audienceKey ? previewed.value : null;
   const reachable = preview?.reachable ?? null;
   const closesLabel = form.closeDate && form.closeTime ? formatDateTime(zonedIso(form.closeDate, form.closeTime, timezone), timezone) : null;
+  const summary = audienceSummary(form, categories, groups, teams);
   const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
   return (
@@ -191,45 +193,53 @@ export function PollForm({ client, clubSlug, timezone, categories, teams, initia
             onChange={(audienceType) => change({ audienceType })}
             items={[
               { value: "all", label: "Tous les licenciés" },
-              { value: "categories", label: "Catégories" },
-              { value: "teams", label: "Équipes" },
-              { value: "staff", label: "Staff" },
+              { value: "categories", label: "Par catégorie" },
+              { value: "teams", label: "Certaines équipes" },
             ]}
           />
+          {form.convertedFromStaff ? <Notice tone="info">Ce brouillon visait l&apos;ancien groupe Staff : il est converti en Staff + Coachs.</Notice> : null}
           {form.audienceType === "categories" ? (
-            <div role="group" aria-label="Catégories" className="flex flex-wrap gap-2">
-              {categories.map((c) => {
-                const on = form.categories.includes(c.category);
-                return (
-                  <button
-                    key={String(c.category)}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => change({ categories: toggle(form.categories, c.category) })}
-                    className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}
-                  >
-                    {c.label}
-                    <span className="type-numeric opacity-70">{c.count}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <PickerDisclosure title="Catégories visées" count={summary.count} summary={summary.label}>
+              <div role="group" aria-label="Encadrement" className="flex flex-col gap-2">
+                <p className="type-meta">Encadrement</p>
+                <div className="flex flex-wrap gap-2">
+                  {groups.map((g) => (
+                    <ChoiceChip key={g.group} on={form.groups.includes(g.group)} label={g.label} count={g.count} onClick={() => change({ groups: toggle(form.groups, g.group) })} />
+                  ))}
+                </div>
+                <p className="type-meta">Staff : admins et coordinateurs. Coachs : licenciés qui coachent au moins une équipe.</p>
+              </div>
+              <div role="group" aria-label="Catégories d'âge" className="flex flex-col gap-2">
+                <p className="type-meta">Catégories d&apos;âge</p>
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((c) => (
+                    <ChoiceChip key={String(c.category)} on={form.categories.includes(c.category)} label={c.label} count={c.count} onClick={() => change({ categories: toggle(form.categories, c.category) })} />
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-4">
+                <TextAction onClick={() => change({ categories: categories.map((c) => c.category), groups: groups.map((g) => g.group) })}>Tout sélectionner</TextAction>
+                <TextAction onClick={() => change({ categories: [], groups: [] })}>Effacer</TextAction>
+              </div>
+            </PickerDisclosure>
           ) : null}
           {form.audienceType === "teams" ? (
-            <div role="group" aria-label="Équipes" className="grid gap-x-4 sm:grid-cols-2">
-              {teams.length === 0 ? <p className="type-meta sm:col-span-2">Aucune équipe n&apos;a de licencié actif pour l&apos;instant.</p> : null}
-              {teams.map((team) => (
-                <Checkbox
-                  key={team.id}
-                  label={
-                    <>
-                      {team.name}
-                      {team.reachable !== undefined ? <span className="ml-2 text-xs font-normal text-muted">{plural(team.reachable, "joignable")}</span> : null}
-                    </>
-                  }
-                  checked={form.teamIds.includes(team.id)} onChange={() => change({ teamIds: toggle(form.teamIds, team.id) })} />
-              ))}
-            </div>
+            <PickerDisclosure title="Équipes visées" count={summary.count} summary={summary.label}>
+              <div role="group" aria-label="Équipes" className="grid gap-x-4 sm:grid-cols-2">
+                {teams.length === 0 ? <p className="type-meta sm:col-span-2">Aucune équipe n&apos;a de licencié actif pour l&apos;instant.</p> : null}
+                {teams.map((team) => (
+                  <Checkbox
+                    key={team.id}
+                    label={
+                      <>
+                        {team.name}
+                        {team.reachable !== undefined ? <span className="ml-2 text-xs font-normal text-muted">{plural(team.reachable, "joignable")}</span> : null}
+                      </>
+                    }
+                    checked={form.teamIds.includes(team.id)} onChange={() => change({ teamIds: toggle(form.teamIds, team.id) })} />
+                ))}
+              </div>
+            </PickerDisclosure>
           ) : null}
           {errors.audience ? (
             <p role="alert" className="text-[13px] font-medium text-danger">
@@ -241,6 +251,7 @@ export function PollForm({ client, clubSlug, timezone, categories, teams, initia
             <Count label="Joignables dans l'app" value={preview?.reachable ?? null} />
             <Count label="Sans compte rattaché" value={preview?.unreachable ?? null} warning />
           </dl>
+          {form.audienceType === "categories" ? <p className="type-meta">Une personne présente dans plusieurs choix (un coach qui joue en U18, par exemple) ne reçoit le sondage qu&apos;une fois.</p> : null}
           <Notice tone="info">Un licencié mineur reçoit le sondage via les comptes de ses parents. Les licenciés sans compte apparaîtront dans « Non joignables ».</Notice>
         </section>
 

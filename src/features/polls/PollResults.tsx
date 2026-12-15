@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { PollResultsDto } from "@/lib/api/polls";
 import { categoriesParam } from "@/lib/api/polls";
-import { CategoryFilter } from "./CategoryFilter";
+import { CategoryFilter, type CategoryFilterOption } from "./CategoryFilter";
 import { parseCategories, toggleCategory } from "./results";
 import { ResultsChart } from "./ResultsChart";
 import { ResultsStrip } from "./ResultsStrip";
@@ -12,7 +12,7 @@ import { ResultsStrip } from "./ResultsStrip";
  * Chiffres, filtre par catégories et graphique. Le filtre vit dans l'URL
  * (`?categories=U11,_none`) : la page serveur recharge les résultats filtrés.
  */
-export function PollResults({ results, categoryOptions, timezone }: { results: PollResultsDto; categoryOptions: { category: string | null; label: string }[]; timezone: string }) {
+export function PollResults({ results, categoryOptions, timezone }: { results: PollResultsDto; categoryOptions: CategoryFilterOption[]; timezone: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -33,7 +33,7 @@ export function PollResults({ results, categoryOptions, timezone }: { results: P
 
   return (
     <div className="flex flex-col gap-6">
-      <CategoryFilter options={categoryOptions} selection={selection} onToggle={onToggle} onClear={onClear} />
+      <CategoryFilter options={categoryOptions} selection={selection} onApply={go} />
       <ResultsStrip results={results} timezone={timezone} />
       <ResultsChart results={results} selection={selection} onToggleCategory={onToggle} onClearSelection={onClear} />
     </div>

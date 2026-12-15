@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api/client";
-import type { CreatePollDto, PollAnswerType, PollAudienceDto, PollAudienceType, PollDto, PollResultsVisibility } from "@/lib/api/polls";
+import type { CreatePollDto, PollAnswerType, PollAudienceDto, PollAudienceGroup, PollAudienceType, PollCategoryDto, PollDto, PollGroupDto, PollResultsVisibility } from "@/lib/api/polls";
 import { dateKeyOf, timeOf } from "@/features/team-life/labels";
 import { zonedIso } from "@/features/derogation-requests/labels";
 
@@ -9,15 +9,21 @@ export const MAX_DETAILS = 1000;
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 20;
 
+/** Type d'audience que le formulaire sait produire : l'ancien « staff » n'est plus proposé ni envoyé. */
+export type FormAudienceType = Exclude<PollAudienceType, "staff">;
+
 export interface PollFormState {
   title: string;
   question: string;
   details: string;
   answerType: PollAnswerType;
   options: string[];
-  audienceType: PollAudienceType;
+  audienceType: FormAudienceType;
   categories: (string | null)[];
+  groups: PollAudienceGroup[];
   teamIds: string[];
+  /** Brouillon ouvert avec l'ancienne audience « staff » : converti en Staff + Coachs (bandeau d'information). */
+  convertedFromStaff: boolean;
   /** « AAAA-MM-JJ » et « HH:MM » au fuseau du club. */
   closeDate: string;
   closeTime: string;
@@ -34,19 +40,25 @@ export function defaultCloseDate(now: Date, timezone: string): { closeDate: stri
 }
 
 export function emptyForm(now: Date, timezone: string): PollFormState {
-  return { title: "", question: "", details: "", answerType: "single", options: ["", ""], audienceType: "all", categories: [], teamIds: [], ...defaultCloseDate(now, timezone), resultsVisibility: "staff", autoRemind: true };
+  return { title: "", question: "", details: "", answerType: "single", options: ["", ""], audienceType: "all", categories: [], groups: [], teamIds: [], convertedFromStaff: false, ...defaultCloseDate(now, timezone), resultsVisibility: "staff", autoRemind: true };
 }
 
+/** Staff + Coachs : même population que l'ancienne audience « staff » (admins, coordinateurs et coachs). */
+export const LEGACY_STAFF_GROUPS: PollAudienceGroup[] = ["staff", "coaches"];
+
 export function formFromPoll(poll: PollDto, timezone: string): PollFormState {
+  const legacyStaff = poll.audience.type === "staff";
   return {
     title: poll.title ?? "",
     question: poll.question,
     details: poll.details ?? "",
     answerType: poll.answerType,
     options: poll.answerType === "text" ? ["", ""] : poll.options.map((o) => o.label),
-    audienceType: poll.audience.type,
-    categories: poll.audience.categories,
+    audienceType: poll.audience.type === "staff" ? "categories" : poll.audience.type,
+    categories: legacyStaff ? [] : poll.audience.categories,
+    groups: legacyStaff ? [...LEGACY_STAFF_GROUPS] : (poll.audience.groups ?? []),
     teamIds: poll.audience.teamIds,
+    convertedFromStaff: legacyStaff,
     closeDate: dateKeyOf(poll.closesAt, timezone),
     closeTime: timeOf(poll.closesAt, timezone),
     resultsVisibility: poll.resultsVisibility,
@@ -54,9 +66,9 @@ export function formFromPoll(poll: PollDto, timezone: string): PollFormState {
   };
 }
 
-/** Audience envoyée au back ; `null` tant qu'elle est incomplète (catégories ou équipes à choisir). */
-export function audienceOf(form: Pick<PollFormState, "audienceType" | "categories" | "teamIds">): PollAudienceDto | null {
-  if (form.audienceType === "categories") return form.categories.length ? { type: "categories", categories: form.categories } : null;
+/** Audience envoyée au back ; `null` tant qu'elle est incomplète. `groups` n'est envoyé qu'avec « categories ». */
+export function audienceOf(form: Pick<PollFormState, "audienceType" | "categories" | "groups" | "teamIds">): PollAudienceDto | null {
+  if (form.audienceType === "categories") return form.categories.length || form.groups.length ? { type: "categories", categories: form.categories, groups: form.groups } : null;
   if (form.audienceType === "teams") return form.teamIds.length ? { type: "teams", teamIds: form.teamIds } : null;
   return { type: form.audienceType };
 }
@@ -83,7 +95,7 @@ export function validate(form: PollFormState): FieldErrors {
   if (form.details.length > MAX_DETAILS) errors.details = `${MAX_DETAILS} caractères au plus.`;
   const options = optionsError(form.answerType, form.options);
   if (options) errors.options = options;
-  if (!audienceOf(form)) errors.audience = form.audienceType === "teams" ? "Choisissez au moins une équipe." : "Choisissez au moins une catégorie.";
+  if (!audienceOf(form)) errors.audience = form.audienceType === "teams" ? "Choisissez au moins une équipe." : "Choisis au moins une catégorie ou un groupe.";
   if (!form.closeDate || !form.closeTime) errors.closesAt = "Indiquez la date et l'heure de fin.";
   return errors;
 }
@@ -125,4 +137,23 @@ export function toFieldError(error: unknown): FieldErrors {
     if (known) return { [known.field]: known.text };
   }
   return { action: "L'opération a échoué. Réessayez dans un instant." };
+}
+
+/** Résumé de la sélection d'audience : nombre de choix et libellé (groupes d'abord, puis catégories dans l'ordre de l'API). */
+export function audienceSummary(
+  form: Pick<PollFormState, "audienceType" | "categories" | "groups" | "teamIds">,
+  categories: readonly PollCategoryDto[],
+  groups: readonly PollGroupDto[],
+  teams: readonly { id: string; name: string }[],
+): { count: number; label: string } {
+  if (form.audienceType === "teams") {
+    const names = teams.filter((t) => form.teamIds.includes(t.id)).map((t) => t.name);
+    return { count: form.teamIds.length, label: names.join(", ") };
+  }
+  if (form.audienceType !== "categories") return { count: 0, label: "" };
+  const labels = [
+    ...groups.filter((g) => form.groups.includes(g.group)).map((g) => g.label),
+    ...categories.filter((c) => form.categories.includes(c.category)).map((c) => c.label),
+  ];
+  return { count: form.groups.length + form.categories.length, label: labels.join(", ") };
 }

@@ -20134,6 +20134,8 @@ export interface components {
         };
         PollCategoryListDto: {
             categories: components["schemas"]["PollCategoryDto"][];
+            /** @description Toujours Staff puis Coachs, même à 0 */
+            groups: components["schemas"]["PollGroupDto"][];
         };
         PollCategoryDto: {
             /** @description `null` : Sans catégorie */
@@ -20141,6 +20143,14 @@ export interface components {
             label: string;
             count: number;
         };
+        PollGroupDto: {
+            group: components["schemas"]["PollAudienceGroup"];
+            label: string;
+            /** @description Licenciés actifs du groupe */
+            count: number;
+        };
+        /** @enum {string} */
+        PollAudienceGroup: "staff" | "coaches";
         PollListDto: {
             polls: components["schemas"]["PollDto"][];
         };
@@ -20158,6 +20168,7 @@ export interface components {
                 type: components["schemas"]["PollAudienceType"];
                 categories: (string | null)[];
                 teamIds: string[];
+                groups: components["schemas"]["PollAudienceGroup"][];
             };
             status: components["schemas"]["PollStatus"];
             resultsVisibility: components["schemas"]["PollResultsVisibility"];
@@ -20179,7 +20190,10 @@ export interface components {
             position: number;
             label: string;
         };
-        /** @enum {string} */
+        /**
+         * @description `staff` est obsolète (admins, coordinateurs et coachs) : accepté pour les brouillons existants, à remplacer par `categories` + `groups`.
+         * @enum {string}
+         */
         PollAudienceType: "all" | "categories" | "teams" | "staff";
         /** @enum {string} */
         PollStatus: "draft" | "sent" | "closed";
@@ -20206,6 +20220,7 @@ export interface components {
             type: components["schemas"]["PollAudienceType"];
             categories?: (string | null)[];
             teamIds?: string[];
+            groups?: components["schemas"]["PollAudienceGroup"][];
         };
         PollAudiencePreviewDto: {
             targeted: number;
