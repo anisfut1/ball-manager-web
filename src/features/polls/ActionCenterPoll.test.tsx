@@ -11,7 +11,7 @@ const answered = { optionIds: ["o1"], textAnswer: null, updatedAt: "2099-01-01T1
 const poll = (over: Partial<Poll["poll"]> = {}, people: Poll["people"] = [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: null, reminded: false }], open = true): Poll => ({
   type: "CLUB_POLL",
   open,
-  poll: { id: "p1", scope: "club", question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [{ id: "o1", label: "Vendredi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: null, ...over },
+  poll: { id: "p1", scope: "club", title: null, question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [{ id: "o1", label: "Vendredi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: null, ...over },
   people,
 });
 const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({

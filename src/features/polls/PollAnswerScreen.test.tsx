@@ -15,7 +15,7 @@ const person = (id: string, firstName: string, currentResponse: ReturnType<typeo
 function detail(over: Partial<PollPublicDetailDto> & { answerType?: "single" | "multiple" | "text"; scope?: "club" | "team" } = {}): PollPublicDetailDto {
   const { answerType = "single", scope = "club", ...rest } = over;
   return {
-    poll: { id: "p1", scope, question: "Quel jour pour le repas ?", details: "À la salle des fêtes", answerType, options: answerType === "text" ? [] : [{ id: O1, label: "Vendredi" }, { id: O2, label: "Samedi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: scope === "team" ? "U15 (F)" : null },
+    poll: { id: "p1", scope, title: null, question: "Quel jour pour le repas ?", details: "À la salle des fêtes", answerType, options: answerType === "text" ? [] : [{ id: O1, label: "Vendredi" }, { id: O2, label: "Samedi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: scope === "team" ? "U15 (F)" : null },
     people: [person("lina", "Lina")],
     open: true,
     results: null,

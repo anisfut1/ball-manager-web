@@ -25,7 +25,7 @@ const reminders = { used: 1, max: 3, nextAllowedAt: null, history: [] };
 /** Joignables 38 dont 20 ont répondu ; 3 non joignables sans réponse ; 2 non joignables ont répondu. */
 function results(over: Partial<PollResultsDto> = {}): PollResultsDto {
   return {
-    pollId: "p1", answerType: "single", status: "sent", open: true, closesAt: "2026-12-20T19:00:00.000Z",
+    pollId: "p1", title: null, answerType: "single", status: "sent", open: true, closesAt: "2026-12-20T19:00:00.000Z",
     totals: { targeted: 43, reachable: 38, unreachable: 5, answered: 22, noResponse: 18, unreachableNoResponse: 3 },
     options: [{ id: OUI, label: "Oui", count: 15 }, { id: NON, label: "Non", count: 7 }],
     byCategory: [
