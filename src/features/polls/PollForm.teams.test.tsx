@@ -8,8 +8,8 @@ afterEach(cleanup);
 
 const client: PollFormClient = { audiencePreview: vi.fn().mockResolvedValue({ targeted: 0, reachable: 0, unreachable: 0 }), create: vi.fn(), update: vi.fn(), send: vi.fn() };
 const view = (teams: { id: string; name: string; reachable?: number }[]) => {
-  render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={[]} teams={teams} />);
-  fireEvent.click(screen.getByRole("radio", { name: "Équipes" }));
+  render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={[]} groups={[]} teams={teams} />);
+  fireEvent.click(screen.getByRole("radio", { name: "Certaines équipes" }));
 };
 
 describe("choix « Équipes » du formulaire", () => {

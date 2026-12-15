@@ -18,6 +18,10 @@ const categories = [
   { category: "U13", label: "U13", count: 9 },
   { category: null, label: "Sans catégorie", count: 3 },
 ];
+const groups = [
+  { group: "staff" as const, label: "Staff", count: 6 },
+  { group: "coaches" as const, label: "Coachs", count: 14 },
+];
 const teams = [{ id: "t1", name: "U11 A", category: "U11", sexe: null, numeroEquipe: null, active: true }];
 
 function makeClient(over: Partial<PollFormClient> = {}): PollFormClient {
@@ -31,7 +35,7 @@ function makeClient(over: Partial<PollFormClient> = {}): PollFormClient {
 }
 
 function setup(client = makeClient()) {
-  render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} teams={teams} />);
+  render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} groups={groups} teams={teams} />);
   return client;
 }
 
@@ -88,20 +92,20 @@ describe("PollForm — destinataires", () => {
     expect(counts.getByText("Joignables dans l'app")).toBeTruthy();
     expect(counts.getByText("Sans compte rattaché")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("radio", { name: "Catégories" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Par catégorie" }));
     fireEvent.click(screen.getByRole("button", { name: /^U11/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Sans catégorie/ }));
-    await waitFor(() => expect(client.audiencePreview).toHaveBeenLastCalledWith({ type: "categories", categories: ["U11", null] }));
+    await waitFor(() => expect(client.audiencePreview).toHaveBeenLastCalledWith({ type: "categories", categories: ["U11", null], groups: [] }));
     // Anti-rebond : 1 appel pour « all », 1 seul pour les deux clics rapprochés.
     expect(vi.mocked(client.audiencePreview).mock.calls).toHaveLength(2);
   });
 
   it("catégories : « Sans catégorie » en dernier, avec le nombre ; équipes : sélection multiple", () => {
     setup();
-    fireEvent.click(screen.getByRole("radio", { name: "Catégories" }));
-    const buttons = within(screen.getByRole("group", { name: "Catégories" })).getAllByRole("button");
+    fireEvent.click(screen.getByRole("radio", { name: "Par catégorie" }));
+    const buttons = within(screen.getByRole("group", { name: "Catégories d'âge" })).getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["U1112", "U139", "Sans catégorie3"]);
-    fireEvent.click(screen.getByRole("radio", { name: "Équipes" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Certaines équipes" }));
     expect(screen.getByRole("checkbox", { name: "U11 A" })).toBeTruthy();
   });
 });
@@ -125,10 +129,10 @@ describe("PollForm — envoi", () => {
     const client = makeClient();
     const initial: PollDto = {
       id: "poll-9", scope: "club", title: "Repas", question: "Q ?", details: null, answerType: "single", options: [{ id: "a", position: 0, label: "A" }, { id: "b", position: 1, label: "B" }],
-      audience: { type: "all", categories: [], teamIds: [] }, status: "draft", resultsVisibility: "staff", autoRemind: true, open: false, closesAt: "2026-12-20T19:00:00.000Z",
+      audience: { type: "all", categories: [], teamIds: [], groups: [] }, status: "draft", resultsVisibility: "staff", autoRemind: true, open: false, closesAt: "2026-12-20T19:00:00.000Z",
       sentAt: null, closedAt: null, createdAt: "2026-12-10T10:00:00.000Z", targeted: null, reachable: null,
     };
-    render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} teams={teams} initial={initial} />);
+    render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} groups={groups} teams={teams} initial={initial} />);
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
     await waitFor(() => expect(client.update).toHaveBeenCalledWith("poll-9", expect.objectContaining({ question: "Q ?", closesAt: "2026-12-20T19:00:00.000Z" })));
     expect(client.create).not.toHaveBeenCalled();
@@ -198,8 +202,8 @@ describe("PollForm — envoi", () => {
 
   it("un ancien brouillon sans titre s'ouvre avec le champ vide ; l'envoi exige un titre", () => {
     const client = makeClient();
-    const initial = { id: "poll-9", scope: "club", title: null, question: "Q ?", details: null, answerType: "text", options: [], audience: { type: "all", categories: [], teamIds: [] }, status: "draft", resultsVisibility: "staff", autoRemind: true, open: false, closesAt: "2026-12-20T19:00:00.000Z", sentAt: null, closedAt: null, createdAt: "2026-12-10T10:00:00.000Z", targeted: null, reachable: null } as PollDto;
-    render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} teams={teams} initial={initial} />);
+    const initial = { id: "poll-9", scope: "club", title: null, question: "Q ?", details: null, answerType: "text", options: [], audience: { type: "all", categories: [], teamIds: [], groups: [] }, status: "draft", resultsVisibility: "staff", autoRemind: true, open: false, closesAt: "2026-12-20T19:00:00.000Z", sentAt: null, closedAt: null, createdAt: "2026-12-10T10:00:00.000Z", targeted: null, reachable: null } as PollDto;
+    render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} groups={groups} teams={teams} initial={initial} />);
     expect((screen.getByLabelText(/^Titre/) as HTMLInputElement).value).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
     expect(screen.getByText("Donne un titre au sondage.")).toBeTruthy();
