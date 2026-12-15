@@ -63,7 +63,7 @@ export default async function PollDetailPage({ params, searchParams }: { params:
   const results = await api.polls.results(club.id, pollId, selection);
   // Les catégories proposées au filtre viennent des résultats non filtrés : sinon elles disparaîtraient une fois filtrées.
   const all = selection.length ? await api.polls.results(club.id, pollId) : results;
-  const categoryOptions = all.byCategory.map((c) => ({ category: c.category, label: c.label }));
+  const categoryOptions = all.byCategory.map((c) => ({ category: c.category, label: c.label, count: c.targeted }));
 
   return (
     <PageContainer className="gap-6">
