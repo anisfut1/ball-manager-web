@@ -11,12 +11,12 @@ export default async function EditPollPage({ params }: { params: Promise<{ clubS
   const club = await requireAnyClubRoleContext(clubSlug, POLL_MANAGER_ROLES);
   const poll = await api.polls.get(club.id, pollId);
   if (poll.status !== "draft") redirect(`/c/${clubSlug}/sondages/${pollId}`);
-  const [categories, teams] = await Promise.all([api.polls.categories(club.id), api.polls.teams(club.id)]);
+  const [{ categories, groups }, teams] = await Promise.all([api.polls.categories(club.id), api.polls.teams(club.id)]);
 
   return (
     <PageContainer width="wide" className="gap-6">
       <PageHeader back={{ href: `/c/${clubSlug}/sondages/${pollId}`, label: "Retour au sondage" }} title="Modifier le brouillon" />
-      <AdminPollForm clubId={club.id} clubSlug={clubSlug} timezone={club.timezone || "Europe/Paris"} categories={categories} teams={teams} initial={poll} />
+      <AdminPollForm clubId={club.id} clubSlug={clubSlug} timezone={club.timezone || "Europe/Paris"} categories={categories} groups={groups} teams={teams} initial={poll} />
     </PageContainer>
   );
 }
