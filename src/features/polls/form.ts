@@ -3,12 +3,14 @@ import type { CreatePollDto, PollAnswerType, PollAudienceDto, PollAudienceType, 
 import { dateKeyOf, timeOf } from "@/features/team-life/labels";
 import { zonedIso } from "@/features/derogation-requests/labels";
 
+export const MAX_TITLE = 80;
 export const MAX_QUESTION = 200;
 export const MAX_DETAILS = 1000;
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 20;
 
 export interface PollFormState {
+  title: string;
   question: string;
   details: string;
   answerType: PollAnswerType;
@@ -23,7 +25,7 @@ export interface PollFormState {
   autoRemind: boolean;
 }
 
-export type FieldName = "question" | "details" | "options" | "audience" | "closesAt" | "action";
+export type FieldName = "title" | "question" | "details" | "options" | "audience" | "closesAt" | "action";
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
 /** Date de fin proposée par défaut : dans 7 jours, 20:00 (heure du club). */
@@ -32,11 +34,12 @@ export function defaultCloseDate(now: Date, timezone: string): { closeDate: stri
 }
 
 export function emptyForm(now: Date, timezone: string): PollFormState {
-  return { question: "", details: "", answerType: "single", options: ["", ""], audienceType: "all", categories: [], teamIds: [], ...defaultCloseDate(now, timezone), resultsVisibility: "staff", autoRemind: true };
+  return { title: "", question: "", details: "", answerType: "single", options: ["", ""], audienceType: "all", categories: [], teamIds: [], ...defaultCloseDate(now, timezone), resultsVisibility: "staff", autoRemind: true };
 }
 
 export function formFromPoll(poll: PollDto, timezone: string): PollFormState {
   return {
+    title: poll.title ?? "",
     question: poll.question,
     details: poll.details ?? "",
     answerType: poll.answerType,
@@ -71,6 +74,9 @@ export function optionsError(answerType: PollAnswerType, options: readonly strin
 
 export function validate(form: PollFormState): FieldErrors {
   const errors: FieldErrors = {};
+  const title = form.title.trim();
+  if (!title) errors.title = "Donne un titre au sondage.";
+  else if (title.length > MAX_TITLE) errors.title = `Le titre fait ${MAX_TITLE} caractères au plus.`;
   const question = form.question.trim();
   if (!question) errors.question = "Saisissez la question.";
   else if (question.length > MAX_QUESTION) errors.question = `${MAX_QUESTION} caractères au plus.`;
@@ -87,6 +93,7 @@ export function toPollBody(form: PollFormState, timezone: string): CreatePollDto
   const audience = audienceOf(form);
   if (!audience) throw new Error("Audience incomplète");
   return {
+    title: form.title.trim(),
     question: form.question.trim(),
     details: form.details.trim() || null,
     answerType: form.answerType,
@@ -99,6 +106,7 @@ export function toPollBody(form: PollFormState, timezone: string): CreatePollDto
 }
 
 const MESSAGES: Record<string, { field: FieldName; text: string }> = {
+  POLL_TITLE_REQUIRED: { field: "title", text: "Donne un titre au sondage." },
   CLOSES_AT_PAST: { field: "closesAt", text: "La date de clôture doit être dans le futur." },
   POLL_CLOSES_AT_PAST: { field: "closesAt", text: "La date de clôture est passée. Choisissez une date à venir." },
   POLL_OPTIONS_INVALID: { field: "options", text: "Les choix ne sont pas valides : 2 à 20 libellés, sans doublon, aucun pour un texte libre." },

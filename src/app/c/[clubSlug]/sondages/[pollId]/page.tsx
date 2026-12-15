@@ -4,9 +4,10 @@ import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
 import { StatusBadge } from "@/components/ui/Badge";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ANSWER_TYPE_LABELS, AUDIENCE_LABELS, displayStatus, formatDateTime, STATUS_LABELS, STATUS_TONES } from "@/features/polls/format";
+import { ANSWER_TYPE_LABELS, AUDIENCE_LABELS, displayStatus, formatDateTime, pollHeading, STATUS_LABELS, STATUS_TONES } from "@/features/polls/format";
 import { BrowserDraftActions, BrowserPollActions, BrowserRecipients } from "@/features/polls/BrowserPanels";
 import { PollResults } from "@/features/polls/PollResults";
+import { canReopen } from "@/features/polls/reopen";
 import { ReminderHistory } from "@/features/polls/ReminderHistory";
 import { parseCategories } from "@/features/polls/results";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
@@ -27,6 +28,8 @@ export default async function PollDetailPage({ params, searchParams }: { params:
   const timezone = club.timezone || "Europe/Paris";
   const poll = await api.polls.get(club.id, pollId);
   const status = displayStatus(poll);
+  const { heading, sub } = pollHeading(poll);
+  const withSub = (text: string) => (sub ? <><span className="block text-foreground">{sub}</span><span className="block">{text}</span></> : text);
   const base = `/c/${clubSlug}/sondages`;
   const back = { href: base, label: "Sondages" };
   const scopeBadge = poll.scope === "team" && poll.teams?.length ? poll.teams.map((t) => t.name).join(", ") : "Vie du club";
@@ -36,9 +39,9 @@ export default async function PollDetailPage({ params, searchParams }: { params:
       <PageContainer className="gap-6">
         <PageHeader
           back={back}
-          title={poll.question}
+          title={heading}
           meta={<StatusBadge tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</StatusBadge>}
-          description={`Clôture le ${formatDateTime(poll.closesAt, timezone)}`}
+          description={withSub(`Clôture le ${formatDateTime(poll.closesAt, timezone)}`)}
           actions={<BrowserDraftActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} />}
         />
         <section aria-label="Résumé du brouillon" className="surface-card flex flex-col gap-3 p-4 text-sm sm:p-6">
@@ -67,15 +70,15 @@ export default async function PollDetailPage({ params, searchParams }: { params:
     <PageContainer className="gap-6">
       <PageHeader
         back={back}
-        title={poll.question}
+        title={heading}
         meta={
           <>
             <StatusBadge tone="info">{scopeBadge}</StatusBadge>
             <StatusBadge tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</StatusBadge>
           </>
         }
-        description={`Clôture le ${formatDateTime(poll.closesAt, timezone)}${poll.sentAt ? ` · envoyé le ${formatDateTime(poll.sentAt, timezone)}` : ""}`}
-        actions={<BrowserPollActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} scope={poll.scope === "team" ? "team" : "club"} open={poll.open} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
+        description={withSub(`Clôture le ${formatDateTime(poll.closesAt, timezone)}${poll.sentAt ? ` · envoyé le ${formatDateTime(poll.sentAt, timezone)}` : ""}`)}
+        actions={<BrowserPollActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} scope={poll.scope === "team" ? "team" : "club"} open={poll.open} canReopen={canReopen(poll)} closesAt={poll.closesAt} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
       />
       <PollResults results={results} categoryOptions={categoryOptions} timezone={timezone} />
       <BrowserRecipients clubId={club.id} pollId={pollId} results={results} timezone={timezone} open={poll.open} />

@@ -3,7 +3,7 @@ import { ApiError } from "@/lib/api/client";
 import { audienceOf, emptyForm, optionsError, toFieldError, toPollBody, validate } from "./form";
 
 const TZ = "Europe/Paris";
-const base = () => ({ ...emptyForm(new Date("2026-12-13T10:00:00Z"), TZ), question: "Quel jour ?", options: ["Vendredi", "Samedi"] });
+const base = () => ({ ...emptyForm(new Date("2026-12-13T10:00:00Z"), TZ), title: "Repas", question: "Quel jour ?", options: ["Vendredi", "Samedi"] });
 
 describe("options", () => {
   it("2 à 20 choix, libellés non vides et uniques", () => {

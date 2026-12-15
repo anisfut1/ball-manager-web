@@ -5,7 +5,7 @@ import type { PollDto } from "@/lib/api/polls";
 import { PollList } from "./PollList";
 
 const poll = (over: Partial<PollDto> = {}): PollDto => ({
-  id: "p1", scope: "club", question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [], audience: { type: "all", categories: [], teamIds: [] },
+  id: "p1", scope: "club", title: null, question: "Quel jour pour le repas ?", details: null, answerType: "single", options: [], audience: { type: "all", categories: [], teamIds: [] },
   status: "sent", resultsVisibility: "staff", autoRemind: true, open: true, closesAt: "2026-12-20T17:00:00.000Z", sentAt: "2026-12-10T10:00:00.000Z", closedAt: null, createdAt: "2026-12-09T10:00:00.000Z", targeted: 40, reachable: 38, ...over,
 });
 
@@ -18,6 +18,13 @@ describe("PollList", () => {
     expect(screen.getByText("Ouvert")).toBeTruthy();
     expect(screen.getByText(/Clôture le 20 déc\., 18:00/)).toBeTruthy();
     expect(screen.getByText(/12 \/ 38 attendus · 32 %/)).toBeTruthy();
+  });
+
+  it("titre d'abord, question en dessous ; sans titre, la question seule sans répétition", () => {
+    render(<PollList polls={[poll({ id: "a", title: "Repas de Noël", question: "Quel jour ?" }), poll({ id: "b", title: null, question: "Sans titre Q" })]} scope="club" clubSlug="demo" timezone="Europe/Paris" />);
+    expect(screen.getByText("Repas de Noël")).toBeTruthy();
+    expect(screen.getByText("Quel jour ?")).toBeTruthy();
+    expect(screen.getAllByText("Sans titre Q")).toHaveLength(1);
   });
 
   it("sans `answered` (back pas encore déployé) : seulement « R joignables »", () => {

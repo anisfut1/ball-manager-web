@@ -90,6 +90,14 @@ export function sendPoll(fetcher: ApiFetcher, clubId: string, pollId: string): P
   return fetcher<PollDto>(`${base(clubId)}/${pollId}/send`, { method: "POST" });
 }
 
+export type PollReopenDto = components["schemas"]["PollReopenDto"];
+
+/** Rouvre un sondage clos (ou échu). Sans `closesAt`, le back garde la date d'origine si elle est encore à venir. */
+export function reopenPoll(fetcher: ApiFetcher, clubId: string, pollId: string, closesAt?: string): Promise<PollDto> {
+  const body: PollReopenDto = closesAt ? { closesAt } : {};
+  return fetcher<PollDto>(`${base(clubId)}/${pollId}/reopen`, { method: "POST", body });
+}
+
 export function closePoll(fetcher: ApiFetcher, clubId: string, pollId: string): Promise<PollDto> {
   return fetcher<PollDto>(`${base(clubId)}/${pollId}/close`, { method: "POST" });
 }

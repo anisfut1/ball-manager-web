@@ -37,6 +37,7 @@ function setup(client = makeClient()) {
 
 const type = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const fill = () => {
+  type(/^Titre/, "Repas de fin d'année");
   type(/^Intitulé/, "Quel jour pour le repas ?");
   type("Choix 1", "Vendredi");
   type("Choix 2", "Samedi");
@@ -69,6 +70,7 @@ describe("PollForm — réponses", () => {
     const client = setup();
     fireEvent.click(screen.getByRole("radio", { name: "Texte libre" }));
     expect(screen.queryByLabelText("Choix 1")).toBeNull();
+    type(/^Titre/, "Fête");
     type(/^Intitulé/, "Une idée pour la fête ?");
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
     await waitFor(() => expect(client.create).toHaveBeenCalled());
@@ -122,7 +124,7 @@ describe("PollForm — envoi", () => {
   it("un brouillon existant est mis à jour (update), pas recréé", async () => {
     const client = makeClient();
     const initial: PollDto = {
-      id: "poll-9", scope: "club", question: "Q ?", details: null, answerType: "single", options: [{ id: "a", position: 0, label: "A" }, { id: "b", position: 1, label: "B" }],
+      id: "poll-9", scope: "club", title: "Repas", question: "Q ?", details: null, answerType: "single", options: [{ id: "a", position: 0, label: "A" }, { id: "b", position: 1, label: "B" }],
       audience: { type: "all", categories: [], teamIds: [] }, status: "draft", resultsVisibility: "staff", autoRemind: true, open: false, closesAt: "2026-12-20T19:00:00.000Z",
       sentAt: null, closedAt: null, createdAt: "2026-12-10T10:00:00.000Z", targeted: null, reachable: null,
     };
@@ -141,6 +143,67 @@ describe("PollForm — envoi", () => {
     expect(field.getAttribute("aria-describedby")).toContain(message.id);
     expect(push).not.toHaveBeenCalled();
     expect(client.send).not.toHaveBeenCalled();
+  });
+
+  it("sans titre : erreur sous le champ, rien n'est envoyé", () => {
+    const client = setup();
+    fill();
+    type(/^Titre/, "   ");
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+    const message = screen.getByText("Donne un titre au sondage.");
+    expect(screen.getByLabelText(/^Titre/).getAttribute("aria-describedby")).toContain(message.id);
+    expect(client.create).not.toHaveBeenCalled();
+  });
+
+  it("81 caractères : erreur ; 80 : accepté", async () => {
+    const client = setup();
+    fill();
+    type(/^Titre/, "x".repeat(81));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+    expect(screen.getByText("Le titre fait 80 caractères au plus.")).toBeTruthy();
+    expect(client.create).not.toHaveBeenCalled();
+    type(/^Titre/, "x".repeat(80));
+    await waitFor(() => expect((screen.getByRole("button", { name: "Enregistrer le brouillon" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+    await waitFor(() => expect(client.create).toHaveBeenCalled());
+  });
+
+  it("espaces de début et de fin retirés à l'envoi ; compteur et aide affichés", async () => {
+    const client = setup();
+    fill();
+    type(/^Titre/, "  Tournoi de Noël  ");
+    expect(screen.getByText(/19\/80/)).toBeTruthy();
+    expect(screen.getByText(/Court, visible sur la carte du sondage \(ex\. Tournoi de Noël\)\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+    await waitFor(() => expect(client.create).toHaveBeenCalled());
+    expect(vi.mocked(client.create).mock.calls[0]![0].title).toBe("Tournoi de Noël");
+  });
+
+  it("POLL_TITLE_REQUIRED du back s'affiche sous le titre", async () => {
+    setup(makeClient({ create: vi.fn().mockRejectedValue(new ApiError(400, "POLL_TITLE_REQUIRED", "titre")) }));
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+    const message = await screen.findByText("Donne un titre au sondage.");
+    expect(screen.getByLabelText(/^Titre/).getAttribute("aria-describedby")).toContain(message.id);
+  });
+
+  it("l'aperçu montre le titre, puis la question en dessous", () => {
+    setup();
+    fill();
+    const screenPreview = within(screen.getByTestId("answer-screen"));
+    expect(screenPreview.getByText("Repas de fin d'année")).toBeTruthy();
+    type(/^Intitulé/, "Quel jour ?");
+    expect(screenPreview.getByText("Quel jour ?")).toBeTruthy();
+  });
+
+  it("un ancien brouillon sans titre s'ouvre avec le champ vide ; l'envoi exige un titre", () => {
+    const client = makeClient();
+    const initial = { id: "poll-9", scope: "club", title: null, question: "Q ?", details: null, answerType: "text", options: [], audience: { type: "all", categories: [], teamIds: [] }, status: "draft", resultsVisibility: "staff", autoRemind: true, open: false, closesAt: "2026-12-20T19:00:00.000Z", sentAt: null, closedAt: null, createdAt: "2026-12-10T10:00:00.000Z", targeted: null, reachable: null } as PollDto;
+    render(<PollForm client={client} clubSlug="demo" timezone="Europe/Paris" categories={categories} teams={teams} initial={initial} />);
+    expect((screen.getByLabelText(/^Titre/) as HTMLInputElement).value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+    expect(screen.getByText("Donne un titre au sondage.")).toBeTruthy();
+    expect(client.update).not.toHaveBeenCalled();
   });
 
   it("POLL_EMPTY_AUDIENCE à l'envoi s'affiche près de l'action", async () => {

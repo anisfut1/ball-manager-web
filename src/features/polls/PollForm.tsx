@@ -12,7 +12,7 @@ import { SectionHeader } from "@/components/ui/PageHeader";
 import { cn } from "@/components/ui/cn";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import { ChoiceSegments } from "./ChoiceSegments";
-import { audienceOf, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
+import { audienceOf, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
 import { formatDateTime, plural } from "./format";
 import { PhonePreview } from "./PhonePreview";
 
@@ -132,6 +132,9 @@ export function PollForm({ client, clubSlug, timezone, categories, teams, initia
       >
         <section className="flex flex-col gap-4 p-4 sm:p-6">
           <SectionHeader title="Question" />
+          <Field label="Titre" required error={errors.title} hint={`${form.title.length}/${MAX_TITLE} · Court, visible sur la carte du sondage (ex. Tournoi de Noël).`}>
+            {(props) => <Input {...props} value={form.title} onChange={(e) => change({ title: e.target.value })} />}
+          </Field>
           <Field label="Intitulé" required error={errors.question} hint={`${form.question.length} / ${MAX_QUESTION}`}>
             {(props) => <Input {...props} value={form.question} maxLength={MAX_QUESTION + 50} onChange={(e) => change({ question: e.target.value })} />}
           </Field>
@@ -276,7 +279,7 @@ export function PollForm({ client, clubSlug, timezone, categories, teams, initia
       </form>
 
       <aside className="lg:sticky lg:top-6">
-        <PhonePreview question={form.question} answerType={form.answerType} options={form.options} closesLabel={closesLabel} />
+        <PhonePreview title={form.title} question={form.question} answerType={form.answerType} options={form.options} closesLabel={closesLabel} />
       </aside>
 
       <ConfirmDialog

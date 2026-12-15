@@ -15,7 +15,7 @@ const person = (id: string, firstName: string, currentResponse: ReturnType<typeo
 function detail(over: Partial<PollPublicDetailDto> & { answerType?: "single" | "multiple" | "text"; scope?: "club" | "team" } = {}): PollPublicDetailDto {
   const { answerType = "single", scope = "club", ...rest } = over;
   return {
-    poll: { id: "p1", scope, question: "Quel jour pour le repas ?", details: "À la salle des fêtes", answerType, options: answerType === "text" ? [] : [{ id: O1, label: "Vendredi" }, { id: O2, label: "Samedi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: scope === "team" ? "U15 (F)" : null },
+    poll: { id: "p1", scope, title: null, question: "Quel jour pour le repas ?", details: "À la salle des fêtes", answerType, options: answerType === "text" ? [] : [{ id: O1, label: "Vendredi" }, { id: O2, label: "Samedi" }], closesAt: "2099-12-20T19:00:00.000Z", teamName: scope === "team" ? "U15 (F)" : null },
     people: [person("lina", "Lina")],
     open: true,
     results: null,
@@ -38,6 +38,17 @@ describe("en-tête et mentions", () => {
     expect(screen.getByText("À la salle des fêtes")).toBeTruthy();
     expect(screen.getByText("Tu peux changer ta réponse jusqu'à la clôture.")).toBeTruthy();
     expect(screen.getByText("Seul le staff du club voit les réponses.")).toBeTruthy();
+  });
+
+  it("titre en en-tête, question en dessous ; sans titre, la question seule", () => {
+    const d = detail();
+    view({ ...d, poll: { ...d.poll, title: "Repas de Noël" } });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Repas de Noël");
+    expect(screen.getByText("Quel jour pour le repas ?")).toBeTruthy();
+    cleanup();
+    view(detail());
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Quel jour pour le repas ?");
+    expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);
   });
 
   it("sondage d'équipe : le nom de l'équipe ; résultats visibles : mention adaptée", () => {

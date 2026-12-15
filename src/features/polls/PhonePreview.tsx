@@ -1,13 +1,14 @@
 import type { PollAnswerType } from "@/lib/api/polls";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Circle, Square } from "lucide-react";
+import { pollHeading } from "./format";
 
 /** Texte exact de la notification : jamais la question (écran verrouillé). */
 export const NOTIFICATION_TITLE = "Sondage du club";
 export const NOTIFICATION_BODY = "Le club te pose une question, réponds dans l'app.";
 
 /** Aperçu de ce que reçoit un licencié : la notification, puis l'écran de réponse. */
-export function PhonePreview({ question, answerType, options, closesLabel }: { question: string; answerType: PollAnswerType; options: readonly string[]; closesLabel: string | null }) {
+export function PhonePreview({ title, question, answerType, options, closesLabel }: { title: string; question: string; answerType: PollAnswerType; options: readonly string[]; closesLabel: string | null }) {
   const choices = options.map((o) => o.trim()).filter(Boolean);
   return (
     <section aria-label="Aperçu sur le téléphone" className="board flex flex-col gap-4 p-4">
@@ -21,7 +22,15 @@ export function PhonePreview({ question, answerType, options, closesLabel }: { q
           <StatusBadge tone="info" size="sm">Vie du club</StatusBadge>
           {closesLabel ? <span className="type-meta">Jusqu&apos;au {closesLabel}</span> : null}
         </div>
-        <p className="type-card text-reflow">{question.trim() || "Votre question"}</p>
+        {(() => {
+          const { heading, sub } = pollHeading({ title, question: question.trim() || "Votre question" });
+          return (
+            <div className="flex flex-col gap-0.5">
+              <p className="type-card text-reflow">{heading}</p>
+              {sub ? <p className="text-reflow text-sm text-muted">{sub}</p> : null}
+            </div>
+          );
+        })()}
         {answerType === "text" ? (
           <div aria-hidden className="min-h-20 rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 py-2 text-[13px] text-subtle">Votre réponse</div>
         ) : (

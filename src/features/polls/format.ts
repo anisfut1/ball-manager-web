@@ -13,6 +13,15 @@ export function formatDay(iso: string, timezone: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, day: "numeric", month: "long" });
 }
 
+/**
+ * Titre du sondage s'il existe, puis la question en texte secondaire. Sans titre (anciens sondages,
+ * ou titre vide après nettoyage) : la question seule, jamais répétée.
+ */
+export function pollHeading(poll: { title?: string | null; question: string }): { heading: string; sub: string | null } {
+  const title = poll.title?.trim();
+  return title ? { heading: title, sub: poll.question } : { heading: poll.question, sub: null };
+}
+
 export const STATUS_LABELS = { draft: "Brouillon", open: "Ouvert", closed: "Clos" } as const;
 export type PollDisplayStatus = keyof typeof STATUS_LABELS;
 

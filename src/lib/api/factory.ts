@@ -58,6 +58,7 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
       audiencePreview: (clubId: string, audience: polls.PollAudienceDto) => polls.previewPollAudience(fetcher, clubId, audience),
       send: (clubId: string, pollId: string) => polls.sendPoll(fetcher, clubId, pollId),
       close: (clubId: string, pollId: string) => polls.closePoll(fetcher, clubId, pollId),
+      reopen: (clubId: string, pollId: string, closesAt?: string) => polls.reopenPoll(fetcher, clubId, pollId, closesAt),
       results: (clubId: string, pollId: string, categories?: readonly (string | null)[]) => polls.getPollResults(fetcher, clubId, pollId, categories),
       recipients: (clubId: string, pollId: string, params?: polls.PollRecipientsParams) => polls.listPollRecipients(fetcher, clubId, pollId, params),
       remind: (clubId: string, pollId: string, body: polls.PollRemindDto) => polls.remindPoll(fetcher, clubId, pollId, body),
