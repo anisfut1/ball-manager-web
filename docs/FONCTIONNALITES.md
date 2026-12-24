@@ -52,7 +52,7 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration : Intégrations, Équipes, Synchronisation, Suivi des stats, Anomalies, Gymnases, Dérogations FBI, Réglages, Accès publics |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
@@ -214,6 +214,8 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/derogations` | admin | `derogations.list` |
 | `/admin/settings` | admin | (données du club déjà chargées) |
 
+Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
+
 ### Plateforme, compte, public
 | Page | Appels au chargement |
 |---|---|
@@ -340,6 +342,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 ## 10. Journal des évolutions
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
+
+**2026-12-24**
+- Administration du club : menu réduit de 9 à 3 entrées (Suivi, Tâches coachs, Réglages) ; les autres pages deviennent des onglets, à la même adresse.
 
 **2026-10-10**
 - Vie d'équipe : assiduité simple dans l'Effectif, relance des sans réponse depuis la fiche match, onglet « Équipe » dans la barre du bas publique.
