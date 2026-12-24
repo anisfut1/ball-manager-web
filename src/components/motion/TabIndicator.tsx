@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/components/ui/cn";
 
 /**
@@ -13,7 +13,9 @@ export function TabIndicator({ containerRef, className, inset = 12, edge = "bott
   const ready = useRef(false);
   const [animate, setAnimate] = useState(false);
 
-  useLayoutEffect(() => {
+  // Pas `useLayoutEffect` : l'indicateur est un enfant du conteneur, dont la ref n'est
+  // attachée qu'après les effets de layout de ses enfants (le trait n'apparaissait jamais).
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const measure = () => {

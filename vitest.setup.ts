@@ -16,3 +16,10 @@ process.env.NEXT_PUBLIC_CLUB_MANAGER_API_URL ??= "https://api.test.example.com";
  * pour pouvoir tester le code serveur qui l'importe (ex: config/env.server.ts).
  */
 vi.mock("server-only", () => ({}));
+
+/** jsdom ne fournit pas `ResizeObserver` (utilisé par `TabIndicator`) : substitut inerte, il n'y a pas de mise en page à observer. */
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

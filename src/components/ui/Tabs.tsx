@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { TabIndicator } from "@/components/motion/TabIndicator";
 import { cn } from "./cn";
 
@@ -20,6 +20,26 @@ export interface TabItem {
  */
 export function TabsNav({ items, label, className }: { items: TabItem[]; label: string; className?: string }) {
   const ref = useRef<HTMLUListElement>(null);
+  const activeHref = items.find((item) => item.active)?.href;
+
+  // Mobile : la barre défile jusqu'à l'onglet actif (jamais la page), y compris
+  // quand un compteur arrivé après coup décale les onglets.
+  useEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const reveal = () => {
+      const active = list.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+      if (!active) return;
+      const box = list.getBoundingClientRect();
+      if (active.left < box.left) list.scrollLeft += active.left - box.left;
+      else if (active.right > box.right) list.scrollLeft += active.right - box.right;
+    };
+    reveal();
+    const observer = new MutationObserver(reveal);
+    for (const link of list.querySelectorAll("a")) observer.observe(link, { subtree: true, childList: true });
+    return () => observer.disconnect();
+  }, [activeHref]);
+
   return (
     <nav aria-label={label} className={cn("-mx-4 border-b border-border px-4 sm:mx-0 sm:px-0", className)}>
       <ul ref={ref} className="scrollbar-none relative flex gap-1 overflow-x-auto">
