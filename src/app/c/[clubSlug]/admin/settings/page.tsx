@@ -1,10 +1,11 @@
-import { Building2, Palette } from "lucide-react";
+import { Building2, Globe, KeyRound, Palette, PlugZap, UserCog, Users } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { Card } from "@/components/ui/Card";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { ClubSettingsForm } from "@/features/admin/ClubSettingsForm";
 import { ClubAppearanceForm } from "@/features/admin/ClubAppearanceForm";
+import { QuickLink } from "@/features/dashboard/QuickLink";
 import type { ReactNode } from "react";
 
 function SettingsSection({ icon, title, description, children }: { icon: ReactNode; title: string; description: string; children: ReactNode }) {
@@ -49,6 +50,15 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
         <SettingsSection icon={<Palette />} title="Apparence" description="Logo affiché en haut à gauche et sur les cartes de match, et couleur d'accent de l'interface">
           <Card>
             <ClubAppearanceForm clubId={club.id} clubName={club.name} logoUrl={club.logoUrl} accentColor={club.accentColor} />
+          </Card>
+        </SettingsSection>
+
+        <SettingsSection icon={<UserCog />} title="Membres et accès" description="Rôles, liens personnels, connexion FBI et espace public">
+          <Card padded={false} className="divide-y divide-border overflow-hidden">
+            <QuickLink href={`/c/${clubSlug}/joueurs`} icon={<Users />} title="Rôles des membres" description="Coach, coordinateur ou admin de l'espace public, depuis la liste des joueurs" />
+            <QuickLink href={`/c/${clubSlug}/tables/public-access`} icon={<KeyRound />} title="Accès publics" description="Liens personnels des licenciés et demandes à valider" />
+            <QuickLink href={`/c/${clubSlug}/admin/integrations/fbi`} icon={<PlugZap />} title="Connexion FBI" description="Identifiant, mot de passe et test de connexion" />
+            <QuickLink href={`/public/${clubSlug}/matchs`} icon={<Globe />} title="Espace public" description="Ce que voient les licenciés et les visiteurs" />
           </Card>
         </SettingsSection>
       </div>
