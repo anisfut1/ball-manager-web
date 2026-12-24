@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
 import { buildClubNav, buildMobilePrimary, isActive } from "./nav";
 
 const hrefs = (roles: Parameters<typeof buildClubNav>[1]) => buildClubNav("demo", roles).flatMap((s) => s.items.map((i) => i.href));
@@ -52,6 +53,13 @@ describe("Administration — 3 entrées", () => {
       ["Tâches coachs", "/c/demo/admin/taches-coachs"],
       ["Réglages", "/c/demo/admin/settings"],
     ]);
+  });
+
+  it.each(Object.values(ADMIN_SECTIONS))("$title : seule entrée active sur chacun de ses onglets", ({ title, tabs }) => {
+    for (const tab of tabs) {
+      const active = sections.flatMap((s) => s.items).filter((i) => isActive(`/c/demo/admin/${tab.segment}`, i));
+      expect(active.map((i) => i.label), tab.label).toEqual([title]);
+    }
   });
 
   it("ne laisse qu'un seul « Équipes » dans toute la navigation", () => {

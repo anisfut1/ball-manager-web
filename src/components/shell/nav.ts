@@ -2,6 +2,7 @@ import type { ClubRole } from "@/lib/permissions/roles";
 import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
+import { ADMIN_SECTIONS, type AdminSectionKey } from "@/features/admin/admin-sections";
 
 /**
  * Configuration de navigation (sérialisable : passée des Server Components
@@ -46,6 +47,14 @@ export interface NavSection {
   items: NavItem[];
 }
 
+/** Entrée de menu d'une section à onglets : ouvre le premier onglet, reste active sur les autres. */
+function adminSectionItem(base: string, section: AdminSectionKey, icon: NavIcon): NavItem {
+  const { title, tabs } = ADMIN_SECTIONS[section];
+  const [first, ...others] = tabs;
+  const route = (segment: string) => `${base}/admin/${segment}`;
+  return { href: route(first.segment), label: title, icon, alsoActive: others.map((tab) => route(tab.segment)) };
+}
+
 export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSection[] {
   const base = `/c/${slug}`;
   const main: NavItem[] = [
@@ -83,20 +92,10 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSecti
     sections.push({
       label: "Administration",
       items: [
-        {
-          href: `${base}/admin/issues`,
-          label: "Suivi",
-          icon: "issues",
-          alsoActive: [`${base}/admin/derogations`, `${base}/admin/sync`, `${base}/admin/stats`],
-        },
+        adminSectionItem(base, "suivi", "issues"),
         // Checklist hebdomadaire des coachs (demande du club, 2026-11-30).
         { href: `${base}/admin/taches-coachs`, label: "Tâches coachs", icon: "tasks" },
-        {
-          href: `${base}/admin/settings`,
-          label: "Réglages",
-          icon: "settings",
-          alsoActive: [`${base}/admin/teams`, `${base}/admin/gymnases`, `${base}/admin/integrations`],
-        },
+        adminSectionItem(base, "reglages", "settings"),
       ],
     });
   }

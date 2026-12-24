@@ -1,8 +1,8 @@
 /**
  * Sections d'administration à onglets : source unique des titres, descriptions
- * et onglets affichés par `AdminSection`. Chaque onglet est une page existante
- * (`/c/{slug}/admin/{segment}`). Les entrées de menu correspondantes, et les
- * routes qui les gardent actives, sont dans `components/shell/nav.ts`.
+ * et onglets affichés par `AdminSection`, et des entrées de menu correspondantes
+ * (`components/shell/nav.ts` : lien vers le premier onglet, active sur tous).
+ * Chaque onglet est une page existante (`/c/{slug}/admin/{segment}`).
  */
 interface AdminTabDefinition {
   key: string;
