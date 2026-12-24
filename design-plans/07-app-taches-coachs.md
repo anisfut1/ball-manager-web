@@ -1,6 +1,6 @@
 # Plan 07 : gérer les tâches des coachs dans l'app
 
-Dépôt concerné : `anisfut1/ball-manager-app`. Written against: 76457a8. Statut : **à valider par Rida, rien n'est codé.**
+Dépôt concerné : `anisfut1/ball-manager-app`. Written against: 76457a8. Statut : validé par Rida.
 
 ## Evidence chain
 

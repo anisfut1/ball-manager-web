@@ -118,15 +118,15 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
 
       {data.coaches.length === 0 ? (
         <Notice tone="warning" title="Aucun coach">
-          Coche « Coach » sur les fiches concernées dans la{" "}
+          Le rôle « Coach » se coche sur chaque fiche, dans la{" "}
           {playersHref ? (
             <a href={playersHref} className="font-medium underline underline-offset-4">
               liste des joueurs
             </a>
           ) : (
             "liste des joueurs"
-          )}{" "}
-          pour qu&apos;ils reçoivent leur checklist.
+          )}
+          {" ; les coachs reçoivent alors leur checklist."}
         </Notice>
       ) : null}
 
