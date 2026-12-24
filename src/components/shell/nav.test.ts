@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildClubNav, buildMobilePrimary } from "./nav";
+import { buildClubNav, buildMobilePrimary, isActive } from "./nav";
 
 const hrefs = (roles: Parameters<typeof buildClubNav>[1]) => buildClubNav("demo", roles).flatMap((s) => s.items.map((i) => i.href));
 
@@ -15,12 +15,10 @@ describe("navigation — demandes de dérogation internes", () => {
     expect(hrefs(["joueur"])).not.toContain("/c/demo/derogations");
   });
 
-  it("club_admin : demandes internes + Gymnases + Dérogations FBI (statut officiel) séparées", () => {
+  it("club_admin : demandes internes dans le menu principal et la barre mobile", () => {
     const sections = buildClubNav("demo", ["club_admin"]);
     const all = sections.flatMap((s) => s.items);
     expect(all.find((i) => i.href === "/c/demo/derogations")?.label).toBe("Dérogations");
-    expect(all.find((i) => i.href === "/c/demo/admin/derogations")?.label).toBe("Dérogations FBI");
-    expect(all.some((i) => i.href === "/c/demo/admin/gymnases")).toBe(true);
     expect(buildMobilePrimary(sections).map((i) => i.href)).toContain("/c/demo/derogations");
   });
 });
@@ -36,5 +34,43 @@ describe("Vie d'équipe", () => {
   it("Équipes (Lot 4) pour tous les membres", () => {
     expect(hrefs(["joueur"])).toContain("/c/demo/equipes");
     expect(hrefs(["coach"])).toContain("/c/demo/equipes");
+  });
+});
+
+describe("Administration — 3 entrées", () => {
+  const sections = buildClubNav("demo", ["club_admin"]);
+  const admin = sections.find((s) => s.label === "Administration")?.items ?? [];
+  const entry = (label: string) => {
+    const item = admin.find((i) => i.label === label);
+    if (!item) throw new Error(`Entrée « ${label} » absente de la section Administration`);
+    return item;
+  };
+
+  it("contient exactement Suivi, Tâches coachs et Réglages, dans cet ordre", () => {
+    expect(admin.map((i) => [i.label, i.href])).toEqual([
+      ["Suivi", "/c/demo/admin/issues"],
+      ["Tâches coachs", "/c/demo/admin/taches-coachs"],
+      ["Réglages", "/c/demo/admin/settings"],
+    ]);
+  });
+
+  it("ne laisse qu'un seul « Équipes » dans toute la navigation", () => {
+    expect(sections.flatMap((s) => s.items).filter((i) => i.label === "Équipes")).toHaveLength(1);
+  });
+
+  it.each(["admin/issues", "admin/derogations", "admin/sync", "admin/stats"])("Suivi est actif sur %s", (path) => {
+    expect(isActive(`/c/demo/${path}`, entry("Suivi"))).toBe(true);
+  });
+
+  it.each(["admin/settings", "derogations"])("Suivi est inactif sur %s", (path) => {
+    expect(isActive(`/c/demo/${path}`, entry("Suivi"))).toBe(false);
+  });
+
+  it.each(["admin/settings", "admin/teams", "admin/gymnases", "admin/integrations", "admin/integrations/fbi"])("Réglages est actif sur %s", (path) => {
+    expect(isActive(`/c/demo/${path}`, entry("Réglages"))).toBe(true);
+  });
+
+  it.each(["admin/issues", "equipes"])("Réglages est inactif sur %s", (path) => {
+    expect(isActive(`/c/demo/${path}`, entry("Réglages"))).toBe(false);
   });
 });

@@ -37,6 +37,8 @@ export interface NavItem {
   icon: NavIcon;
   /** `true` : actif aussi sur les sous-routes (ex. détail d'un match). */
   prefix?: boolean;
+  /** Autres routes (sous-routes comprises) pour lesquelles l'entrée est aussi active : pages rangées en onglets. */
+  alsoActive?: string[];
 }
 
 export interface NavSection {
@@ -75,21 +77,26 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSecti
 
   const sections: NavSection[] = [{ items: main }];
 
+  // 3 entrées (décision du club, 2026-12-24) : « Suivi » et « Réglages » ouvrent leur premier onglet, les
+  // autres pages d'administration sont leurs onglets (features/admin/admin-sections.ts), à la même adresse.
   if (isClubAdmin(roles)) {
     sections.push({
       label: "Administration",
       items: [
-        { href: `${base}/admin/integrations`, label: "Intégrations", icon: "integrations", prefix: true },
-        { href: `${base}/admin/teams`, label: "Équipes", icon: "teams" },
+        {
+          href: `${base}/admin/issues`,
+          label: "Suivi",
+          icon: "issues",
+          alsoActive: [`${base}/admin/derogations`, `${base}/admin/sync`, `${base}/admin/stats`],
+        },
         // Checklist hebdomadaire des coachs (demande du club, 2026-11-30).
         { href: `${base}/admin/taches-coachs`, label: "Tâches coachs", icon: "tasks" },
-        { href: `${base}/admin/sync`, label: "Synchronisation", icon: "sync" },
-        { href: `${base}/admin/stats`, label: "Suivi des stats", icon: "stats" },
-        { href: `${base}/admin/issues`, label: "Anomalies", icon: "issues" },
-        { href: `${base}/admin/gymnases`, label: "Gymnases", icon: "venues" },
-        // Statut OFFICIEL lu sur FBI (lecture seule) — distinct des demandes internes ci-dessus.
-        { href: `${base}/admin/derogations`, label: "Dérogations FBI", icon: "fbi" },
-        { href: `${base}/admin/settings`, label: "Réglages", icon: "settings" },
+        {
+          href: `${base}/admin/settings`,
+          label: "Réglages",
+          icon: "settings",
+          alsoActive: [`${base}/admin/teams`, `${base}/admin/gymnases`, `${base}/admin/integrations`],
+        },
       ],
     });
   }
@@ -120,5 +127,6 @@ export function buildMobilePrimary(sections: NavSection[]): NavItem[] {
 
 export function isActive(pathname: string, item: NavItem): boolean {
   if (pathname === item.href) return true;
-  return Boolean(item.prefix) && pathname.startsWith(`${item.href}/`);
+  if (item.prefix && pathname.startsWith(`${item.href}/`)) return true;
+  return item.alsoActive?.some((route) => pathname === route || pathname.startsWith(`${route}/`)) ?? false;
 }
