@@ -61,7 +61,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
         back={{ href: `/c/${clubSlug}/admin/integrations`, label: "Intégrations" }}
         eyebrow="Intégration optionnelle"
         title="FBI"
-        description={`Identifiants FBI propres à ${club.name}. Jamais partagés avec un autre club de la plateforme. FBI enrichit le calendrier FFBB déjà en place, ${club.name} fonctionne normalement sans FBI.`}
+        description={`Les identifiants FBI de ${club.name}, jamais partagés avec un autre club. FBI ajoute les feuilles de match et les statistiques ; sans FBI, le calendrier et les résultats fonctionnent normalement.`}
         meta={
           configured ? (
             integrations.fbi.connected ? (
@@ -105,14 +105,14 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
         <Card>
           <CardHeader icon={<FileDown />} title="Documents e-Marque en attente" />
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            « Connecté » prouve juste que l&apos;identifiant/mot de passe FBI fonctionnent, ça ne récupère rien tout seul. La récupération se fait en deux étapes, chacune en tâche de fond : d&apos;abord le téléchargement des documents (feuille de match, résumé), puis leur traitement (OCR/PDF) pour en extraire composition, statistiques et officiels. Ces deux boutons les font avancer maintenant plutôt que d&apos;attendre la prochaine synchronisation automatique.
+            Les feuilles de match sont récupérées automatiquement, en deux étapes : le téléchargement depuis FBI, puis la lecture pour en tirer la composition, les statistiques et les officiels. Ces boutons lancent chaque étape tout de suite, sans attendre le prochain passage automatique.
           </p>
           <CardDivider />
           <div className="flex flex-col gap-6">
             <Step index={1} title="Télécharger">
               <ProcessFbiJobsButton clubId={club.id} />
             </Step>
-            <Step index={2} title="Traiter les documents téléchargés">
+            <Step index={2} title="Lire les documents téléchargés">
               <ParseFbiDocumentsButton clubId={club.id} />
             </Step>
           </div>
@@ -124,7 +124,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <Card>
             <CardHeader icon={<CalendarSearch />} title="Vérification du calendrier" />
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              FFBB reste la seule source du calendrier, FBI est utilisé ici uniquement pour VÉRIFIER ce calendrier et détecter d&apos;éventuelles anomalies (écart de date/heure, rencontre visible d&apos;un seul côté), jamais pour le remplacer. Les anomalies détectées apparaissent dans l&apos;onglet Anomalies de Suivi.
+              Les matchs viennent de la FFBB. FBI sert à vérifier les dates, les horaires et les salles : en cas d&apos;écart, FBI fait foi. Les écarts à vérifier apparaissent dans l&apos;onglet Anomalies de Suivi.
             </p>
             <CardDivider />
             <ReconcileFbiScheduleButton clubId={club.id} />
@@ -132,7 +132,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <Card>
             <CardHeader icon={<CalendarClock />} title="Dérogations" />
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Une seule connexion FBI vérifie toutes les demandes d&apos;un coup plutôt que match par match, état, dates, motif et réponse de l&apos;adversaire apparaissent ensuite dans l&apos;onglet Dérogations FBI de Suivi. Pour une demande précise, vous pouvez aussi ouvrir son match et cliquer « Vérifier sur FBI ».
+              Vérifie toutes les demandes en une fois. L&apos;état, les dates, le motif et la réponse de l&apos;adversaire apparaissent ensuite dans l&apos;onglet Dérogations FBI de Suivi. Pour une seule demande, ouvrez son match et cliquez sur « Vérifier sur FBI ».
             </p>
             <CardDivider />
             <CheckAllDerogationsButton clubId={club.id} />
@@ -154,7 +154,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           </p>
           <p className="type-meta mt-2 flex items-center gap-1.5">
             <ScanText aria-hidden className="size-3.5 text-subtle" />
-            Le changement de ce réglage depuis cette page n&apos;est pas encore disponible, contactez l&apos;équipe technique pour le modifier.
+            Pour changer ce réglage, contactez l&apos;équipe Ball Manager.
           </p>
         </Card>
       ) : null}

@@ -1,6 +1,6 @@
 # Plan 06 : des textes compréhensibles par un dirigeant dans l'administration
 
-Written against: 1d54134 (`main`). Statut : **à valider par Rida, rien n'est codé.**
+Written against: 1d54134 (`main`). Statut : validé par Rida, FBI fait foi en cas d'écart (texte n°9).
 
 ## Evidence chain
 
@@ -8,7 +8,7 @@ Written against: 1d54134 (`main`). Statut : **à valider par Rida, rien n'est co
 - Problem : l'admin lit du vocabulaire de développeur (« cron côté ball-manager-back », « jobs FBI », « Parser », « AES-256-GCM », « success »)
 - Design evidence : demande de Rida (plan 06, « réécriture des descriptions techniques »). `MASTER.md` §1 donne le caractère « Direct, exact » et le public « les dirigeants, les coachs et les familles »
 - Owner : chaque page ou composant porte son texte
-- Uncertainty : la règle FFBB / FBI (texte n°9) est à confirmer par Rida
+- Uncertainty : aucune
 
 ## Design decision
 
@@ -50,7 +50,7 @@ Vocabulaire : « job » → « opération » ; « parser » → « lire » ; « 
 8. Bouton et message de l'étape 2, `ParseFbiDocumentsButton.tsx:51, 73`
    - « Parser les documents téléchargés » → **Lire les documents téléchargés**
    - « Rien à parser pour l'instant. » → **Aucun document à lire pour l'instant.**
-9. Calendrier. **À confirmer par Rida**
+9. Calendrier
    - Avant : FFBB reste la seule source du calendrier, FBI est utilisé ici uniquement pour VÉRIFIER ce calendrier […]
    - Après : **Les matchs viennent de la FFBB. FBI sert à vérifier les dates, les horaires et les salles : en cas d'écart, FBI fait foi. Les écarts à vérifier apparaissent dans l'onglet Anomalies de Suivi.**
    - Bouton, `ReconcileFbiScheduleButton.tsx:55` : « Vérifier le calendrier (FFBB vs FBI) » → **Comparer le calendrier avec FBI**

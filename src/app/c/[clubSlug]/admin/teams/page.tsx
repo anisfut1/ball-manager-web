@@ -17,7 +17,7 @@ export default async function ClubTeamsAdminPage({ params }: { params: Promise<{
 
   return (
     <PageContainer width="wide">
-      <AdminSection clubSlug={clubSlug} section="reglages" active="teams" description="Structure sportive du club. La synchronisation FFBB réutilise ces équipes (résolution par catégorie, sexe et numéro, jamais par le nom)." />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="teams" description="Les équipes du club. La FFBB les reconnaît par leur catégorie, leur sexe et leur numéro : vous pouvez changer leur nom sans risque." />
       <TeamsManager clubId={club.id} teams={teams} />
     </PageContainer>
   );
