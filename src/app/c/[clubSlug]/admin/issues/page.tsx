@@ -1,7 +1,6 @@
 import { AlertOctagon, AlertTriangle, CalendarDays, FileWarning, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
-import { api } from "@/lib/api/server";
 import type { IssueDto } from "@/lib/api/issues";
 import { Card } from "@/components/ui/Card";
 import { PageContainer } from "@/components/ui/PageHeader";
@@ -10,6 +9,8 @@ import { EmptyState } from "@/components/ui/States";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { AdminSection } from "@/features/admin/AdminSection";
+import { listIssuesToHandle } from "@/features/admin/suivi";
+import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { ResolveIssueButton } from "@/features/admin/ResolveIssueButton";
 import { DismissIssueButton } from "@/features/admin/DismissIssueButton";
 
@@ -63,9 +64,7 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
   const { clubSlug } = await params;
   const club = await requireClubAdminContext(clubSlug);
 
-  // Les anomalies « corrigées automatiquement » (FBI fait foi, rien à faire)
-  // ne sont pas affichées — retour du club, 2026-10-01.
-  const issues = (await api.issues.list(club.id)).filter((issue) => issue.status !== "auto_corrected");
+  const issues = await listIssuesToHandle(club.id);
   const errors = issues.filter((i) => i.severity === "error").length;
   const warnings = issues.filter((i) => i.severity === "warning").length;
 
@@ -75,6 +74,7 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
         clubSlug={clubSlug}
         section="suivi"
         active="issues"
+        counts={suiviTabCounts(club.id)}
         description={`Ce qui demande une action pour ${club.name}. Retire une anomalie quand elle est traitée ou sans objet : elle reviendra seulement si la situation change.`}
         meta={
           issues.length > 0 ? (

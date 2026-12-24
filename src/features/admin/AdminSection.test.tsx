@@ -54,6 +54,11 @@ describe("AdminSection", () => {
     expect(isAfter(nav, screen.getByRole("button", { name: "SENTINELLE-ACTION" }))).toBe(true);
   });
 
+  it("affiche les compteurs fournis sur leur onglet, aucun sur les autres", () => {
+    render(<AdminSection clubSlug="club-a" section="suivi" active="sync" counts={{ issues: "3", derogations: "2" }} />);
+    expect(tabs("Suivi").map((tab) => tab.textContent)).toEqual(["Anomalies3", "Dérogations FBI2", "Synchronisation", "Stats"]);
+  });
+
   it("sans description, meta ni actions : rien n'est rendu après la barre d'onglets", () => {
     // `meta={null}` : ce que passent les pages quand il n'y a aucun badge à montrer.
     render(<AdminSection clubSlug="club-a" section="suivi" active="issues" meta={null} />);

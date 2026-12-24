@@ -1,0 +1,23 @@
+import "server-only";
+import { cache } from "react";
+import { api } from "@/lib/api/server";
+import type { DerogationListItemDto } from "@/lib/api/derogations";
+import type { IssueDto } from "@/lib/api/issues";
+
+/**
+ * Ce qui demande une action dans « Suivi » : mêmes données et mêmes règles
+ * pour l'accueil, les pages et les compteurs (`SuiviCount`). `cache()` (une
+ * seule requête serveur, comme dans `club-context.ts`) évite d'appeler deux
+ * fois l'API quand le menu et la page affichent la même chose.
+ */
+
+/** Anomalies à traiter : celles « corrigées automatiquement » (FBI fait foi, rien à faire) sont exclues — retour du club, 2026-10-01. */
+export const listIssuesToHandle = cache(async (clubId: string): Promise<IssueDto[]> => (await api.issues.list(clubId)).filter((issue) => issue.status !== "auto_corrected"));
+
+/** Toutes les dérogations FBI connues du club. */
+export const listClubDerogations = cache(async (clubId: string): Promise<DerogationListItemDto[]> => api.derogations.list(clubId));
+
+/** Dérogations qui attendent une réponse du club (badge « Action requise »). */
+export async function listDerogationsToAnswer(clubId: string): Promise<DerogationListItemDto[]> {
+  return (await listClubDerogations(clubId)).filter((derogation) => derogation.actionRequired);
+}

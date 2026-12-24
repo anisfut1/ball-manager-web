@@ -10,7 +10,8 @@ export interface TabItem {
   label: string;
   icon?: ReactNode;
   active: boolean;
-  count?: number;
+  /** Nombre, ou compteur rendu côté serveur (peut ne rien afficher). */
+  count?: ReactNode;
 }
 
 /**
@@ -36,7 +37,7 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
               {item.icon ? <span aria-hidden className={cn("inline-flex", item.active ? "text-foreground" : "text-subtle group-hover:text-muted")}>{item.icon}</span> : null}
               {item.label}
               {item.count !== undefined ? (
-                <span className={cn("type-numeric text-[13px] leading-5 text-muted")}>{item.count}</span>
+                <span className="type-numeric text-[13px] leading-5 text-muted empty:hidden">{item.count}</span>
               ) : null}
             </Link>
           </li>

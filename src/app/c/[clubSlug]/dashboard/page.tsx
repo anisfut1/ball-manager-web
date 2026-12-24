@@ -27,6 +27,7 @@ import {
   defaultWeekend,
   matchWeekendKey,
 } from "@/features/matches/match-filters";
+import { listDerogationsToAnswer, listIssuesToHandle } from "@/features/admin/suivi";
 import { QuickLink } from "@/features/dashboard/QuickLink";
 import { DashboardRequestsCard } from "@/features/derogation-requests/DashboardRequestsCard";
 
@@ -59,11 +60,11 @@ export default async function ClubDashboardPage({
   ]);
   const canRequests = hasAnyRole(club.roles, DEROGATION_REQUEST_ROLES);
 
-  const [identity, matches, issues, derogations, requests] = await Promise.all([
+  const [identity, matches, openIssues, derogationsToAnswer, requests] = await Promise.all([
     getShellIdentity(),
     api.matches.list(club.id, { from: currentSeasonStart().toISOString() }),
-    admin ? api.issues.list(club.id) : Promise.resolve(null),
-    admin ? api.derogations.list(club.id) : Promise.resolve(null),
+    admin ? listIssuesToHandle(club.id) : Promise.resolve(null),
+    admin ? listDerogationsToAnswer(club.id) : Promise.resolve(null),
     // Bloc secondaire : une panne du module ne casse jamais l'accueil.
     canRequests
       ? Promise.all([
@@ -98,9 +99,6 @@ export default async function ClubDashboardPage({
         new Date(b.matchDatetime!).getTime() -
         new Date(a.matchDatetime!).getTime(),
     );
-  const openIssues = issues?.filter((i) => i.status === "open") ?? null;
-  const derogationsToAnswer =
-    derogations?.filter((d) => d.actionRequired) ?? null;
 
   const cardClub = {
     name: club.shortName ?? club.name,

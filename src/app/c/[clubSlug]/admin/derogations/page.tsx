@@ -1,9 +1,10 @@
 import { RefreshCw } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
-import { api } from "@/lib/api/server";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { AdminSection } from "@/features/admin/AdminSection";
+import { listClubDerogations } from "@/features/admin/suivi";
+import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { DerogationsList } from "@/features/admin/DerogationsList";
 
 /**
@@ -23,7 +24,7 @@ export default async function DerogationsPage({ params }: { params: Promise<{ cl
   const { clubSlug } = await params;
   const club = await requireClubAdminContext(clubSlug);
 
-  const derogations = await api.derogations.list(club.id);
+  const derogations = await listClubDerogations(club.id);
 
   return (
     <PageContainer width="default">
@@ -31,6 +32,7 @@ export default async function DerogationsPage({ params }: { params: Promise<{ cl
         clubSlug={clubSlug}
         section="suivi"
         active="derogations"
+        counts={suiviTabCounts(club.id)}
         description={`Demandes de dérogation FBI connues pour ${club.name}. Une dérogation marquée « Action requise » peut être acceptée ou refusée directement ici, action réelle transmise à la FFBB, jamais annulable depuis cet outil.`}
         actions={
           <ButtonLink href={`/c/${clubSlug}/admin/integrations/fbi`} variant="secondary" icon={<RefreshCw />}>

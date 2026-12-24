@@ -6,6 +6,7 @@ import { PageContainer, SectionHeader } from "@/components/ui/PageHeader";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { AdminSection } from "@/features/admin/AdminSection";
+import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
 import type { ReactNode } from "react";
 
@@ -55,6 +56,7 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
         clubSlug={clubSlug}
         section="suivi"
         active="sync"
+        counts={suiviTabCounts(club.id)}
         description={`Suivi des dernières exécutions automatiques pour ${club.name}. Tableau de bord de lecture, les jobs tournent seuls (cron côté ball-manager-back), sans intervention nécessaire ici.`}
         meta={
           lastRun ? (

@@ -3,6 +3,7 @@ import { requireClubContext, listUserClubs } from "@/lib/tenancy/club-context";
 import { AppShell } from "@/components/shell/AppShell";
 import { buildClubNav } from "@/components/shell/nav";
 import { getShellIdentity } from "@/components/shell/session";
+import { SuiviCount } from "@/features/admin/SuiviCount";
 
 /**
  * Layout racine de tout l'espace club (/c/{slug}/...). Résout le
@@ -23,7 +24,10 @@ export default async function ClubLayout({ children, params }: { children: React
   return (
     <AppShell
       variant="club"
-      sections={buildClubNav(club.slug, club.roles)}
+      sections={buildClubNav(club.slug, club.roles, {
+        // Rendue seulement si l'entrée existe (club_admin) : aucun appel pour les autres rôles.
+        suivi: <SuiviCount clubId={club.id} of="total" />,
+      })}
       current={{ slug: club.slug, name: club.name, logoUrl: club.logoUrl }}
       workspaces={allClubs.map((c) => ({ slug: c.slug, name: c.name, logoUrl: c.logoUrl }))}
       user={identity.user}

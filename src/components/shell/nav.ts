@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ClubRole } from "@/lib/permissions/roles";
 import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
@@ -40,6 +41,8 @@ export interface NavItem {
   prefix?: boolean;
   /** Autres routes (sous-routes comprises) pour lesquelles l'entrée est aussi active : pages rangées en onglets. */
   alsoActive?: string[];
+  /** Compteur affiché à droite du libellé (rendu côté serveur). */
+  badge?: ReactNode;
 }
 
 export interface NavSection {
@@ -48,14 +51,14 @@ export interface NavSection {
 }
 
 /** Entrée de menu d'une section à onglets : ouvre le premier onglet, reste active sur les autres. */
-function adminSectionItem(base: string, section: AdminSectionKey, icon: NavIcon): NavItem {
+function adminSectionItem(base: string, section: AdminSectionKey, icon: NavIcon, badge?: ReactNode): NavItem {
   const { title, tabs } = ADMIN_SECTIONS[section];
   const [first, ...others] = tabs;
   const route = (segment: string) => `${base}/admin/${segment}`;
-  return { href: route(first.segment), label: title, icon, alsoActive: others.map((tab) => route(tab.segment)) };
+  return { href: route(first.segment), label: title, icon, alsoActive: others.map((tab) => route(tab.segment)), badge };
 }
 
-export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSection[] {
+export function buildClubNav(slug: string, roles: readonly ClubRole[], badges: { suivi?: ReactNode } = {}): NavSection[] {
   const base = `/c/${slug}`;
   const main: NavItem[] = [
     { href: `${base}/dashboard`, label: "Accueil", icon: "home" },
@@ -92,7 +95,7 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSecti
     sections.push({
       label: "Administration",
       items: [
-        adminSectionItem(base, "suivi", "issues"),
+        adminSectionItem(base, "suivi", "issues", badges.suivi),
         // Checklist hebdomadaire des coachs (demande du club, 2026-11-30).
         { href: `${base}/admin/taches-coachs`, label: "Tâches coachs", icon: "tasks" },
         adminSectionItem(base, "reglages", "settings"),
