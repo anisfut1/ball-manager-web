@@ -43,7 +43,7 @@ export function FbiCredentialsForm({ clubId }: { clubId: string }) {
         setPassword("");
         router.refresh();
       } catch (error) {
-        setMessage({ success: false, text: error instanceof ApiError ? error.message : "Enregistrement impossible. Réessaie." });
+        setMessage({ success: false, text: error instanceof ApiError ? error.message : "Enregistrement impossible. Réessayez." });
       }
     });
   }

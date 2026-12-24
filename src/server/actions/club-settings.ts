@@ -47,13 +47,13 @@ export async function updateClubSettingsAction(clubSlug: string, _prevState: Clu
       return { success: false, message: error.message };
     }
     if (error instanceof ApiError && error.isForbidden) {
-      return { success: false, message: "Tu n'as pas les droits pour modifier ces réglages." };
+      return { success: false, message: "Vous n'avez pas les droits pour modifier ces réglages." };
     }
     if (error instanceof ApiUnreachableError) {
-      return { success: false, message: "Service temporairement indisponible. Réessaie." };
+      return { success: false, message: "Service temporairement indisponible. Réessayez." };
     }
     logError("Mise à jour des réglages du club échouée", error, { clubSlug });
-    return { success: false, message: "Enregistrement impossible. Réessaie." };
+    return { success: false, message: "Enregistrement impossible. Réessayez." };
   }
 
   revalidatePath(`/c/${clubSlug}/admin/settings`);

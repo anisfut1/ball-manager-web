@@ -44,7 +44,7 @@ Remplacer uniquement les mots indiqués. Les numéros de ligne valent pour 8bd23
    - Preserve : `:98` « Vérifie que les identifiants enregistrés fonctionnent » décrit le bouton (3e personne), ce n'est pas un tutoiement
 8. `src/features/admin/DerogationsList.tsx` (partagé avec l'espace licencié : tournure neutre)
    - `:133`, texte aussi visible dans l'espace licencié : « Lance une vérification globale depuis Intégrations → FBI pour récupérer les demandes de dérogation connues de FBI. » → « Les demandes de dérogation apparaîtront après une vérification globale, à lancer depuis Intégrations → FBI. »
-   - `:166` « Choisis un autre filtre ci-dessus. » → « Aucun match archivé avec ce filtre. » ; « Choisis un autre filtre, ou ouvre les archives (matchs passés). » → « Aucun match à venir avec ce filtre. Les matchs passés sont dans les archives. »
+   - `:166` « Choisis un autre filtre ci-dessus. » → « Un autre filtre peut donner des résultats. » ; « Choisis un autre filtre, ou ouvre les archives (matchs passés). » → « Un autre filtre peut donner des résultats. Les matchs passés sont dans les archives. »
    - `:191` « Une demande attend ta réponse (voir ci-dessous). » → « Une demande attend la réponse du club (voir ci-dessous). »
 9. `src/features/coach-tasks/CoachTasksManager.tsx:162` (partagé avec l'espace licencié) : « Ajoute une première tâche : elle apparaîtra dans la checklist de la semaine des coachs concernés » → « La première tâche créée apparaîtra dans la checklist de la semaine des coachs concernés »
 10. `src/server/actions/club-settings.test.ts:76` : attendre « Enregistrement impossible. Réessayez. » (seul test existant à modifier)

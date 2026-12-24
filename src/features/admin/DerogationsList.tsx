@@ -130,7 +130,7 @@ export function DerogationsList({
         description={
           readOnly
             ? "Aucune demande de dérogation n'a encore été récupérée depuis FBI pour ce club."
-            : "Lance une vérification globale depuis Intégrations → FBI pour récupérer les demandes de dérogation connues de FBI."
+            : "Les demandes de dérogation apparaîtront après une vérification globale, à lancer depuis Intégrations → FBI."
         }
       />
     );
@@ -163,7 +163,7 @@ export function DerogationsList({
       {filtered.length === 0 ? (
         <EmptyState
           title={selectedEtat === CONFLICTS ? "Aucun conflit de créneau" : showArchives ? "Aucun match passé pour ce filtre" : "Aucun match à venir pour ce filtre"}
-          description={showArchives ? "Choisis un autre filtre ci-dessus." : "Choisis un autre filtre, ou ouvre les archives (matchs passés)."}
+          description={showArchives ? "Un autre filtre peut donner des résultats." : "Un autre filtre peut donner des résultats. Les matchs passés sont dans les archives."}
           compact
         />
       ) : (
@@ -188,7 +188,7 @@ function formatOfficialSchedule(iso: string): string {
 }
 
 const VERDICT_COPY: Record<DerogationVerdict["kind"], { tone: "warning" | "info" | "success" | "danger" | "neutral"; text: string }> = {
-  action_required: { tone: "warning", text: "Une demande attend ta réponse (voir ci-dessous)." },
+  action_required: { tone: "warning", text: "Une demande attend la réponse du club (voir ci-dessous)." },
   pending: { tone: "info", text: "Demande en cours : réponse de l'adversaire ou de l'organisme dirigeant attendue. L'horaire officiel reste celui ci-dessus tant qu'elle n'est pas acceptée." },
   accepted_current: { tone: "success", text: "Dérogation acceptée : le match se joue à l'horaire officiel ci-dessus." },
   all_refused: { tone: "danger", text: "Demande(s) refusée(s) : l'horaire n'a pas changé, le match se joue à l'horaire officiel ci-dessus." },

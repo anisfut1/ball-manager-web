@@ -73,7 +73,7 @@ describe("updateClubSettingsAction", () => {
 
     const result = await updateClubSettingsAction("sete", initial, form({ name: "SC Sète", timezone: "Europe/Paris" }));
 
-    expect(result).toEqual({ success: false, message: "Enregistrement impossible. Réessaie." });
+    expect(result).toEqual({ success: false, message: "Enregistrement impossible. Réessayez." });
     expect(logError).toHaveBeenCalledTimes(1);
     expect(revalidatePath).not.toHaveBeenCalled();
   });
