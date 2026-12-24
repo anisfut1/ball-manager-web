@@ -38,6 +38,12 @@ Légende : **R** = redesign effectué · **M** = largeurs réellement vérifiée
 
 ### Administration club — `/c/[clubSlug]/admin/*`
 
+La navigation admin tient en 3 entrées (2026-12-24) : **Suivi** (onglets Anomalies, Dérogations FBI,
+Synchronisation, Stats), **Tâches coachs** (sans onglet) et **Réglages** (onglets Club, Équipes, Gymnases,
+Intégrations). Les pages à onglets gardent leur adresse ; leur titre de section, leurs onglets et leur
+introduction sont rendus par `features/admin/AdminSection`. Onglets et entrées de menu ont une seule source :
+`features/admin/admin-sections.ts`.
+
 | Route | Fichiers | Composants | R | M |
 |---|---|---|---|---|
 | layout admin | `admin/layout.tsx` | garde d'accès uniquement (nav déplacée dans la sidebar) | [x] | 390 · 768 · 1440 |
