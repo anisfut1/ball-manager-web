@@ -1,10 +1,11 @@
 import { AlertTriangle, ArrowRight, CalendarRange, CheckCircle2, CircleOff, FileText, KeyRound, PlugZap } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PageContainer } from "@/components/ui/PageHeader";
 import { DataList } from "@/components/ui/DataList";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { IntegrationCard } from "@/features/admin/IntegrationCard";
 import { TriggerFfbbSyncButton } from "@/features/admin/TriggerFfbbSyncButton";
 
@@ -28,9 +29,10 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="wide">
-      <PageHeader
-       
-        title="Intégrations"
+      <AdminSection
+        clubSlug={clubSlug}
+        section="reglages"
+        active="integrations"
         description={`Sources de données automatiques de ${club.name}. Aucune opération manuelle sur fichier n'est nécessaire au fonctionnement normal, les boutons ci-dessous sont des outils de diagnostic admin.`}
       />
 

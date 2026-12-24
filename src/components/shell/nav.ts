@@ -2,6 +2,7 @@ import type { ClubRole } from "@/lib/permissions/roles";
 import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
+import { ADMIN_SECTIONS, type AdminSectionKey } from "@/features/admin/admin-sections";
 
 /**
  * Configuration de navigation (sérialisable : passée des Server Components
@@ -37,11 +38,21 @@ export interface NavItem {
   icon: NavIcon;
   /** `true` : actif aussi sur les sous-routes (ex. détail d'un match). */
   prefix?: boolean;
+  /** Autres routes (sous-routes comprises) pour lesquelles l'entrée est aussi active : pages rangées en onglets. */
+  alsoActive?: string[];
 }
 
 export interface NavSection {
   label?: string;
   items: NavItem[];
+}
+
+/** Entrée de menu d'une section à onglets : ouvre le premier onglet, reste active sur les autres. */
+function adminSectionItem(base: string, section: AdminSectionKey, icon: NavIcon): NavItem {
+  const { title, tabs } = ADMIN_SECTIONS[section];
+  const [first, ...others] = tabs;
+  const route = (segment: string) => `${base}/admin/${segment}`;
+  return { href: route(first.segment), label: title, icon, alsoActive: others.map((tab) => route(tab.segment)) };
 }
 
 export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSection[] {
@@ -75,21 +86,16 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[]): NavSecti
 
   const sections: NavSection[] = [{ items: main }];
 
+  // 3 entrées (décision du club, 2026-12-24) : « Suivi » et « Réglages » ouvrent leur premier onglet, les
+  // autres pages d'administration sont leurs onglets (features/admin/admin-sections.ts), à la même adresse.
   if (isClubAdmin(roles)) {
     sections.push({
       label: "Administration",
       items: [
-        { href: `${base}/admin/integrations`, label: "Intégrations", icon: "integrations", prefix: true },
-        { href: `${base}/admin/teams`, label: "Équipes", icon: "teams" },
+        adminSectionItem(base, "suivi", "issues"),
         // Checklist hebdomadaire des coachs (demande du club, 2026-11-30).
         { href: `${base}/admin/taches-coachs`, label: "Tâches coachs", icon: "tasks" },
-        { href: `${base}/admin/sync`, label: "Synchronisation", icon: "sync" },
-        { href: `${base}/admin/stats`, label: "Suivi des stats", icon: "stats" },
-        { href: `${base}/admin/issues`, label: "Anomalies", icon: "issues" },
-        { href: `${base}/admin/gymnases`, label: "Gymnases", icon: "venues" },
-        // Statut OFFICIEL lu sur FBI (lecture seule) — distinct des demandes internes ci-dessus.
-        { href: `${base}/admin/derogations`, label: "Dérogations FBI", icon: "fbi" },
-        { href: `${base}/admin/settings`, label: "Réglages", icon: "settings" },
+        adminSectionItem(base, "reglages", "settings"),
       ],
     });
   }
@@ -120,5 +126,6 @@ export function buildMobilePrimary(sections: NavSection[]): NavItem[] {
 
 export function isActive(pathname: string, item: NavItem): boolean {
   if (pathname === item.href) return true;
-  return Boolean(item.prefix) && pathname.startsWith(`${item.href}/`);
+  if (item.prefix && pathname.startsWith(`${item.href}/`)) return true;
+  return item.alsoActive?.some((route) => pathname === route || pathname.startsWith(`${route}/`)) ?? false;
 }

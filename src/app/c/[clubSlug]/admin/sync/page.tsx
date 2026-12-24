@@ -2,9 +2,10 @@ import { Activity, AlertTriangle, CheckCircle2, CircleDashed, Clock, Loader2, XC
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
-import { PageContainer, PageHeader, SectionHeader } from "@/components/ui/PageHeader";
+import { PageContainer, SectionHeader } from "@/components/ui/PageHeader";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
 import type { ReactNode } from "react";
 
@@ -50,9 +51,10 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
 
   return (
     <PageContainer width="wide">
-      <PageHeader
-       
-        title="Synchronisation"
+      <AdminSection
+        clubSlug={clubSlug}
+        section="suivi"
+        active="sync"
         description={`Suivi des dernières exécutions automatiques pour ${club.name}. Tableau de bord de lecture, les jobs tournent seuls (cron côté ball-manager-back), sans intervention nécessaire ici.`}
         meta={
           lastRun ? (

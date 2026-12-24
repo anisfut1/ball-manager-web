@@ -4,11 +4,12 @@ import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import type { EmarqueTrackingMatchDto, EmarqueTrackingState } from "@/lib/api/emarqueTracking";
 import { Card } from "@/components/ui/Card";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PageContainer } from "@/components/ui/PageHeader";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { RelaunchEmarqueButton } from "@/features/admin/RelaunchEmarqueButton";
 
 const STATE: Record<EmarqueTrackingState, { label: string; tone: BadgeTone; icon: ReactNode; bar: string; order: number }> = {
@@ -48,9 +49,10 @@ export default async function StatsTrackingPage({ params }: { params: Promise<{ 
 
   return (
     <PageContainer width="default">
-      <PageHeader
-       
-        title="Suivi des stats"
+      <AdminSection
+        clubSlug={clubSlug}
+        section="suivi"
+        active="stats"
         description="Chaque match joué suit le même processus automatique, sans intervention : la feuille e-Marque est cherchée sur FBI à horaires fixes, lue, contrôlée, puis publiée"
         meta={
           matches.length > 0 ? (
