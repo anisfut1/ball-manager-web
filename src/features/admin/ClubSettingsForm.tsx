@@ -27,7 +27,7 @@ export function ClubSettingsForm({ clubSlug, name, shortName, timezone }: ClubSe
         <Field label="Nom court" optional hint="Affiché dans les listes compactes (cartes de match)">
           {(props) => <Input {...props} name="short_name" type="text" defaultValue={shortName ?? ""} />}
         </Field>
-        <Field label="Fuseau horaire" hint="Identifiant IANA, ex. Europe/Paris.">
+        <Field label="Fuseau horaire" hint="Par exemple Europe/Paris">
           {(props) => <Input {...props} name="timezone" type="text" defaultValue={timezone} />}
         </Field>
       </div>

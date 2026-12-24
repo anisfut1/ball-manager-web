@@ -48,7 +48,7 @@ export function ParseFbiDocumentsButton({ clubId }: { clubId: string }) {
         }
 
         if (candidatesExamined === 0) {
-          setStatus({ kind: "success", text: "Rien à parser pour l'instant." });
+          setStatus({ kind: "success", text: "Aucun document à lire pour l'instant." });
         } else {
           const parts = [`${candidatesExamined} document${candidatesExamined > 1 ? "s" : ""} traité${candidatesExamined > 1 ? "s" : ""}`];
           if (imported > 0) parts.push(`${imported} importé${imported > 1 ? "s" : ""}`);
@@ -70,7 +70,7 @@ export function ParseFbiDocumentsButton({ clubId }: { clubId: string }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <Button variant="secondary" onClick={handleClick} loading={isPending} icon={<ScanText />}>
-        {isPending ? "Traitement en cours…" : "Parser les documents téléchargés"}
+        {isPending ? "Traitement en cours…" : "Lire les documents téléchargés"}
       </Button>
       <ActionStatus status={status} />
     </div>

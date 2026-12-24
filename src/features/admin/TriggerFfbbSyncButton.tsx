@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/client";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ActionStatus } from "@/components/ui/ActionStatus";
+import { syncStatusLabel } from "./sync-status";
 
 /**
  * §9/§22 de la demande : Client Component → ball-manager-back directement
@@ -23,7 +24,7 @@ export function TriggerFfbbSyncButton({ clubId }: { clubId: string }) {
     startTransition(async () => {
       try {
         const result = await browserApi.integrations.triggerFfbbSync(clubId);
-        setMessage({ success: true, text: `Synchronisation terminée (${result.status}).` });
+        setMessage({ success: true, text: `Synchronisation terminée (${syncStatusLabel(result.status)}).` });
         router.refresh();
       } catch (error) {
         setMessage({

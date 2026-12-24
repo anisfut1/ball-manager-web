@@ -50,6 +50,10 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function processedLabel(count: number): string {
+  return count > 1 ? `${count} opérations traitées` : `${count} opération traitée`;
+}
+
 type Status = { kind: "pending" | "success" | "error"; text: string };
 
 /**
@@ -78,7 +82,7 @@ export function ProcessFbiJobsButton({ clubId }: { clubId: string }) {
         for (let round = 0; round < MAX_ROUNDS; round += 1) {
           if (round > 0) await delay(ROUND_DELAY_MS);
 
-          setStatus({ kind: "pending", text: claimed > 0 ? `Traitement en cours… (${claimed} jobs traités jusqu'ici)` : "Traitement en cours…" });
+          setStatus({ kind: "pending", text: claimed > 0 ? `Traitement en cours… (${processedLabel(claimed)} jusqu'ici)` : "Traitement en cours…" });
 
           const result = await browserApi.integrations.processFbiJobs(clubId);
           claimed += result.claimed;
@@ -97,16 +101,16 @@ export function ProcessFbiJobsButton({ clubId }: { clubId: string }) {
         if (claimed === 0) {
           setStatus({ kind: "success", text: "Rien en attente pour l'instant." });
         } else {
-          const parts = [`${claimed} job${claimed > 1 ? "s" : ""} traité${claimed > 1 ? "s" : ""}`];
-          if (succeeded > 0) parts.push(`${succeeded} réussi${succeeded > 1 ? "s" : ""}`);
+          const parts = [processedLabel(claimed)];
+          if (succeeded > 0) parts.push(`${succeeded} réussie${succeeded > 1 ? "s" : ""}`);
           if (failed > 0) parts.push(`${failed} en échec`);
-          if (stoppedOnCircuitBreaker) parts.push("arrêté après plusieurs lots entièrement en échec, vérifiez le statut FBI avant de recliquer");
+          if (stoppedOnCircuitBreaker) parts.push("arrêt après plusieurs échecs, testez la connexion FBI avant de relancer");
           setStatus({ kind: failed > 0 ? "error" : "success", text: parts.join(", ") + "." });
         }
 
         router.refresh();
       } catch (error) {
-        setStatus({ kind: "error", text: `${claimed} job${claimed > 1 ? "s" : ""} traités avant l'erreur : ${error instanceof ApiError ? error.message : "traitement impossible."}` });
+        setStatus({ kind: "error", text: `${processedLabel(claimed)} avant l'erreur : ${error instanceof ApiError ? error.message : "traitement impossible."}` });
         router.refresh();
       }
     });
@@ -115,7 +119,7 @@ export function ProcessFbiJobsButton({ clubId }: { clubId: string }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <Button variant="secondary" onClick={handleClick} loading={isPending} icon={<Download />}>
-        {isPending ? "Traitement en cours…" : "Traiter les jobs FBI en attente"}
+        {isPending ? "Traitement en cours…" : "Lancer les opérations FBI en attente"}
       </Button>
       <ActionStatus status={status} />
     </div>

@@ -7,6 +7,7 @@ import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
+import { SYNC_STATUS_LABELS } from "@/features/admin/sync-status";
 import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
 import type { ReactNode } from "react";
 
@@ -21,10 +22,10 @@ function duration(startedAt: string, finishedAt: string | null): string | null {
 }
 
 const RUN_STATUS: Record<string, { label: string; tone: BadgeTone; icon: ReactNode }> = {
-  running: { label: "En cours", tone: "info", icon: <Loader2 className="animate-spin" /> },
-  success: { label: "Réussie", tone: "success", icon: <CheckCircle2 /> },
-  partial: { label: "Partielle", tone: "warning", icon: <AlertTriangle /> },
-  error: { label: "Erreur", tone: "danger", icon: <XCircle /> },
+  running: { label: SYNC_STATUS_LABELS.running, tone: "info", icon: <Loader2 className="animate-spin" /> },
+  success: { label: SYNC_STATUS_LABELS.success, tone: "success", icon: <CheckCircle2 /> },
+  partial: { label: SYNC_STATUS_LABELS.partial, tone: "warning", icon: <AlertTriangle /> },
+  error: { label: SYNC_STATUS_LABELS.error, tone: "danger", icon: <XCircle /> },
 };
 
 /**
@@ -57,7 +58,7 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
         section="suivi"
         active="sync"
         counts={suiviTabCounts(club.id)}
-        description={`Suivi des dernières exécutions automatiques pour ${club.name}. Tableau de bord de lecture, les jobs tournent seuls (cron côté ball-manager-back), sans intervention nécessaire ici.`}
+        description={`Les derniers échanges automatiques avec la FFBB et FBI pour ${club.name}. Tout se fait seul, vous n'avez rien à lancer ici.`}
         meta={
           lastRun ? (
             <StatusBadge tone={RUN_STATUS[lastRun.status]?.tone ?? "neutral"} icon={RUN_STATUS[lastRun.status]?.icon}>

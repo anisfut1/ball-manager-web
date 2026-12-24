@@ -39,7 +39,7 @@ export function ReconcileFbiScheduleButton({ clubId }: { clubId: string }) {
         } else if (result.failed > 0) {
           setStatus({ kind: "error", text: "La vérification a échoué, voir l'onglet Anomalies de Suivi pour plus de détails." });
         } else {
-          setStatus({ kind: "pending", text: "Vérification empilée, elle démarrera au prochain traitement des jobs FBI." });
+          setStatus({ kind: "pending", text: "Vérification en attente, elle démarrera au prochain passage automatique." });
         }
 
         router.refresh();
@@ -52,7 +52,7 @@ export function ReconcileFbiScheduleButton({ clubId }: { clubId: string }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <Button variant="secondary" onClick={handleClick} loading={isPending} icon={<CalendarSearch />}>
-        {isPending ? "Vérification en cours…" : "Vérifier le calendrier (FFBB vs FBI)"}
+        {isPending ? "Vérification en cours…" : "Comparer le calendrier avec FBI"}
       </Button>
       <ActionStatus status={status} />
     </div>
