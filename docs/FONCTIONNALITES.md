@@ -81,6 +81,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.3 Club : réglages, équipes, gymnases, membres
 - Réglages : nom, nom court, fuseau horaire, logo, couleur d'accent (branding du club, des emails et de l'espace public).
+- Raccourcis « Membres et accès », dans l'onglet Club : rôles (Joueurs), accès publics, connexion FBI, espace public.
 - Équipes : créées par la synchro FFBB ou à la main, modifiables (nom, catégorie, sexe, numéro, active) ; le sexe désambiguïse les noms (« U15 (F) »).
 - Gymnases : salles de la saison en cours (nom, active, ordre d'affichage), utilisées par le planning et les dérogations.
 - Rôles du quotidien (coach, coordinateur, admin de l'espace public) : posés par l'admin directement dans la liste **Joueurs**. Comptes de connexion et rôles de l'espace club : API complète (lister, inviter, rôles avec portée par équipe), pilotée depuis la plateforme.
@@ -347,6 +348,7 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2026-12-24**
+- Réglages, onglet Club : raccourcis « Membres et accès ».
 - Administration du club : menu réduit de 9 à 3 entrées (Suivi, Tâches coachs, Réglages) ; les autres pages deviennent des onglets, à la même adresse.
 - Compteurs de « Suivi » (admin) : pastille dans le menu (anomalies + dérogations FBI à répondre) et chiffres sur les onglets Anomalies et Dérogations FBI. Rien à zéro ni si l'API échoue.
 

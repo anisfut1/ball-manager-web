@@ -1,6 +1,6 @@
 # Plan 04 : raccourcis dans l'onglet Club
 
-Written against: d861d6b (`main`). Statut : **à valider par Rida, rien n'est codé.** Le vouvoiement, prévu à l'origine dans ce plan, est déjà fait (04a, PR 79).
+Written against: d861d6b (`main`). Statut : validé par Rida, titre changé en « Membres et accès ». Le vouvoiement, prévu à l'origine dans ce plan, est déjà fait (04a, PR 79).
 
 ## Evidence chain
 
@@ -16,7 +16,7 @@ Written against: d861d6b (`main`). Statut : **à valider par Rida, rien n'est co
 
 ## Design decision
 
-Une troisième partie en bas de l'onglet Club, « Ailleurs dans l'application », avec quatre lignes. Pas de raccourci vers Équipes, Gymnases ou Intégrations : ce sont déjà les onglets voisins. En bas, car les réglages du club restent la raison de venir ici.
+Une troisième partie en bas de l'onglet Club, « Membres et accès », avec quatre lignes. Pas de raccourci vers Équipes, Gymnases ou Intégrations : ce sont déjà les onglets voisins. En bas, car les réglages du club restent la raison de venir ici.
 
 | Ligne | Précision affichée | Lien |
 | --- | --- | --- |
@@ -25,13 +25,13 @@ Une troisième partie en bas de l'onglet Club, « Ailleurs dans l'application »
 | Connexion FBI | Identifiant, mot de passe et test de connexion | `/c/{slug}/admin/integrations/fbi` |
 | Espace public | Ce que voient les licenciés et les visiteurs | `/public/{slug}/matchs` |
 
-Description de la partie : « Ce qui se règle pour le club en dehors de ces onglets ».
+Description de la partie : « Rôles, liens personnels, connexion FBI et espace public ».
 
 ## Reuse
 
 - `QuickLink` : `src/features/dashboard/QuickLink.tsx`, déjà utilisé sur l'accueil
 - `SettingsSection` (même fichier que la page) et `Card` (`padded={false}`, `divide-y divide-border overflow-hidden`)
-- Icônes lucide : `Compass` (titre), `Users`, `KeyRound`, `PlugZap`, `Globe`
+- Icônes lucide : `UserCog` (titre), `Users`, `KeyRound`, `PlugZap`, `Globe`
 - Aucun nouveau composant, aucun nouveau paquet
 
 ## Changes
