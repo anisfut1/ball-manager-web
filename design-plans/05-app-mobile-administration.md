@@ -1,7 +1,7 @@
 # Plan 05 : l'administration de l'app mobile rangée comme le site
 
 Dépôt concerné : `anisfut1/ball-manager-app` (ce plan est rangé dans `ball-manager-web`, avec les autres).
-Written against: aa10158 (`ball-manager-app`, `main`). Statut : **à valider par Rida, rien n'est codé.**
+Written against: aa10158 (`ball-manager-app`, `main`). Statut : validé par Rida et réalisé (`ball-manager-app`, PR 74). Reste le test sur téléphone et la publication sur les stores.
 
 ## Evidence chain
 
