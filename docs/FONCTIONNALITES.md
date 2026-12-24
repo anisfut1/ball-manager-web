@@ -133,6 +133,7 @@ Deux circuits distincts :
 - **FBI** : identifiants chiffrés en base (jamais réaffichés), test de connexion, file de jobs (`fbi_jobs`), rapprochement du calendrier officiel, interrupteur de pause global (`platform_settings.fbi_paused_until`).
 - **e-Marque** : téléchargement de la feuille de match, lecture (texte + OCR), compositions, officiels, stats ; contrôle qualité (somme des points = score, maillots en double) ; document purgé après lecture ; suivi match par match et relance.
 - **Anomalies** : liste des problèmes à traiter (import en erreur, à vérifier…), résolution manuelle.
+- **Compteurs de Suivi** (admin) : pastille du menu (anomalies à traiter + dérogations FBI à répondre) et chiffre sur les onglets Anomalies et Dérogations FBI. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
 - Écrans : `/admin/integrations`, `/admin/integrations/fbi`, `/admin/sync`, `/admin/stats`, `/admin/issues`.
 - API : `/clubs/{id}/integrations…` (FBI, FFBB, sync-runs, process-jobs, parse-documents, reconcile-schedule), `GET …/emarque-tracking`, `POST …/emarque-tracking/{mid}/relaunch`, `GET|POST …/issues…`, `GET /jobs/{jobId}`.
 
@@ -206,13 +207,15 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/equipes/{id}` | membre | puis `teamLife.teamOverview`, `teamLife.planning` (navigateur) |
 | `/admin/integrations` | admin | `integrations.get`, `clubs.capabilities` |
 | `/admin/integrations/fbi` | admin | `integrations.get` |
-| `/admin/sync` | admin | `integrations.syncRuns`, `matches.list` |
-| `/admin/stats` | admin | `emarqueTracking.list` |
-| `/admin/issues` | admin | `issues.list` |
+| `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
+| `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
+| `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`) |
-| `/admin/derogations` | admin | `derogations.list` |
+| `/admin/derogations` | admin | `derogations.list`, compteurs |
 | `/admin/settings` | admin | (données du club déjà chargées) |
+
+**Compteurs** (`club_admin`) : `issues.list` et `derogations.list`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club, pour la pastille de « Suivi » ; les onglets de Suivi réutilisent la même réponse.
 
 Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 

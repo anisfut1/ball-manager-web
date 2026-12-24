@@ -1,3 +1,4 @@
+import { cache, Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { listDerogationsToAnswer, listIssuesToHandle } from "./suivi";
 
@@ -10,12 +11,31 @@ const COUNTERS = {
   },
 };
 
+/** Identifiant de la requête serveur courante. */
+const requestKey = cache(() => crypto.randomUUID());
+
+interface SuiviCountProps {
+  clubId: string;
+  of: keyof typeof COUNTERS;
+}
+
 /**
- * Compteur de « Suivi », à placer sous `<Suspense fallback={null}>` pour ne
- * jamais retarder la page. Rien à zéro, ni si l'API échoue : un total partiel
- * tromperait. `total` est la pastille du menu, les autres le chiffre d'un onglet.
+ * Compteur de « Suivi », chargé sans retarder l'affichage de la page.
+ * `total` est la pastille du menu, les autres le chiffre d'un onglet.
+ *
+ * `key` par requête : après un `router.refresh()`, React attendrait sinon le
+ * compteur avant d'afficher la page à jour (il garde un `<Suspense>` déjà révélé).
  */
-export async function SuiviCount({ clubId, of }: { clubId: string; of: keyof typeof COUNTERS }) {
+export function SuiviCount(props: SuiviCountProps) {
+  return (
+    <Suspense key={requestKey()} fallback={null}>
+      <SuiviCountValue {...props} />
+    </Suspense>
+  );
+}
+
+/** Rien à zéro, ni si l'API échoue : un total partiel tromperait. */
+export async function SuiviCountValue({ clubId, of }: SuiviCountProps) {
   const count = await COUNTERS[of](clubId).catch((error: unknown) => {
     unstable_rethrow(error); // redirection /login sur 401 : ne jamais l'avaler
     return 0;

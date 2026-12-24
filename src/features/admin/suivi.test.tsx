@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const api = { issues: { list: vi.fn() }, derogations: { list: vi.fn() } };
 vi.mock("@/lib/api/server", () => ({ api }));
 
-const { SuiviCount } = await import("./SuiviCount");
+const { SuiviCount, SuiviCountValue } = await import("./SuiviCount");
 const { listIssuesToHandle } = await import("./suivi");
 
 const open = { status: "open" };
@@ -21,7 +21,7 @@ afterEach(cleanup);
 
 /** Composant serveur asynchrone : on rend son résultat. */
 async function text(of: "issues" | "derogations" | "total") {
-  const { container } = render(<>{await SuiviCount({ clubId: "club-1", of })}</>);
+  const { container } = render(<>{await SuiviCountValue({ clubId: "club-1", of })}</>);
   return container.textContent;
 }
 
@@ -55,8 +55,14 @@ describe("compteurs de Suivi", () => {
     expect(await text("total")).toBe("");
   });
 
+  it("renouvelle son Suspense à chaque requête, pour ne pas retenir un router.refresh()", () => {
+    const key = () => SuiviCount({ clubId: "club-1", of: "total" }).key;
+    expect(key()).toBeTruthy();
+    expect(key()).not.toBe(key());
+  });
+
   it("laisse passer la redirection vers /login d'une session expirée", async () => {
     api.issues.list.mockImplementation(async () => redirect("/login"));
-    await expect(SuiviCount({ clubId: "club-1", of: "issues" })).rejects.toThrow("NEXT_REDIRECT");
+    await expect(SuiviCountValue({ clubId: "club-1", of: "issues" })).rejects.toThrow("NEXT_REDIRECT");
   });
 });
