@@ -23,7 +23,7 @@ export function RelaunchEmarqueButton({ clubId, matchId }: { clubId: string; mat
         setDone(true);
         router.refresh();
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Relance impossible. Réessaie.");
+        setError(err instanceof ApiError ? err.message : "Relance impossible. Réessayez.");
       }
     });
   }

@@ -28,7 +28,7 @@ export function TriggerFfbbSyncButton({ clubId }: { clubId: string }) {
       } catch (error) {
         setMessage({
           success: false,
-          text: error instanceof ApiError ? error.message : "Synchronisation impossible. Réessaie.",
+          text: error instanceof ApiError ? error.message : "Synchronisation impossible. Réessayez.",
         });
       }
     });

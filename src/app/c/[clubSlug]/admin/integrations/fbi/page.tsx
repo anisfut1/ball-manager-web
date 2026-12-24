@@ -84,7 +84,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
        */}
       {activeJob ? (
         <Notice tone="info" icon={<Loader2 className="animate-spin" />} title={`En cours : ${FBI_JOB_TYPE_LABELS[activeJob.type] ?? activeJob.type}, depuis ${minutesSince(activeJob.startedAt)} min`}>
-          Une seule connexion FBI à la fois pour ce club : les autres actions (téléchargement e-Marque, dérogations, calendrier) attendent que celle-ci se termine. Recharge la page pour actualiser.
+          Une seule connexion FBI à la fois pour ce club : les autres actions (téléchargement e-Marque, dérogations, calendrier) attendent que celle-ci se termine. Rechargez la page pour actualiser.
         </Notice>
       ) : null}
 
@@ -124,7 +124,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <Card>
             <CardHeader icon={<CalendarSearch />} title="Vérification du calendrier" />
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              FFBB reste la seule source du calendrier, FBI est utilisé ici uniquement pour VÉRIFIER ce calendrier et détecter d&apos;éventuelles anomalies (écart de date/heure, rencontre visible d&apos;un seul côté), jamais pour le remplacer. Les anomalies détectées apparaissent sur la page Anomalies.
+              FFBB reste la seule source du calendrier, FBI est utilisé ici uniquement pour VÉRIFIER ce calendrier et détecter d&apos;éventuelles anomalies (écart de date/heure, rencontre visible d&apos;un seul côté), jamais pour le remplacer. Les anomalies détectées apparaissent dans l&apos;onglet Anomalies de Suivi.
             </p>
             <CardDivider />
             <ReconcileFbiScheduleButton clubId={club.id} />
@@ -132,7 +132,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           <Card>
             <CardHeader icon={<CalendarClock />} title="Dérogations" />
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Une seule connexion FBI vérifie toutes les demandes d&apos;un coup plutôt que match par match, état, dates, motif et réponse de l&apos;adversaire apparaissent ensuite sur la page Dérogations. Pour une demande précise, tu peux aussi ouvrir son match et cliquer « Vérifier sur FBI ».
+              Une seule connexion FBI vérifie toutes les demandes d&apos;un coup plutôt que match par match, état, dates, motif et réponse de l&apos;adversaire apparaissent ensuite dans l&apos;onglet Dérogations FBI de Suivi. Pour une demande précise, vous pouvez aussi ouvrir son match et cliquer « Vérifier sur FBI ».
             </p>
             <CardDivider />
             <CheckAllDerogationsButton clubId={club.id} />
@@ -154,7 +154,7 @@ export default async function FbiIntegrationPage({ params }: { params: Promise<{
           </p>
           <p className="type-meta mt-2 flex items-center gap-1.5">
             <ScanText aria-hidden className="size-3.5 text-subtle" />
-            Le changement de ce réglage depuis cette page n&apos;est pas encore disponible, contacte l&apos;équipe technique pour le modifier.
+            Le changement de ce réglage depuis cette page n&apos;est pas encore disponible, contactez l&apos;équipe technique pour le modifier.
           </p>
         </Card>
       ) : null}

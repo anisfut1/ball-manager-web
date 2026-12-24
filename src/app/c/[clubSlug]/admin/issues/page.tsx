@@ -44,7 +44,7 @@ const SECTIONS: { title: string; description: string; matches: (issue: IssueDto)
   },
   {
     title: "Écarts FFBB / FBI",
-    description: "FBI fait foi : vérifie l'horaire ou la salle sur FBI.",
+    description: "FBI fait foi : vérifiez l'horaire ou la salle sur FBI.",
     matches: (issue) => issue.integration === "fbi_schedule",
   },
   {
@@ -75,7 +75,7 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
         section="suivi"
         active="issues"
         counts={suiviTabCounts(club.id)}
-        description={`Ce qui demande une action pour ${club.name}. Retire une anomalie quand elle est traitée ou sans objet : elle reviendra seulement si la situation change.`}
+        description={`Ce qui demande une action pour ${club.name}. Retirez une anomalie quand elle est traitée ou sans objet : elle reviendra seulement si la situation change.`}
         meta={
           issues.length > 0 ? (
             <>

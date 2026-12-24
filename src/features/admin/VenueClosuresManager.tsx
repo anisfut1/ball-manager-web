@@ -54,7 +54,7 @@ export function VenueClosuresManager({ clubId, clubSlug, timeZone, venues, initi
   async function add(event: FormEvent) {
     event.preventDefault();
     setMessage(null);
-    if (!venueId || !startDate) return setMessage({ tone: "danger", text: "Choisis le gymnase et la date." });
+    if (!venueId || !startDate) return setMessage({ tone: "danger", text: "Choisissez le gymnase et la date." });
     const end = endDate || startDate;
     if (end < startDate) return setMessage({ tone: "danger", text: "La date de fin doit être après la date de début." });
     setSaving(true);

@@ -159,7 +159,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
       </div>
 
       {data.tasks.length === 0 ? (
-        <EmptyState icon={<ListChecks />} title="Aucune tâche" description="Ajoute une première tâche : elle apparaîtra dans la checklist de la semaine des coachs concernés" action={<Button variant="primary" icon={<Plus />} onClick={openCreate}>Nouvelle tâche</Button>} />
+        <EmptyState icon={<ListChecks />} title="Aucune tâche" description="La première tâche créée apparaîtra dans la checklist de la semaine des coachs concernés" action={<Button variant="primary" icon={<Plus />} onClick={openCreate}>Nouvelle tâche</Button>} />
       ) : null}
 
       {due.length ? (

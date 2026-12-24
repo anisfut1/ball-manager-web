@@ -20,7 +20,7 @@ export function ResolveIssueButton({ clubId, matchId }: { clubId: string; matchI
         await browserApi.issues.resolve(clubId, matchId);
         router.refresh();
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Action impossible. Réessaie.");
+        setError(err instanceof ApiError ? err.message : "Action impossible. Réessayez.");
       }
     });
   }

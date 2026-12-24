@@ -56,7 +56,7 @@ export function ClubAppearanceForm({ clubId, clubName, logoUrl, accentColor }: {
     event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setStatus({ kind: "error", text: "Choisis une image (PNG, JPG, SVG, WebP)." });
+      setStatus({ kind: "error", text: "Choisissez une image (PNG, JPG, SVG, WebP)." });
       return;
     }
     try {
@@ -88,7 +88,7 @@ export function ClubAppearanceForm({ clubId, clubName, logoUrl, accentColor }: {
           <span className="type-meta text-xs">Aperçu</span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <Field label="Logo du club" hint="Colle l'adresse d'une image, ou importe un fichier depuis ton appareil" error={logoValid ? undefined : "Adresse invalide (doit commencer par https://)."}>
+          <Field label="Logo du club" hint="Collez l'adresse d'une image, ou importez un fichier depuis votre appareil" error={logoValid ? undefined : "Adresse invalide (doit commencer par https://)."}>
             {(props) => (
               <Input
                 {...props}
@@ -120,7 +120,7 @@ export function ClubAppearanceForm({ clubId, clubName, logoUrl, accentColor }: {
         </div>
       </div>
 
-      <Field label="Couleur d'accent" hint="Boutons principaux, onglet actif, sélection. Laisse vide pour la couleur par défaut." error={accentValid ? undefined : "Format attendu : #RRGGBB."}>
+      <Field label="Couleur d'accent" hint="Boutons principaux, onglet actif, sélection. Laissez vide pour la couleur par défaut." error={accentValid ? undefined : "Format attendu : #RRGGBB."}>
         {(props) => (
           <div className="flex items-center gap-2">
             <input
