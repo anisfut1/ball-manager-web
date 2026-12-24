@@ -1,6 +1,7 @@
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { TeamsManager } from "@/features/admin/TeamsManager";
 
 /**
@@ -16,7 +17,7 @@ export default async function ClubTeamsAdminPage({ params }: { params: Promise<{
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Équipes" description="Structure sportive du club. La synchronisation FFBB réutilise ces équipes (résolution par catégorie, sexe et numéro, jamais par le nom)." />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="teams" description="Structure sportive du club. La synchronisation FFBB réutilise ces équipes (résolution par catégorie, sexe et numéro, jamais par le nom)." />
       <TeamsManager clubId={club.id} teams={teams} />
     </PageContainer>
   );

@@ -4,11 +4,12 @@ import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import type { IssueDto } from "@/lib/api/issues";
 import { Card } from "@/components/ui/Card";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PageContainer } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { ResolveIssueButton } from "@/features/admin/ResolveIssueButton";
 import { DismissIssueButton } from "@/features/admin/DismissIssueButton";
 
@@ -70,9 +71,10 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
 
   return (
     <PageContainer width="default">
-      <PageHeader
-       
-        title="Anomalies"
+      <AdminSection
+        clubSlug={clubSlug}
+        section="suivi"
+        active="issues"
         description={`Ce qui demande une action pour ${club.name}. Retire une anomalie quand elle est traitée ou sans objet : elle reviendra seulement si la situation change.`}
         meta={
           issues.length > 0 ? (

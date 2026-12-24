@@ -1,6 +1,7 @@
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { VenuesManager } from "@/features/admin/VenuesManager";
 import { VenueClosuresManager } from "@/features/admin/VenueClosuresManager";
 
@@ -18,7 +19,7 @@ export default async function ClubVenuesAdminPage({ params }: { params: Promise<
 
   return (
     <PageContainer>
-      <PageHeader title="Gymnases" description="Gymnases proposés dans le planning des demandes de dérogation, et leurs indisponibilités. Ils sont repris automatiquement des matchs à domicile synchronisés depuis la FFBB." />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" description="Gymnases proposés dans le planning des demandes de dérogation, et leurs indisponibilités. Ils sont repris automatiquement des matchs à domicile synchronisés depuis la FFBB." />
       <div className="flex flex-col gap-6">
         <VenueClosuresManager clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone || "Europe/Paris"} venues={venues} initialClosures={closures} />
         <VenuesManager clubId={club.id} clubSlug={clubSlug} initialVenues={venues} />

@@ -1,7 +1,8 @@
 import { Building2, Palette } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { Card } from "@/components/ui/Card";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { AdminSection } from "@/features/admin/AdminSection";
 import { ClubSettingsForm } from "@/features/admin/ClubSettingsForm";
 import { ClubAppearanceForm } from "@/features/admin/ClubAppearanceForm";
 import type { ReactNode } from "react";
@@ -36,7 +37,7 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="default">
-      <PageHeader title="Réglages du club" description="Identité et apparence de l'espace club" />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="settings" description="Identité et apparence de l'espace club" />
 
       <div className="flex flex-col gap-8">
         <SettingsSection icon={<Building2 />} title="Identité du club" description="Nom affiché partout dans l'application et fuseau horaire de référence">
