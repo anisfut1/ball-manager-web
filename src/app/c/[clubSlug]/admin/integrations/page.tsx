@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { IntegrationCard } from "@/features/admin/IntegrationCard";
+import { syncStatusLabel } from "@/features/admin/sync-status";
 import { TriggerFfbbSyncButton } from "@/features/admin/TriggerFfbbSyncButton";
 
 function formatDateTime(value: string | null | undefined): string {
@@ -33,7 +34,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
         clubSlug={clubSlug}
         section="reglages"
         active="integrations"
-        description={`Sources de données automatiques de ${club.name}. Aucune opération manuelle sur fichier n'est nécessaire au fonctionnement normal, les boutons ci-dessous sont des outils de diagnostic admin.`}
+        description={`D'où viennent les données de ${club.name}. Tout est automatique, les boutons ci-dessous servent seulement en cas de problème.`}
       />
 
       {fbi.activeJob ? (
@@ -53,7 +54,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
           <DataList
             items={[
               { label: "Dernière synchro", value: formatDateTime(integrations.ffbb.lastSyncAt) },
-              { label: "Résultat", value: integrations.ffbb.lastSyncStatus ?? "—" },
+              { label: "Résultat", value: integrations.ffbb.lastSyncStatus ? syncStatusLabel(integrations.ffbb.lastSyncStatus) : "—" },
             ]}
           />
         </IntegrationCard>
