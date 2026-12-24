@@ -28,6 +28,7 @@ export function NavLink({ item, active, onNavigate }: { item: NavItem; active: b
     >
       <Icon aria-hidden strokeWidth={1.5} className={cn("size-4 shrink-0 transition-colors duration-[var(--duration-base)]", active ? "text-foreground" : "text-subtle group-hover:text-muted")} />
       <span className="truncate">{item.label}</span>
+      {item.badge ? <span className="ml-auto inline-flex shrink-0">{item.badge}</span> : null}
     </Link>
   );
 }

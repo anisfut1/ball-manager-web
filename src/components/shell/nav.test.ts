@@ -62,6 +62,12 @@ describe("Administration — 3 entrées", () => {
     }
   });
 
+  it("pose le compteur sur Suivi seulement, et pour le club_admin seulement", () => {
+    const withBadge = (roles: Parameters<typeof buildClubNav>[1]) => buildClubNav("demo", roles, { suivi: "5" }).flatMap((s) => s.items).filter((i) => i.badge).map((i) => [i.label, i.badge]);
+    expect(withBadge(["club_admin"])).toEqual([["Suivi", "5"]]);
+    expect(withBadge(["coach", "correspondant_club", "responsable_tables"])).toEqual([]);
+  });
+
   it("ne laisse qu'un seul « Équipes » dans toute la navigation", () => {
     expect(sections.flatMap((s) => s.items).filter((i) => i.label === "Équipes")).toHaveLength(1);
   });

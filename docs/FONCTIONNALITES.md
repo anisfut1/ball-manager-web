@@ -345,6 +345,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 
 **2026-12-24**
 - Administration du club : menu réduit de 9 à 3 entrées (Suivi, Tâches coachs, Réglages) ; les autres pages deviennent des onglets, à la même adresse.
+- Compteurs de « Suivi » (admin) : pastille dans le menu (anomalies + dérogations FBI à répondre) et chiffres sur les onglets Anomalies et Dérogations FBI. Rien à zéro ni si l'API échoue.
 
 **2026-10-10**
 - Vie d'équipe : assiduité simple dans l'Effectif, relance des sans réponse depuis la fiche match, onglet « Équipe » dans la barre du bas publique.

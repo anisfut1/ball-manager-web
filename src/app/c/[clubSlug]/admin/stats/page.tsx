@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/States";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { AdminSection } from "@/features/admin/AdminSection";
+import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { RelaunchEmarqueButton } from "@/features/admin/RelaunchEmarqueButton";
 
 const STATE: Record<EmarqueTrackingState, { label: string; tone: BadgeTone; icon: ReactNode; bar: string; order: number }> = {
@@ -53,6 +54,7 @@ export default async function StatsTrackingPage({ params }: { params: Promise<{ 
         clubSlug={clubSlug}
         section="suivi"
         active="stats"
+        counts={suiviTabCounts(club.id)}
         description="Chaque match joué suit le même processus automatique, sans intervention : la feuille e-Marque est cherchée sur FBI à horaires fixes, lue, contrôlée, puis publiée"
         meta={
           matches.length > 0 ? (

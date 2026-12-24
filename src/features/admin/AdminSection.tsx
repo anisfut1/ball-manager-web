@@ -12,6 +12,7 @@ export function AdminSection<S extends AdminSectionKey>({
   clubSlug,
   section,
   active,
+  counts = {},
   description,
   meta,
   actions,
@@ -19,6 +20,8 @@ export function AdminSection<S extends AdminSectionKey>({
   clubSlug: string;
   section: S;
   active: AdminTabKey<S>;
+  /** Compteur par onglet, ex. `suiviTabCounts(clubId)`. */
+  counts?: Partial<Record<string, ReactNode>>;
   description?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
@@ -29,7 +32,7 @@ export function AdminSection<S extends AdminSectionKey>({
       <PageHeader title={title} description={sectionDescription} />
       <TabsNav
         label={`Onglets de ${title}`}
-        items={tabs.map((tab) => ({ href: `/c/${clubSlug}/admin/${tab.segment}`, label: tab.label, active: tab.key === active }))}
+        items={tabs.map((tab) => ({ href: `/c/${clubSlug}/admin/${tab.segment}`, label: tab.label, active: tab.key === active, count: counts[tab.key] }))}
       />
       {description || meta || actions ? (
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
