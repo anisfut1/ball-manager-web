@@ -30,7 +30,14 @@ export function PwaRegister() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     let reloading = false;
+    // Première visite : le worker prend la main sur une page qui n'en avait pas (`clients.claim`). Rien n'a changé,
+    // recharger couperait l'affichage en cours et effacerait une saisie. Seule une mise à jour recharge.
+    let controlled = navigator.serviceWorker.controller !== null;
     const onControllerChange = () => {
+      if (!controlled) {
+        controlled = true;
+        return;
+      }
       if (reloading) return;
       reloading = true;
       window.location.reload();

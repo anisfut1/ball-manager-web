@@ -362,6 +362,7 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2026-12-25**
+- Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).
 - Suivi, onglet Stats : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
 - Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque), avec un compteur sur l'onglet et dans le menu quand un service est à vérifier. Feuilles e-Marque en 4 cases au lieu de 11.
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
