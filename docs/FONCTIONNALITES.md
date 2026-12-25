@@ -98,7 +98,8 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - API : `GET|POST /clubs/{id}/licencies`, `GET|DELETE …/licencies/{lid}`, `PATCH …/profile`, `POST|DELETE …/photo`, `POST …/import`, `POST …/import/file`, `POST …/import/fbi`, `GET …/import/status`, `POST …/auto-assign-teams`, `GET /public/clubs/{slug}/players/{lid}`.
 
 ### 3.5 Matchs, compositions et statistiques
-- Liste des matchs (filtres équipe, domicile/extérieur, période ; pagination), détail en onglets : Informations, Composition, Statistiques, Officiels, e-Marque.
+- Liste des matchs : filtres équipe, domicile/extérieur, période ; journée par journée, à domicile par gymnase réel (nom écrit par la FFBB, jamais dans le code). Chaque ligne donne le numéro, la journée et la compétition ; un match **reporté, annulé ou forfait** porte un badge (heure barrée s'il n'aura pas lieu à cette date) et la journée l'annonce en haut. « Mes équipes » (espace public et app) filtre en un appui pour une personne reconnue. Mêmes règles sur le site et dans l'app.
+- Détail d'un match en onglets : Informations, Composition, Statistiques, Officiels, e-Marque.
 - **Statistiques** : totaux de l'équipe, « Top 3 marqueurs » en cartes photo, liste des joueurs (points en grand, minutes, tirs, fautes), tableau détaillé repliable ; chaque joueur du club mène à sa fiche (club ou publique).
 - Garde-fou de publication : une lecture e-Marque « à vérifier » ou en erreur n'est jamais montrée au public.
 - Écrans : `/matchs`, `/matchs/{id}` (club et public).
