@@ -8,7 +8,7 @@ Dépôts : `ball-manager-back` (a4074e7), `ball-manager-web` (f037333), `ball-ma
 2. **Les matchs prévus dans un gymnase fermé n'apparaissent jamais dans Anomalies.** Même cause : `club_venue_closures` renvoie zéro ligne. Ils sont visibles dans Réglages → Gymnases, qui lit avec le bon compte.
 3. **« Marquer comme vérifié » sur une feuille illisible la fait passer pour publiée**, sans aucune statistique : une feuille en erreur n'a rien enregistré. L'API l'accepte pour n'importe quel match, quel que soit son état.
 4. **« Marquer comme vérifié » publie les statistiques** quand la feuille est « à vérifier ». Le bouton ne le dit pas. Il manque dans l'app.
-5. **Le message ne dit pas quoi vérifier** : « nécessite une vérification manuelle », alors que la raison exacte est connue.
+5. **La raison exacte est en bas de la carte**, après un message général (« nécessite une vérification manuelle ») et mêlée à des remarques sans conséquence.
 6. **Une anomalie prend un demi-écran** : type, badge, date, phrase et salle répètent la même chose.
 
 Les tests n'ont pas vu les points 1 et 2 : le faux Supabase n'applique pas les droits.
@@ -27,7 +27,7 @@ Les tests n'ont pas vu les points 1 et 2 : le faux Supabase n'applique pas les d
 ### Lot 2, site
 
 - **Planning** : une phrase qui dit le problème, puis chaque match avec son heure, son numéro de rencontre, sa salle, son coach et son téléphone, et **« Ouvrir le match »**. « Retirer » en haut à droite.
-- **Feuilles de match** : la raison exacte. « Ouvrir et vérifier » (le match, onglet e-Marque), puis « Publier quand même » avec confirmation (« Les statistiques seront visibles par tout le club »). Feuille illisible : « Ouvrir le match » et « Relancer ». Pas de « Retirer » : une feuille se vérifie, se publie ou se relance.
+- **Feuilles de match** : la raison exacte d'abord, les autres remarques en dessous, en gris ; la salle, le coach et son téléphone restent sur la carte. « Ouvrir et vérifier » (le match, onglet e-Marque), puis « Publier quand même » avec confirmation (« Les statistiques seront visibles par tout le club »). Feuille illisible : « Ouvrir le match » et « Relancer ». Pas de « Retirer » : une feuille se vérifie, se publie ou se relance.
 - **Horaire différent sur FBI** : les deux valeurs côte à côte, puis le match comme dans Planning.
 - **Retirées** : liste repliée, avec « Remettre ».
 
