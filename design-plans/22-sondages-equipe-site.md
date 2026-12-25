@@ -1,6 +1,6 @@
 # Plan 22 : sondages d'équipe sur le site
 
-Dépôts : `ball-manager-web` (e36a738), avec `ball-manager-app` (8f17807) comme modèle. Aucun changement d'API ni d'app. Statut : **à valider, avec ses maquettes.**
+Dépôts : `ball-manager-web` (e36a738), avec `ball-manager-app` (8f17807) comme modèle. Aucun changement d'API ni d'app. Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 Suite du lot 3 du plan 21 (`21-accueil.md`).
 
