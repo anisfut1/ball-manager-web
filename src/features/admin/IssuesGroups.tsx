@@ -1,5 +1,6 @@
-import { Archive, CalendarX2, FileWarning, GitCompareArrows, Phone } from "lucide-react";
+import { AlertOctagon, AlertTriangle, Archive, CalendarX2, FileWarning, GitCompareArrows, Phone } from "lucide-react";
 import type { ReactNode } from "react";
+import { StatusBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
@@ -10,10 +11,10 @@ import { RelaunchEmarqueButton } from "./RelaunchEmarqueButton";
 
 type RelatedMatch = IssueDto["relatedMatches"][number];
 
-const GROUPS: { integration: IssueDto["integration"]; title: string; icon: ReactNode }[] = [
-  { integration: "scheduling", title: "Planning", icon: <CalendarX2 aria-hidden className="size-4 text-danger" /> },
-  { integration: "emarque", title: "Feuilles de match", icon: <FileWarning aria-hidden className="size-4 text-warning" /> },
-  { integration: "fbi_schedule", title: "Différences avec FBI", icon: <GitCompareArrows aria-hidden className="size-4 text-info" /> },
+const GROUPS: { integration: IssueDto["integration"]; title: string; description: string; icon: ReactNode }[] = [
+  { integration: "scheduling", title: "Planning", description: "Deux matchs qui se gênent (même salle, même créneau), une équipe qui joue deux fois le même jour, ou un match prévu dans un gymnase indisponible.", icon: <CalendarX2 aria-hidden className="size-4 text-danger" /> },
+  { integration: "emarque", title: "Feuilles de match", description: "Feuille e-Marque à relire avant de publier les statistiques.", icon: <FileWarning aria-hidden className="size-4 text-warning" /> },
+  { integration: "fbi_schedule", title: "Différences avec FBI", description: "FBI fait foi : vérifiez l'horaire ou la salle sur FBI.", icon: <GitCompareArrows aria-hidden className="size-4 text-info" /> },
 ];
 
 function matchTitle(match: RelatedMatch): string {
@@ -41,12 +42,42 @@ function Coaches({ coaches }: { coaches: RelatedMatch["coaches"] }) {
   );
 }
 
+function SeverityBadge({ severity }: { severity: IssueDto["severity"] }) {
+  return severity === "error" ? (
+    <StatusBadge tone="danger" size="sm" icon={<AlertOctagon />}>
+      À corriger
+    </StatusBadge>
+  ) : (
+    <StatusBadge tone="warning" size="sm" icon={<AlertTriangle />}>
+      À vérifier
+    </StatusBadge>
+  );
+}
+
+/** Totaux affichés en haut de la page. */
+export function IssuesTotals({ issues }: { issues: readonly IssueDto[] }) {
+  const errors = issues.filter((issue) => issue.severity === "error").length;
+  return (
+    <>
+      <StatusBadge tone="danger" icon={<AlertOctagon />}>
+        {errors} à corriger
+      </StatusBadge>
+      <StatusBadge tone="warning" icon={<AlertTriangle />}>
+        {issues.length - errors} à vérifier
+      </StatusBadge>
+    </>
+  );
+}
+
 function IssueCard({ issue, aside, children }: { issue: IssueDto; aside: ReactNode; children: ReactNode }) {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="text-reflow min-w-0 flex-1 basis-40">
-          <h3 className="type-card text-foreground">{issue.title}</h3>
+          <h3 className="type-card flex flex-wrap items-center gap-2 text-foreground">
+            {issue.title}
+            <SeverityBadge severity={issue.severity} />
+          </h3>
           <p className="type-meta mt-0.5">{issue.context}</p>
         </div>
         {aside}
@@ -128,6 +159,7 @@ export function IssuesGroups({ issues, dismissed, clubId, clubSlug, timeZone }: 
               {group.title}
               <span className="type-numeric text-sm text-muted">{list.length}</span>
             </h2>
+            <p className="type-meta -mt-2">{group.description}</p>
             <ul className="flex flex-col gap-3">
               {list.map((issue) => (
                 <li key={issue.key}>

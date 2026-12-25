@@ -8,7 +8,7 @@ const { dismiss, restore, resolve, relaunch, refresh } = vi.hoisted(() => ({ dis
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { issues: { dismiss, restore, resolve }, emarqueTracking: { relaunch } } }));
 
-import { IssuesGroups } from "./IssuesGroups";
+import { IssuesGroups, IssuesTotals } from "./IssuesGroups";
 
 const related = (over: Partial<IssueDto["relatedMatches"][number]> = {}) => ({ matchId: "m1", numero: "1510", teamName: "U13 M", opponentName: "Sète", matchDatetime: "2027-01-16T13:00:00Z", venueLabel: "Clavel", isHome: true, coaches: [{ name: "Sacha", phone: "06 00 00 00 02" }], ...over });
 const issue = (over: Partial<IssueDto> = {}): IssueDto => ({
@@ -82,5 +82,16 @@ describe("IssuesGroups", () => {
     fireEvent.click(button(/^Remettre/));
     await waitFor(() => expect(restore).toHaveBeenCalledExactlyOnceWith("club-1", "k1"));
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("badges « À corriger » et « À vérifier », leurs totaux, et l'explication de chaque groupe", () => {
+    const list = [issue(), sheet("emarque_import_error", { key: "k2" }), sheet("emarque_needs_review", { key: "k3", severity: "warning" })];
+    show(list);
+    expect([screen.getAllByText("À corriger").length, screen.getAllByText("À vérifier").length]).toEqual([2, 1]);
+    expect(screen.getByText(/Deux matchs qui se gênent/)).toBeTruthy();
+    expect(screen.getByText(/avant de publier les statistiques/)).toBeTruthy();
+    render(<IssuesTotals issues={list} />);
+    expect(screen.getByText("2 à corriger")).toBeTruthy();
+    expect(screen.getByText("1 à vérifier")).toBeTruthy();
   });
 });
