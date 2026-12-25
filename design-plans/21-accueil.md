@@ -1,6 +1,6 @@
 # Plan 21 : Accueil, voir tout de suite ce qu'il y a à faire
 
-Dépôts : `ball-manager-web` (9356d55), `ball-manager-app` (6e8fc6c). Aucun changement d'API. Statut : **à valider, version 3 après les retours de Rida du 25/12/2026.**
+Dépôts : `ball-manager-web` (9356d55), `ball-manager-app` (6e8fc6c). Aucun changement d'API. Statut : **à valider, version 4 après les retours de Rida du 25/12/2026.**
 
 Écran concerné : l'accueil personnel des coachs, joueurs et familles (`/public/{club}/accueil` et premier onglet de l'app). L'accueil de l'espace club (administrateurs) ne change pas.
 
@@ -27,7 +27,8 @@ Les points 5 à 8 sont lus dans le code, pas constatés en production.
 - Un coach a forcément un compte : le message « Crée ton compte » disparaît pour lui, et les **résultats de ses équipes** prennent sa place.
 - **Un onglet par personne** au lieu de deux accueils mélangés.
 - **« Créer un sondage » remonte** en haut de l'accueil du coach.
-- **Le bilan du club**, celui de la page Résultats, sur une ligne au-dessus des derniers matchs (capture de Rida, version 3).
+- **Le bilan de la saison**, repris de la page Résultats, au-dessus des derniers matchs : celui des **équipes de la personne, une ligne par équipe**, jamais celui de tout le club.
+- Un coach sans enfant rattaché n'a **pas d'onglet** ; c'est le cas courant.
 
 ### Onglets par personne (site et app)
 
@@ -48,8 +49,8 @@ Les points 5 à 8 sont lus dans le code, pas constatés en production.
 - **Ordinateur** : « À faire » et l'agenda à gauche ; tables et raccourcis à droite, visibles dès l'ouverture.
 - **Panne** : « Impossible de charger ce que tu as à faire » et « Réessayer », à la place du vide. Même bouton si tout l'accueil échoue. Une panne de la checklist est signalée aussi.
 
-- **Bilan du club** : victoires, défaites, pourcentage, les 24 derniers résultats du club et la plus large victoire, sur une ligne. Sur téléphone, trois lignes fines, les derniers résultats à faire glisser. Chaque case et la plus large victoire ouvrent le match, comme dans Résultats. Les calculs sortent de `SeasonBoard` pour être partagés : les deux pages affichent toujours les mêmes chiffres, et Résultats ne change pas.
-- Le bilan est celui du **club**, le même dans tous les onglets. Bloc secondaire : il se charge à part, ne retarde pas « À faire », et n'apparaît pas s'il n'y a aucun match joué ou en cas de panne.
+- **Bilan de la saison** : une ligne par équipe de l'onglet ouvert, avec victoires, défaites, pourcentage, derniers résultats et plus large victoire. Sur ordinateur, tout tient sur une ligne ; sur téléphone, trois lignes fines par équipe, les derniers résultats à faire glisser au-delà de la largeur. Chaque case et la plus large victoire ouvrent le match.
+- Les calculs sortent de `SeasonBoard` pour être partagés : une équipe a les mêmes chiffres ici et dans Résultats, qui ne change pas. Les matchs viennent de la liste publique, filtrée par équipe depuis le début de la saison. Bloc secondaire : il se charge à part, ne retarde pas « À faire », et une équipe sans match joué n'a pas de ligne.
 - **Derniers matchs** (« de tes équipes » ou le nom de l'équipe) sous le bilan, les six actuels, en cartes à faire glisser sur téléphone et tous visibles sur ordinateur.
 - **« Crée ton compte »** : retiré pour un coach. Pour un joueur ou un parent venu par un lien personnel, il reste, après « À faire ». Si un coach arrive quand même par un lien, il garde « Créer mon compte » dans ses raccourcis : rien n'est bloqué.
 
@@ -59,7 +60,7 @@ Les points 5 à 8 sont lus dans le code, pas constatés en production.
 - **Les cartes du coach gardent leurs boutons**, dont « Demander les disponibilités » en un seul geste. Elles gagnent l'heure, le côté et le gymnase.
 - Les raccourcis passent après les tables, pour que « À faire » remonte. L'heure de fin des entraînements et « Planning complet » apparaissent, comme sur le site.
 
-- Mêmes onglets, même bilan du club (`SeasonBoard` existe aussi dans l'app), mêmes derniers matchs, et « Créer un sondage » qui ouvre le formulaire existant, l'équipe déjà choisie et modifiable.
+- Mêmes onglets, même bilan par équipe (`SeasonBoard` existe aussi dans l'app), mêmes derniers matchs, et « Créer un sondage » qui ouvre le formulaire existant, l'équipe déjà choisie et modifiable.
 
 ### Lot 3, sondages d'équipe sur le site
 
@@ -98,7 +99,7 @@ Un match du coach est à faire tant qu'il reste une réponse en attente, un refu
 | Agenda : jour, nombre, heure de début et de fin, lieu, côté, journée, compétition, logo adverse, annulé ou reporté, « Tu coaches » | Tout est gardé, sur une ligne ; le prénom est dans l'onglet |
 | « Planning complet » | Identique ; ajouté dans l'app |
 | Tables : tenues cette saison, prévues, « Se positionner », détail de chaque table | Identiques |
-| Derniers résultats : V ou D, équipe, adversaire, score, lien | Gardés, tous les six, remontés sous le bilan du club |
+| Derniers résultats : V ou D, équipe, adversaire, score, lien | Gardés, tous les six, remontés sous le bilan de la saison |
 | Raccourcis : autres équipes, Entraînements, dérogations, Tâches coachs, compte | Tous gardés, après les tables |
 | Lien expiré : « Demander un nouveau lien » ; app : personne plus accessible | Identiques |
 
@@ -124,4 +125,4 @@ Le site et l'app filtrent les réponses déjà reçues ; aucun changement d'API.
 
 ## Maquettes
 
-Version 3 envoyée à Rida le 25/12/2026, faite avec les vrais composants et des noms fictifs : parent de deux enfants (les deux onglets) et coach qui a un enfant, sur téléphone, ordinateur et dans l'app. Elles ne montrent pas les messages de panne ni le lot 3.
+Version 4 envoyée à Rida le 25/12/2026, faite avec les vrais composants et des noms fictifs : coach sans enfant rattaché (téléphone et ordinateur), parent de deux enfants, coach qui a aussi un enfant, et l'app. Elles ne montrent pas les messages de panne ni le lot 3.
