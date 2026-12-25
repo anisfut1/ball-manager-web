@@ -77,12 +77,14 @@ export async function getPublicMe(clubSlug: string, token: string): Promise<Publ
 export interface ListPublicTableAssignmentsParams {
   from?: string;
   to?: string;
+  /** Ajoute les matchs annulés, reportés et forfaits (`match.status`). */
+  calledOff?: boolean;
 }
 
 /** GET .../table-assignments?from=&to= — même contenu que la vue admin, `me` en plus. */
 export async function listPublicTableAssignments(clubSlug: string, token: string, params: ListPublicTableAssignmentsParams = {}): Promise<PublicTableAssignmentsListDto> {
   return publicFetch<PublicTableAssignmentsListDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/table-assignments`, token, {
-    query: { from: params.from || undefined, to: params.to || undefined },
+    query: { from: params.from || undefined, to: params.to || undefined, calledOff: params.calledOff ? "true" : undefined },
   });
 }
 

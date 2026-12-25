@@ -28,6 +28,7 @@ export function TableAssignmentSlot({
   removing,
   headerExtra,
   notice,
+  readOnly = false,
 }: {
   role: TableAssignmentRole;
   slot: TableAssignmentSlotDto | null;
@@ -36,6 +37,8 @@ export function TableAssignmentSlot({
   removing: boolean;
   headerExtra?: ReactNode;
   notice?: ReactNode;
+  /** Match qui ne se joue pas : on retire encore quelqu'un, on ne désigne plus. */
+  readOnly?: boolean;
 }) {
   return (
     <div
@@ -75,9 +78,11 @@ export function TableAssignmentSlot({
             </div>
           </div>
           <div className="flex shrink-0 gap-1.5">
-            <Button variant="secondary" size="sm" onClick={onChoose}>
-              {slot.hasConflict ? "Choisir un remplaçant" : "Modifier"}
-            </Button>
+            {readOnly ? null : (
+              <Button variant="secondary" size="sm" onClick={onChoose}>
+                {slot.hasConflict ? "Choisir un remplaçant" : "Modifier"}
+              </Button>
+            )}
             <Button variant="ghost" size="sm" onClick={onRemove} loading={removing}>
               Retirer
             </Button>

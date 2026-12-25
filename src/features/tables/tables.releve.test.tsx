@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BoardView } from "@/features/public-tables/BoardView";
 import type { ClubRole } from "@/lib/permissions/roles";
-import { NOW, WEEKEND } from "./tables.fixtures";
+import { NOW, slot, tableMatch, WEEKEND } from "./tables.fixtures";
 
 /** Relevé des Tables de marque (design-plans/29-tables.md) : un test par ligne, passé d'abord sur les écrans d'avant. */
 const api = vi.hoisted(() => ({ list: vi.fn(), publicList: vi.fn(), suggestions: vi.fn(), assign: vi.fn(), unassign: vi.fn(), setRefereeStatus: vi.fn(), put: vi.fn(), del: vi.fn(), refresh: vi.fn(), roles: { value: ["club_admin"] as ClubRole[] } }));
@@ -140,5 +140,94 @@ describe("Tables, espace public : rien ne disparaît", () => {
     api.publicList.mockRejectedValueOnce(new ApiError(401, "UNAUTHORIZED", "x"));
     render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "E" }} canManage={false} onLogout={api.refresh} />);
     await waitFor(() => expect(api.refresh).toHaveBeenCalled());
+  });
+});
+
+describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
+  const WEEKDAY = tableMatch("mer", "2026-12-09T18:00:00Z", { team: "SF (F)", opponent: "JACOU" });
+  const OFF = tableMatch("off", "2026-12-12T19:00:00Z", { team: "SM (M)", opponent: "Sète", status: "postponed", posts: { scorer: slot("alix", "Alix") } });
+  const LATER = tableMatch("plus-tard", "2027-01-09T14:00:00Z", { team: "U11 (M)", opponent: "Lunel" });
+  const week = (name: string) => screen.getByRole("region", { name });
+  const toggle = (name: RegExp) => screen.getByRole("button", { name, expanded: false });
+  const mountClub = async (searchParams: Record<string, string> = {}) => {
+    api.list.mockResolvedValue([WEEKDAY, ...WEEKEND, OFF, LATER]);
+    render(await TablesPage({ params: Promise.resolve({ clubSlug: "demo" }), searchParams: Promise.resolve(searchParams) }));
+  };
+
+  it("six semaines entières à partir du lundi, matchs annulés compris", async () => {
+    await mountClub();
+    expect(api.list).toHaveBeenCalledWith("c", { from: "2026-12-06T23:00:00.000Z", to: "2027-01-17T23:00:00.000Z", calledOff: true });
+    expect(within(week("Cette semaine")).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Mercredi 9 décembre", "Samedi 12 décembre"]);
+  });
+
+  it("la semaine en cours est ouverte, les suivantes réduites avec leur compte", async () => {
+    await mountClub();
+    expect(within(week("Cette semaine")).getAllByRole("listitem")).toHaveLength(4);
+    expect(week("Cette semaine").textContent).toContain("4 matchs · 5 postes remplis sur 11");
+    const later = week("Week-end du 9 au 10 janvier");
+    expect(later.textContent).toBe("Week-end du 9 au 10 janvier1 match · 0 poste rempli sur 44 à pourvoir");
+    fireEvent.click(within(later).getByRole("button"));
+    expect(within(later).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("une ligne dit ce qui manque, sans capitales ; aucun poste avant de l'ouvrir", async () => {
+    await mountClub();
+    expect(toggle(/^19:00/).textContent).toContain("SF (F) contre Jacou");
+    expect(toggle(/^14:00/).textContent).toContain("Manque : délégué de club, arbitre");
+    expect(screen.queryByRole("button", { name: "Choisir" })).toBeNull();
+  });
+
+  it("match reporté : marqué, rien à pourvoir, on peut seulement retirer la personne prévue", async () => {
+    await mountClub();
+    const row = toggle(/^20:00/);
+    expect(row.textContent).toContain("Reporté");
+    expect(row.textContent).toContain("Aucune table à tenir. Était prévu : Alix Exemple");
+    fireEvent.click(row);
+    const item = row.closest("li")!;
+    expect(within(item).getAllByRole("button").map((b) => b.textContent)).toEqual([row.textContent, "Retirer"]);
+    expect(within(item).queryByRole("checkbox")).toBeNull();
+  });
+
+  it("filtres : seulement les matchs concernés, toutes les semaines ouvertes", async () => {
+    await mountClub();
+    fireEvent.click(screen.getByRole("button", { name: /^À pourvoir/ }));
+    expect(screen.getByRole("button", { name: /^À pourvoir/ }).textContent).toBe("À pourvoir10");
+    expect(screen.getAllByRole("listitem").map((li) => li.id)).toEqual(["table-mer", "table-m1", "table-plus-tard"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Conflits/ }));
+    expect(screen.getAllByRole("listitem").map((li) => li.id)).toEqual(["table-m1"]);
+  });
+
+  it("semaines passées, voir plus loin, revenir ; une date quelconque ouvre sa semaine", async () => {
+    await mountClub();
+    const link = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+    expect([link("Semaines passées"), link("Voir plus loin")]).toEqual(["/c/demo/tables?weekend=2026-10-31", "/c/demo/tables?semaines=12"]);
+    cleanup();
+    await mountClub({ weekend: "2026-11-04", semaines: "999" });
+    expect(api.list).toHaveBeenLastCalledWith("c", expect.objectContaining({ from: "2026-11-01T23:00:00.000Z", to: "2026-12-13T23:00:00.000Z" }));
+    expect(link("Revenir à cette semaine")).toBe("/c/demo/tables");
+  });
+
+  it("joueur : « Mes tables » à venir, sans les reportées ; ni conflits ; il se positionne nulle part sur un match reporté", async () => {
+    api.publicList.mockResolvedValue({ me: { id: "alix" }, matches: [...WEEKEND, OFF, tableMatch("hier", "2026-12-08T18:00:00Z", { posts: { referee: slot("alix", "Alix") } })] });
+    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onLogout={api.refresh} />);
+    const mine = await screen.findByRole("region", { name: "Mes tables" });
+    expect(within(mine).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Marqueur, samedi 12 décembre à 14:00U13 (F) contre Agde · Gymnase Démo"]);
+    expect(screen.queryByRole("button", { name: /^Conflits/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Postes libres/ })).toBeTruthy();
+    fireEvent.click(toggle(/^20:00/));
+    expect(within(document.getElementById("table-off")!).queryByRole("button", { name: "Se positionner" })).toBeNull();
+  });
+
+  it("notification : le match demandé est ouvert, une seule fois ; une désignation garde ce qui est ouvert", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    api.publicList.mockResolvedValue({ me: { id: "alix" }, matches: [...WEEKEND, LATER] });
+    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onLogout={api.refresh} focusMatchId="plus-tard" />);
+    await screen.findByRole("region", { name: "Week-end du 9 au 10 janvier" });
+    const item = document.getElementById("table-plus-tard")!;
+    fireEvent.click(within(item).getAllByRole("button", { name: "Se positionner" })[0]!);
+    await waitFor(() => expect(api.publicList).toHaveBeenCalledTimes(2));
+    expect(within(document.getElementById("table-plus-tard")!).getAllByRole("button", { name: "Se positionner" })).toHaveLength(4);
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
 });

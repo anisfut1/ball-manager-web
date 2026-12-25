@@ -3,22 +3,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listPublicTableAssignments, type PublicTableAssignmentsForMatchDto } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
-import { addDaysToDateString, currentOrNextWeekendSaturday, formatWeekendLabel, weekendRangeForSaturday } from "@/lib/timezone";
-import { CalendarCheck, ChevronLeft, ChevronRight, ClipboardList, LogOut } from "lucide-react";
-import { Button, IconButton } from "@/components/ui/Button";
+import { addDaysToDateString, currentOrNextWeekendSaturday, weeksRangeFromSaturday } from "@/lib/timezone";
+import { CalendarCheck, ChevronDown, ChevronLeft, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState, ErrorState } from "@/components/ui/States";
+import { ErrorState } from "@/components/ui/States";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
-import { PublicMatchCard } from "./PublicMatchCard";
-import { TableMatchCard } from "@/features/tables/TableMatchCard";
+import { MyTables } from "./MyTables";
+import { PublicMatchPosts } from "./PublicMatchPosts";
+import { TableMatchPosts } from "@/features/tables/TableMatchPosts";
+import { TablesWeeks } from "@/features/tables/TablesWeeks";
+import { WEEKS_SHOWN } from "@/features/tables/table-weeks";
 import { publicTablesClient } from "@/features/tables/tables-client";
 
 /**
- * Vue "je me positionne" (retour du club, 2026-09-29) — même navigation
- * par journée/week-end que la vue admin (`@/lib/timezone`, fonctions
- * pures partagées), mais lecture ET écriture entièrement pilotées par le
- * jeton personnel, jamais une session Supabase.
+ * Tables de marque de l'espace public : mêmes semaines que l'espace club
+ * (`TablesWeeks`), lues et écrites avec le lien personnel ou le compte, jamais
+ * une session de l'espace club.
  */
 export function BoardView({
   clubSlug,
@@ -27,6 +29,7 @@ export function BoardView({
   me,
   canManage,
   onLogout,
+  focusMatchId = null,
 }: {
   clubSlug: string;
   clubTimezone: string;
@@ -35,16 +38,21 @@ export function BoardView({
   /** Coach ou admin du club : mêmes cartes que l'admin (désigner, modifier, retirer, « pas besoin d'arbitre »). */
   canManage: boolean;
   onLogout: () => void;
+  /** Match à ouvrir (lien d'une notification). */
+  focusMatchId?: string | null;
 }) {
   const client = useMemo(() => publicTablesClient(clubSlug, token), [clubSlug, token]);
-  const [saturday, setSaturday] = useState(() => currentOrNextWeekendSaturday(clubTimezone));
+  const [now] = useState(() => new Date());
+  const currentSaturday = currentOrNextWeekendSaturday(clubTimezone, now);
+  /** Première semaine montrée, et combien. */
+  const [period, setPeriod] = useState({ saturday: currentSaturday, weeks: WEEKS_SHOWN });
   const [matches, setMatches] = useState<PublicTableAssignmentsForMatchDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
-    const { from, to } = weekendRangeForSaturday(saturday, clubTimezone);
-    listPublicTableAssignments(clubSlug, token, { from, to })
+    const { from, to } = weeksRangeFromSaturday(period.saturday, period.weeks, clubTimezone);
+    listPublicTableAssignments(clubSlug, token, { from, to, calledOff: true })
       .then((result) => {
         setMatches(result.matches);
         setError(null);
@@ -56,12 +64,12 @@ export function BoardView({
         }
         setError(err instanceof ApiError ? err.message : "Impossible de charger les matchs.");
       });
-  }, [clubSlug, clubTimezone, saturday, token, onLogout]);
+  }, [clubSlug, clubTimezone, period, token, onLogout]);
 
   useEffect(() => {
     refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `refresh` change avec `saturday`, on ne veut relancer QUE sur ces dépendances explicites.
-  }, [clubSlug, token, saturday]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `refresh` change avec `period`, on ne veut relancer QUE sur ces dépendances explicites.
+  }, [clubSlug, token, period]);
 
   useEffect(() => {
     if (!toast) return;
@@ -74,12 +82,11 @@ export function BoardView({
     refresh();
   }
 
-  const defaultSaturday = currentOrNextWeekendSaturday(clubTimezone);
+  const current = period.saturday === currentSaturday;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={formatWeekendLabel(saturday)}
         title="Tables de marque"
         description={
           <>
@@ -94,47 +101,41 @@ export function BoardView({
         }
       />
 
-      <nav aria-label="Choisir la journée" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <IconButton label="Journée précédente" variant="secondary" onClick={() => setSaturday((s) => addDaysToDateString(s, -7))}>
-            <ChevronLeft />
-          </IconButton>
-          <p className="type-card min-w-0 flex-1 px-2 text-center text-foreground sm:min-w-[260px]" aria-live="polite">
-            {formatWeekendLabel(saturday)}
-          </p>
-          <IconButton label="Journée suivante" variant="secondary" onClick={() => setSaturday((s) => addDaysToDateString(s, 7))}>
-            <ChevronRight />
-          </IconButton>
-        </div>
-        <Button
-          variant={saturday === defaultSaturday ? "outline" : "ghost"}
-          aria-pressed={saturday === defaultSaturday}
-          onClick={() => setSaturday(defaultSaturday)}
-          icon={<CalendarCheck />}
-          className={saturday === defaultSaturday ? "border-accent-border bg-accent-soft text-accent-text" : undefined}
-        >
-          Ce week-end
-        </Button>
-      </nav>
-
       {toast ? <Toast message={toast} /> : null}
       {error ? <ErrorState title="Chargement impossible" description={error} /> : null}
 
       {matches === null ? (
         <ListSkeleton rows={3} />
-      ) : matches.length === 0 ? (
-        <EmptyState icon={<ClipboardList />} title="Aucun match à domicile cette journée" description="Passe à la journée suivante pour voir les prochains matchs" />
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          {matches.map((match) =>
-            canManage ? (
-              <TableMatchCard key={match.match.id} client={client} match={match} onChanged={handleChanged} />
-            ) : (
-              <PublicMatchCard key={match.match.id} clubSlug={clubSlug} token={token} meId={me.id} match={match} onChanged={handleChanged} />
-            ),
-          )}
-        </div>
+        <>
+          {current ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}
+          <TablesWeeks
+            key={period.saturday}
+            matches={matches}
+            timezone={clubTimezone}
+            currentSaturday={currentSaturday}
+            canManage={canManage}
+            focusMatchId={focusMatchId}
+            renderPosts={(match) =>
+              canManage ? <TableMatchPosts client={client} match={match} onChanged={handleChanged} /> : <PublicMatchPosts clubSlug={clubSlug} token={token} meId={me.id} match={match} onChanged={handleChanged} />
+            }
+          />
+        </>
       )}
+      <nav aria-label="Autres semaines" className="flex flex-wrap justify-between gap-2">
+        <Button variant="ghost" icon={<ChevronLeft />} onClick={() => setPeriod({ saturday: addDaysToDateString(period.saturday, -7 * WEEKS_SHOWN), weeks: WEEKS_SHOWN })}>
+          Semaines passées
+        </Button>
+        {current ? (
+          <Button variant="ghost" icon={<ChevronDown />} onClick={() => setPeriod({ ...period, weeks: period.weeks + WEEKS_SHOWN })}>
+            Voir plus loin
+          </Button>
+        ) : (
+          <Button variant="secondary" icon={<CalendarCheck />} onClick={() => setPeriod({ saturday: currentSaturday, weeks: WEEKS_SHOWN })}>
+            Revenir à cette semaine
+          </Button>
+        )}
+      </nav>
     </div>
   );
 }

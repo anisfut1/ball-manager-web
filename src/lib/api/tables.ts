@@ -57,6 +57,8 @@ export interface ListTableAssignmentsParams {
   /** Filtre `match_datetime >= from` (ISO 8601). Sans bornes, l'API renvoie les prochains matchs à domicile (voir routes.ts côté ball-manager-back). */
   from?: string;
   to?: string;
+  /** Ajoute les matchs annulés, reportés et forfaits (`match.status`). */
+  calledOff?: boolean;
 }
 
 /**
@@ -69,6 +71,7 @@ export async function listTableAssignments(fetcher: ApiFetcher, clubId: string, 
   const search = new URLSearchParams();
   if (params.from) search.set("from", params.from);
   if (params.to) search.set("to", params.to);
+  if (params.calledOff) search.set("calledOff", "true");
   const query = search.toString();
   const { matches } = await fetcher<{ matches: TableAssignmentsForMatchDto[] }>(`/v1/clubs/${clubId}/table-assignments${query ? `?${query}` : ""}`);
   return matches;
