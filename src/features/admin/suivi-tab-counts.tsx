@@ -5,5 +5,6 @@ export function suiviTabCounts(clubId: string) {
   return {
     issues: <SuiviCount clubId={clubId} of="issues" />,
     derogations: <SuiviCount clubId={clubId} of="derogations" />,
+    sync: <SuiviCount clubId={clubId} of="services" />,
   };
 }

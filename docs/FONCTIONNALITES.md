@@ -362,7 +362,7 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2026-12-25**
-- Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque).
+- Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque), avec un compteur sur l'onglet et dans le menu quand un service est à vérifier. Feuilles e-Marque en 4 cases au lieu de 11.
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
 
 **2026-12-24**

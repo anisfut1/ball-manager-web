@@ -1,13 +1,14 @@
 import { cache, Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
-import { listDerogationsToAnswer, listIssuesToHandle } from "./suivi";
+import { countServicesToCheck, listDerogationsToAnswer, listIssuesToHandle } from "./suivi";
 
 const COUNTERS = {
   issues: async (clubId: string) => (await listIssuesToHandle(clubId)).length,
   derogations: async (clubId: string) => (await listDerogationsToAnswer(clubId)).length,
+  services: countServicesToCheck,
   total: async (clubId: string) => {
-    const [issues, derogations] = await Promise.all([listIssuesToHandle(clubId), listDerogationsToAnswer(clubId)]);
-    return issues.length + derogations.length;
+    const [issues, derogations, services] = await Promise.all([listIssuesToHandle(clubId), listDerogationsToAnswer(clubId), countServicesToCheck(clubId)]);
+    return issues.length + derogations.length + services;
   },
 };
 

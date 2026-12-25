@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/States";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { SYNC_STATUS_LABELS } from "@/features/admin/sync-status";
-import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
+import { countEmarqueGroups, EMARQUE_GROUPS } from "@/features/admin/emarque-groups";
 import { ServicesStatus } from "@/features/admin/ServicesStatus";
 import { Suspense, type ReactNode } from "react";
 
@@ -44,10 +44,7 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
 
   const [syncRuns, matches] = await Promise.all([api.integrations.syncRuns(club.id), api.matches.list(club.id, { from: currentSeasonStart().toISOString() })]);
 
-  const statusCounts = new Map<string, number>();
-  for (const match of matches) {
-    statusCounts.set(match.emarqueStatus, (statusCounts.get(match.emarqueStatus) ?? 0) + 1);
-  }
+  const emarqueCounts = countEmarqueGroups(matches.map((match) => match.emarqueStatus));
 
   const recentSyncRuns = syncRuns.slice(0, 10);
   const lastRun = recentSyncRuns[0];
@@ -77,15 +74,15 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionHeader title="Matchs par statut e-Marque" description="Saison en cours" />
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {Object.entries(EMARQUE_STATUS).map(([status, meta]) => {
-            const count = statusCounts.get(status) ?? 0;
+        <SectionHeader title="Feuilles e-Marque" description="Matchs de la saison en cours" />
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {EMARQUE_GROUPS.map((group) => {
+            const count = emarqueCounts[group.key];
             return (
-              <div key={status} className={count > 0 ? "surface-card flex flex-col gap-2 p-4" : "surface-panel flex flex-col gap-2 p-4"}>
+              <div key={group.key} className={count > 0 ? "surface-card flex flex-col gap-2 p-4" : "surface-panel flex flex-col gap-2 p-4"}>
                 <dt className="flex items-center gap-2 text-[13px] text-muted">
-                  <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${count === 0 ? "bg-border-strong" : meta.tone === "success" ? "bg-success" : meta.tone === "danger" ? "bg-danger" : meta.tone === "warning" ? "bg-warning" : meta.tone === "info" ? "bg-info" : "bg-subtle"}`} />
-                  {meta.label}
+                  <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${count === 0 ? "bg-border-strong" : group.dot}`} />
+                  {group.label}
                 </dt>
                 <dd className={`type-numeric text-2xl font-medium leading-none ${count === 0 ? "text-subtle" : "text-foreground"}`}>{count}</dd>
               </div>

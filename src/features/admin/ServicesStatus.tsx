@@ -3,9 +3,9 @@ import { AlertTriangle, CheckCircle2, PauseCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
-import { api } from "@/lib/api/server";
 import type { ServicesStatusDto, ServiceState } from "@/lib/api/servicesStatus";
 import { logError } from "@/lib/logger";
+import { getServicesStatus } from "./suivi";
 
 const BADGES: Record<Exclude<ServiceState, "off">, { label: string; tone: BadgeTone; icon: ReactNode }> = {
   ok: { label: "En marche", tone: "success", icon: <CheckCircle2 /> },
@@ -77,7 +77,7 @@ export function serviceRows({ checkedAt, reminders, ffbb, clubComputer, emarque 
 export async function ServicesStatus({ clubId }: { clubId: string }) {
   let status: ServicesStatusDto;
   try {
-    status = await api.services.status(clubId);
+    status = await getServicesStatus(clubId);
   } catch (error) {
     unstable_rethrow(error); // redirection /login sur 401 : ne jamais l'avaler
     logError("Lecture de l'état des services échouée", error, { clubId });
