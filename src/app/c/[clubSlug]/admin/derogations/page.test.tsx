@@ -24,7 +24,7 @@ describe("page Dérogations FBI — onglet de Suivi", () => {
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Suivi"]);
     const tabs = within(screen.getByRole("navigation", { name: "Onglets de Suivi" }));
     expect(tabs.getByRole("link", { name: /^Dérogations FBI/ }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getAllByRole("link").map((tab) => tab.textContent)).toEqual(["Anomaliesclub-1:issues", "Dérogations FBIclub-1:derogations", "Synchronisation", "Stats"]);
+    expect(tabs.getAllByRole("link").map((tab) => tab.textContent)).toEqual(["Anomaliesclub-1:issues", "Dérogations FBIclub-1:derogations", "Synchronisationclub-1:services", "Stats"]);
     expect(screen.getByText(/jamais annulable depuis cet outil/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Vérifier sur FBI" }).getAttribute("href")).toBe("/c/club-a/admin/integrations/fbi");
     expect(api.derogations.list).toHaveBeenCalledWith("club-1");

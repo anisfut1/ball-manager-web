@@ -3,6 +3,7 @@ import { cache } from "react";
 import { api } from "@/lib/api/server";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
 import type { IssueDto } from "@/lib/api/issues";
+import type { ServicesStatusDto } from "@/lib/api/servicesStatus";
 
 /**
  * Ce qui demande une action dans « Suivi » : mêmes données et mêmes règles
@@ -20,4 +21,13 @@ export const listClubDerogations = cache(async (clubId: string): Promise<Derogat
 /** Dérogations qui attendent une réponse du club (badge « Action requise »). */
 export async function listDerogationsToAnswer(clubId: string): Promise<DerogationListItemDto[]> {
   return (await listClubDerogations(clubId)).filter((derogation) => derogation.actionRequired);
+}
+
+/** État des services automatiques, lu une fois pour le bloc, l'onglet et le menu. */
+export const getServicesStatus = cache(async (clubId: string): Promise<ServicesStatusDto> => api.services.status(clubId));
+
+/** Nombre de services « À vérifier ». */
+export async function countServicesToCheck(clubId: string): Promise<number> {
+  const { reminders, ffbb, clubComputer, emarque } = await getServicesStatus(clubId);
+  return [reminders, ffbb, clubComputer, emarque].filter((service) => service.state === "warning").length;
 }

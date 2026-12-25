@@ -1,6 +1,6 @@
 # Plan 14 : voir une panne sans la chercher, sur le site et dans l'app
 
-Dépôts : `ball-manager-web` (23992ad) et `ball-manager-app` (144ca78). Statut : **à valider par Rida, rien n'est codé.** Aucun changement dans l'API : `GET /v1/clubs/{clubId}/services-status` est en production (plan 13).
+Dépôts : `ball-manager-web` (23992ad) et `ball-manager-app` (144ca78). Statut : **validé par Rida le 25/12/2026.** Aucun changement dans l'API : `GET /v1/clubs/{clubId}/services-status` est en production (plan 13).
 
 ## Constat
 

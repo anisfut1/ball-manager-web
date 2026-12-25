@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const api = { issues: { list: vi.fn() }, derogations: { list: vi.fn() } };
+const api = { issues: { list: vi.fn() }, derogations: { list: vi.fn() }, services: { status: vi.fn() } };
 vi.mock("@/lib/api/server", () => ({ api }));
 
 const { SuiviCount, SuiviCountValue } = await import("./SuiviCount");
@@ -11,16 +11,19 @@ const { listIssuesToHandle } = await import("./suivi");
 
 const open = { status: "open" };
 const corrected = { status: "auto_corrected" };
+const services = (over: Record<string, string> = {}) =>
+  Object.fromEntries(["reminders", "ffbb", "clubComputer", "emarque"].map((key) => [key, { state: over[key] ?? "ok" }]));
 
 beforeEach(() => {
   vi.clearAllMocks();
   api.issues.list.mockResolvedValue([open, open, open, corrected]);
   api.derogations.list.mockResolvedValue([{ actionRequired: true }, { actionRequired: false }, { actionRequired: true }]);
+  api.services.status.mockResolvedValue(services());
 });
 afterEach(cleanup);
 
 /** Composant serveur asynchrone : on rend son résultat. */
-async function text(of: "issues" | "derogations" | "total") {
+async function text(of: "issues" | "derogations" | "services" | "total") {
   const { container } = render(<>{await SuiviCountValue({ clubId: "club-1", of })}</>);
   return container.textContent;
 }
@@ -37,15 +40,22 @@ describe("compteurs de Suivi", () => {
     expect(api.issues.list).not.toHaveBeenCalled();
   });
 
-  it("total : somme des deux, avec un libellé pour les lecteurs d'écran", async () => {
+  it("total : somme de tout ce qui demande une action, avec un libellé pour les lecteurs d'écran", async () => {
     await text("total");
     expect(screen.getByText("5").textContent).toBe("5 à traiter");
+  });
+
+  it("services : seulement ceux à vérifier, ajoutés au total ; une pause ne compte pas", async () => {
+    api.services.status.mockResolvedValue(services({ reminders: "paused", clubComputer: "warning", ffbb: "off" }));
+    expect(await text("services")).toBe("1");
+    cleanup();
+    expect(await text("total")).toBe("6 à traiter");
   });
 
   it("rien à zéro", async () => {
     api.issues.list.mockResolvedValue([corrected]);
     api.derogations.list.mockResolvedValue([]);
-    for (const of of ["issues", "derogations", "total"] as const) expect(await text(of)).toBe("");
+    for (const of of ["issues", "derogations", "services", "total"] as const) expect(await text(of)).toBe("");
   });
 
   it("une erreur de l'API masque son compteur et le total, sans casser l'autre", async () => {
