@@ -1,4 +1,4 @@
-# Plan 25 : Entraînements, quatre points qui gênent les coachs, et un graphique des présences
+# Plan 25 : Entraînements, quatre points qui gênent les coachs, et le carrousel des présences
 
 Dépôts : `ball-manager-back` (095d51e), `ball-manager-web` (8e75be8), `ball-manager-app` (04e557e). Statut : **à valider, avec ses maquettes.**
 
