@@ -47,6 +47,12 @@ describe("ServicesStatus", () => {
     expect(computer.getByText(/Vérifiez que l'ordinateur du club est allumé/)).toBeTruthy();
   });
 
+  it("ordinateur du club sans nouvelles et sans travail : ni « En marche », ni alerte", async () => {
+    await show({ ...OK, clubComputer: { state: "ok", lastAt: "2027-01-05T06:00:00.000Z", pending: 0 } });
+    expect(row("Ordinateur du club").getByText("Sans nouvelles")).toBeTruthy();
+    expect(screen.queryByText(/Vérifiez/)).toBeNull();
+  });
+
   it("une pause des rappels n'est pas une alerte", async () => {
     await show({ ...OK, reminders: { ...OK.reminders, state: "paused", resumeOn: "2027-01-10" } });
     expect(row("Rappels").getByText("En pause")).toBeTruthy();

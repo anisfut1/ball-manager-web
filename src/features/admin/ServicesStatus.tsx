@@ -1,5 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
-import { AlertTriangle, CheckCircle2, PauseCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleOff, PauseCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
@@ -26,21 +26,26 @@ export function since(at: string, now: string): string {
 const dayAndMonth = (date: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 const count = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-interface Row {
+export interface ServiceRow {
   key: string;
   title: string;
   state: ServiceState;
   detail: string;
+  /** Pas de nouvelles récentes, mais rien à faire : ni « En marche », ni une alerte. */
+  silent?: boolean;
   /** Que faire, seulement en cas d'alerte. */
   action: string;
 }
 
+/** Même délai que l'alerte de l'API : l'ordinateur du club passe toutes les 15 minutes. */
+const SILENT_AFTER_MS = 45 * 60_000;
+
 const CONTACT = "Si cela dure, prévenez la personne qui gère l'application.";
 
-export function serviceRows({ checkedAt, reminders, ffbb, clubComputer, emarque }: ServicesStatusDto): Row[] {
+export function serviceRows({ checkedAt, reminders, ffbb, clubComputer, emarque }: ServicesStatusDto): ServiceRow[] {
   const last = (label: string, at: string | null, none: string) => (at ? `${label} ${since(at, checkedAt)}` : none);
   const pending = clubComputer.pending > 0 ? `, ${count(clubComputer.pending, "demande FBI en attente", "demandes FBI en attente")}` : "";
-  const rows: Row[] = [
+  const rows: ServiceRow[] = [
     {
       key: "reminders",
       title: "Rappels",
@@ -59,6 +64,7 @@ export function serviceRows({ checkedAt, reminders, ffbb, clubComputer, emarque 
       key: "clubComputer",
       title: "Ordinateur du club",
       state: clubComputer.state,
+      silent: clubComputer.state === "ok" && (!clubComputer.lastAt || new Date(checkedAt).getTime() - new Date(clubComputer.lastAt).getTime() > SILENT_AFTER_MS),
       detail: `${last("Dernières nouvelles", clubComputer.lastAt, "Aucune nouvelle")}${pending}`,
       action: "Vérifiez que l'ordinateur du club est allumé, session ouverte.",
     },
@@ -71,6 +77,16 @@ export function serviceRows({ checkedAt, reminders, ffbb, clubComputer, emarque 
     },
   ];
   return rows.filter((row) => row.state !== "off");
+}
+
+export function ServiceBadge({ row }: { row: ServiceRow }) {
+  if (row.state === "off") return null;
+  const badge = row.silent ? { label: "Sans nouvelles", tone: "neutral" as const, icon: <CircleOff /> } : BADGES[row.state];
+  return (
+    <StatusBadge tone={badge.tone} icon={badge.icon} size="sm">
+      {badge.label}
+    </StatusBadge>
+  );
 }
 
 /** Services automatiques du club ; une lecture impossible ne bloque pas le reste de la page. */
@@ -89,23 +105,16 @@ export async function ServicesStatus({ clubId }: { clubId: string }) {
   }
   return (
     <ul className="surface-card divide-y divide-border overflow-hidden">
-      {serviceRows(status).map((row) => {
-        const badge = row.state === "off" ? null : BADGES[row.state];
-        return (
-          <li key={row.key} className="flex items-start justify-between gap-4 px-4 py-3.5">
-            <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-sm font-medium text-foreground">{row.title}</p>
-              <p className="type-meta">{row.detail}</p>
-              {row.state === "warning" ? <p className="text-sm text-foreground">{row.action}</p> : null}
-            </div>
-            {badge ? (
-              <StatusBadge tone={badge.tone} icon={badge.icon} size="sm">
-                {badge.label}
-              </StatusBadge>
-            ) : null}
-          </li>
-        );
-      })}
+      {serviceRows(status).map((row) => (
+        <li key={row.key} className="flex items-start justify-between gap-4 px-4 py-3.5">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-sm font-medium text-foreground">{row.title}</p>
+            <p className="type-meta">{row.detail}</p>
+            {row.state === "warning" ? <p className="text-sm text-foreground">{row.action}</p> : null}
+          </div>
+          <ServiceBadge row={row} />
+        </li>
+      ))}
     </ul>
   );
 }

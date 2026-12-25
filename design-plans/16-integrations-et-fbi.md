@@ -1,6 +1,6 @@
 # Plan 16 : Intégrations et FBI, plus simples, avec des boutons qui disent vrai
 
-Dépôts : `ball-manager-back` (344f222 et suivants), `ball-manager-web` (38cf843), `ball-manager-app` (7a8fed3). Statut : **à valider par Rida, rien n'est codé.** Maquettes envoyées avec ce plan.
+Dépôts : `ball-manager-back` (344f222 et suivants), `ball-manager-web` (38cf843), `ball-manager-app` (7a8fed3). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 **Demande de Rida : on garde tous les boutons.** « Quand le worker fonctionnera, ils reprendront leur fonction. »
 

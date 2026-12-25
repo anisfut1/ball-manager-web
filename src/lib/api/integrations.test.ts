@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkAllDerogations, getIntegrationStatus, listSyncRuns, parseFbiDocuments, processFbiJobs, testFbiConnection, triggerFfbbSync } from "./integrations";
+import { ApiError } from "./client";
+import { checkAllDerogations, getIntegrationStatus, isQueuedForClubComputer, listSyncRuns, parseFbiDocuments, processFbiJobs, testFbiConnection, triggerFfbbSync } from "./integrations";
 import type { ApiFetcher } from "./client";
 
 function fakeFetcher(response: unknown): { fetcher: ApiFetcher; calls: string[]; inits: unknown[] } {
@@ -39,35 +40,23 @@ describe("getIntegrationStatus / testFbiConnection / triggerFfbbSync", () => {
   });
 });
 
-describe("processFbiJobs", () => {
-  it("appelle POST /v1/clubs/:clubId/integrations/fbi/process-jobs et renvoie le résumé du lot", async () => {
-    const { fetcher, calls } = fakeFetcher({ claimed: 2, succeeded: 1, failed: 1 });
-
-    const result = await processFbiJobs(fetcher, "club-1");
-
-    expect(calls).toEqual(["/v1/clubs/club-1/integrations/fbi/process-jobs"]);
-    expect(result).toEqual({ claimed: 2, succeeded: 1, failed: 1 });
+describe("actions FBI confiées à l'ordinateur du club", () => {
+  it("processFbiJobs : lit la file, sans délai particulier", async () => {
+    const queue = { claimed: 0, succeeded: 0, failed: 0, pending: 3, clubComputerActive: true };
+    const fetcher = vi.fn().mockResolvedValue(queue);
+    expect(await processFbiJobs(fetcher, "club-1")).toEqual(queue);
+    expect(fetcher).toHaveBeenCalledWith("/v1/clubs/club-1/integrations/fbi/process-jobs", { method: "POST" });
   });
 
-  it("dépasse le timeout par défaut (20s) — un seul job discover_emarque prend déjà ~25-30s en pratique", async () => {
-    const { fetcher, inits } = fakeFetcher({ claimed: 0, succeeded: 0, failed: 0 });
-
-    await processFbiJobs(fetcher, "club-1");
-
-    expect((inits[0] as { timeoutMs?: number }).timeoutMs).toBe(280_000);
+  it("checkAllDerogations : la demande est enregistrée, l'API répond tout de suite", async () => {
+    const fetcher = vi.fn().mockRejectedValue(new ApiError(409, "FBI_QUEUED_FOR_LOCAL_WORKER", "Demande enregistrée."));
+    await expect(checkAllDerogations(fetcher, "club-1")).rejects.toSatisfy(isQueuedForClubComputer);
+    expect(fetcher).toHaveBeenCalledWith("/v1/clubs/club-1/integrations/fbi/check-all-derogations", { method: "POST" });
   });
-});
 
-describe("checkAllDerogations", () => {
-  it("appelle POST /v1/clubs/:clubId/integrations/fbi/check-all-derogations, synchrone, et renvoie le résultat réel ('doit y avoir rien en attente')", async () => {
-    const { fetcher, calls, inits } = fakeFetcher({ derogationsFound: 3, matched: 2, unmatched: 1 });
-
-    const result = await checkAllDerogations(fetcher, "club-1");
-
-    expect(calls).toEqual(["/v1/clubs/club-1/integrations/fbi/check-all-derogations"]);
-    expect((inits[0] as { method?: string }).method).toBe("POST");
-    expect((inits[0] as { timeoutMs?: number }).timeoutMs).toBe(280_000);
-    expect(result).toEqual({ derogationsFound: 3, matched: 2, unmatched: 1 });
+  it("isQueuedForClubComputer : seulement ce code", () => {
+    expect(isQueuedForClubComputer(new ApiError(409, "FBI_NOT_CONFIGURED", "x"))).toBe(false);
+    expect(isQueuedForClubComputer(new Error("x"))).toBe(false);
   });
 });
 

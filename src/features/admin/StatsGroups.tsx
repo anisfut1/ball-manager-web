@@ -1,28 +1,13 @@
-import { AlertOctagon, CheckCircle2, ChevronDown, Clock3, FileX2, HelpCircle } from "lucide-react";
+import { AlertOctagon, CheckCircle2, Clock3, FileX2, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import type { EmarqueTrackingMatchDto } from "@/lib/api/emarqueTracking";
+import { Fold } from "./Fold";
 import { RelaunchEmarqueButton } from "./RelaunchEmarqueButton";
 import { groupTracking, lastCheck, matchMeta, matchTitle, nextCheck, reasons, unlinkedPlayers } from "./stats-groups";
-
-function Group({ icon, title, count, open = false, children }: { icon: ReactNode; title: string; count?: number; open?: boolean; children: ReactNode }) {
-  return (
-    <details open={open} className="group surface-card overflow-hidden [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5">
-        <span aria-hidden className="inline-flex [&_svg]:size-4">
-          {icon}
-        </span>
-        <span className="type-card text-foreground">{title}</span>
-        {count !== undefined ? <span className="type-numeric text-sm text-muted">{count}</span> : null}
-        <ChevronDown aria-hidden className="ml-auto size-4 shrink-0 text-subtle transition-transform duration-150 group-open:rotate-180" />
-      </summary>
-      <div className="border-t border-border">{children}</div>
-    </details>
-  );
-}
 
 function MatchRow({ match, href, status, note, action }: { match: EmarqueTrackingMatchDto; href: string; status?: ReactNode; note?: string | null; action?: ReactNode }) {
   return (
@@ -90,7 +75,7 @@ export function StatsGroups({ matches, clubId, clubSlug }: { matches: readonly E
 
       <div className="flex flex-col gap-3">
         {waiting.length > 0 ? (
-          <Group open icon={<Clock3 className="text-info" />} title="En attente" count={waiting.length}>
+          <Fold open icon={<Clock3 className="text-info" />} title="En attente" count={waiting.length}>
             <ul className={list}>
               {waiting.map((match) => (
                 <MatchRow
@@ -103,19 +88,19 @@ export function StatsGroups({ matches, clubId, clubSlug }: { matches: readonly E
                 />
               ))}
             </ul>
-          </Group>
+          </Fold>
         ) : null}
         {missing.length > 0 ? (
-          <Group icon={<FileX2 className="text-warning" />} title="Sans feuille" count={missing.length}>
+          <Fold icon={<FileX2 className="text-warning" />} title="Sans feuille" count={missing.length}>
             <ul className={list}>
               {missing.map((match) => (
                 <MatchRow key={match.matchId} match={match} href={href(match)} note={lastCheck(match)} action={<RelaunchEmarqueButton clubId={clubId} matchId={match.matchId} />} />
               ))}
             </ul>
-          </Group>
+          </Fold>
         ) : null}
         {published.length > 0 ? (
-          <Group icon={<CheckCircle2 className="text-success" />} title="Publiées" count={published.length}>
+          <Fold icon={<CheckCircle2 className="text-success" />} title="Publiées" count={published.length}>
             <ul className={list}>
               {published.map((match) => {
                 const unlinked = unlinkedPlayers(match);
@@ -130,15 +115,15 @@ export function StatsGroups({ matches, clubId, clubSlug }: { matches: readonly E
                 );
               })}
             </ul>
-          </Group>
+          </Fold>
         ) : null}
-        <Group icon={<HelpCircle className="text-subtle" />} title="Comment ça marche">
+        <Fold icon={<HelpCircle className="text-subtle" />} title="Comment ça marche">
           <ol className="flex list-decimal flex-col gap-1.5 px-5 py-4 pl-9 text-sm leading-relaxed text-muted">
             <li>Le match passe « joué » sur la FFBB, vérifiée environ toutes les heures en journée.</li>
             <li>L&apos;ordinateur du club cherche la feuille sur FBI pendant 7 jours, une feuille par heure au plus.</li>
             <li>La feuille est lue, puis contrôlée : scores, points des joueurs, numéros de maillot. Si un contrôle échoue, rien n&apos;est publié et le match passe « À vérifier ».</li>
           </ol>
-        </Group>
+        </Fold>
       </div>
     </div>
   );
