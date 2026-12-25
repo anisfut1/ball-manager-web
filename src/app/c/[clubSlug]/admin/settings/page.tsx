@@ -1,4 +1,4 @@
-import { Building2, Globe, KeyRound, Palette, PlugZap, UserCog, Users } from "lucide-react";
+import { BellOff, Building2, Globe, KeyRound, Palette, PlugZap, UserCog, Users } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { Card } from "@/components/ui/Card";
 import { PageContainer } from "@/components/ui/PageHeader";
@@ -6,6 +6,7 @@ import { AdminSection } from "@/features/admin/AdminSection";
 import { ClubSettingsForm } from "@/features/admin/ClubSettingsForm";
 import { ClubAppearanceForm } from "@/features/admin/ClubAppearanceForm";
 import { QuickLink } from "@/features/dashboard/QuickLink";
+import { ReminderPausePanel } from "@/features/admin/ReminderPausePanel";
 import type { ReactNode } from "react";
 
 function SettingsSection({ icon, title, description, children }: { icon: ReactNode; title: string; description: string; children: ReactNode }) {
@@ -38,7 +39,7 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="default">
-      <AdminSection clubSlug={clubSlug} section="reglages" active="settings" description="Identité et apparence de l'espace club" />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="settings" description="Identité, apparence et rappels de l'espace club" />
 
       <div className="flex flex-col gap-8">
         <SettingsSection icon={<Building2 />} title="Identité du club" description="Nom affiché partout dans l'application et fuseau horaire de référence">
@@ -50,6 +51,12 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
         <SettingsSection icon={<Palette />} title="Apparence" description="Logo affiché en haut à gauche et sur les cartes de match, et couleur d'accent de l'interface">
           <Card>
             <ClubAppearanceForm clubId={club.id} clubName={club.name} logoUrl={club.logoUrl} accentColor={club.accentColor} />
+          </Card>
+        </SettingsSection>
+
+        <SettingsSection icon={<BellOff />} title="Pause des rappels" description="Pendant les vacances, suspend les rappels automatiques envoyés sur les téléphones">
+          <Card>
+            <ReminderPausePanel clubId={club.id} timezone={club.timezone} />
           </Card>
         </SettingsSection>
 

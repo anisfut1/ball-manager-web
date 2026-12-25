@@ -81,6 +81,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.3 Club : réglages, équipes, gymnases, membres
 - Réglages : nom, nom court, fuseau horaire, logo, couleur d'accent (branding du club, des emails et de l'espace public).
+- Pause des rappels, dans l'onglet Club : suspend les rappels automatiques du début jusqu'à la date de reprise (vacances). Convocations, matchs déplacés ou annulés toujours envoyés.
 - Raccourcis « Membres et accès », dans l'onglet Club : rôles (Joueurs), accès publics, connexion FBI, espace public.
 - Équipes : créées par la synchro FFBB ou à la main, modifiables (nom, catégorie, sexe, numéro, active) ; le sexe désambiguïse les noms (« U15 (F) »).
 - Gymnases : salles de la saison en cours (nom, active, ordre d'affichage), utilisées par le planning et les dérogations.
@@ -252,6 +253,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 ### Actions (côté navigateur)
 | Domaine | Actions et routes |
 |---|---|
+| Pause des rappels | `reminderPause.get/set/end` (`GET\|PUT\|DELETE /clubs/{id}/reminders-pause`) |
 | Réglages, équipes, gymnases | `clubs.update` (`PATCH /clubs/{id}`), `clubs.createTeam/updateTeam`, `members.updateVenue` |
 | Licenciés | `licencies.create/importFile/requestFbiImport/importStatus/remove/autoAssignTeams/updateProfile/uploadPhoto/deletePhoto` |
 | Tables | `tables.assign/unassign/suggestions/setRefereeStatus/personalLink/resetPublicAccess` |
@@ -357,6 +359,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 ## 10. Journal des évolutions
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
+
+**2026-12-25**
+- Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
 
 **2026-12-24**
 - Réglages, onglet Club : raccourcis « Membres et accès ».

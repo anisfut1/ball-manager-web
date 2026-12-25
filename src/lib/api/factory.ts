@@ -16,6 +16,7 @@ import * as members from "./members";
 import * as accounts from "./accounts";
 import * as coachTasks from "./coachTasks";
 import * as polls from "./polls";
+import * as reminderPause from "./reminderPause";
 import { clubTeamLife } from "./teamLife";
 import type * as teamLife from "./teamLife";
 
@@ -37,6 +38,12 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
       decide: (clubId: string, linkId: string, decision: "accept" | "refuse") => accounts.decideAccountLink(fetcher, clubId, linkId, decision),
       remove: (clubId: string, linkId: string) => accounts.removeAccountLink(fetcher, clubId, linkId),
       removeAccount: (clubId: string, linkId: string) => accounts.removeAccountFromClub(fetcher, clubId, linkId),
+    },
+    /** Pause des rappels automatiques (club_admin). */
+    reminderPause: {
+      get: (clubId: string) => reminderPause.getReminderPause(fetcher, clubId),
+      set: (clubId: string, body: reminderPause.SetReminderPauseDto) => reminderPause.setReminderPause(fetcher, clubId, body),
+      end: (clubId: string) => reminderPause.endReminderPause(fetcher, clubId),
     },
     /** Checklist hebdomadaire des coachs (administration). */
     coachTasks: {

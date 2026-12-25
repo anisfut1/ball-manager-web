@@ -1,6 +1,8 @@
 # Plan 10 : mettre les rappels en pause pendant les vacances
 
-Dépôts : `ball-manager-back` (b0e51d8), puis `ball-manager-web` (520c630). Statut : **à valider par Rida, rien n'est codé.**
+Dépôts : `ball-manager-back` (b0e51d8), puis `ball-manager-web` (520c630). Statut : **validé par Rida le 25/12/2026.**
+
+> Écart à la réalisation : une table `club_reminder_pauses` et une route `/v1/clubs/{clubId}/reminders-pause`, au lieu de deux colonnes dans `clubs` et d'un champ dans `ClubDto`. La connexion et l'app actuelle ne dépendent ainsi ni de la migration ni d'un nouveau champ.
 
 ## Demande
 
