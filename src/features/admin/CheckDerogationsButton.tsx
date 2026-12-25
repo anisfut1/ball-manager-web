@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import { isQueuedForClubComputer } from "@/lib/api/integrations";
+import { derogationsCheckSummary } from "./derogations-check";
 
 /** Relit toutes les dérogations sur FBI. Mise en file, la demande est une information, pas une erreur. */
 export function CheckDerogationsButton({ clubId }: { clubId: string }) {
@@ -19,8 +20,7 @@ export function CheckDerogationsButton({ clubId }: { clubId: string }) {
     startTransition(async () => {
       setStatus({ kind: "pending", text: "Vérification en cours…" });
       try {
-        const { derogationsFound: found } = await browserApi.integrations.checkAllDerogations(clubId);
-        setStatus({ kind: "success", text: `${found} dérogation${found > 1 ? "s" : ""} trouvée${found > 1 ? "s" : ""} sur FBI.` });
+        setStatus({ kind: "success", text: derogationsCheckSummary(await browserApi.integrations.checkAllDerogations(clubId)) });
       } catch (error) {
         if (isQueuedForClubComputer(error)) setStatus({ kind: "info", text: error.message });
         else setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Vérification impossible. Réessayez." });

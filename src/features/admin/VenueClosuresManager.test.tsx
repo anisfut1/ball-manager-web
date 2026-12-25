@@ -58,4 +58,10 @@ describe("VenueClosuresManager", () => {
     show([], []);
     expect(screen.queryByRole("button")).toBeNull();
   });
+
+  it("dit quand il n'y a aucun conflit, et où retrouver les matchs concernés", () => {
+    show([closure({ conflicts: CONFLICTS }), closure({ id: "c2" })]);
+    expect(screen.getAllByText("Aucun conflit")).toHaveLength(1);
+    expect(screen.getByText(/dans Anomalies pour les matchs/)).toBeTruthy();
+  });
 });

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Archive, ChevronRight, Plus, Shirt } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SectionHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
 import type { TeamDto } from "@/lib/api/clubs";
@@ -27,6 +28,9 @@ function TeamRow({ team, onOpen }: { team: TeamDto; onOpen: () => void }) {
             À compléter
           </StatusBadge>
         )}
+        <StatusBadge tone={team.active ? "success" : "neutral"} size="sm">
+          {team.active ? "Active" : "Inactive"}
+        </StatusBadge>
         <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
       </button>
     </li>
@@ -56,9 +60,15 @@ export function TeamsManager({ clubId, teams, deletableIds }: { clubId: string; 
   return (
     <div className="flex flex-col gap-4">
       {toast ? <Toast message={toast} /> : null}
-      <Button variant="primary" icon={<Plus />} onClick={() => setEditing("new")} className="self-start sm:self-end">
-        Nouvelle équipe
-      </Button>
+      <SectionHeader
+        title={`Équipes (${teams.length})`}
+        description="Ouvrez une équipe pour la renommer, la reclasser ou la désactiver"
+        action={
+          <Button variant="primary" icon={<Plus />} onClick={() => setEditing("new")}>
+            Nouvelle équipe
+          </Button>
+        }
+      />
       {active.length > 0 ? (
         <ul className="surface-card divide-y divide-border overflow-hidden">{rows(active)}</ul>
       ) : (

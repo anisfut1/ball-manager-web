@@ -9,6 +9,7 @@ import { AdminSection } from "@/features/admin/AdminSection";
 import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { SYNC_STATUS_LABELS } from "@/features/admin/sync-status";
 import { countEmarqueGroups, EMARQUE_GROUPS } from "@/features/admin/emarque-groups";
+import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
 import { ServicesStatus } from "@/features/admin/ServicesStatus";
 import { Suspense, type ReactNode } from "react";
 
@@ -89,6 +90,17 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
             );
           })}
         </dl>
+        <ul aria-label="Détail par statut" className="surface-panel grid gap-x-8 gap-y-1.5 px-4 py-3 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(EMARQUE_STATUS).map(([status, { label }]) => {
+            const count = matches.filter((match) => match.emarqueStatus === status).length;
+            return (
+              <li key={status} className={`flex justify-between gap-3 ${count === 0 ? "text-subtle" : "text-foreground"}`}>
+                {label}
+                <span className="type-numeric">{count}</span>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="flex flex-col gap-4">
