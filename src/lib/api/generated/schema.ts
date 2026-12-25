@@ -453,6 +453,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clubs/{clubId}/services-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description État des services automatiques, lu en base (club_admin) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServicesStatusDto"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/clubs/{clubId}/capabilities": {
         parameters: {
             query?: never;
@@ -18294,6 +18359,29 @@ export interface components {
             from: string;
             resumeOn: string;
         };
+        ServicesStatusDto: {
+            checkedAt: string;
+            reminders: {
+                state: components["schemas"]["ServiceState"];
+                lastAt: string | null;
+                resumeOn: string | null;
+            };
+            ffbb: {
+                state: components["schemas"]["ServiceState"];
+                lastAt: string | null;
+            };
+            clubComputer: {
+                state: components["schemas"]["ServiceState"];
+                lastAt: string | null;
+                pending: number;
+            };
+            emarque: {
+                state: components["schemas"]["ServiceState"];
+                waiting: number;
+            };
+        };
+        /** @enum {string} */
+        ServiceState: "ok" | "warning" | "paused" | "off";
         ClubCapabilities: {
             ffbb: boolean;
             fbi: boolean;

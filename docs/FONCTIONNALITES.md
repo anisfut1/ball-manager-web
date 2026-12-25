@@ -34,7 +34,7 @@ Sommaire :
 | Base de données | Supabase Postgres 17 | `eu-west-1` (Irlande) | 46 tables, RLS activée partout ; photos dans le stockage `licencie-photos` |
 | Worker FBI local | Node + Chromium (Playwright) | Mac du club (`ops/fbi-local-worker`) | Connexion FBI depuis une IP acceptée par la FFBB : feuilles e-Marque, dérogations, calendrier |
 | Emails | Resend | Domaine `ball-manager.fr` (SPF, DKIM, DMARC) | Liens personnels, invitations, mot de passe oublié |
-| Tâches planifiées | Vercel Cron + GitHub Actions | — | Synchronisation FFBB, file FBI, lecture e-Marque (voir §5) |
+| Tâches planifiées | Horloge de l'API (Railway), GitHub Actions en secours | — | Rappels, synchronisation FFBB, lecture e-Marque ; file FBI traitée par l'ordinateur du club (voir §5) |
 
 Domaine public : `https://www.ball-manager.fr` (`ball-manager.fr` redirige vers `www`).
 
@@ -253,6 +253,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 ### Actions (côté navigateur)
 | Domaine | Actions et routes |
 |---|---|
+| État des services | `services.status` (`GET /clubs/{id}/services-status`) |
 | Pause des rappels | `reminderPause.get/set/end` (`GET\|PUT\|DELETE /clubs/{id}/reminders-pause`) |
 | Réglages, équipes, gymnases | `clubs.update` (`PATCH /clubs/{id}`), `clubs.createTeam/updateTeam`, `members.updateVenue` |
 | Licenciés | `licencies.create/importFile/requestFbiImport/importStatus/remove/autoAssignTeams/updateProfile/uploadPhoto/deletePhoto` |
@@ -361,6 +362,7 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2026-12-25**
+- Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque).
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
 
 **2026-12-24**

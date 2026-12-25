@@ -17,6 +17,7 @@ import * as accounts from "./accounts";
 import * as coachTasks from "./coachTasks";
 import * as polls from "./polls";
 import * as reminderPause from "./reminderPause";
+import * as servicesStatus from "./servicesStatus";
 import { clubTeamLife } from "./teamLife";
 import type * as teamLife from "./teamLife";
 
@@ -38,6 +39,10 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
       decide: (clubId: string, linkId: string, decision: "accept" | "refuse") => accounts.decideAccountLink(fetcher, clubId, linkId, decision),
       remove: (clubId: string, linkId: string) => accounts.removeAccountLink(fetcher, clubId, linkId),
       removeAccount: (clubId: string, linkId: string) => accounts.removeAccountFromClub(fetcher, clubId, linkId),
+    },
+    /** État des services automatiques (club_admin). */
+    services: {
+      status: (clubId: string) => servicesStatus.getServicesStatus(fetcher, clubId),
     },
     /** Pause des rappels automatiques (club_admin). */
     reminderPause: {

@@ -9,7 +9,8 @@ import { AdminSection } from "@/features/admin/AdminSection";
 import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
 import { SYNC_STATUS_LABELS } from "@/features/admin/sync-status";
 import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
-import type { ReactNode } from "react";
+import { ServicesStatus } from "@/features/admin/ServicesStatus";
+import { Suspense, type ReactNode } from "react";
 
 function formatDateTime(value: string | null | undefined): string {
   return value ? new Date(value).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) : "—";
@@ -67,6 +68,13 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
           ) : null
         }
       />
+
+      <section className="flex flex-col gap-4">
+        <SectionHeader title="État des services" description="Ce qui tourne tout seul pour le club" />
+        <Suspense fallback={<p className="type-meta">Chargement…</p>}>
+          <ServicesStatus clubId={club.id} />
+        </Suspense>
+      </section>
 
       <section className="flex flex-col gap-4">
         <SectionHeader title="Matchs par statut e-Marque" description="Saison en cours" />

@@ -1,6 +1,6 @@
 # Plan 13 : stats plus rapides, et voir si tout tourne
 
-Dépôts : `ball-manager-back` (b656814), puis `ball-manager-web` (783eff3). Statut : **à valider par Rida, rien n'est codé.**
+Dépôts : `ball-manager-back` (b656814), puis `ball-manager-web` (783eff3). Statut : **validé par Rida le 25/12/2026.**
 
 ## Constat
 
