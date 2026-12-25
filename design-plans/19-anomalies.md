@@ -26,18 +26,22 @@ Les tests n'ont pas vu les points 1 et 2 : le faux Supabase n'applique pas les d
 
 ### Lot 2, site
 
-- **Planning** : une phrase qui dit le problème, les matchs sur une ligne, le coach et son téléphone. « Retirer » en haut à droite.
-- **Feuilles de match** : la raison exacte. « Vérifier la feuille », puis « Publier quand même » avec confirmation (« Les statistiques seront visibles par tout le club »). Feuille illisible : « Relancer ». Pas de « Retirer » : une feuille se vérifie, se publie ou se relance.
-- **Horaire différent sur FBI** : les deux valeurs côte à côte.
+- **Planning** : une phrase qui dit le problème, puis chaque match avec son heure, son numéro de rencontre, sa salle, son coach et son téléphone, et **« Ouvrir le match »**. « Retirer » en haut à droite.
+- **Feuilles de match** : la raison exacte. « Ouvrir et vérifier » (le match, onglet e-Marque), puis « Publier quand même » avec confirmation (« Les statistiques seront visibles par tout le club »). Feuille illisible : « Ouvrir le match » et « Relancer ». Pas de « Retirer » : une feuille se vérifie, se publie ou se relance.
+- **Horaire différent sur FBI** : les deux valeurs côte à côte, puis le match comme dans Planning.
 - **Retirées** : liste repliée, avec « Remettre ».
 
 ### Lot 3, app
 
 - Mêmes groupes, mêmes boutons, mêmes confirmations.
 
+### Rien ne disparaît
+
+Tout ce que la page permet aujourd'hui reste possible : ouvrir chaque match, appeler le coach, lire la salle et le numéro de rencontre, retirer une anomalie de planning ou d'horaire. Seul « Retirer » sur une feuille de match part, remplacé par « Publier quand même » ou « Relancer ».
+
 ## Changes
 
-1. Tests d'abord : droits des tables, refus sur une feuille illisible ou déjà publiée, retirer puis remettre, coach refusé, clé FBI qui change, tri ; confirmation et erreurs à l'écran.
+1. Tests d'abord : droits des tables, refus sur une feuille illisible ou déjà publiée, retirer puis remettre, coach refusé, clé FBI qui change, tri ; lien vers chaque match dans chaque groupe ; confirmation et erreurs à l'écran.
 2. API : `issues/routes.ts`, `contracts/issues.ts`, `openapi.ts`, docs. **Aucune migration.**
 3. Site : `admin/issues/page.tsx` et ses boutons. App : `admin/anomalies.tsx`.
 
