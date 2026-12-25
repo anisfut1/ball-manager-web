@@ -32,28 +32,37 @@ Lu dans le code, pas constaté en production.
 
 - **À répondre** : horaire officiel et horaire demandé côte à côte, motif, conflit visible sans rien ouvrir, puis Accepter et Refuser avec la confirmation actuelle.
 - **Réponse en attente** : « Vous avez accepté, il y a 12 min. Envoi à FBI en attente », au-dessus d'Accepter et Refuser, qui restent affichés mais grisés : l'API refuse déjà un second envoi pour le même match. **Échec** : le message, et les boutons redeviennent actifs.
-- **En attente d'une réponse** et **Terminées** : une ligne par match, qui s'ouvre sur l'historique et tous les détails.
-- **Matchs passés** : liste repliée en bas, à la place du bouton Archives.
+- **En attente d'une réponse** et **Terminées** : l'horaire officiel, la phrase qui dit où en est le match, puis l'historique, visible sans rien ouvrir comme aujourd'hui. Chaque dérogation s'ouvre sur tous ses détails.
+- **Filtres : les deux rangées actuelles, à l'identique** (« À venir », « Archives (matchs passés) » ; « Tous les matchs », « Conflits », puis les états de FBI). Les trois groupes s'appliquent au résultat du filtre.
 - « Vérifier sur FBI » lance la vérification depuis la page ; « Dernière vérification il y a… » en haut.
 - La même liste sert à la page publique du coordinateur : elle change aussi.
 
 ### Lot 3, app
 
-- Mêmes groupes, mêmes informations, même état de la réponse. « Vérifier toutes les dérogations » reste dans Intégrations, où il est déjà : cet écran ne l'a jamais eu.
+- Mêmes groupes, mêmes informations, même état de la réponse. Les deux rangées de filtres restent à l'identique, et le tableau ci-dessous vaut aussi pour l'app. « Vérifier toutes les dérogations » reste dans Intégrations, où il est déjà : cet écran ne l'a jamais eu.
 
-### Rien ne disparaît
+### Rien ne disparaît : relevé de la page actuelle, élément par élément
 
 | Aujourd'hui | Ensuite |
 |---|---|
-| Filtres par état et « Conflits » | Gardés |
-| À venir / Archives | « Matchs passés », repliés en bas |
-| Ouvrir le match (lien sur le titre) | Bouton « Ouvrir le match » sur chaque match |
-| Accepter / Refuser, motif, confirmation | Inchangés ; grisés seulement pendant un envoi en attente |
+| Filtre « À venir » / « Archives (matchs passés) », avec leurs nombres | Identique |
+| Filtres « Tous les matchs », « Conflits » et états FBI, avec leurs nombres | Identiques |
 | « Vérifier sur FBI » | Gardé, et il agit depuis la page |
-| Historique du match, « Horaire retenu », « Remplacée le » | Dans le détail |
-| État, demandeur, dépôt, changements, motif, réponse de l'adversaire, dernière vérification | Dans le détail |
-| Détail non récupéré sur FBI | Toujours signalé |
-| Demande à répondre sur un match passé | Toujours en haut, jamais archivée |
+| Avertissement « action réelle, jamais annulable » | Gardé en haut de la page et dans la confirmation |
+| Rencontre, équipe (sinon catégorie), adversaire | Gardés |
+| Badge « Action requise » | Gardé |
+| Horaire officiel complet, avec l'année ; badge « À venir » ou « Match passé » | Gardés |
+| Phrase de situation (en cours, acceptée, refusée, plus rien en attente) | Gardée |
+| Historique : état, « Horaire retenu », « Remplacée le », changement, dépôt, demandeur, motif | Gardé, visible sans clic |
+| Conflit : équipe, rencontre, adversaire, date, début et fin du créneau | Gardé, plus le gymnase, visible sans clic |
+| Accepter / Refuser, motif obligatoire, confirmation | Inchangés ; grisés seulement pendant un envoi en attente |
+| Détails : état, demandeur, dépôt, changements, rencontre du, motif, dernière vérification | Gardés ; ouverts d'office si une réponse est attendue, comme aujourd'hui |
+| Réponse de l'adversaire : adversaire, date, acceptation, motif de refus | Gardée dans les détails |
+| Détail non récupéré sur FBI ; changement non précisé | Toujours signalés |
+| Demande à répondre sur un match passé | Toujours dans « À venir », jamais archivée |
+| Lien vers le match sur le titre | Gardé, plus un bouton « Ouvrir le match » |
+
+Un test par ligne de ce tableau, écrit **avant** de toucher à l'écran et passé sur la page actuelle quand l'élément existe déjà.
 
 ## Changes
 
