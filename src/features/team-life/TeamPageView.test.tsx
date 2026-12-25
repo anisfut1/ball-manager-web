@@ -67,7 +67,8 @@ describe("Page Équipe (Lot 4)", () => {
   it("effectif : badge Coach, statut du lien réservé aux gestionnaires", async () => {
     renderPage("effectif", true);
     expect(await screen.findByText("1 joueur pas encore connecté")).toBeTruthy();
-    expect(screen.getByText("Joignable")).toBeTruthy();
+    // La coach est connectée : son badge « Coach » suffit.
+    expect(screen.queryByText("Joignable")).toBeNull();
     expect(screen.getByText("Pas connecté")).toBeTruthy();
     // Assiduité (coach / admin) : « Joueuse : 2 absences · 1 retard sur les 8 dernières séances ».
     expect(screen.getByText("Assiduité sur les 8 dernières séances relevées.")).toBeTruthy();

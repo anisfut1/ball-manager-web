@@ -293,7 +293,8 @@ function RosterTab({ team, playerHref }: { team: TeamOverviewDto; playerHref?: (
                 Coach
               </StatusBadge>
             ) : null}
-            {r.reachable == null ? null : r.reachable ? (
+            {/* Coach joignable : son badge suffit, le nom garde la place. */}
+            {r.reachable == null || (r.isCoach && r.reachable) ? null : r.reachable ? (
               <StatusBadge size="sm" tone="success" icon={<Check />}>
                 Joignable
               </StatusBadge>
