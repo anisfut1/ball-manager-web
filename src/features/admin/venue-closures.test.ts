@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closureDates } from "./VenueClosuresManager";
+import { closureDates } from "./venue-closures";
 
 describe("closureDates", () => {
   it("un jour : jour de la semaine et date ; une période : du … au …", () => {

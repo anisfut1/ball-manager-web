@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
+import { SectionHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
 import { Switch } from "@/components/ui/Switch";
 import { Toast } from "@/components/ui/Toast";
@@ -13,7 +13,7 @@ import { ApiError } from "@/lib/api/client";
 import type { ClubVenueAdminDto } from "@/lib/api/members";
 
 /** Gymnases actifs = proposés dans le planning des demandes de dérogation. Tout passe par ball-manager-back. */
-export function VenuesManager({ clubId, clubSlug, initialVenues }: { clubId: string; clubSlug: string; initialVenues: ClubVenueAdminDto[] }) {
+export function VenuesManager({ clubId, initialVenues }: { clubId: string; initialVenues: ClubVenueAdminDto[] }) {
   const [venues, setVenues] = useState(initialVenues);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +36,8 @@ export function VenuesManager({ clubId, clubSlug, initialVenues }: { clubId: str
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <section className="flex flex-col gap-3">
+      <SectionHeader title="Gymnases proposés" description="Dans le planning des demandes de dérogation" />
       {toast ? <Toast message={toast} /> : null}
       {error ? (
         <Notice tone="danger" live>
@@ -54,13 +55,6 @@ export function VenuesManager({ clubId, clubSlug, initialVenues }: { clubId: str
           ))}
         </Card>
       )}
-      <p className="type-meta">
-        Coachs et coordinateur se désignent depuis la{" "}
-        <Link href={`/c/${clubSlug}/joueurs`} className="font-medium text-accent-text underline-offset-2 hover:underline">
-          liste des joueurs
-        </Link>
-        .
-      </p>
-    </div>
+    </section>
   );
 }

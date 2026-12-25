@@ -19,10 +19,10 @@ export default async function ClubVenuesAdminPage({ params }: { params: Promise<
 
   return (
     <PageContainer>
-      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" description="Gymnases proposés dans le planning des demandes de dérogation, et leurs indisponibilités. Ils sont repris automatiquement des matchs à domicile synchronisés depuis la FFBB." />
-      <div className="flex flex-col gap-6">
+      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" description="Les gymnases arrivent seuls de la FFBB, avec vos matchs à domicile." />
+      <div className="flex flex-col gap-8">
         <VenueClosuresManager clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone || "Europe/Paris"} venues={venues} initialClosures={closures} />
-        <VenuesManager clubId={club.id} clubSlug={clubSlug} initialVenues={venues} />
+        <VenuesManager clubId={club.id} initialVenues={venues} />
       </div>
     </PageContainer>
   );
