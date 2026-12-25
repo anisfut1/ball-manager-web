@@ -5932,7 +5932,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Anomalies e-Marque à vérifier */
+                /** @description Anomalies à traiter ; `dismissed` : retirées et toujours d'actualité (club_admin, vide sinon) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5940,6 +5940,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             issues: components["schemas"]["IssueDto"][];
+                            dismissed: components["schemas"]["IssueDto"][];
                         };
                     };
                 };
@@ -6085,6 +6086,80 @@ export interface paths {
                         "application/json": {
                             /** @enum {boolean} */
                             dismissed: true;
+                        };
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/issues/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        key: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Anomalie remise dans la liste */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            restored: true;
                         };
                     };
                 };
@@ -19306,6 +19381,8 @@ export interface components {
             severity: "warning" | "error";
             /** @enum {string} */
             status: "open" | "auto_corrected";
+            title: string;
+            context: string;
             message: string;
             technicalCode: string;
             qualityWarnings: components["schemas"]["QualityWarningDto"][];

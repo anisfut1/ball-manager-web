@@ -1,6 +1,6 @@
 # Plan 19 : Anomalies, des boutons qui marchent et rien de caché
 
-Dépôts : `ball-manager-back` (a4074e7), `ball-manager-web` (f037333), `ball-manager-app` (042d117). Statut : **à valider par Rida, rien n'est codé.** Maquettes envoyées avec ce plan.
+Dépôts : `ball-manager-back` (a4074e7), `ball-manager-web` (f037333), `ball-manager-app` (042d117). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 ## Constat
 
