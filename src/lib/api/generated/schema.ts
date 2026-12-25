@@ -18843,6 +18843,9 @@ export interface components {
             categoryLabel: string | null;
             teamName: string | null;
             scheduleConflict: components["schemas"]["ScheduleConflictDto"];
+            isHome: boolean | null;
+            venueLabel: string | null;
+            response: components["schemas"]["DerogationResponseStateDto"];
         };
         ScheduleConflictDto: {
             /** Format: uuid */
@@ -18851,6 +18854,15 @@ export interface components {
             opponentName: string | null;
             matchDatetime: string;
             teamName: string | null;
+            venueLabel: string | null;
+        } | null;
+        DerogationResponseStateDto: {
+            /** @enum {string} */
+            decision: "accepted" | "refused";
+            /** @enum {string} */
+            state: "waiting" | "sent" | "failed" | "uncertain";
+            answeredAt: string;
+            message: string | null;
         } | null;
         RespondToDerogationResultDto: {
             /** @enum {string} */
