@@ -175,7 +175,7 @@ Deux circuits distincts :
 
 ### 3.14 Vie d'équipe — page Équipe (Lot 4)
 - Espace club : menu « Équipes » (tout membre) → liste des équipes → page de l'équipe. Espace public : badges « Joue en … » / « Coach … » de l'accueil → page de l'équipe (joueurs de l'équipe et ceux qui la gèrent seulement).
-- Onglets : **Vue d'ensemble** (prochain match — coach / admin : état de la convocation, « Gérer le match » ; prochain entraînement ; encadrement), **Planning** (celui de l'équipe), **Effectif** (badge Coach ; « Lien actif » / « Sans lien » pour coach / admin seulement). Pas un CRM.
+- Onglets : **Vue d'ensemble** (prochain match — coach / admin : état de la convocation, « Gérer le match » ; prochain entraînement ; encadrement), **Planning** (celui de l'équipe), **Effectif** (badge Coach ; « Joignable » / « Pas connecté » pour coach / admin seulement, d'après l'accès ouvert et non le lien créé ; la ligne ouvre la fiche). Sous les deux prochains rendez-vous : bilan de la saison, dernier match, rang dans la poule. Un admin voit aussi toutes les équipes du club depuis l'onglet Équipe de l'espace public et de l'app. Pas un CRM.
 - API : `GET …/team-life/teams/{id}/overview` (deux espaces) ; planning public filtrable par équipe.
 - Rapport complet des Lots 1 à 4 : [`docs/VIE_EQUIPE_RAPPORT.md`](VIE_EQUIPE_RAPPORT.md).
 - **Assiduité** (Effectif, coach / admin) : « 2 absences · 1 retard » sur les 8 dernières séances **relevées** (une séance sans relevé ne compte pas).
