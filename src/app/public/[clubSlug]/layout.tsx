@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublicClub, type PublicClubDto } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
 import { PublicShell } from "@/components/public/PublicShell";
+import { isKnownVisitor } from "@/features/public/known-visitor";
 import { appStoreId } from "@/config/ios-app";
 
 /** Manifeste PWA du club : l'application installée s'ouvre directement sur l'accueil de CE club. */
@@ -34,7 +35,7 @@ export default async function PublicClubLayout({ children, params }: { children:
   }
 
   return (
-    <PublicShell clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl, accentColor: club.accentColor }}>
+    <PublicShell clubSlug={clubSlug} known={await isKnownVisitor()} club={{ name: club.name, logoUrl: club.logoUrl, accentColor: club.accentColor }}>
       {children}
     </PublicShell>
   );

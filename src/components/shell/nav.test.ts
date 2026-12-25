@@ -1,40 +1,49 @@
 import { describe, expect, it } from "vitest";
 import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
+import { clubSection } from "./club-sections";
 import { buildClubNav, buildMobilePrimary, isActive } from "./nav";
 
 const hrefs = (roles: Parameters<typeof buildClubNav>[1]) => buildClubNav("demo", roles).flatMap((s) => s.items.map((i) => i.href));
 
-describe("navigation — demandes de dérogation internes", () => {
-  it("expose « Dérogations » aux coachs et au coordinateur, sans l'administration", () => {
-    expect(hrefs(["coach"])).toContain("/c/demo/derogations");
-    expect(hrefs(["correspondant_club"])).toContain("/c/demo/derogations");
-    expect(hrefs(["coach"])).not.toContain("/c/demo/admin/derogations");
-    expect(hrefs(["coach"])).not.toContain("/c/demo/admin/gymnases");
+/** Pages qu'un rôle atteint en deux appuis au plus : l'entrée du menu, puis un onglet de sa section. */
+const reachable = (roles: Parameters<typeof buildClubNav>[1]) =>
+  [...hrefs(roles), ...(["matchs", "equipes"] as const).flatMap((s) => clubSection("demo", s, roles).tabs.map((t) => t.href))].map((h) => h.replace("/c/demo/", ""));
+
+describe("menu de l'espace club (plan 27) : plus court, sans rien perdre", () => {
+  const MEMBER = ["dashboard", "matchs", "resultats", "joueurs", "planning", "equipes"];
+  it.each([
+    ["joueur", MEMBER],
+    ["parent", MEMBER],
+    ["coach", [...MEMBER, "entrainements", "derogations"]],
+    ["correspondant_club", [...MEMBER, "derogations", "sondages"]],
+    ["responsable_tables", [...MEMBER, "tables"]],
+    ["club_admin", [...MEMBER, "entrainements", "tables", "derogations", "sondages", "admin/issues", "admin/taches-coachs", "admin/settings"]],
+  ] as const)("%s : atteint exactement les pages auxquelles il a droit", (role, pages) => {
+    expect([...new Set(reachable([role]))].sort()).toEqual([...pages].sort());
   });
 
-  it("ne l'expose pas aux joueurs/parents", () => {
-    expect(hrefs(["joueur"])).not.toContain("/c/demo/derogations");
+  it("entrées, dans l'ordre", () => {
+    const labels = (role: "joueur" | "club_admin") => buildClubNav("demo", [role])[0]!.items.map((i) => i.label);
+    expect(labels("joueur")).toEqual(["Accueil", "Matchs", "Équipes"]);
+    expect(labels("club_admin")).toEqual(["Accueil", "Matchs", "Équipes", "Tables de marque", "Sondages"]);
   });
 
-  it("club_admin : demandes internes dans le menu principal et la barre mobile", () => {
-    const sections = buildClubNav("demo", ["club_admin"]);
-    const all = sections.flatMap((s) => s.items);
-    expect(all.find((i) => i.href === "/c/demo/derogations")?.label).toBe("Dérogations");
-    expect(buildMobilePrimary(sections).map((i) => i.href)).toContain("/c/demo/derogations");
-  });
-});
-
-describe("Vie d'équipe", () => {
-  it("Planning pour tous, Entraînements pour admin et coach", () => {
-    expect(hrefs(["joueur"])).toContain("/c/demo/planning");
-    expect(hrefs(["joueur"])).not.toContain("/c/demo/entrainements");
-    expect(hrefs(["coach"])).toContain("/c/demo/entrainements");
-    expect(hrefs(["club_admin"])).toContain("/c/demo/entrainements");
+  it.each([
+    ["matchs/m1", "Matchs"],
+    ["resultats", "Matchs"],
+    ["derogations/r1", "Matchs"],
+    ["equipes/t1", "Équipes"],
+    ["joueurs/l1", "Équipes"],
+    ["entrainements", "Équipes"],
+    ["planning", "Équipes"],
+  ])("%s allume seulement %s", (path, label) => {
+    const items = buildClubNav("demo", ["club_admin"]).flatMap((s) => s.items);
+    expect(items.filter((i) => isActive(`/c/demo/${path}`, i)).map((i) => i.label)).toEqual([label]);
   });
 
-  it("Équipes (Lot 4) pour tous les membres", () => {
-    expect(hrefs(["joueur"])).toContain("/c/demo/equipes");
-    expect(hrefs(["coach"])).toContain("/c/demo/equipes");
+  it("barre du bas : Accueil, Matchs, Équipes, Tables", () => {
+    expect(buildMobilePrimary(buildClubNav("demo", ["club_admin"])).map((i) => i.label)).toEqual(["Accueil", "Matchs", "Équipes", "Tables de marque"]);
+    expect(buildMobilePrimary(buildClubNav("demo", ["joueur"])).map((i) => i.label)).toEqual(["Accueil", "Matchs", "Équipes"]);
   });
 });
 

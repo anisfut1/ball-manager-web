@@ -5,6 +5,7 @@ import { hasAnyRole } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { ClubPlanningApp } from "@/features/team-life/ClubPlanningApp";
 import { teamDisplayName } from "@/features/team-life/labels";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
@@ -31,6 +32,7 @@ export default async function ClubPlanningPage({ params }: { params: Promise<{ c
           ) : null
         }
       />
+      <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="planning" roles={club.roles} />
       <ClubPlanningApp clubId={club.id} clubSlug={clubSlug} timezone={club.timezone} teams={teams} canManage={canManage} />
     </PageContainer>
   );

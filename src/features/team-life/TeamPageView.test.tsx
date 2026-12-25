@@ -24,8 +24,8 @@ const overview = (canManage: boolean): TeamOverviewDto => ({
   },
   nextTraining: null,
   roster: [
-    { licencie: lic("c1", "Coach", "Un"), isCoach: true, hasPersonalLink: canManage ? true : null, attendance: canManage ? { sessions: 8, absent: 0, late: 0 } : null },
-    { licencie: lic("p1", "Joueuse", "Deux"), isCoach: false, hasPersonalLink: canManage ? false : null, attendance: canManage ? { sessions: 8, absent: 2, late: 1 } : null },
+    { licencie: lic("c1", "Coach", "Un"), isCoach: true, hasPersonalLink: canManage ? true : null, reachable: canManage ? true : null, attendance: canManage ? { sessions: 8, absent: 0, late: 0 } : null },
+    { licencie: lic("p1", "Joueuse", "Deux"), isCoach: false, hasPersonalLink: canManage ? false : null, reachable: canManage ? false : null, attendance: canManage ? { sessions: 8, absent: 2, late: 1 } : null },
   ],
 });
 
@@ -66,16 +66,17 @@ describe("Page Équipe (Lot 4)", () => {
 
   it("effectif : badge Coach, statut du lien réservé aux gestionnaires", async () => {
     renderPage("effectif", true);
-    expect(await screen.findByText("1 / 2 avec un lien personnel actif")).toBeTruthy();
-    expect(screen.getByText("Lien actif")).toBeTruthy();
-    expect(screen.getByText("Sans lien")).toBeTruthy();
+    expect(await screen.findByText("1 joueur pas encore connecté")).toBeTruthy();
+    // La coach est connectée : son badge « Coach » suffit.
+    expect(screen.queryByText("Joignable")).toBeNull();
+    expect(screen.getByText("Pas connecté")).toBeTruthy();
     // Assiduité (coach / admin) : « Joueuse : 2 absences · 1 retard sur les 8 dernières séances ».
     expect(screen.getByText("Assiduité sur les 8 dernières séances relevées.")).toBeTruthy();
     expect(screen.getByText("2 absences · 1 retard")).toBeTruthy();
     cleanup();
     renderPage("effectif", false);
     expect(await screen.findByText("Coach")).toBeTruthy();
-    expect(screen.queryByText("Sans lien")).toBeNull();
+    expect(screen.queryByText("Pas connecté")).toBeNull();
     expect(screen.queryByText(/Assiduité/)).toBeNull();
   });
 

@@ -20909,6 +20909,7 @@ export interface components {
                 };
                 isCoach: boolean;
                 hasPersonalLink: boolean | null;
+                reachable: boolean | null;
                 attendance: {
                     sessions: number;
                     absent: number;

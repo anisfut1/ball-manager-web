@@ -14,7 +14,8 @@ import { NO_COORDINATOR_MESSAGE } from "@/features/derogation-requests/RequestWi
 import type { DerogationContextDto, DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
 import { DerogationsList } from "@/features/admin/DerogationsList";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
-import { usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
+import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
+import { hasDerogationAccess, usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { listPublicDerogations, respondPublicDerogation } from "@/lib/api/publicTables";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
 import { ApiError } from "@/lib/api/client";
@@ -57,10 +58,6 @@ export function PublicDerogationsApp({ clubSlug, clubName }: { clubSlug: string;
 /** Dérogations officielles FBI : admin du club ou coordinateur (`derogationRequests.canManage`). Le serveur revérifie. */
 export function canManageOfficialDerogations(identity: PublicIdentity): boolean {
   return identity.isClubAdmin || identity.derogationRequests.canManage;
-}
-
-export function hasDerogationAccess(identity: PublicIdentity): boolean {
-  return identity.isClubAdmin || identity.derogationRequests.canCreate || identity.derogationRequests.canManage;
 }
 
 /**
@@ -113,6 +110,8 @@ function PublicRequestsHome({ clubSlug, identity, onForget }: { clubSlug: string
           ) : null
         }
       />
+      <PublicMatchTabs clubSlug={clubSlug} active="derogations" />
+      {!manager && !identity.derogationRequests.canCreate ? <Notice tone="warning">Aucune équipe ne t&apos;est associée : tu ne peux pas faire de nouvelle demande. Un administrateur peut cocher tes équipes depuis la liste des joueurs.</Notice> : null}
       {error ? (
         <ErrorState title="Impossible de charger les demandes" description={error.message} />
       ) : data === null ? (

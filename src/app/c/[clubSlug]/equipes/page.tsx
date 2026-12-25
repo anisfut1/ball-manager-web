@@ -4,6 +4,7 @@ import { ChevronRight, Shirt } from "lucide-react";
 import { requireClubContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { EmptyState } from "@/components/ui/States";
 import { teamDisplayName } from "@/features/team-life/labels";
 
@@ -20,6 +21,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
   return (
     <PageContainer className="gap-6">
       <PageHeader title="Équipes" description="Prochain match, entraînements et effectif de chaque équipe" />
+      <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="equipes" roles={club.roles} />
       {teams.length ? (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {teams.map((t) => (

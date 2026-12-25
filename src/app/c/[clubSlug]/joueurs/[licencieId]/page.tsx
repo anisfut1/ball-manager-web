@@ -24,8 +24,8 @@ function formatMatchDate(value: string | null): string {
 }
 
 /** "fiche joueur" (demande du club) : identité + tous ses matchs + ses statistiques par match, voir docs/LICENCIES.md côté ball-manager-back. */
-export default async function LicencieProfilePage({ params }: { params: Promise<{ clubSlug: string; licencieId: string }> }) {
-  const { clubSlug, licencieId } = await params;
+export default async function LicencieProfilePage({ params, searchParams }: { params: Promise<{ clubSlug: string; licencieId: string }>; searchParams: Promise<{ equipe?: string | string[] }> }) {
+  const [{ clubSlug, licencieId }, { equipe }] = await Promise.all([params, searchParams]);
   const club = await requireClubContext(clubSlug);
 
   let profile;
@@ -50,7 +50,7 @@ export default async function LicencieProfilePage({ params }: { params: Promise<
 
   return (
     <PageContainer width="default">
-      <BackButton href={`/c/${clubSlug}/joueurs`} label="Retour aux licenciés" />
+      {typeof equipe === "string" ? <BackButton href={`/c/${clubSlug}/equipes/${encodeURIComponent(equipe)}?vue=effectif`} label="Retour à l'équipe" /> : <BackButton href={`/c/${clubSlug}/joueurs`} label="Retour aux licenciés" />}
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <PersonAvatar name={name} src={licencie.photoUrl} size="xl" />

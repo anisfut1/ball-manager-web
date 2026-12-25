@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { ClubRole } from "@/lib/permissions/roles";
-import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
-import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
+import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { POLL_MANAGER_ROLES } from "@/features/polls/roles";
 import { ADMIN_SECTIONS, type AdminSectionKey } from "@/features/admin/admin-sections";
+import { clubSection, type ClubSectionKey } from "./club-sections";
 
 /**
  * Configuration de navigation (sérialisable : passée des Server Components
@@ -58,28 +58,23 @@ function adminSectionItem(base: string, section: AdminSectionKey, icon: NavIcon,
   return { href: route(first.segment), label: title, icon, alsoActive: others.map((tab) => route(tab.segment)), badge };
 }
 
+/** Entrée de menu d'une section de pages en onglets : ouvre la première, active sur toutes celles permises. */
+function clubSectionItem(slug: string, section: ClubSectionKey, icon: NavIcon, roles: readonly ClubRole[]): NavItem {
+  const { title, tabs } = clubSection(slug, section, roles);
+  const [first, ...others] = tabs;
+  return { href: first!.href, label: title, icon, prefix: true, alsoActive: others.map((t) => t.href) };
+}
+
 export function buildClubNav(slug: string, roles: readonly ClubRole[], badges: { suivi?: ReactNode } = {}): NavSection[] {
   const base = `/c/${slug}`;
   const main: NavItem[] = [
     { href: `${base}/dashboard`, label: "Accueil", icon: "home" },
-    { href: `${base}/matchs`, label: "Matchs", icon: "matches", prefix: true },
-    // Retour du club, 2026-10-01 : « ici aussi dans le menu me faut le classement, c'est pas only public ».
-    { href: `${base}/resultats`, label: "Résultats", icon: "results" },
-    { href: `${base}/joueurs`, label: "Joueurs", icon: "players", prefix: true },
-    // Vie d'équipe (Lot 1, 2026-10-09) : matchs + entraînements de toutes les équipes.
-    { href: `${base}/planning`, label: "Planning", icon: "planning" },
-    // Lot 4 : page de chaque équipe (vue d'ensemble, planning, effectif).
-    { href: `${base}/equipes`, label: "Équipes", icon: "teams", prefix: true },
+    // Résultats, Dérogations ; puis Joueurs, Entraînements, Planning : en onglets de leur section (plan 27).
+    clubSectionItem(slug, "matchs", "matches", roles),
+    clubSectionItem(slug, "equipes", "teams", roles),
   ];
-  if (hasAnyRole(roles, TEAM_LIFE_MANAGER_ROLES)) {
-    main.push({ href: `${base}/entrainements`, label: "Entraînements", icon: "trainings", prefix: true });
-  }
   if (hasAnyRole(roles, ["club_admin", "responsable_tables"])) {
     main.push({ href: `${base}/tables`, label: "Tables de marque", icon: "tables", prefix: true });
-  }
-  // Demandes de dérogation internes (coach → coordinateur), retour du club 2026-10-01.
-  if (hasAnyRole(roles, DEROGATION_REQUEST_ROLES)) {
-    main.push({ href: `${base}/derogations`, label: "Dérogations", icon: "derogations", prefix: true });
   }
 
   // Sondages du club : club_admin et correspondant_club (hors « Administration », réservée au club_admin).
@@ -115,16 +110,11 @@ export function buildPlatformNav(): NavSection[] {
   ];
 }
 
-/**
- * Barre du bas mobile : Accueil, Matchs, Dérogations (demandes internes) — sinon Joueurs —,
- * Tables, puis « Menu » (toutes les autres sections). Retour du club,
- * 2026-10-01 : « dans le menu en bas remplace joueurs par dérogations ».
- */
+/** Barre du bas mobile : Accueil, Matchs, Équipes, Tables, puis « Menu » (toutes les autres sections, le compte). */
 export function buildMobilePrimary(sections: NavSection[]): NavItem[] {
   const all = sections.flatMap((section) => section.items);
   const pick = (icon: NavIcon) => all.find((item) => item.icon === icon);
-  const third = pick("derogations") ?? pick("players");
-  return [pick("home"), pick("matches"), third, pick("tables")].filter((item): item is NavItem => Boolean(item));
+  return [pick("home"), pick("matches"), pick("teams"), pick("tables")].filter((item): item is NavItem => Boolean(item));
 }
 
 export function isActive(pathname: string, item: NavItem): boolean {

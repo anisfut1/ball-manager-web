@@ -4,6 +4,7 @@ import { requireAnyClubRoleContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { ClubTrainingsApp } from "@/features/team-life/ClubTrainingsApp";
 import { teamDisplayName } from "@/features/team-life/labels";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
@@ -27,6 +28,7 @@ export default async function ClubTrainingsPage({ params, searchParams }: { para
           </ButtonLink>
         }
       />
+      <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="entrainements" roles={club.roles} />
       <ClubTrainingsApp clubId={club.id} clubSlug={clubSlug} timezone={club.timezone} teams={teams} initialTeamId={query.equipe ?? null} initialOccurrenceId={query.seance ?? null} />
     </PageContainer>
   );

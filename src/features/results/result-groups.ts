@@ -72,3 +72,7 @@ export function buildResultGroups(matches: MatchListItemDto[], standings: PoolSt
 export function clubStandingRow(pool: PoolStandingsDto) {
   return pool.rows.find((row) => row.isClub) ?? null;
 }
+
+export function ordinal(position: number): string {
+  return position === 1 ? "1er" : `${position}e`;
+}

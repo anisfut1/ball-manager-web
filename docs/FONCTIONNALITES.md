@@ -175,7 +175,7 @@ Deux circuits distincts :
 
 ### 3.14 Vie d'équipe — page Équipe (Lot 4)
 - Espace club : menu « Équipes » (tout membre) → liste des équipes → page de l'équipe. Espace public : badges « Joue en … » / « Coach … » de l'accueil → page de l'équipe (joueurs de l'équipe et ceux qui la gèrent seulement).
-- Onglets : **Vue d'ensemble** (prochain match — coach / admin : état de la convocation, « Gérer le match » ; prochain entraînement ; encadrement), **Planning** (celui de l'équipe), **Effectif** (badge Coach ; « Lien actif » / « Sans lien » pour coach / admin seulement). Pas un CRM.
+- Onglets : **Vue d'ensemble** (prochain match — coach / admin : état de la convocation, « Gérer le match » ; prochain entraînement ; encadrement), **Planning** (celui de l'équipe), **Effectif** (badge Coach ; « Joignable » / « Pas connecté » pour coach / admin seulement, d'après l'accès ouvert et non le lien créé ; la ligne ouvre la fiche). Sous les deux prochains rendez-vous : bilan de la saison, dernier match, rang dans la poule. Un admin voit aussi toutes les équipes du club depuis l'onglet Équipe de l'espace public et de l'app. Pas un CRM.
 - API : `GET …/team-life/teams/{id}/overview` (deux espaces) ; planning public filtrable par équipe.
 - Rapport complet des Lots 1 à 4 : [`docs/VIE_EQUIPE_RAPPORT.md`](VIE_EQUIPE_RAPPORT.md).
 - **Assiduité** (Effectif, coach / admin) : « 2 absences · 1 retard » sur les 8 dernières séances **relevées** (une séance sans relevé ne compte pas).
@@ -234,6 +234,8 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/settings` | admin | (données du club déjà chargées) |
 
 **Compteurs** (`club_admin`) : `issues.list` et `derogations.list`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club, pour la pastille de « Suivi » ; les onglets de Suivi réutilisent la même réponse.
+
+**Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les onglets de « Matchs » ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
 Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 
@@ -370,6 +372,9 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).
 - Réglages, Équipes et Gymnases : listes d'abord, formulaires dans un panneau ; équipes sans catégorie signalées, doublons refusés, équipe vide supprimable.
 - Réglages, Intégrations : deux cartes (FFBB, FBI) ; page FBI réorganisée. Les boutons FBI sont exécutés par l'ordinateur du club, jamais par le serveur.
+- Page Équipe : bilan de la saison, dernier match et rang ; fiche d'un joueur en touchant son nom ; dans l'Effectif, « Joignable » ou « Pas connecté » (accès ouvert, même règle que les sondages) à la place de « Lien actif » ; toutes les équipes pour un admin.
+- Menus plus courts : Résultats et Dérogations dans Matchs ; Joueurs, Entraînements et Planning dans Équipes. Dérogations n'apparaît que pour qui y a droit.
+- Espace public et app : un coach ne voit que les demandes de dérogation de ses équipes, et les siennes.
 - Suivi, onglet Stats : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
 - Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque), avec un compteur sur l'onglet et dans le menu quand un service est à vérifier. Feuilles e-Marque en 4 cases au lieu de 11.
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.

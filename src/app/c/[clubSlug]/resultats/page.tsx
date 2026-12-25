@@ -4,6 +4,7 @@ import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
 import { getShellIdentity } from "@/components/shell/session";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { ResultsView } from "@/features/results/ResultsView";
 import { buildResultGroups } from "@/features/results/result-groups";
 
@@ -37,6 +38,7 @@ export default async function ClubResultsPage({
   return (
     <PageContainer width="wide">
       <PageHeader title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe" />
+      <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="resultats" roles={club.roles} />
       <ResultsView
         groups={groups}
         selectedKey={typeof equipe === "string" ? equipe : null}

@@ -8,10 +8,10 @@ import { ErrorState } from "@/components/ui/States";
 import { derogationClient, type DerogationSource } from "@/features/derogation-requests/client";
 import { RequestThread } from "@/features/derogation-requests/RequestThread";
 import { RequestWizard } from "@/features/derogation-requests/RequestWizard";
-import { usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
+import { hasDerogationAccess, usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { ApiError } from "@/lib/api/client";
 import type { DerogationContextDto, DerogationRequestDetailDto } from "@/lib/api/derogationRequests";
-import { PublicDerogationsApp, hasDerogationAccess } from "./PublicDerogationsApp";
+import { PublicDerogationsApp } from "./PublicDerogationsApp";
 
 /**
  * Sous-pages publiques des demandes de dérogation (nouvelle demande,
