@@ -14,6 +14,13 @@ Lu dans le code, pas constaté en production.
 
 ## Design decision
 
+### L'ordinateur du club est une solution temporaire (Rida, 25/12/2026)
+
+- **Aucun bouton ne disparaît**, sur le site ni dans l'app : « Vérifier sur FBI », Accepter, Refuser, filtres.
+- Les écrans ne supposent jamais que l'ordinateur du club existe. Si l'API répond tout de suite, le résultat s'affiche tout de suite, comme aujourd'hui. Le suivi « en attente » n'apparaît que si un envoi est réellement en file.
+- Le jour où FBI sera de nouveau joignable directement, rien à changer dans le site ni dans l'app.
+- « Vérifier sur FBI » : une demande mise en file est une information, pas une erreur, comme dans Intégrations.
+
 ### Lot 1, API
 
 - `GET …/derogations` (club et lien personnel) ajoute à chaque dérogation `response` : décision, date, et état `waiting` ou `failed` avec son message, lu dans le dernier envoi `respond_derogation`. Rien si la réponse est passée : FBI fait foi. Ajoute aussi la salle du match, et celle du match en conflit.
@@ -24,7 +31,7 @@ Lu dans le code, pas constaté en production.
 ### Lot 2, site
 
 - **À répondre** : horaire officiel et horaire demandé côte à côte, motif, conflit visible sans rien ouvrir, puis Accepter et Refuser avec la confirmation actuelle.
-- **Réponse en attente** : « Vous avez accepté, il y a 12 min » à la place des boutons. **Échec** : le message, et les boutons reviennent.
+- **Réponse en attente** : « Vous avez accepté, il y a 12 min. Envoi à FBI en attente », au-dessus d'Accepter et Refuser, qui restent affichés mais grisés : l'API refuse déjà un second envoi pour le même match. **Échec** : le message, et les boutons redeviennent actifs.
 - **En attente d'une réponse** et **Terminées** : une ligne par match, qui s'ouvre sur l'historique et tous les détails.
 - **Matchs passés** : liste repliée en bas, à la place du bouton Archives.
 - « Vérifier sur FBI » lance la vérification depuis la page ; « Dernière vérification il y a… » en haut.
@@ -32,7 +39,7 @@ Lu dans le code, pas constaté en production.
 
 ### Lot 3, app
 
-- Mêmes groupes, mêmes informations, même état de la réponse. Pas de bouton « Vérifier sur FBI » : il reste dans Intégrations.
+- Mêmes groupes, mêmes informations, même état de la réponse. « Vérifier toutes les dérogations » reste dans Intégrations, où il est déjà : cet écran ne l'a jamais eu.
 
 ### Rien ne disparaît
 
@@ -41,7 +48,8 @@ Lu dans le code, pas constaté en production.
 | Filtres par état et « Conflits » | Gardés |
 | À venir / Archives | « Matchs passés », repliés en bas |
 | Ouvrir le match (lien sur le titre) | Bouton « Ouvrir le match » sur chaque match |
-| Accepter / Refuser, motif, confirmation | Inchangés |
+| Accepter / Refuser, motif, confirmation | Inchangés ; grisés seulement pendant un envoi en attente |
+| « Vérifier sur FBI » | Gardé, et il agit depuis la page |
 | Historique du match, « Horaire retenu », « Remplacée le » | Dans le détail |
 | État, demandeur, dépôt, changements, motif, réponse de l'adversaire, dernière vérification | Dans le détail |
 | Détail non récupéré sur FBI | Toujours signalé |
@@ -49,7 +57,7 @@ Lu dans le code, pas constaté en production.
 
 ## Changes
 
-1. Tests d'abord : réponse en attente, échouée, passée, puis nouvel essai ; notification ; un autre club ; conflit même salle, autre salle, salle inconnue, salle demandée ; filtres, groupes, historique, erreurs à l'écran.
+1. Tests d'abord : réponse en attente, échouée, passée, puis nouvel essai ; notification ; un autre club ; réponse immédiate de FBI, sans file d'attente ; conflit même salle, autre salle, salle inconnue, salle demandée ; filtres, groupes, historique, erreurs à l'écran.
 2. API : `derogations/list.ts`, `schedule-conflict.ts`, `process-derogation-write.ts`, `push/hooks.ts`, contrat et docs. **Aucune migration.**
 3. Site : `DerogationsList.tsx`, `admin/derogations/page.tsx`. App : `features/derogations/Official.tsx`.
 
