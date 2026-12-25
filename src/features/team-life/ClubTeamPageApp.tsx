@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { browserApi } from "@/lib/api/browserClient";
+import { TeamResults } from "./TeamResults";
 import { TeamPageView } from "./TeamPageView";
 import type { TeamTab } from "./team-tab";
 
@@ -18,6 +19,8 @@ export function ClubTeamPageApp({ clubId, clubSlug, clubName, teamId, timezone, 
       loadOverview={loadOverview}
       loadPlanning={loadPlanning}
       matchHref={(id) => `/c/${clubSlug}/matchs/${id}`}
+      resultsSection={(team) => <TeamResults clubSlug={clubSlug} clubName={clubName} team={team} base={`/c/${clubSlug}`} />}
+      playerHref={(id) => `/c/${clubSlug}/joueurs/${id}?equipe=${teamId}`}
       trainingHref={canManageTrainings ? (e) => `/c/${clubSlug}/entrainements?equipe=${teamId}&seance=${e.id}` : undefined}
       manageTrainingsHref={canManageTrainings ? `/c/${clubSlug}/entrainements?equipe=${teamId}` : undefined}
     />

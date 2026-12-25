@@ -19,13 +19,13 @@ beforeEach(() => vi.clearAllMocks());
 describe("fiche joueur publique", () => {
   it("404 de l'API (fiche d'un mineur pour un anonyme) : page « introuvable » existante", async () => {
     mockPlayer.mockRejectedValue(new ApiError(404, "NOT_FOUND", "Joueur introuvable."));
-    await expect(Page({ params: Promise.resolve({ clubSlug: "sete", licencieId: "uuid" }) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(Page({ params: Promise.resolve({ clubSlug: "sete", licencieId: "uuid" }), searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
   });
 
   it("une autre erreur n'est pas masquée en 404", async () => {
     mockPlayer.mockRejectedValue(new ApiError(500, "INTERNAL", "boom"));
-    await expect(Page({ params: Promise.resolve({ clubSlug: "sete", licencieId: "uuid" }) })).rejects.toThrow("boom");
+    await expect(Page({ params: Promise.resolve({ clubSlug: "sete", licencieId: "uuid" }), searchParams: Promise.resolve({}) })).rejects.toThrow("boom");
     expect(notFound).not.toHaveBeenCalled();
   });
 });

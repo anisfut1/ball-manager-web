@@ -8,11 +8,7 @@ import { matchOutcome } from "@/features/matches/match-display";
 import { StandingsTable } from "./StandingsTable";
 import { FormStrip, SeasonBoard } from "./SeasonBoard";
 import { displayName } from "@/lib/ui/display-name";
-import { clubStandingRow, type ResultGroup } from "./result-groups";
-
-function ordinal(position: number): string {
-  return position === 1 ? "1er" : `${position}e`;
-}
+import { ordinal, clubStandingRow, type ResultGroup } from "./result-groups";
 
 function recordLabel(record: ResultGroup["record"]): string {
   const parts = [`${record.won} V`, `${record.lost} D`];

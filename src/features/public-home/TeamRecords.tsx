@@ -50,7 +50,11 @@ export function TeamRecords({ clubSlug, teams, base }: { clubSlug: string; teams
     return record && record.played > 0 ? [{ team, record }] : [];
   });
   if (rows.length === 0) return null;
+  return <RecordsBoard rows={rows} base={base} />;
+}
 
+/** Tableau du bilan, aussi sur la page Équipe (`TeamResults`). */
+export function RecordsBoard({ rows, base }: { rows: { team: Team; record: SeasonRecord }[]; base: string }) {
   return (
     <section aria-labelledby="records-title" className="board px-4 py-3.5 sm:px-6">
       <h2 id="records-title" className="board-muted text-[13px]">

@@ -106,3 +106,37 @@ describe("Page Équipe : rien ne disparaît", () => {
     expect(screen.queryByText(/Lien actif|Sans lien|Joignable|connecté|Assiduité/)).toBeNull();
   });
 });
+
+describe("Page Équipe : ajouts du plan 26", () => {
+  const props = { basePath: "/public/demo/equipes/t1", timezone: "Europe/Paris", loadPlanning: vi.fn(), matchHref: (id: string) => `/public/demo/matchs/${id}` };
+  const links = { playerHref: (id: string) => `/public/demo/joueurs/${id}?equipe=t1`, trainingHref: (t: { id: string }) => `/public/demo/entrainements?equipe=t1&seance=${t.id}` };
+
+  it("effectif du coach : qui est joignable, d'après l'accès ouvert et non le lien créé", async () => {
+    const roster = [member("p1", "Lina", { hasPersonalLink: false, reachable: true }), member("p2", "Charlie", { hasPersonalLink: true, reachable: false })];
+    render(<TeamPageView {...props} {...links} tab="effectif" loadOverview={() => Promise.resolve({ ...TEAM, roster } as TeamOverviewDto)} />);
+    expect((await screen.findByRole("link", { name: /Lina Exemple/ })).textContent).toContain("Joignable");
+    expect(screen.getByRole("link", { name: /Charlie Exemple/ }).textContent).toContain("Pas connecté");
+    expect(screen.getByText("1 joueur pas encore connecté")).toBeTruthy();
+    expect(href(/Charlie Exemple/)).toBe("/public/demo/joueurs/p2?equipe=t1");
+  });
+
+  it("API pas encore à jour (`reachable` absent) : aucun faux « Pas connecté »", async () => {
+    const roster = [{ ...member("p1", "Lina"), reachable: undefined }];
+    render(<TeamPageView {...props} tab="effectif" loadOverview={() => Promise.resolve({ ...TEAM, roster } as unknown as TeamOverviewDto)} />);
+    await screen.findByText("Lina Exemple");
+    expect(screen.queryByText(/Pas connecté|pas encore connecté|Joignable/)).toBeNull();
+  });
+
+  it("séance ouvrable par qui gère l'équipe seulement ; noms sans capitales ; encadrement cliquable", async () => {
+    const shouting = (team: TeamOverviewDto) => ({ ...team, nextMatch: { ...team.nextMatch, opponent: "AGDE BASKET", venueName: "GYMNASE DEMO" } }) as TeamOverviewDto;
+    render(<TeamPageView {...props} {...links} tab="apercu" loadOverview={() => Promise.resolve(shouting(TEAM))} />);
+    expect(await screen.findByText("À Agde Basket")).toBeTruthy();
+    expect(screen.getByText("Gymnase Demo")).toBeTruthy();
+    expect(href(/Voir la séance/)).toBe("/public/demo/entrainements?equipe=t1&seance=s1");
+    expect(href(/Alix Exemple/)).toBe("/public/demo/joueurs/c1?equipe=t1");
+    cleanup();
+    render(<TeamPageView {...props} {...links} tab="apercu" loadOverview={() => Promise.resolve(FAMILY)} />);
+    await screen.findByText("À Agde");
+    expect(screen.queryByText(/Voir la séance/)).toBeNull();
+  });
+});

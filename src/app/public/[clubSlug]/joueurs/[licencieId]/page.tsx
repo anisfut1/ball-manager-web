@@ -11,8 +11,8 @@ import { PublicPlayerProfile } from "@/features/public-players/PublicPlayerProfi
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Fiche joueur publique, sans compte (retour du club, 2026-10-08) — voir ball-manager-back `GET /v1/public/clubs/:clubSlug/players/:licencieId`. */
-export default async function PublicPlayerPage({ params }: { params: Promise<{ clubSlug: string; licencieId: string }> }) {
-  const { clubSlug, licencieId } = await params;
+export default async function PublicPlayerPage({ params, searchParams }: { params: Promise<{ clubSlug: string; licencieId: string }>; searchParams: Promise<{ equipe?: string | string[] }> }) {
+  const [{ clubSlug, licencieId }, { equipe }] = await Promise.all([params, searchParams]);
 
   const viewer = await getPublicViewerProof(clubSlug);
   let club;
@@ -26,7 +26,7 @@ export default async function PublicPlayerPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="default" className="gap-6">
-      <BackButton href={`/public/${clubSlug}/matchs`} label="Retour aux matchs" />
+      {typeof equipe === "string" ? <BackButton href={`/public/${clubSlug}/equipes/${encodeURIComponent(equipe)}?vue=effectif`} label="Retour à l'équipe" /> : <BackButton href={`/public/${clubSlug}/matchs`} label="Retour aux matchs" />}
       <PublicPlayerProfile profile={profile} clubName={club.name} matchBasePath={`/public/${clubSlug}/matchs`} />
     </PageContainer>
   );
