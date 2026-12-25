@@ -1,6 +1,6 @@
 # Plan 27 : des menus plus courts, selon les droits de chacun
 
-Dépôts : `ball-manager-back` (3710a00), `ball-manager-web` (5353eea), `ball-manager-app` (2fc9536). Statut : **à valider, avec ses maquettes.**
+Dépôts : `ball-manager-back` (3710a00), `ball-manager-web` (5353eea), `ball-manager-app` (2fc9536). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 Demandes de Rida : moins d'entrées dans les menus, et ne jamais montrer une entrée à qui n'y a pas droit.
 
