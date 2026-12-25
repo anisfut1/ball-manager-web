@@ -1,6 +1,7 @@
 import type { MatchListItemDto } from "@/lib/api/matches";
 import type { PoolStandingsDto } from "@/lib/api/publicMatches";
 import { clubSideLabel, matchOutcome } from "@/features/matches/match-display";
+import { playedResults } from "./season-record";
 
 export interface ResultGroup {
   /** Identifiant stable pour l'URL (`?equipe=`), dérivé du libellé. */
@@ -43,9 +44,7 @@ export function buildResultGroups(matches: MatchListItemDto[], standings: PoolSt
     return group;
   };
 
-  const played = matches
-    .filter((m) => m.scoreHome !== null && m.scoreAway !== null && m.matchDatetime !== null && new Date(m.matchDatetime) <= now)
-    .sort((a, b) => new Date(b.matchDatetime!).getTime() - new Date(a.matchDatetime!).getTime());
+  const played = playedResults(matches, now);
 
   for (const match of played) {
     const group = ensure(clubSideLabel(match, clubName), match.competitionName ?? null);

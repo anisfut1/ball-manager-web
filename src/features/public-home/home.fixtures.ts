@@ -144,7 +144,7 @@ export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenter
   team,
   startsAt: "2099-01-07T17:30:00.000Z",
   endsAt: "2099-01-07T19:00:00.000Z",
-  title: `Entraînement ${team.name}`,
+  title: "Entraînement",
   isHome: null,
   location: "Gymnase Clavel",
   locationAddress: null,

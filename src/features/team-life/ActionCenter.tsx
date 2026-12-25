@@ -9,31 +9,41 @@ import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ErrorState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
 import { publicTeamLife, type ActionCenterActionDto, type ActionCenterDto, type ConvocationResponseValue, type MatchAvailabilityValue, type TrainingResponseValue } from "@/lib/api/teamLife";
 import { getDeviceTokens, removeDeviceTokens } from "@/lib/publicToken";
 import { countsSummary, locationLabel, relativeDay, timeOf } from "./labels";
-import { AvailabilityCard, CoachLaundryCard, CoachMatchCard, ConvocationCard, LaundryDutyCard, TablesCard, type LaundryDutyAction, type AvailabilityAction, type ConvocationAction } from "./MatchActionCards";
-import { isPollDone, PollActionCard, type ClubPollCardAction } from "@/features/polls/PollActionCard";
+import { actionKey, actionStatus, byUrgency, isAnswerable, type AnswerableAction, type LocalAnswers } from "./action-status";
+import { DoneRow } from "./DoneRow";
+import { AvailabilityCard, CoachMatchCard, ConvocationCard, LaundryDutyCard, type LaundryDutyAction } from "./MatchActionCards";
+import { PollActionCard } from "@/features/polls/PollActionCard";
 import { ResponseButtons } from "./ResponseButtons";
 
 type ResponseAction = Extract<ActionCenterActionDto, { type: "TRAINING_RESPONSE" }>;
 type CoachAction = Extract<ActionCenterActionDto, { type: "COACH_TRAINING_SUMMARY" }>;
 
-/**
- * Home « À faire » (Vie d'équipe, Lot 1) : ce que le parent / joueur / coach
- * doit faire MAINTENANT, avant tout le reste — « Lina — entraînement mardi
- * 19h [Présente] [Absente] [Incertaine] », un clic, terminé. Tous les liens
- * de l'appareil sont fusionnés (un par enfant). Réponse optimiste : l'état
- * change tout de suite, et revient en arrière avec un message si l'envoi
- * échoue.
- */
+export interface ActionCenterState {
+  data: ActionCenterDto | null;
+  tokens: string[];
+  /** Dernier chargement en échec (les données d'avant, s'il y en a, restent affichées). */
+  failed: boolean;
+  /** Réponses données depuis le chargement : partagées avec les nombres des onglets de l'accueil. */
+  answers: LocalAnswers;
+  setAnswer: (key: string, value: string | null) => void;
+  reload: () => void;
+}
+
 /**
  * Chargement de la Home « À faire » : tous les liens de l'appareil (un par
- * enfant). Partagé par le bloc « À faire » et « Mon agenda » de l'accueil.
+ * personne). Partagé par « À faire », les onglets et « Mon agenda » de
+ * l'accueil. Au changement de personne, les données restent affichées le
+ * temps du nouveau chargement (les onglets ne disparaissent jamais).
  */
-export function useActionCenter(clubSlug: string, activeToken: string): { data: ActionCenterDto | null; tokens: string[]; failed: boolean } {
+export function useActionCenter(clubSlug: string, activeToken: string): ActionCenterState {
   const [state, setState] = useState<{ data: ActionCenterDto | null; tokens: string[]; failed: boolean }>({ data: null, tokens: [], failed: false });
+  const [answers, setAnswers] = useState<LocalAnswers>({});
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     const deviceTokens = [...new Set([activeToken, ...getDeviceTokens(clubSlug)])];
@@ -44,13 +54,19 @@ export function useActionCenter(clubSlug: string, activeToken: string): { data: 
         // Liens révoqués : oubliés sur cet appareil, sans bloquer les autres.
         if (result.invalidTokenIndexes.length) removeDeviceTokens(clubSlug, result.invalidTokenIndexes.map((i) => deviceTokens[i]!).filter(Boolean));
         setState({ data: result, tokens: deviceTokens, failed: false });
+        setAnswers({});
       })
-      .catch(() => !cancelled && setState({ data: null, tokens: [], failed: true }));
+      .catch(() => !cancelled && setState((s) => ({ ...s, failed: true })));
     return () => {
       cancelled = true;
     };
-  }, [clubSlug, activeToken]);
-  return state;
+  }, [clubSlug, activeToken, attempt]);
+  const setAnswer = useCallback((key: string, value: string | null) => setAnswers((a) => ({ ...a, [key]: value })), []);
+  const reload = useCallback(() => {
+    setState((s) => ({ ...s, failed: false }));
+    setAttempt((n) => n + 1);
+  }, []);
+  return { ...state, answers, setAnswer, reload };
 }
 
 /**
@@ -67,19 +83,18 @@ export function ActionCenter({
   data,
   tokens,
   failed,
+  answers,
+  setAnswer,
+  reload,
   onAddPerson,
   matchId,
-}: {
+}: ActionCenterState & {
   clubSlug: string;
   timezone: string;
-  data: ActionCenterDto | null;
-  tokens: string[];
-  failed: boolean;
   onAddPerson?: () => void;
   /** Page d'un match (lien de convocation, app iOS) : seulement ce que la famille a à faire pour CE match. */
   matchId?: string;
 }) {
-  const [answers, setAnswers] = useState<Record<string, string | null>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<{ tone: "success" | "danger"; message: string } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,23 +113,23 @@ export function ActionCenter({
   const respond = useCallback(
     async (action: AnswerableAction, value: string, send: (token: string) => Promise<unknown>) => {
       if (!data) return;
-      const key = keyOf(action);
+      const key = actionKey(action);
       const person = data.people.find((p) => p.licencieId === action.licencieId);
       const token = person ? tokens[person.tokenIndex] : undefined;
       if (!token) return;
       const previous = key in answers ? answers[key]! : action.currentResponse;
-      setAnswers((a) => ({ ...a, [key]: value }));
+      setAnswer(key, value);
       setSaving((s) => ({ ...s, [key]: true }));
       try {
         await send(token);
       } catch {
-        setAnswers((a) => ({ ...a, [key]: previous }));
+        setAnswer(key, previous);
         showToast({ tone: "danger", message: "Impossible d'enregistrer la réponse." });
       } finally {
         setSaving((s) => ({ ...s, [key]: false }));
       }
     },
-    [answers, data, showToast, tokens],
+    [answers, data, setAnswer, showToast, tokens],
   );
 
   /** « J'ai vu » (maillots) : optimiste, retour en arrière si l'envoi échoue. */
@@ -123,19 +138,23 @@ export function ActionCenter({
     const person = data.people.find((p) => p.licencieId === action.licencieId);
     const token = person ? tokens[person.tokenIndex] : undefined;
     if (!token) return;
-    setAnswers((a) => ({ ...a, [key]: "SEEN" }));
+    setAnswer(key, "SEEN");
     setSaving((s) => ({ ...s, [key]: true }));
     try {
       await publicTeamLife.markLaundrySeen(clubSlug, token, action.match.id);
     } catch {
-      setAnswers((a) => ({ ...a, [key]: null }));
+      setAnswer(key, null);
       showToast({ tone: "danger", message: "Impossible d'enregistrer la réponse." });
     } finally {
       setSaving((s) => ({ ...s, [key]: false }));
     }
   };
 
-  if (failed) return null; // La Home reste utilisable : le reste de l'accueil s'affiche normalement.
+  if (failed && !data) {
+    // Fiche d'un match : bloc secondaire. Accueil : jamais de vide, on pourrait croire qu'il n'y a rien à confirmer.
+    if (matchId) return null;
+    return <ErrorState title="Impossible de charger ce que tu as à faire" description="Tes convocations et tes réponses sont peut-être en attente. Vérifie ta connexion, puis réessaie." action={<Button onClick={reload}>Réessayer</Button>} />;
+  }
   if (!data) {
     return (
       <section aria-label="À faire" className="flex flex-col gap-3">
@@ -146,54 +165,29 @@ export function ActionCenter({
   }
 
   const current = (a: AnswerableAction): string | null => {
-    const key = keyOf(a);
+    const key = actionKey(a);
     return key in answers ? answers[key]! : a.currentResponse;
   };
-  // Une seule liste (retour du club, 2026-10-10) : ce qui reste à faire d'abord (ordre de l'API :
-  // réponses attendues, convocations, coach), puis ce qui est fait — en vert grisé, toujours modifiable.
-  // Un élément fait sur place passe en vert tout de suite, sans changer de place avant le prochain passage.
   const several = data.people.length > 1;
-  const items: HomeItem[] = [];
   const forMatch = (a: ActionCenterActionDto): boolean => !matchId || ((a.type === "MATCH_AVAILABILITY" || a.type === "CONVOCATION_RESPONSE" || a.type === "LAUNDRY_DUTY") && a.match.id === matchId);
-  for (const a of data.actions.filter(forMatch)) {
-    if (isAnswerable(a)) items.push({ key: keyOf(a), kind: "answer", action: a, doneAtLoad: !isTodo(a) });
-    else if (a.type === "COACH_MATCH") {
-      items.push({ key: `coach-m-${a.match.id}`, kind: "coach-match", action: a, doneAtLoad: coachMatchDone(a) });
-      // Table de marque de ses matchs à domicile : à faire tant qu'elle n'est pas complète.
-      if (a.tables) items.push({ key: `tables-${a.match.id}`, kind: "tables", action: a, doneAtLoad: a.tables.filled >= a.tables.total });
-      // Maillots (Lot 3) : à attribuer par le coach, « Fait » une fois attribués.
-      items.push({ key: `laundry-c-${a.match.id}`, kind: "coach-laundry", action: a, doneAtLoad: a.laundryAssigned });
-    } else if (a.type === "LAUNDRY_DUTY") {
-      items.push({ key: `laundry-${a.match.id}:${a.licencieId}`, kind: "laundry", action: a, doneAtLoad: a.seenAt !== null });
-    } else if (a.type === "CLUB_POLL") {
-      // Une carte quel que soit le nombre de personnes ; « fait » quand tout le monde a répondu. Un sondage clos
-      // (lecture seule, visible jusqu'à sa date de fin) n'attend plus rien : il passe après le reste, sans « Fait ».
-      items.push({ key: `poll-${a.poll.id}`, kind: "poll", action: a, doneAtLoad: !a.open || isPollDone(a) });
-    } else if (a.type === "COACH_TRAINING_SUMMARY") items.push({ key: `coach-${a.training.id}`, kind: "coach-training", action: a, doneAtLoad: false });
-  }
-  const isDone = (item: HomeItem): boolean => {
-    if (item.kind === "laundry") return item.doneAtLoad || answers[item.key] === "SEEN";
-    if (item.kind !== "answer") return item.doneAtLoad;
-    const value = current(item.action);
-    return value !== null && value !== "PENDING";
-  };
-  const ordered = [...items.filter((i) => !i.doneAtLoad), ...items.filter((i) => i.doneAtLoad)];
-  const remaining = items.filter((i) => !isDone(i) && i.kind !== "coach-training").length;
+  const actions = data.actions.filter(forMatch);
+  // Place décidée au chargement : un élément auquel on vient de répondre passe en vert SUR PLACE et ne rejoint « Déjà fait » qu'au prochain passage.
+  const settled = actions.filter((a) => actionStatus(a) === "done");
+  const open = [
+    ...actions.filter((a) => actionStatus(a) === "todo" || a.type === "COACH_TRAINING_SUMMARY").sort(byUrgency),
+    // À lire seulement (sondage clos, convocation d'un match annulé) : après ce qui attend une réponse.
+    ...actions.filter((a) => actionStatus(a) === "info" && a.type !== "COACH_TRAINING_SUMMARY"),
+  ];
+  const remaining = actions.filter((a) => actionStatus(a, answers) === "todo").length;
+  const base = `/public/${clubSlug}`;
 
-  const renderItem = (item: HomeItem) => {
-    if (item.kind === "coach-training") {
-      const a = item.action;
-      return <CoachSummaryCard action={a} timezone={timezone} href={`/public/${clubSlug}/entrainements?equipe=${a.training.team.id}&seance=${a.training.id}`} />;
-    }
-    if (item.kind === "coach-match") return <CoachMatchCard action={item.action} timezone={timezone} href={`/public/${clubSlug}/matchs/${item.action.match.id}#vie-equipe`} />;
-    if (item.kind === "tables") return <TablesCard action={item.action} timezone={timezone} href={`/public/${clubSlug}/tables`} />;
-    if (item.kind === "coach-laundry") return <CoachLaundryCard action={item.action} timezone={timezone} href={`/public/${clubSlug}/matchs/${item.action.match.id}#vie-equipe`} />;
-    if (item.kind === "laundry") {
-      const a = item.action;
-      return <LaundryDutyCard action={a} timezone={timezone} seen={isDone(item)} saving={saving[item.key] === true} onSeen={() => void markSeen(item.key, a)} />;
-    }
-    if (item.kind === "poll") return <PollActionCard action={item.action} timezone={timezone} href={`/public/${clubSlug}/sondages/${item.action.poll.id}`} />;
-    return renderAnswer(item.key, item.action);
+  const renderItem = (a: ActionCenterActionDto) => {
+    const key = actionKey(a);
+    if (isAnswerable(a)) return renderAnswer(key, a);
+    if (a.type === "COACH_TRAINING_SUMMARY") return <CoachSummaryCard action={a} timezone={timezone} href={`${base}/entrainements?equipe=${a.training.team.id}&seance=${a.training.id}`} />;
+    if (a.type === "COACH_MATCH") return <CoachMatchCard action={a} timezone={timezone} base={base} />;
+    if (a.type === "LAUNDRY_DUTY") return <LaundryDutyCard action={a} timezone={timezone} seen={actionStatus(a, answers) === "done"} saving={saving[key] === true} onSeen={() => void markSeen(key, a)} />;
+    return <PollActionCard action={a} timezone={timezone} href={`${base}/sondages/${a.poll.id}`} />;
   };
 
   const renderAnswer = (key: string, a: AnswerableAction) => {
@@ -207,13 +201,13 @@ export function ActionCenter({
     return <ConvocationCard action={a} timezone={timezone} value={(current(a) ?? "PENDING") as ConvocationResponseValue} saving={busy} onRespond={(v) => void respond(a, v, (token) => publicTeamLife.respondConvocation(clubSlug, token, a.match.id, v))} />;
   };
 
-  if (matchId && items.length === 0) return null;
+  if (matchId && actions.length === 0) return null;
 
   return (
     <section id={matchId ? "convocation" : undefined} aria-labelledby="todo-title" className="flex scroll-mt-24 flex-col gap-4">
       <SectionHeader
         id="todo-title"
-        title={matchId ? "Pour ce match" : "À faire"}
+        title={matchId ? "Pour ce match" : remaining > 0 ? `À faire · ${remaining}` : "À faire"}
         description={several ? `Pour ${data.people.map((p) => p.firstName).join(", ")}.` : undefined}
         action={
           data.canAddRelative && !matchId && onAddPerson ? (
@@ -231,50 +225,50 @@ export function ActionCenter({
           </span>
           <div className="min-w-0">
             <p className="text-[15px] font-medium text-foreground">Tout est à jour</p>
-            <p className="type-meta">{items.length ? "Tout ce qui était demandé est fait." : "Aucune réponse attendue pour le moment."}</p>
+            <p className="type-meta">{actions.length ? "Tout ce qui était demandé est fait." : "Aucune réponse attendue pour le moment."}</p>
           </div>
         </Card>
       ) : null}
 
-      {ordered.length ? (
+      {open.length ? (
         <ul className="stagger flex flex-col gap-3">
-          {ordered.map((item) => (
-            <li key={item.key}>
-              <DoneShell done={isDone(item) && !(item.kind === "poll" && !item.action.open)}>{renderItem(item)}</DoneShell>
+          {open.map((a) => (
+            <li key={actionKey(a)}>
+              <DoneShell done={actionStatus(a, answers) === "done"}>{renderItem(a)}</DoneShell>
             </li>
           ))}
         </ul>
       ) : null}
 
+      {settled.length ? (
+        matchId ? (
+          // Fiche d'un match : la carte complète, comme avant (une seule réponse à revoir, rien à replier).
+          <ul className="flex flex-col gap-3">
+            {settled.map((a) => (
+              <li key={actionKey(a)}>
+                <DoneShell done>{renderItem(a)}</DoneShell>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-success">Déjà fait · {settled.length}</h3>
+            <ul className="surface-card divide-y divide-border overflow-hidden">
+              {settled.map((a) => (
+                <li key={actionKey(a)}>
+                  <DoneRow action={a} value={isAnswerable(a) ? current(a) : null} timezone={timezone}>
+                    {renderItem(a)}
+                  </DoneRow>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      ) : null}
+
       {toast ? <Toast tone={toast.tone} message={toast.message} /> : null}
     </section>
   );
-}
-
-type AnswerableAction = ResponseAction | AvailabilityAction | ConvocationAction;
-
-function isAnswerable(a: ActionCenterActionDto): a is AnswerableAction {
-  return a.type === "TRAINING_RESPONSE" || a.type === "MATCH_AVAILABILITY" || a.type === "CONVOCATION_RESPONSE";
-}
-
-function isTodo(a: AnswerableAction): boolean {
-  if (a.type === "CONVOCATION_RESPONSE") return a.currentResponse === "PENDING" && !a.matchClosed;
-  return a.currentResponse === null;
-}
-
-type CoachMatchAction = Extract<ActionCenterActionDto, { type: "COACH_MATCH" }>;
-type HomeItem =
-  | { key: string; kind: "answer"; action: AnswerableAction; doneAtLoad: boolean }
-  | { key: string; kind: "coach-match"; action: CoachMatchAction; doneAtLoad: boolean }
-  | { key: string; kind: "tables"; action: CoachMatchAction; doneAtLoad: boolean }
-  | { key: string; kind: "coach-laundry"; action: CoachMatchAction; doneAtLoad: boolean }
-  | { key: string; kind: "laundry"; action: LaundryDutyAction; doneAtLoad: boolean }
-  | { key: string; kind: "coach-training"; action: CoachAction; doneAtLoad: boolean }
-  | { key: string; kind: "poll"; action: ClubPollCardAction; doneAtLoad: boolean };
-
-/** Convocation envoyée, match inchangé, aucun refus à gérer : rien à faire pour le coach. */
-function coachMatchDone(a: CoachMatchAction): boolean {
-  return a.stage === "CONVOCATION_SENT" && !a.matchChanged && (a.convocationCounts?.declined ?? 0) === 0;
 }
 
 /** Fait : bulle verte grisée avec « Fait », le contenu reste utilisable (changer d'avis). */
@@ -295,11 +289,6 @@ function DoneShell({ done, children }: { done: boolean; children: React.ReactNod
       {children}
     </div>
   );
-}
-
-function keyOf(a: AnswerableAction): string {
-  if (a.type === "TRAINING_RESPONSE") return `T:${a.training.id}:${a.licencieId}`;
-  return `${a.type === "MATCH_AVAILABILITY" ? "A" : "C"}:${a.match.id}:${a.licencieId}`;
 }
 
 function TrainingResponseCard({ action, timezone, value, saving, showTeam, onRespond, compact }: { action: ResponseAction; timezone: string; value: TrainingResponseValue | null; saving: boolean; showTeam: boolean; onRespond: (v: TrainingResponseValue) => void; compact?: boolean }) {

@@ -15,21 +15,39 @@ import { weekRangeLabel } from "./week";
  * les admins du club ont affectées au coach. Rien n'est affiché pour un
  * licencié qui n'est pas coach et n'a aucune tâche. Une panne n'empêche pas l'accueil.
  */
-export function CoachChecklist({ clubSlug, token }: { clubSlug: string; token: string }) {
+export function CoachChecklist({ clubSlug, token, isCoach }: { clubSlug: string; token: string; /** Coach : une panne est signalée (sinon le bloc reste absent, rien n'est attendu). */ isCoach: boolean }) {
   const [data, setData] = useState<MyCoachChecklistDto | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     getMyCoachChecklist(clubSlug, token)
       .then((result) => !cancelled && setData(result))
-      .catch(() => undefined);
+      .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [clubSlug, token]);
+  }, [clubSlug, token, attempt]);
 
+  if (!data && failed && isCoach) {
+    return (
+      <Notice tone="warning" title="Ta checklist de la semaine n'a pas pu être chargée">
+        <button
+          type="button"
+          className="font-medium underline underline-offset-4"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Réessayer
+        </button>
+      </Notice>
+    );
+  }
   if (!data || (!data.isCoach && data.items.length === 0)) return null;
 
   async function toggle(taskId: string, done: boolean) {

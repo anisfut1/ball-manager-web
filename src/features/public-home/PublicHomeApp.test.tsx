@@ -186,14 +186,14 @@ describe("Accueil : rien ne disparaît", () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], upcoming: [f.trainingEvent("e1", f.U13), f.trainingEvent("e2", f.U15, { status: "cancelled" })] }) });
     const agenda = screen.getByRole("heading", { name: "Mon agenda" }).closest("section")!;
     const content = (agenda.textContent ?? "").replace(/\s+/g, " ");
-    for (const part of ["Tes matchs à coacher et tes entraînements", "Mercredi 7 janvier", "2 rendez-vous", "18:30", "20:00", "Entraînement U13 (F)", "Gymnase Clavel", "Annulé", "Samedi 17 janvier", "11:00", "Agde", "Extérieur", "Halle d'Agde", "Journée 10", "Départementale féminine", "Tu coaches"]) expect(content).toContain(part);
+    for (const part of ["Tes matchs à coacher et tes entraînements", "Mercredi 7 janvier", "2 rendez-vous", "18:30", "20:00", "Entraînement", "U13 (F)", "U15 (M)", "Gymnase Clavel", "Annulé", "Samedi 17 janvier", "11:00", "Agde", "Extérieur", "Halle d'Agde", "Journée 10", "Départementale féminine", "Tu coaches"]) expect(content).toContain(part);
     const links = within(agenda).getAllByRole("link").map((l) => l.getAttribute("href"));
     expect(links).toEqual(expect.arrayContaining(["/public/demo/planning", "/public/demo/entrainements?equipe=t13&seance=e1", "/public/demo/matchs/m3"]));
   });
 
   it("agenda d'un joueur : la page Entraînements est réservée aux coachs, pas de lien", async () => {
     await show();
-    expect(text()).toContain("Entraînement U13 (F)");
+    expect(text()).toContain("Entraînement");
     expect(screen.queryAllByRole("link").some((l) => l.getAttribute("href")?.includes("/entrainements"))).toBe(false);
   });
 
@@ -225,5 +225,114 @@ describe("Accueil : rien ne disparaît", () => {
     render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
     fireEvent.click(await screen.findByRole("button", { name: "Demander un nouveau lien" }));
     expect(api.forget).toHaveBeenCalled();
+  });
+});
+
+const LINA_ADAM = [f.LINA, f.ADAM];
+const adamHome = f.homeOf({ licencie: { id: "l2", firstName: "Adam", lastName: "Exemple" }, teams: [{ ...f.U15, relation: "PLAYER" }], upcoming: [], recentResults: [{ match: f.played("r9", f.U15, "Ganges", 58, 49), relations: ["PLAYER"] }] });
+
+describe("Accueil : un onglet par personne", () => {
+  const people = f.centerOf({
+    people: LINA_ADAM,
+    canAddRelative: true,
+    actions: [f.trainingAction(), f.pollAction({ people: [{ licencieId: "l1", firstName: "Lina", currentResponse: null, reminded: false }, { licencieId: "l2", firstName: "Adam", currentResponse: { optionIds: ["x"], textAnswer: null, updatedAt: "2026-12-01T10:00:00.000Z" }, reminded: false }] }), f.trainingAction({ licencieId: "l2", firstName: "Adam", training: f.training("e2", f.U15) })],
+    upcoming: [f.trainingEvent("e1", f.U13), f.trainingEvent("e2", f.U15, { forFirstNames: ["Adam"] })],
+  });
+
+  it("une seule personne : pas d'onglets", async () => {
+    await show({ center: f.centerOf({ canAddRelative: true }) });
+    expect(screen.queryByRole("navigation", { name: "Personnes suivies" })).toBeNull();
+  });
+
+  it("prénom, équipe et nombre à faire ; l'accueil ne montre que la personne ouverte", async () => {
+    await show({ center: people });
+    const nav = screen.getByRole("navigation", { name: "Personnes suivies" });
+    expect(within(nav).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Lina, U13 (F), 2 à faire", "Adam, U15 (M), 1 à faire", "Ajouter un enfant"]);
+    expect(within(nav).getByRole("button", { name: /^Lina/ }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("group", { name: "Réponse pour Lina" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Réponse pour Adam" })).toBeNull();
+    const agenda = screen.getByRole("heading", { name: "Mon agenda" }).closest("section")!;
+    expect(agenda.textContent).not.toContain("U15 (M)");
+    expect(screen.getAllByRole("button", { name: "Ajouter un enfant" })).toHaveLength(1);
+  });
+
+  it("répondre met à jour le nombre de l'onglet", async () => {
+    api.respond.mockResolvedValue({});
+    await show({ center: people });
+    fireEvent.click(within(screen.getByRole("group", { name: "Réponse pour Lina" })).getAllByRole("button")[0]!);
+    expect(await screen.findByRole("button", { name: "Lina, U13 (F), 1 à faire" })).toBeTruthy();
+  });
+
+  it("changer d'onglet : bon lien demandé, onglet marqué tout de suite, jamais les données de l'autre", async () => {
+    window.localStorage.setItem("scsb:public-tokens:demo", JSON.stringify(["as:l1", "as:l2"]));
+    api.token.value = "as:l1";
+    api.home.mockImplementation((_slug: string, token: string) => Promise.resolve(token === "as:l2" ? adamHome : f.homeOf()));
+    api.center.mockResolvedValue(people);
+    const view = render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Adam/ }));
+    expect(api.switchTo).toHaveBeenCalledWith("as:l2");
+    // Le fournisseur d'identité a changé de personne.
+    api.token.value = "as:l2";
+    view.rerender(<PublicHomeApp clubSlug="demo" club={CLUB} />);
+    expect(await screen.findByText("contre Ganges")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Adam/ }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByText("contre Mauguio")).toBeNull();
+    expect(screen.getByRole("group", { name: "Réponse pour Adam" })).toBeTruthy();
+  });
+
+  it("coach qui a un enfant : « Coach » d'un côté, l'enfant de l'autre", async () => {
+    const child = { ...f.LINA, licencieId: "l2", tokenIndex: 1 };
+    await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX, child], actions: [f.coachMatchAction(), f.trainingAction({ licencieId: "l2" })] }) });
+    expect(screen.getByRole("button", { name: "Alix, Coach, 1 à faire" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Lina, U13 (F), 1 à faire" })).toBeTruthy();
+    expect(text()).toContain("Préparer la convocation");
+    expect(screen.queryByRole("group", { name: "Réponse pour Lina" })).toBeNull();
+  });
+});
+
+describe("Accueil : bilan de la saison par équipe", () => {
+  it("une ligne par équipe de la personne : victoires, défaites, pourcentage, cases, plus large victoire", async () => {
+    api.matches.mockImplementation((_slug: string, p: { teamId: string }) => Promise.resolve(p.teamId === "t13" ? [f.played("a", f.U13, "Jacou", 50, 38), f.played("b", f.U13, "Lattes", 30, 44), f.played("c", f.U13, "Mauguio", 41, 35)] : [f.played("d", f.U15, "Ganges", 40, 58)]));
+    await show({ home: f.COACH_HOME });
+    const section = (await screen.findByRole("heading", { name: "Bilan de la saison" })).closest("section")!;
+    await waitFor(() => expect(within(section).getByText("U15 (M)")).toBeTruthy());
+    const content = (section.textContent ?? "").replace(/\s+/g, " ");
+    for (const part of ["U13 (F)", "67 % de victoires", "Plus large victoire +12 contre Jacou", "0 % de victoires"]) expect(content).toContain(part);
+    expect(within(section).getByRole("link", { name: "Défaite 30–44 contre Lattes" }).getAttribute("href")).toBe("/public/demo/matchs/b");
+    expect(api.matches.mock.calls.map((c) => c[1].teamId).sort()).toEqual(["t13", "t15"]);
+  });
+
+  it("aucun match joué, ou panne : pas de bilan, le reste de l'accueil s'affiche", async () => {
+    api.matches.mockImplementation((_slug: string, p: { teamId: string }) => (p.teamId === "t13" ? Promise.resolve([]) : Promise.reject(new Error("réseau"))));
+    await show({ home: f.COACH_HOME });
+    expect(screen.queryByText("Bilan de la saison")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Mon agenda" })).toBeTruthy();
+  });
+});
+
+describe("Accueil : comptes et pannes", () => {
+  it("coach : plus de message « Crée ton compte », le raccourci reste", async () => {
+    await show({ home: f.COACH_HOME, token: "lien-coach" });
+    expect(screen.queryByText("Crée ton compte")).toBeNull();
+    expect(href(/^Créer mon compte/)).toEqual(["/public/demo/compte"]);
+  });
+
+  it("accueil indisponible : « Réessayer » recharge", async () => {
+    api.token.value = "as:l1";
+    api.home.mockRejectedValueOnce(new Error("réseau")).mockResolvedValue(f.homeOf());
+    api.center.mockResolvedValue(f.centerOf());
+    render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
+    expect(await screen.findByText("Accueil indisponible")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByText("Mon agenda")).toBeTruthy();
+  });
+
+  it("checklist en panne : signalée au coach seulement", async () => {
+    api.checklist.mockRejectedValue(new Error("réseau"));
+    await show({ home: f.COACH_HOME });
+    expect(await screen.findByText("Ta checklist de la semaine n'a pas pu être chargée")).toBeTruthy();
+    cleanup();
+    await show();
+    expect(screen.queryByText("Ta checklist de la semaine n'a pas pu être chargée")).toBeNull();
   });
 });
