@@ -25,6 +25,8 @@ Dépôts : `ball-manager-back` (344f222 et suivants), `ball-manager-web` (38cf84
 - Le délai annoncé est honnête : jusqu'à 15 minutes, l'intervalle de passage de l'ordinateur du club.
 - **Conséquence à valider : ordinateur éteint, ces boutons n'essaient plus depuis le serveur.** La demande attend. C'est ce qui protège votre accès FBI.
 - **L'envoi d'une dérogation et la réponse à une dérogation ne changent pas**, y compris leur secours depuis le serveur. Le passage automatique de GitHub non plus.
+- **Secours inchangé** : quand l'ordinateur est éteint, le passage automatique de GitHub (toutes les 5 à 13 heures en pratique) peut encore traiter une demande en attente depuis le serveur, comme aujourd'hui.
+- **Limite du test** : l'ordinateur du club vérifie sa connexion déjà ouverte, pas un mot de passe tout juste changé (`ops/fbi-local-worker/run.ts`, `test_connection`). Après un changement d'identifiants, la page dira donc : « Redémarrez le programme de l'ordinateur du club pour utiliser ces identifiants. »
 - Le mécanisme existe déjà (`queueFbiJobForLocalWorker`) : pas de migration.
 
 ### Lot 2, site
