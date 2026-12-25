@@ -1,6 +1,8 @@
 # Plan 12 : envoyer les rappels à l'heure
 
-Dépôt : `ball-manager-back` (2ae710f). Statut : **à valider par Rida, rien n'est codé.**
+Dépôt : `ball-manager-back` (2ae710f). Statut : **validé par Rida le 25/12/2026.**
+
+> Précisions à la réalisation : la synchro FFBB d'un club a lieu au plus une fois par heure (réglage existant), et l'horloge ne la lance pas entre 22 h et 7 h, pour ne pas notifier un score la nuit.
 
 ## Constat
 
