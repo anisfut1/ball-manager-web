@@ -1128,7 +1128,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Résultat immédiat de la vérification FBI de ce match */
+                /** @description Non utilisé : la vérification est confiée à l'ordinateur du club (409 FBI_QUEUED_FOR_LOCAL_WORKER) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1667,7 +1667,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Résultat du test (HttpFbiClient, ou BrowserFbiClient en repli) */
+                /** @description FBI non configuré : aucun test possible */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1735,7 +1735,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Lot de jobs FBI du club traité (discover_emarque/test_connection en attente) */
+                /** @description File FBI du club, vidée par l'ordinateur du club (claimed, succeeded et failed toujours à 0) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1745,6 +1745,8 @@ export interface paths {
                             claimed: number;
                             succeeded: number;
                             failed: number;
+                            pending: number;
+                            clubComputerActive: boolean;
                         };
                     };
                 };
@@ -1872,7 +1874,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Résultat immédiat de la vérification globale FBI */
+                /** @description Non utilisé : la vérification est confiée à l'ordinateur du club (409 FBI_QUEUED_FOR_LOCAL_WORKER) */
                 200: {
                     headers: {
                         [name: string]: unknown;

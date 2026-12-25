@@ -39,7 +39,7 @@ export function FbiCredentialsForm({ clubId }: { clubId: string }) {
     startTransition(async () => {
       try {
         await browserApi.integrations.saveFbi(clubId, { username, password: passwordValue || undefined });
-        setMessage({ success: true, text: "Identifiants FBI enregistrés." });
+        setMessage({ success: true, text: "Identifiants enregistrés. Redémarrez le programme de l'ordinateur du club pour qu'il les utilise." });
         setPassword("");
         router.refresh();
       } catch (error) {

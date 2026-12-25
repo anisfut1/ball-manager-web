@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/client";
+
+const api = vi.hoisted(() => ({ testFbi: vi.fn(), processFbiJobs: vi.fn(), parseFbiDocuments: vi.fn(), triggerFbiScheduleReconciliation: vi.fn(), checkAllDerogations: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/lib/api/browserClient", () => ({ browserApi: { integrations: api } }));
+
+import { FbiActions } from "./FbiActions";
+
+const QUEUED = "Demande enregistrée. L'ordinateur du club s'en charge.";
+const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const queue = (pending: number, clubComputerActive: boolean) => ({ claimed: 0, succeeded: 0, failed: 0, pending, clubComputerActive });
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  render(<FbiActions clubId="club-1" />);
+});
+afterEach(cleanup);
+
+describe("FbiActions", () => {
+  it("garde les cinq boutons", () => {
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Tester la connexion",
+      "Lancer les opérations FBI en attente",
+      "Lire les documents téléchargés",
+      "Comparer le calendrier maintenant",
+      "Vérifier toutes les dérogations maintenant",
+    ]);
+  });
+
+  it.each([
+    ["Tester la connexion", "testFbi"],
+    ["Vérifier toutes les dérogations maintenant", "checkAllDerogations"],
+  ] as const)("%s : une demande mise en attente est une information, pas une erreur", async (name, method) => {
+    api[method].mockRejectedValue(new ApiError(409, "FBI_QUEUED_FOR_LOCAL_WORKER", QUEUED));
+    click(name);
+    await screen.findByText(QUEUED);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("une vraie erreur reste une erreur", async () => {
+    api.testFbi.mockRejectedValue(new ApiError(409, "FBI_NOT_CONFIGURED", "FBI n'est pas configuré."));
+    click("Tester la connexion");
+    expect((await screen.findByRole("alert")).textContent).toBe("FBI n'est pas configuré.");
+  });
+
+  it.each([
+    [queue(0, true), /Rien en attente/],
+    [queue(3, true), /L'ordinateur du club s'en charge : 3 demandes en attente/],
+    [queue(1, false), /1 demande en attente de l'ordinateur du club, qui ne répond pas/],
+  ])("opérations en attente : dit la vérité (%o)", async (state, text) => {
+    api.processFbiJobs.mockResolvedValue(state);
+    click("Lancer les opérations FBI en attente");
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(api.processFbiJobs).toHaveBeenCalledTimes(1);
+  });
+
+  it("calendrier déjà demandé : dit où en est la file", async () => {
+    api.triggerFbiScheduleReconciliation.mockRejectedValue(new ApiError(409, "RECONCILE_SCHEDULE_ALREADY_QUEUED", "déjà"));
+    api.processFbiJobs.mockResolvedValue(queue(1, true));
+    click("Comparer le calendrier maintenant");
+    expect(await screen.findByText(/1 demande en attente, en général/)).toBeTruthy();
+  });
+
+  it("documents : lit tous les lots, puis résume", async () => {
+    api.parseFbiDocuments
+      .mockResolvedValueOnce({ candidatesExamined: 10, imported: 10, errors: 0 })
+      .mockResolvedValueOnce({ candidatesExamined: 2, imported: 1, errors: 1 })
+      .mockResolvedValue({ candidatesExamined: 0, imported: 0, errors: 0 });
+    click("Lire les documents téléchargés");
+    expect((await screen.findByRole("alert")).textContent).toBe("12 documents lus, 11 importés, 1 en échec.");
+  });
+});

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
+import { isQueuedForClubComputer } from "@/lib/api/integrations";
 import { ApiError } from "@/lib/api/client";
 import { BellRing, CalendarClock, RefreshCw } from "lucide-react";
 import { Card, CardDivider, CardHeader } from "@/components/ui/Card";
@@ -57,7 +58,8 @@ export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubI
         setStatus({ kind: "success", text: result.found ? "Vérification terminée." : "Vérification terminée, aucune dérogation trouvée pour ce match sur FBI." });
         router.refresh();
       } catch (error) {
-        setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Vérification impossible." });
+        if (isQueuedForClubComputer(error)) setStatus({ kind: "pending", text: error.message });
+        else setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Vérification impossible." });
       }
     });
   }

@@ -1,27 +1,27 @@
-import type { ApiFetcher } from "./client";
+import { ApiError, type ApiFetcher } from "./client";
 import type { components } from "./generated/schema";
 
 export type IntegrationStatusDto = components["schemas"]["IntegrationStatusDto"];
 export type SaveFbiCredentialsDto = components["schemas"]["SaveFbiCredentialsDto"];
 export type SyncRunDto = components["schemas"]["SyncRunDto"];
 
+/** L'action est enregistrée pour l'ordinateur du club : à afficher comme une information, pas comme une erreur. */
+export function isQueuedForClubComputer(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.code === "FBI_QUEUED_FOR_LOCAL_WORKER";
+}
+
 export interface TestFbiConnectionResult {
   success: boolean;
   message: string;
-  /**
-   * Toujours absent depuis le 2026-09-24 (voir docs/FBI.md côté
-   * ball-manager-back) : `POST .../fbi/test` répond désormais de façon
-   * synchrone (le repli navigateur tourne dans la même requête, jamais un
-   * job 202 empilé). Champ conservé optionnel pour ne pas casser un appelant
-   * qui le lirait encore.
-   */
-  jobId?: string;
 }
 
 export interface ProcessFbiJobsResult {
   claimed: number;
   succeeded: number;
   failed: number;
+  /** Demandes FBI dues, que l'ordinateur du club traitera. */
+  pending: number;
+  clubComputerActive: boolean;
 }
 
 export interface ParseFbiDocumentsResult {
@@ -40,7 +40,7 @@ export async function saveFbiCredentials(fetcher: ApiFetcher, clubId: string, bo
   return fetcher<{ saved: boolean }>(`/v1/clubs/${clubId}/integrations/fbi`, { method: "POST", body });
 }
 
-/** POST /v1/clubs/:clubId/integrations/fbi/test — §21 de la demande : peut renvoyer 202 + jobId, voir jobs.ts. */
+/** POST /v1/clubs/:clubId/integrations/fbi/test — confié à l'ordinateur du club (`isQueuedForClubComputer`). */
 export async function testFbiConnection(fetcher: ApiFetcher, clubId: string): Promise<TestFbiConnectionResult> {
   return fetcher<TestFbiConnectionResult>(`/v1/clubs/${clubId}/integrations/fbi/test`, { method: "POST" });
 }
@@ -64,22 +64,9 @@ export async function triggerFfbbSync(fetcher: ApiFetcher, clubId: string): Prom
   return fetcher(`/v1/clubs/${clubId}/integrations/ffbb/sync`, { method: "POST", timeoutMs: 280_000 });
 }
 
-/**
- * POST /v1/clubs/:clubId/integrations/fbi/process-jobs — traite un lot des
- * jobs FBI en attente (`discover_emarque`/`test_connection`) DE CE CLUB,
- * DANS LA REQUÊTE, sans dépendre de `/internal/cron/fbi-jobs` (une fois par
- * jour seulement, voir docs/FBI.md côté ball-manager-back) ni du déclenchement
- * manuel du dashboard Vercel — c'est exactement ce que "FBI connecté" ne
- * faisait pas tout seul (le login réussi ne récupère aucun document e-Marque
- * de lui-même).
- */
+/** POST /v1/clubs/:clubId/integrations/fbi/process-jobs : où en est la file FBI du club, vidée par l'ordinateur du club. */
 export async function processFbiJobs(fetcher: ApiFetcher, clubId: string): Promise<ProcessFbiJobsResult> {
-  // timeoutMs généreux : jusqu'à CLUB_JOB_BATCH_SIZE jobs `discover_emarque`
-  // traités en série côté ball-manager-back, chacun pilotant un vrai
-  // Chromium serverless (~25-30s en pratique, voir docs/FBI.md côté
-  // ball-manager-back) — le timeout par défaut de 20s (client.ts) expirait
-  // avant la fin d'un seul job.
-  return fetcher<ProcessFbiJobsResult>(`/v1/clubs/${clubId}/integrations/fbi/process-jobs`, { method: "POST", timeoutMs: 280_000 });
+  return fetcher<ProcessFbiJobsResult>(`/v1/clubs/${clubId}/integrations/fbi/process-jobs`, { method: "POST" });
 }
 
 /**
@@ -119,23 +106,9 @@ export interface CheckAllDerogationsResult {
   unmatched: number;
 }
 
-/**
- * POST /v1/clubs/:clubId/integrations/fbi/check-all-derogations — "je veux
- * un bouton global qui check toutes les demandes, pas match par match" :
- * parcourt toutes les dérogations connues de FBI en une seule connexion
- * (recherche à numéro de rencontre VIDE), au lieu de boucler un job par
- * match (risque de blocage anti-bot déjà constaté, voir
- * ProcessFbiJobsButton.tsx). SYNCHRONE depuis 2026-09-28 ("doit y avoir
- * rien en attente" — l'ancien modèle empilait un job traité séparément,
- * source directe de confusion quand un autre job du club se traitait à sa
- * place) : login/consulte FBI et renvoie le résultat réel dans cette même
- * requête. `timeoutMs` généreux (jusqu'à ~4-5 min en pratique pour un club
- * avec beaucoup de dérogations). Lecture seule uniquement — jamais de
- * soumission/modification de dérogation vers FBI. Les résultats détaillés
- * apparaissent ensuite via `derogations.list` (derogations.ts).
- */
+/** POST /v1/clubs/:clubId/integrations/fbi/check-all-derogations : lecture seule, confiée à l'ordinateur du club (`isQueuedForClubComputer`). */
 export async function checkAllDerogations(fetcher: ApiFetcher, clubId: string): Promise<CheckAllDerogationsResult> {
-  return fetcher<CheckAllDerogationsResult>(`/v1/clubs/${clubId}/integrations/fbi/check-all-derogations`, { method: "POST", timeoutMs: 280_000 });
+  return fetcher<CheckAllDerogationsResult>(`/v1/clubs/${clubId}/integrations/fbi/check-all-derogations`, { method: "POST" });
 }
 
 /**
