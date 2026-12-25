@@ -1,6 +1,6 @@
 # Plan 28 : page Joueurs, tout le club d'un coup d'œil
 
-Dépôts : `ball-manager-back` (3339f98), `ball-manager-web` (a482670). Statut : **à valider, avec ses maquettes.**
+Dépôts : `ball-manager-back` (3339f98), `ball-manager-web` (a482670). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 Page `/c/{club}/joueurs` et fiche d'un joueur. L'app n'a pas cette liste : elle ne change pas.
 
