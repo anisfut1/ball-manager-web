@@ -13,7 +13,7 @@ vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: 
 
 const U13 = { id: "t13", name: "U13 F" };
 const U15 = { id: "t15", name: "U15 M" };
-const event = (id: string, over: Partial<PlanningEventDto> = {}): PlanningEventDto => ({ kind: "MATCH", id, team: U13, startsAt: "2026-12-26T13:00:00.000Z", endsAt: null, title: "LUNEL", isHome: true, location: "GYMNASE CLAVEL", locationAddress: null, status: "scheduled", ...over });
+const event = (id: string, over: Partial<PlanningEventDto> = {}): PlanningEventDto => ({ kind: "MATCH", id, team: U13, startsAt: "2026-12-26T13:00:00.000Z", endsAt: null, title: "LUNEL", isHome: true, location: "GYMNASE CLAVEL", locationAddress: null, cancelReason: null, status: "scheduled", ...over });
 const training = event("e", { kind: "TRAINING", title: "Entraînement", startsAt: "2026-12-22T17:00:00.000Z", endsAt: "2026-12-22T18:30:00.000Z", isHome: null, location: "Gymnase Clavel" });
 const teams = [U13, U15];
 const show = (events: PlanningEventDto[], props: Partial<Parameters<typeof PlanningView>[0]> = {}) => {

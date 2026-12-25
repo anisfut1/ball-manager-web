@@ -1,5 +1,5 @@
 import { browserApi } from "@/lib/api/browserClient";
-import { publicTeamLife, type LaundryCandidateDto, type LaundryDto, type TrainingAttendanceValue, type TrainingRemindResultDto, type ConvocationPreviewDto, type MatchTeamLifeDto, type PutConvocationDraftDto, type CreateTrainingSeriesDto, type PeriodQuery, type TrainingOccurrenceDetailDto, type TrainingOccurrenceDto, type TrainingSeriesDto, type UpdateTrainingOccurrenceDto, type UpdateTrainingSeriesDto } from "@/lib/api/teamLife";
+import { publicTeamLife, type AttendanceMark, type CancelTrainingPeriodDto, type CoachBoardDto, type TrainingPeriodDto, type LaundryCandidateDto, type LaundryDto, type TrainingAttendanceValue, type TrainingRemindResultDto, type ConvocationPreviewDto, type MatchTeamLifeDto, type PutConvocationDraftDto, type CreateTrainingSeriesDto, type PeriodQuery, type TrainingOccurrenceDetailDto, type TrainingOccurrenceDto, type TrainingSeriesDto, type UpdateTrainingOccurrenceDto, type UpdateTrainingSeriesDto } from "@/lib/api/teamLife";
 
 /**
  * Gestion des entraînements d'une équipe, quel que soit le point d'entrée :
@@ -19,6 +19,13 @@ export interface TeamLifeClient {
   restore(occurrenceId: string): Promise<TrainingOccurrenceDto>;
   /** Présence réelle (séance commencée) : présent / retard / absent. */
   markAttendance(occurrenceId: string, licencieId: string, status: TrainingAttendanceValue): Promise<unknown>;
+  /** Toute la feuille de présence en un envoi. */
+  markSheet(occurrenceId: string, marks: AttendanceMark[]): Promise<TrainingOccurrenceDto>;
+  /** Carrousel du coach : 403 pour une équipe que la personne ne gère pas. */
+  coachBoard(teamId: string): Promise<CoachBoardDto>;
+  /** Séances à venir de chaque équipe gérée, entre deux dates incluses ; n'annule rien. */
+  previewPeriod(from: string, to: string): Promise<TrainingPeriodDto>;
+  cancelPeriod(body: CancelTrainingPeriodDto): Promise<TrainingPeriodDto>;
   // Lot 3 : lavage des maillots (le logiciel suggère, le coach décide).
   laundrySuggestions(matchId: string): Promise<{ candidates: LaundryCandidateDto[] }>;
   assignLaundry(matchId: string, licencieId: string): Promise<LaundryDto>;
@@ -48,6 +55,10 @@ export function clubTeamLifeClient(clubId: string): TeamLifeClient {
     cancel: (occurrenceId, reason) => api.cancel(clubId, occurrenceId, reason),
     restore: (occurrenceId) => api.restore(clubId, occurrenceId),
     markAttendance: (occurrenceId, licencieId, status) => api.markAttendance(clubId, occurrenceId, licencieId, status),
+    markSheet: (occurrenceId, marks) => api.markSheet(clubId, occurrenceId, marks),
+    coachBoard: (teamId) => api.coachBoard(clubId, teamId),
+    previewPeriod: (from, to) => api.previewPeriod(clubId, from, to),
+    cancelPeriod: (body) => api.cancelPeriod(clubId, body),
     laundrySuggestions: (matchId) => api.laundrySuggestions(clubId, matchId),
     assignLaundry: (matchId, licencieId) => api.assignLaundry(clubId, matchId, licencieId),
     removeLaundry: (matchId) => api.removeLaundry(clubId, matchId),
@@ -73,6 +84,10 @@ export function publicTeamLifeClient(clubSlug: string, token: string): TeamLifeC
     updateOccurrence: (occurrenceId, body) => api.updateOccurrence(clubSlug, token, occurrenceId, body),
     cancel: (occurrenceId, reason) => api.cancel(clubSlug, token, occurrenceId, reason),
     restore: (occurrenceId) => api.restore(clubSlug, token, occurrenceId),
+    markSheet: (occurrenceId, marks) => api.markSheet(clubSlug, token, occurrenceId, marks),
+    coachBoard: (teamId) => api.coachBoard(clubSlug, token, teamId),
+    previewPeriod: (from, to) => api.previewPeriod(clubSlug, token, from, to),
+    cancelPeriod: (body) => api.cancelPeriod(clubSlug, token, body),
     markAttendance: (occurrenceId, licencieId, status) => api.markAttendance(clubSlug, token, occurrenceId, licencieId, status),
     laundrySuggestions: (matchId) => api.laundrySuggestions(clubSlug, token, matchId),
     assignLaundry: (matchId, licencieId) => api.assignLaundry(clubSlug, token, matchId, licencieId),

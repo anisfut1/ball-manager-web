@@ -217,6 +217,7 @@ export function PlanningEventCard({ event, timezone, interactive, firstNames }: 
         <p className="type-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           {event.team ? <span>{firstNames?.length ? `${event.team.name} (${firstNames.join(", ")})` : event.team.name}</span> : null}
           {isMatch && event.isHome !== null ? <span>{event.isHome ? "Domicile" : "Extérieur"}</span> : null}
+          {cancelled && event.cancelReason ? <span className="text-reflow w-full">Motif : {event.cancelReason}</span> : null}
           {event.location ? (
             <span className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
               <MapPin aria-hidden />

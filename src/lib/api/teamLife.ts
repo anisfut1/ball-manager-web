@@ -28,6 +28,15 @@ export type ActionCenterDto = components["schemas"]["ActionCenterDto"];
 export type ActionCenterActionDto = components["schemas"]["ActionCenterActionDto"];
 /** Présence réelle relevée par le coach (≠ réponse prévue). */
 export type TrainingAttendanceValue = NonNullable<components["schemas"]["TrainingAttendanceValue"]>;
+/** Carrousel du coach et annulation d'une période (plan 25). */
+export type CoachBoardDto = components["schemas"]["CoachBoardDto"];
+export type CoachBoardEventDto = components["schemas"]["CoachBoardEventDto"];
+export type TrainingPeriodDto = components["schemas"]["TrainingPeriodDto"];
+export type CancelTrainingPeriodDto = components["schemas"]["CancelTrainingPeriodDto"];
+export interface AttendanceMark {
+  licencieId: string;
+  status: TrainingAttendanceValue;
+}
 // Lot 2 : disponibilités des matchs et convocations.
 export type MatchAvailabilityValue = NonNullable<components["schemas"]["MatchAvailabilityValue"]>;
 export type ConvocationResponseValue = NonNullable<components["schemas"]["ConvocationResponseValue"]>;
@@ -74,6 +83,10 @@ export const clubTeamLife = {
   restore: (f: ApiFetcher, clubId: string, occurrenceId: string) => f<TrainingOccurrenceDto>(`${clubBase(clubId)}/trainings/${occurrenceId}/restore`, { method: "POST" }),
   planning: (f: ApiFetcher, clubId: string, params: PeriodQuery & { teamId?: string; kind?: "MATCH" | "TRAINING" } = {}) => f<PlanningDto>(`${clubBase(clubId)}/planning${qs({ ...params })}`),
   markAttendance: (f: ApiFetcher, clubId: string, occurrenceId: string, licencieId: string, status: TrainingAttendanceValue) => f<unknown>(`${clubBase(clubId)}/trainings/${occurrenceId}/attendance/${licencieId}`, { method: "PUT", body: { status } }),
+  markSheet: (f: ApiFetcher, clubId: string, occurrenceId: string, marks: AttendanceMark[]) => f<TrainingOccurrenceDto>(`${clubBase(clubId)}/trainings/${occurrenceId}/attendance`, { method: "PUT", body: { marks } }),
+  coachBoard: (f: ApiFetcher, clubId: string, teamId: string) => f<CoachBoardDto>(`${clubBase(clubId)}/teams/${teamId}/coach-board`),
+  previewPeriod: (f: ApiFetcher, clubId: string, from: string, to: string) => f<TrainingPeriodDto>(`${clubBase(clubId)}/trainings/cancel-period${qs({ from, to })}`),
+  cancelPeriod: (f: ApiFetcher, clubId: string, body: CancelTrainingPeriodDto) => f<TrainingPeriodDto>(`${clubBase(clubId)}/trainings/cancel-period`, { method: "POST", body }),
   teamOverview: (f: ApiFetcher, clubId: string, teamId: string) => f<TeamOverviewDto>(`${clubBase(clubId)}/teams/${teamId}/overview`),
   laundrySuggestions: (f: ApiFetcher, clubId: string, matchId: string) => f<{ candidates: LaundryCandidateDto[] }>(`${clubBase(clubId)}/matches/${matchId}/laundry/suggestions`),
   assignLaundry: (f: ApiFetcher, clubId: string, matchId: string, licencieId: string) => f<LaundryDto>(`${clubBase(clubId)}/matches/${matchId}/laundry`, { method: "PUT", body: { licencieId } }),
@@ -109,6 +122,10 @@ export const publicTeamLife = {
   /** Réponse du licencié DU LIEN (un lien par enfant : on envoie celui de l'enfant concerné). */
   respond: (clubSlug: string, token: string, occurrenceId: string, response: TrainingResponseValue) => publicFetch<TrainingResponseResultDto>(`${publicBase(clubSlug)}/trainings/${occurrenceId}/response`, token, { method: "PUT", body: { response } }),
   markAttendance: (clubSlug: string, token: string, occurrenceId: string, licencieId: string, status: TrainingAttendanceValue) => publicFetch<unknown>(`${publicBase(clubSlug)}/trainings/${occurrenceId}/attendance/${licencieId}`, token, { method: "PUT", body: { status } }),
+  markSheet: (clubSlug: string, token: string, occurrenceId: string, marks: AttendanceMark[]) => publicFetch<TrainingOccurrenceDto>(`${publicBase(clubSlug)}/trainings/${occurrenceId}/attendance`, token, { method: "PUT", body: { marks } }),
+  coachBoard: (clubSlug: string, token: string, teamId: string) => publicFetch<CoachBoardDto>(`${publicBase(clubSlug)}/teams/${teamId}/coach-board`, token),
+  previewPeriod: (clubSlug: string, token: string, from: string, to: string) => publicFetch<TrainingPeriodDto>(`${publicBase(clubSlug)}/trainings/cancel-period`, token, { query: { from, to } }),
+  cancelPeriod: (clubSlug: string, token: string, body: CancelTrainingPeriodDto) => publicFetch<TrainingPeriodDto>(`${publicBase(clubSlug)}/trainings/cancel-period`, token, { method: "POST", body }),
   teamOverview: (clubSlug: string, token: string, teamId: string) => publicFetch<TeamOverviewDto>(`${publicBase(clubSlug)}/teams/${teamId}/overview`, token),
   laundrySuggestions: (clubSlug: string, token: string, matchId: string) => publicFetch<{ candidates: LaundryCandidateDto[] }>(`${publicBase(clubSlug)}/matches/${matchId}/laundry/suggestions`, token),
   assignLaundry: (clubSlug: string, token: string, matchId: string, licencieId: string) => publicFetch<LaundryDto>(`${publicBase(clubSlug)}/matches/${matchId}/laundry`, token, { method: "PUT", body: { licencieId } }),

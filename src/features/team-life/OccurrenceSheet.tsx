@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Ban, Check, Clock, HelpCircle, Pencil, RotateCcw, X } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -32,6 +32,11 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
   // Séance commencée : relevé des absents / retards (présence réelle, ≠ réponse prévue).
   const [started, setStarted] = useState(false);
   const [marks, setMarks] = useState<Record<string, TrainingAttendanceValue | null>>({});
+  // Relevé déjà fait (au moins une présence enregistrée) : on ne remplit plus rien à la place du coach.
+  const [recorded, setRecorded] = useState(false);
+  const recordedRef = useRef(false);
+  // Un envoi à la fois, dans l'ordre des gestes.
+  const queue = useRef<Promise<void>>(Promise.resolve());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("view");
   const [busy, setBusy] = useState(false);
@@ -49,7 +54,11 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
         if (cancelled) return;
         setPast(new Date(d.training.endsAt).getTime() < Date.now());
         setStarted(new Date(d.training.startsAt).getTime() <= Date.now());
-        setMarks(Object.fromEntries(d.roster.map((r) => [r.licencie.id, r.attendance])));
+        const already = d.roster.some((r) => r.attendance !== null);
+        recordedRef.current = already;
+        setRecorded(already);
+        // Pas encore relevé : on part des réponses, seul « Absent·e » donne Absent.
+        setMarks(Object.fromEntries(d.roster.map((r) => [r.licencie.id, r.attendance ?? (!already && r.response === "ABSENT" ? "ABSENT" : null)])));
         setReminders(d.reminders);
         setDetail(d);
       })
@@ -88,26 +97,44 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
     setMode("edit");
   }
 
-  /** Présent / Retard / Absent : enregistré tout de suite, retour en arrière si l'envoi échoue. */
-  async function mark(licencieId: string, status: TrainingAttendanceValue) {
-    if (!t) return;
-    const previous = marks[licencieId] ?? null;
-    const next = { ...marks, [licencieId]: status };
+  /**
+   * Présent / Retard / Absent : enregistré tout de suite. Le premier envoi
+   * porte toute la feuille (jamais de relevé à moitié fait), les suivants la
+   * seule ligne corrigée. Retour en arrière si l'envoi échoue.
+   */
+  function save(change?: { licencieId: string; status: TrainingAttendanceValue }) {
+    if (!t || !detail) return;
+    const previous = change ? (marks[change.licencieId] ?? null) : null;
+    const next = change ? { ...marks, [change.licencieId]: change.status } : marks;
     setMarks(next);
     setError(null);
-    try {
-      await client.markAttendance(t.id, licencieId, status);
-      const values = Object.values(next);
-      onChanged({ ...t, attendance: { late: values.filter((v) => v === "LATE").length, absent: values.filter((v) => v === "ABSENT").length, recorded: true } }, true);
-    } catch {
-      setMarks((m) => ({ ...m, [licencieId]: previous }));
-      setError("Impossible d'enregistrer la présence.");
-    }
+    queue.current = queue.current.then(async () => {
+      try {
+        const updated = await client.markSheet(t.id, change && recordedRef.current ? [change] : detail.roster.map((r) => ({ licencieId: r.licencie.id, status: next[r.licencie.id] ?? "PRESENT" })));
+        recordedRef.current = true;
+        setRecorded(true);
+        onChanged(updated, true);
+      } catch {
+        if (change) setMarks((m) => ({ ...m, [change.licencieId]: previous }));
+        setError(change ? "Impossible d'enregistrer la présence." : "Impossible d'enregistrer les présences.");
+      }
+    });
   }
 
   const title = t ? `Entraînement ${dayOf(t.startsAt, timezone)}` : "Séance";
 
-  const footer =
+  const attending = Boolean(started && t?.status === "scheduled" && t.canManage && detail?.roster.length);
+  const validate =
+    attending && !recorded && detail ? (
+      <div className="flex flex-col gap-1.5">
+        <Button variant="primary" icon={<Check />} onClick={() => save()}>
+          Valider les présences
+        </Button>
+        <p className="type-meta text-center">{marksSummary(detail.roster.map((r) => marks[r.licencie.id] ?? "PRESENT"))}</p>
+      </div>
+    ) : null;
+
+  const actions =
     !t || past ? undefined : mode === "edit" && edit ? (
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={() => setMode("view")}>
@@ -148,6 +175,16 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
       </div>
     );
 
+  const footer =
+    validate && mode === "view" ? (
+      <div className="flex flex-col gap-3">
+        {validate}
+        {actions}
+      </div>
+    ) : (
+      actions
+    );
+
   return (
     <Sheet open onClose={onClose} title={title} description={t ? `${t.team.name} · ${timeOf(t.startsAt, timezone)}–${timeOf(t.endsAt, timezone)}` : undefined} footer={footer}>
       {loadError ? (
@@ -167,8 +204,8 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
         </div>
       ) : mode === "cancel" ? (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-foreground">La séance restera visible, marquée « annulée ». Plus personne ne pourra y répondre.</p>
-          <Field label="Motif" optional hint="Visible par l'équipe (ex. gymnase indisponible).">
+          <p className="text-sm text-foreground">La séance restera visible, marquée « annulée ». Plus personne ne pourra y répondre, et les familles sont prévenues.</p>
+          <Field label="Motif" optional hint="Visible par les familles dans le planning, par exemple « gymnase indisponible »">
             {(props) => <Input {...props} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />}
           </Field>
           {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
@@ -217,7 +254,13 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
           ) : null}
 
           {started && t.status === "scheduled" && detail.roster.length ? (
-            <p className="type-meta">Présence réelle : tout le monde est « Présent » par défaut, marque seulement les retards et les absents. La pastille à droite rappelle la réponse donnée avant la séance.</p>
+            recorded ? (
+              <p className="type-meta" role="status">
+                Présences enregistrées : {marksSummary(detail.roster.map((r) => marks[r.licencie.id] ?? "PRESENT"))}. Toute correction est enregistrée aussitôt.
+              </p>
+            ) : (
+              <p className="type-meta">Rempli d&apos;après les réponses des familles, rappelées à droite. À corriger si besoin, puis à valider.</p>
+            )
           ) : null}
           {detail.roster.length === 0 ? (
             <p className="type-meta">Aucun joueur n&apos;est rattaché à cette équipe pour l&apos;instant (liste des joueurs).</p>
@@ -236,7 +279,7 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
                     <ChoiceButtons
                       choices={ATTENDANCE_CHOICES}
                       value={marks[r.licencie.id] ?? "PRESENT"}
-                      onChange={(v) => void mark(r.licencie.id, v)}
+                      onChange={(v) => save({ licencieId: r.licencie.id, status: v })}
                       label={`Présence de ${r.licencie.firstName}`}
                     />
                   ) : null}
@@ -249,6 +292,15 @@ export function OccurrenceSheet({ occurrenceId, onClose, client, venues, timezon
       )}
     </Sheet>
   );
+}
+
+/** « 8 présents, 1 retard, 1 absent ». */
+function marksSummary(values: TrainingAttendanceValue[]): string {
+  const part = (value: TrainingAttendanceValue, word: string) => {
+    const n = values.filter((v) => v === value).length;
+    return n ? `${n} ${word}${n > 1 ? "s" : ""}` : null;
+  };
+  return [part("PRESENT", "présent"), part("LATE", "retard"), part("ABSENT", "absent")].filter(Boolean).join(", ");
 }
 
 /** Prénoms des joueurs sans réponse (effectif de la séance). */

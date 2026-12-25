@@ -69,7 +69,7 @@ function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId 
       ) : teams.length === 0 ? (
         <EmptyState icon={<Lock />} title="Réservé aux coachs" description="Seuls les coachs (pour leurs équipes) et les administrateurs du club planifient les entraînements. Un administrateur peut te désigner coach depuis la liste des joueurs." />
       ) : (
-        <TeamTrainingsManager client={client} teams={teams} timezone={club.timezone} loadVenues={loadVenues} initialTeamId={initialTeamId} initialOccurrenceId={initialOccurrenceId} />
+        <TeamTrainingsManager client={client} teams={teams} timezone={club.timezone} loadVenues={loadVenues} initialTeamId={initialTeamId} initialOccurrenceId={initialOccurrenceId} matchHref={(id) => `/public/${clubSlug}/matchs/${id}`} />
       )}
     </div>
   );

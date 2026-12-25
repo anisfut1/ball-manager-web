@@ -37,7 +37,7 @@ function describe(item: AgendaItem, clubName: string) {
     title: isMatch ? [team ?? "Match", opponent ? `contre ${opponent}` : null].filter(Boolean).join(" ") : team && !event.title.includes(team) ? `${event.title} ${team}` : event.title,
     isHome: event.isHome,
     place: event.location,
-    detail: "",
+    detail: cancelled && event.cancelReason ? `Motif : ${event.cancelReason}` : "",
     endsAt: event.endsAt,
     cancelled,
     status: cancelled ? { label: "Annulé", tone: "danger" as const, icon: undefined } : event.status === "postponed" ? { label: "Reporté", tone: "warning" as const, icon: undefined } : null,

@@ -27,7 +27,7 @@ export default async function ClubTrainingsPage({ params, searchParams }: { para
           </ButtonLink>
         }
       />
-      <ClubTrainingsApp clubId={club.id} timezone={club.timezone} teams={teams} initialTeamId={query.equipe ?? null} initialOccurrenceId={query.seance ?? null} />
+      <ClubTrainingsApp clubId={club.id} clubSlug={clubSlug} timezone={club.timezone} teams={teams} initialTeamId={query.equipe ?? null} initialOccurrenceId={query.seance ?? null} />
     </PageContainer>
   );
 }
