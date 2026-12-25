@@ -172,6 +172,7 @@ function RestrictedAccess({ identity, onForget }: { identity: PublicIdentity; on
 function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: PublicIdentity }) {
   const [derogations, setDerogations] = useState<DerogationListItemDto[] | null>(null);
   const [error, setError] = useState<ApiError | Error | null>(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -185,7 +186,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
     return () => {
       cancelled = true;
     };
-  }, [clubSlug, identity.token]);
+  }, [clubSlug, identity.token, version]);
 
   // Rôle retiré ou lien révoqué entre-temps : le serveur fait foi (le bloc des demandes internes gère déjà le lien expiré).
   if (error instanceof ApiError && (error.isForbidden || error.isUnauthorized)) return null;
@@ -202,7 +203,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
       ) : derogations === null ? (
         <ListSkeleton rows={4} />
       ) : (
-        <DerogationsList derogations={derogations} matchBasePath={`/public/${clubSlug}/matchs`} respond={(derogationId, body) => respondPublicDerogation(clubSlug, identity.token, derogationId, body)} />
+        <DerogationsList derogations={derogations} matchBasePath={`/public/${clubSlug}/matchs`} respond={(derogationId, body) => respondPublicDerogation(clubSlug, identity.token, derogationId, body)} onChanged={() => setVersion((v) => v + 1)} />
       )}
     </section>
   );

@@ -27,11 +27,17 @@ export function RespondToDerogationAction({
   clubId,
   derogationId,
   submit: submitOverride,
+  locked = false,
+  onChanged,
 }: {
   clubId?: string;
   derogationId: string;
   /** Même envoi FBI depuis l'espace public (coordinateur / admin, retour du club 2026-10-02). */
   submit?: (body: RespondToDerogationDto) => Promise<RespondToDerogationResultDto>;
+  /** Une réponse est déjà en route : les boutons restent visibles, sans pouvoir en envoyer une seconde. */
+  locked?: boolean;
+  /** Recharge une liste chargée par le navigateur (espace public). */
+  onChanged?: () => void;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -48,11 +54,16 @@ export function RespondToDerogationAction({
           setStatus({ kind: "success", text: decision === "accepted" ? "Dérogation acceptée sur FBI." : "Dérogation refusée sur FBI." });
           setStep({ kind: "idle" });
           router.refresh();
+          onChanged?.();
         } else if (result.outcome === "error") {
           setStatus({ kind: "error", text: result.message ?? "FBI a rejeté l'envoi." });
         } else {
           // "unknown" — jamais traité comme un succès (voir ball-manager-back/docs/FBI.md) : ni confirmation ni erreur détectée, vérification manuelle nécessaire.
           setStatus({ kind: "warning", text: result.message ?? "Résultat incertain, vérifie manuellement sur FBI avant de réessayer." });
+          // Souvent une réponse mise en file : la liste affiche alors son suivi.
+          setStep({ kind: "idle" });
+          router.refresh();
+          onChanged?.();
         }
       } catch (error) {
         setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Envoi impossible." });
@@ -60,7 +71,8 @@ export function RespondToDerogationAction({
     });
   }
 
-  const feedback = status ? (
+  // Le suivi affiché par la liste remplace ce message.
+  const feedback = status && !locked ? (
     status.kind === "warning" ? (
       <Notice tone="warning" live>
         {status.text}
@@ -70,7 +82,7 @@ export function RespondToDerogationAction({
     )
   ) : null;
 
-  if (step.kind === "confirm-accept") {
+  if (step.kind === "confirm-accept" && !locked) {
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_oklab,var(--success)_24%,transparent)] bg-success-soft p-4">
         <p className="text-sm text-foreground">Confirmer l&apos;acceptation ? Cette action sera transmise à la FFBB et ne pourra pas être annulée depuis cet outil.</p>
@@ -87,7 +99,7 @@ export function RespondToDerogationAction({
     );
   }
 
-  if (step.kind === "confirm-refuse") {
+  if (step.kind === "confirm-refuse" && !locked) {
     const motifValide = step.motif.trim().length > 0;
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_oklab,var(--danger)_22%,transparent)] bg-danger-soft p-4">
@@ -111,10 +123,10 @@ export function RespondToDerogationAction({
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap gap-2">
-        <Button variant="success" onClick={() => setStep({ kind: "confirm-accept" })} icon={<Check />}>
+        <Button variant="success" disabled={locked} onClick={() => setStep({ kind: "confirm-accept" })} icon={<Check />}>
           Accepter
         </Button>
-        <Button variant="danger" onClick={() => setStep({ kind: "confirm-refuse", motif: "" })} icon={<X />}>
+        <Button variant="danger" disabled={locked} onClick={() => setStep({ kind: "confirm-refuse", motif: "" })} icon={<X />}>
           Refuser
         </Button>
       </div>

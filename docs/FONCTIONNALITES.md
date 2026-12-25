@@ -123,7 +123,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 Deux circuits distincts :
 
 **a) Dérogations officielles FBI** (admin) : lecture de **toutes** les dérogations du club sur FBI, une carte par match avec l'horaire officiel actuel, une conclusion (« accepté, horaire retenu », « en attente »…), l'historique chronologique de ce que chaque demande change (date, horaire, salle, inversion), et les demandes remplacées par une plus récente. Filtres dont « Conflits », onglets « À venir » / « Archives ». Réponse à une dérogation adverse, création d'une dérogation officielle. Le détail d'une dérogation n'est relu que si elle est nouvelle ou modifiée.
-- Écran : `/admin/derogations`, carte « Dérogation » du match.
+- Écran : `/admin/derogations`, carte « Dérogation » du match. Trois groupes (À répondre, En attente d'une réponse, Terminées) sous les filtres de période et d'état. Une réponse que FBI ne peut pas recevoir tout de suite est suivie sur la page (en attente, envoyée, non envoyée, incertaine).
 - API : `GET /clubs/{id}/derogations`, `POST …/derogations/{did}/respond`, `POST …/matches/{mid}/derogation/check|create`, `POST …/integrations/fbi/check-all-derogations`.
 
 **b) Demandes internes** (coach → coordinateur) : le coach propose un nouveau créneau (disponibilités des gymnases vérifiées), discussion par messages, propositions, statut ; le coordinateur peut déposer la dérogation officielle FBI depuis la demande. Archives repliées et suppression des demandes terminées.

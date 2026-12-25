@@ -1,16 +1,16 @@
-import { RefreshCw } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { PageContainer } from "@/components/ui/PageHeader";
-import { ButtonLink } from "@/components/ui/Button";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { listClubDerogations } from "@/features/admin/suivi";
 import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
+import { CheckDerogationsButton } from "@/features/admin/CheckDerogationsButton";
 import { DerogationsList } from "@/features/admin/DerogationsList";
+import { lastCheckLabel } from "@/features/admin/derogation-groups";
 
 /**
  * "je veux un bouton global qui check toutes les demandes, pas match par
  * match" — liste toutes les dérogations FBI connues du club (dernier état
- * enregistré par le job `check_all_derogations`, déclenché depuis
+ * enregistré par le job `check_all_derogations`, déclenché ici ou depuis
  * Intégrations → FBI), chacune liée à son match FFBB correspondant. FFBB
  * reste la seule source des matchs.
  *
@@ -33,12 +33,8 @@ export default async function DerogationsPage({ params }: { params: Promise<{ cl
         section="suivi"
         active="derogations"
         counts={suiviTabCounts(club.id)}
-        description={`Demandes de dérogation FBI connues pour ${club.name}. Une dérogation marquée « Action requise » peut être acceptée ou refusée directement ici, action réelle transmise à la FFBB, jamais annulable depuis cet outil.`}
-        actions={
-          <ButtonLink href={`/c/${clubSlug}/admin/integrations/fbi`} variant="secondary" icon={<RefreshCw />}>
-            Vérifier sur FBI
-          </ButtonLink>
-        }
+        description={`Acceptez ou refusez ici les demandes marquées « Action requise » : la réponse part réellement à la FFBB et n'est jamais annulable depuis cet outil.${lastCheckLabel(derogations)}`}
+        actions={<CheckDerogationsButton clubId={club.id} />}
       />
       <DerogationsList clubId={club.id} matchBasePath={`/c/${clubSlug}/matchs`} derogations={derogations} />
     </PageContainer>
