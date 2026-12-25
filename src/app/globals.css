@@ -42,6 +42,8 @@
   /* Sémantiques (≥ 4.5:1 sur surfaces claires), toujours avec un libellé */
   --success: #16794a;
   --warning: #9a5a0a;
+  /* Retards dans la grille des présences : l'ocre --warning se confond avec --danger pour un daltonien. */
+  --late: #d99a2b;
   --danger: #c2331f;
   --info: #2c5f93;
   --success-soft: color-mix(in oklab, var(--success) 8%, var(--surface-raised));
@@ -122,6 +124,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-late: var(--late);
   --color-info: var(--info);
   --color-success-soft: var(--success-soft);
   --color-warning-soft: var(--warning-soft);

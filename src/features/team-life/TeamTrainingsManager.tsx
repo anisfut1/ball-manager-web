@@ -16,6 +16,8 @@ import { groupByDay } from "@/features/public-home/group-by-day";
 import type { TrainingOccurrenceDto, TrainingSeriesDto } from "@/lib/api/teamLife";
 import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
 import type { VenueOption } from "./LocationPicker";
+import { CancelPeriodSheet } from "./CancelPeriodSheet";
+import { CoachCarousel } from "./CoachCarousel";
 import { OccurrenceSheet } from "./OccurrenceSheet";
 import { SeriesEditSheet } from "./SeriesEditSheet";
 import { TrainingPlannerSheet } from "./TrainingPlannerSheet";
@@ -25,9 +27,10 @@ import { zonedIso } from "@/features/derogation-requests/labels";
 
 /** Séances affichées : les 4 prochaines semaines. */
 const UPCOMING_DAYS = 28;
-/** Séances passées : les 2 dernières (sur 30 jours), pour relever absents et retards. */
-const PAST_DAYS = 30;
+/** Séances passées : les 2 dernières d'abord, puis 10 de plus à chaque appui, pour rattraper un relevé oublié. */
+const PAST_DAYS = 119; // l'API refuse plus de 120 jours
 const PAST_SHOWN = 2;
+const PAST_STEP = 10;
 
 /**
  * Entraînements d'une équipe (coach / admin), mêmes écrans dans l'espace
@@ -42,6 +45,7 @@ export function TeamTrainingsManager({
   loadVenues,
   initialTeamId,
   initialOccurrenceId,
+  matchHref,
 }: {
   client: TeamLifeClient;
   teams: { id: string; name: string }[];
@@ -49,12 +53,16 @@ export function TeamTrainingsManager({
   loadVenues: () => Promise<VenueOption[]>;
   initialTeamId?: string | null;
   initialOccurrenceId?: string | null;
+  matchHref: (matchId: string) => string;
 }) {
   const [teamId, setTeamId] = useState(() => (initialTeamId && teams.some((t) => t.id === initialTeamId) ? initialTeamId : (teams[0]?.id ?? "")));
   const [venues, setVenues] = useState<VenueOption[]>([]);
   const [data, setData] = useState<{ teamId: string; series: TrainingSeriesDto[]; trainings: TrainingOccurrenceDto[]; past: TrainingOccurrenceDto[]; error: string | null } | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   const [planning, setPlanning] = useState(false);
+  const [cancellingPeriod, setCancellingPeriod] = useState(false);
+  const [pastShown, setPastShown] = useState({ teamId, count: PAST_SHOWN });
+  const [boardVersion, setBoardVersion] = useState(0);
   const [editing, setEditing] = useState<TrainingSeriesDto | null>(null);
   const [openOccurrence, setOpenOccurrence] = useState<string | null>(initialOccurrenceId ?? null);
   const [toast, setToast] = useState<string | null>(null);
@@ -79,12 +87,11 @@ export function TeamTrainingsManager({
     let cancelled = false;
     const from = new Date().toISOString();
     const to = zonedIso(addDaysToDateString(todayInTimezone(timezone), UPCOMING_DAYS), "00:00", timezone);
-    // Les 2 dernières séances (retour du club, 2026-10-10 : relever les absents et les retards).
     const pastFrom = new Date(Date.now() - PAST_DAYS * 86_400_000).toISOString();
     Promise.all([client.listSeries(teamId), client.listTrainings(teamId, { from, to }), client.listTrainings(teamId, { from: pastFrom, to: from })])
       .then(([s, t, p]) => {
         if (cancelled) return;
-        const past = p.trainings.filter((x) => x.status === "scheduled").sort((a, b) => b.startsAt.localeCompare(a.startsAt)).slice(0, PAST_SHOWN);
+        const past = p.trainings.filter((x) => x.status === "scheduled").sort((a, b) => b.startsAt.localeCompare(a.startsAt));
         setData({ teamId, series: s.series, trainings: t.trainings, past, error: null });
       })
       .catch((err: unknown) => !cancelled && setData({ teamId, series: [], trainings: [], past: [], error: err instanceof Error ? err.message : "Chargement impossible." }));
@@ -93,7 +100,10 @@ export function TeamTrainingsManager({
     };
   }, [client, teamId, timezone, reloadCount]);
 
-  const reload = useCallback(() => setReloadCount((n) => n + 1), []);
+  const reload = useCallback(() => {
+    setReloadCount((n) => n + 1);
+    setBoardVersion((n) => n + 1);
+  }, []);
   const flash = useCallback((message: string) => {
     setToast(message);
     setTimeout(() => setToast(null), 3000);
@@ -123,6 +133,7 @@ export function TeamTrainingsManager({
 
   const loading = !data || data.teamId !== teamId;
   const upcoming = data?.trainings ?? [];
+  const pastCount = pastShown.teamId === teamId ? pastShown.count : PAST_SHOWN;
 
   return (
     <div className="flex flex-col gap-8">
@@ -142,6 +153,8 @@ export function TeamTrainingsManager({
         <ErrorState title="Entraînements indisponibles" description={data.error} />
       ) : (
         <>
+          <CoachCarousel key={teamId} client={client} teamId={teamId} version={boardVersion} timezone={timezone} matchHref={matchHref} onOpenTraining={setOpenOccurrence} />
+
           <section aria-labelledby="series-title" className="flex flex-col gap-3">
             <SectionHeader
               id="series-title"
@@ -199,7 +212,7 @@ export function TeamTrainingsManager({
             <section aria-labelledby="past-title" className="flex flex-col gap-3">
               <SectionHeader id="past-title" title="Dernières séances" description="Touchez une séance pour noter les retards et les absents" />
               <ul className="flex flex-col gap-2">
-                {data.past.map((t) => (
+                {data.past.slice(0, pastCount).map((t) => (
                   <li key={t.id}>
                     <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[var(--radius-xl)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
                       <Card variant="interactive" padded={false} className="flex items-center gap-3 p-3.5">
@@ -219,11 +232,19 @@ export function TeamTrainingsManager({
                   </li>
                 ))}
               </ul>
+              {data.past.length > pastCount ? (
+                <Button variant="ghost" size="sm" className="self-start" onClick={() => setPastShown({ teamId, count: pastCount + PAST_STEP })}>
+                  Voir les séances précédentes
+                </Button>
+              ) : null}
             </section>
           ) : null}
 
           <section aria-labelledby="sessions-title" className="flex flex-col gap-3">
             <SectionHeader id="sessions-title" title="Prochaines séances" description="Réponses reçues des joueurs. Touchez une séance pour voir qui vient, l'annuler ou la modifier." />
+            <Button variant="secondary" size="sm" icon={<CalendarX2 />} className="self-start" onClick={() => setCancellingPeriod(true)}>
+              Annuler une période
+            </Button>
             {upcoming.length === 0 ? (
               <p className="type-meta">Aucune séance dans les 4 prochaines semaines.</p>
             ) : (
@@ -272,6 +293,19 @@ export function TeamTrainingsManager({
         </>
       )}
 
+      {cancellingPeriod ? (
+        <CancelPeriodSheet
+          client={client}
+          teamId={teamId}
+          today={today}
+          timezone={timezone}
+          onClose={() => setCancellingPeriod(false)}
+          onDone={(count) => {
+            flash(count > 1 ? `${count} séances annulées.` : count === 1 ? "1 séance annulée." : "Aucune séance à annuler.");
+            reload();
+          }}
+        />
+      ) : null}
       {planning && team ? (
         <TrainingPlannerSheet
           open
@@ -310,6 +344,7 @@ export function TeamTrainingsManager({
           timezone={timezone}
           onChanged={(updated, silent) => {
             setData((d) => (d ? { ...d, trainings: d.trainings.map((t) => (t.id === updated.id ? updated : t)), past: d.past.map((t) => (t.id === updated.id ? updated : t)) } : d));
+            setBoardVersion((n) => n + 1);
             if (!silent) flash(updated.status === "cancelled" ? "Séance annulée." : "Séance mise à jour.");
           }}
         />

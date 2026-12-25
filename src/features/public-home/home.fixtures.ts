@@ -147,7 +147,7 @@ export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenter
   title: "Entraînement",
   isHome: null,
   location: "Gymnase Clavel",
-  locationAddress: null,
+  locationAddress: null, cancelReason: null,
   status: "scheduled",
   forFirstNames: ["Lina"],
   ...over,
