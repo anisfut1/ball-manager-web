@@ -1,6 +1,6 @@
 # Plan 29 : Tables de marque, voir ce qui manque et n'oublier aucun match
 
-Dépôts : `ball-manager-back` (b764a2f), `ball-manager-web` (76098cd), `ball-manager-app` (f00de82). Statut : **à valider, avec ses maquettes.**
+Dépôts : `ball-manager-back` (b764a2f), `ball-manager-web` (76098cd), `ball-manager-app` (f00de82). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 Espace club, espace public et app. Constats lus dans le code.
 
