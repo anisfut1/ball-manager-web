@@ -31,8 +31,8 @@ function openApproval(licencieHasEmail: boolean) {
 
 describe("ClaimRequestsPanel — en-tête", () => {
   it.each([
-    [1, "1 demande de lien à vérifier. Rien n'est envoyé avant ta décision."],
-    [2, "2 demandes de lien à vérifier. Rien n'est envoyé avant ta décision."],
+    [1, "1 demande de lien à vérifier. Rien n'est envoyé avant votre décision."],
+    [2, "2 demandes de lien à vérifier. Rien n'est envoyé avant votre décision."],
   ])("reste neutre (%i)", (count, text) => {
     const requests = [request("1", "Lina", false), request("2", "Hugo", true)].slice(0, count);
     render(<ClaimRequestsPanel clubId="club" requests={requests} />);
@@ -56,7 +56,7 @@ describe("ClaimRequestsPanel — confirmation d'approbation", () => {
     const dialog = openApproval(false);
     expect(
       dialog.getByText(
-        "Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera lina@example.test et lui enverra son lien personnel. Fais-le seulement si tu es sûr·e que c'est la sienne.",
+        "Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera lina@example.test et lui enverra son lien personnel. Approuvez seulement si cette adresse est bien la sienne.",
       ),
     ).toBeTruthy();
     expect(dialog.queryByText(/remplace/)).toBeNull();
@@ -65,7 +65,7 @@ describe("ClaimRequestsPanel — confirmation d'approbation", () => {
   it("fiche avec adresse : l'adresse de la fiche sera remplacée", () => {
     const dialog = openApproval(true);
     expect(
-      dialog.getByText("Le lien personnel part à lina@example.test, qui remplace l'adresse de sa fiche. Fais-le seulement si tu es sûr·e que c'est la sienne."),
+      dialog.getByText("Le lien personnel part à lina@example.test, qui remplace l'adresse de sa fiche. Approuvez seulement si cette adresse est bien la sienne."),
     ).toBeTruthy();
   });
 });

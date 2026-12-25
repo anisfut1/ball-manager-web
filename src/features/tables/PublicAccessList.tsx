@@ -30,7 +30,7 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
   async function reset(licencieId: string, label: string) {
     const ok = await confirm({
       title: "Réinitialiser l'accès public ?",
-      description: `Réinitialiser l'accès public de ${label} ? Son lien actuel cessera de fonctionner ; il pourra en redemander un depuis le lien commun, envoyé à l'email de sa fiche.`,
+      description: `Le lien actuel de ${label} cessera de fonctionner. Un nouveau lien pourra être demandé depuis le lien commun ; il sera envoyé à l'email de la fiche.`,
       confirmLabel: "Réinitialiser",
       destructive: true,
     });
@@ -56,7 +56,7 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
 
   return (
     <section className="flex flex-col gap-3">
-      <SectionHeader title="Licenciés" description={`${claimedCount} lien${claimedCount > 1 ? "s" : ""} revendiqué${claimedCount > 1 ? "s" : ""} sur ${entries.length}`} />
+      <SectionHeader title="Licenciés" description={`${claimedCount} avec un lien personnel sur ${entries.length}`} />
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       <ul className="surface-card divide-y divide-border overflow-hidden">
         {entries.map((entry) => {
@@ -66,12 +66,12 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
               <PersonAvatar name={label} size="sm" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium text-foreground">{label}</span>
-                <span className="type-meta truncate">{entry.claimed ? (entry.email ? `Lien revendiqué, ${entry.email}` : "Lien revendiqué") : "Lien non revendiqué"}</span>
+                <span className="type-meta truncate">{entry.claimed ? (entry.email ? `Lien envoyé à ${entry.email}` : "Lien personnel créé") : "N'a pas encore demandé son lien"}</span>
               </div>
               {entry.claimed ? (
                 <>
                   <StatusBadge tone="success" icon={<Link2 />} size="sm" className="hidden sm:inline-flex">
-                    Revendiqué
+                    Lien créé
                   </StatusBadge>
                   <Button variant="secondary" size="sm" loading={resettingId === entry.licencie.id} onClick={() => reset(entry.licencie.id, label)} icon={<RotateCcw />}>
                     Réinitialiser
@@ -79,7 +79,7 @@ export function PublicAccessList({ clubId, entries }: { clubId: string; entries:
                 </>
               ) : (
                 <StatusBadge tone="neutral" size="sm">
-                  Non revendiqué
+                  Pas de lien
                 </StatusBadge>
               )}
             </li>
