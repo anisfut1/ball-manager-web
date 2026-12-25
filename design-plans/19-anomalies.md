@@ -26,9 +26,9 @@ Les tests n'ont pas vu les points 1 et 2 : le faux Supabase n'applique pas les d
 
 ### Lot 2, site
 
-- **Planning** : une phrase qui dit le problème, puis chaque match avec son heure, son numéro de rencontre, sa salle, son coach et son téléphone, et **« Ouvrir le match »**. « Retirer » en haut à droite.
+- **Planning** : le titre dit le problème et le gymnase, une seule fois. Dessous, une ligne par match : heure, équipes, numéro de rencontre, puis à droite le coach, son téléphone et **« Ouvrir le match »**. Le lieu n'est répété sur la ligne que s'il change d'un match à l'autre (équipe qui joue deux fois le même jour). « Retirer » en haut à droite.
 - **Feuilles de match** : la raison exacte d'abord, les autres remarques en dessous, en gris ; la salle, le coach et son téléphone restent sur la carte. « Ouvrir et vérifier » (le match, onglet e-Marque), puis « Publier quand même » avec confirmation (« Les statistiques seront visibles par tout le club »). Feuille illisible : « Ouvrir le match » et « Relancer ». Pas de « Retirer » : une feuille se vérifie, se publie ou se relance.
-- **Horaire différent sur FBI** : les deux valeurs côte à côte, puis le match comme dans Planning.
+- **Horaire ou salle différents sur FBI** : les deux valeurs dans le titre, puis le match sur une ligne comme dans Planning.
 - **Retirées** : liste repliée, avec « Remettre ».
 
 ### Lot 3, app
