@@ -7,23 +7,16 @@ import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { LicencieDto } from "@/lib/api/licencies";
 import type { TeamDto } from "@/lib/api/clubs";
-import { CalendarCog, GripVertical, Megaphone, Search, ShieldCheck, Shirt, Trash2, UserX, Wand2 } from "lucide-react";
-import { cn } from "@/components/ui/cn";
+import { GripVertical, Search, Shirt, Trash2, UserCog, UserX, Wand2 } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { FormMessage, Input, Select } from "@/components/ui/Field";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
 import { PersonAvatar } from "@/components/ui/Avatar";
+import type { PublicRoles } from "./public-roles";
+import { RoleBadges } from "./RolesCard";
+import { RolesSheet } from "./RolesSheet";
 import { hasHiddenLicence, licenceNumberLabel, licenceSearchPlaceholder, matchesLicencieQuery } from "./licence-number";
-
-type PublicRoleFlag = "publicAdmin" | "publicCoach" | "publicCoordinator";
-
-/** Rôles posés depuis /joueurs pour l'espace public sans compte (lien personnel). */
-const PUBLIC_ROLE_FLAGS: { flag: PublicRoleFlag; label: string; short: string; hint: string; icon: typeof ShieldCheck }[] = [
-  { flag: "publicAdmin", label: "admin", short: "Admin", hint: "accès aux dérogations FBI", icon: ShieldCheck },
-  { flag: "publicCoach", label: "coach", short: "Coach", hint: "demande des dérogations", icon: Megaphone },
-  { flag: "publicCoordinator", label: "coordinateur", short: "Coordinateur", hint: "traite les demandes de dérogation", icon: CalendarCog },
-];
 
 interface Bucket {
   teamId: string | null;
@@ -60,7 +53,7 @@ function LicencieCard({
   isAdmin,
   hasAccount,
   onAssignTeam,
-  onToggleFlag,
+  onEditRoles,
   isConfirmingDelete,
   onRequestDelete,
   onConfirmDelete,
@@ -73,14 +66,13 @@ function LicencieCard({
   /** Admin seulement : `true` = au moins un compte suit ce licencié ; `undefined` = pas d'info (pas de pastille). */
   hasAccount?: boolean;
   onAssignTeam: (teamId: string | null) => void;
-  onToggleFlag: (flag: PublicRoleFlag) => void;
+  onEditRoles: () => void;
   isConfirmingDelete: boolean;
   onRequestDelete: () => void;
   onConfirmDelete: () => void;
   onCancelDelete: () => void;
 }) {
   const name = `${licencie.lastName} ${licencie.firstName}`;
-  const coachedNames = licencie.coachedTeamIds.map((id) => teams.find((t) => t.id === id)?.name).filter((n): n is string => Boolean(n));
   return (
     <div className="group flex flex-col gap-2 px-3 py-2.5 transition-colors duration-150 hover:bg-surface sm:flex-row sm:items-center sm:gap-3 sm:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -98,22 +90,17 @@ function LicencieCard({
             ) : null}
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-medium text-foreground">{name}</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="min-w-0 truncate text-sm font-medium text-foreground">{name}</span>
               {!licencie.active ? (
                 <StatusBadge tone="neutral" size="sm">
                   Inactif·ve
                 </StatusBadge>
               ) : null}
+              <RoleBadges roles={licencie} teams={teams} />
             </span>
             {/* Catégorie/sexe FFBB — repère pour choisir la bonne équipe (un club a souvent plusieurs équipes par catégorie, ex. SM1/SM2/SF). */}
             <span className="type-meta truncate">
-              {PUBLIC_ROLE_FLAGS.filter((f) => licencie[f.flag]).map((f) => (
-                <span key={f.flag} className="font-medium text-accent-text">
-                  <f.icon aria-hidden className="inline size-3.5 align-[-2px]" /> {f.short}
-                  {f.flag === "publicCoach" && coachedNames.length ? ` (${coachedNames.join(", ")})` : ""} ·{" "}
-                </span>
-              ))}
               <span className="type-numeric">{licenceNumberLabel(licencie, "inline")}</span>
               {licencie.categoryLabel || licencie.sexe ? ` · ${[licencie.categoryLabel, licencie.sexe].filter(Boolean).join(" · ")}` : ""}
             </span>
@@ -148,24 +135,9 @@ function LicencieCard({
                   ))}
                 </Select>
               </span>
-              {/*
-                Rôles de l'espace public sans compte, posés ici (retour du club, 2026-10-01) :
-                « mettre un profil admin et qu'il ait accès aux dérogs », puis « comme on a fait
-                pour l'admin, on le fait pour les coachs et coordinateurs », sans équipe à préciser.
-              */}
-              {PUBLIC_ROLE_FLAGS.map((f) => (
-                <IconButton
-                  key={f.flag}
-                  label={licencie[f.flag] ? `Retirer le rôle ${f.label} de ${name}` : `Donner le rôle ${f.label} à ${name} (${f.hint})`}
-                  aria-pressed={licencie[f.flag]}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onToggleFlag(f.flag)}
-                  className={cn(licencie[f.flag] && "bg-accent-soft text-accent-text hover:bg-accent-soft hover:text-accent-text")}
-                >
-                  <f.icon />
-                </IconButton>
-              ))}
+              <Button variant="ghost" size="sm" icon={<UserCog />} onClick={onEditRoles} aria-label={`Rôles : ${name}`}>
+                Rôles
+              </Button>
               <IconButton label="Supprimer ce licencié" variant="danger-ghost" size="sm" onClick={onRequestDelete}>
                 <Trash2 />
               </IconButton>
@@ -226,6 +198,7 @@ export function RosterBoard({
   const [autoAssignStatus, setAutoAssignStatus] = useState<string | null>(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [rolesFor, setRolesFor] = useState<LicencieDto | null>(null);
 
   function handleAutoAssign() {
     setError(null);
@@ -271,28 +244,11 @@ export function RosterBoard({
     });
   }
 
-  /**
-   * Rôles de l'espace public sans compte (retour du club, 2026-10-01) :
-   * Admin (dérogations FBI en lecture), Coach (demande des dérogations),
-   * Coordinateur (traite les demandes). Optimiste, annulé si l'API échoue.
-   */
-  function toggleFlag(licencieId: string, flag: PublicRoleFlag) {
-    const licencie = items.find((l) => l.id === licencieId);
-    if (!licencie) return;
-    const next = !licencie[flag];
-    const previous = items;
-    setError(null);
-    setItems(items.map((l) => (l.id === licencieId ? { ...l, [flag]: next } : l)));
-
-    startTransition(async () => {
-      try {
-        await browserApi.licencies.updateProfile(clubId, licencieId, { [flag]: next });
-        router.refresh();
-      } catch (e) {
-        setItems(previous);
-        setError(e instanceof ApiError ? e.message : "Modification du rôle impossible.");
-      }
-    });
+  /** Rôles enregistrés par le panneau : la ligne suit tout de suite, la page se relit derrière. */
+  function applyRoles(licencieId: string, roles: PublicRoles) {
+    setRolesFor(null);
+    setItems((current) => current.map((l) => (l.id === licencieId ? { ...l, ...roles } : l)));
+    startTransition(() => router.refresh());
   }
 
   /**
@@ -355,10 +311,7 @@ export function RosterBoard({
       {isAdmin ? (
         <p className="type-meta -mt-2">
           <span className="hidden sm:inline">Glissez une carte d&apos;une équipe à l&apos;autre, ou utilisez le sélecteur d&apos;équipe de chaque ligne. </span>
-          Rôles de l&apos;espace public (avec son lien personnel, sans compte) :{" "}
-          <ShieldCheck aria-hidden className="inline size-3.5 align-[-2px] text-subtle" /> Admin ·{" "}
-          <Megaphone aria-hidden className="inline size-3.5 align-[-2px] text-subtle" /> Coach (demande des dérogations) ·{" "}
-          <CalendarCog aria-hidden className="inline size-3.5 align-[-2px] text-subtle" /> Coordinateur (traite les demandes).
+« Rôles » dit ce qu&apos;une personne peut faire dans l&apos;espace public et l&apos;app.
         </p>
       ) : null}
 
@@ -412,7 +365,7 @@ export function RosterBoard({
                         isAdmin={isAdmin}
                         hasAccount={withAccount ? withAccount.has(licencie.id) : undefined}
                         onAssignTeam={(teamId) => assignTeam(licencie.id, teamId)}
-                        onToggleFlag={(flag) => toggleFlag(licencie.id, flag)}
+                        onEditRoles={() => setRolesFor(licencie)}
                         isConfirmingDelete={confirmingDeleteId === licencie.id}
                         onRequestDelete={() => setConfirmingDeleteId(licencie.id)}
                         onConfirmDelete={() => handleDelete(licencie.id)}
@@ -426,6 +379,17 @@ export function RosterBoard({
           );
         })}
       </div>
+      {rolesFor ? (
+        <RolesSheet
+          clubId={clubId}
+          licencieId={rolesFor.id}
+          name={`${rolesFor.firstName} ${rolesFor.lastName}`}
+          roles={rolesFor}
+          teams={teams}
+          onClose={() => setRolesFor(null)}
+          onSaved={(roles) => applyRoles(rolesFor.id, roles)}
+        />
+      ) : null}
     </div>
   );
 }

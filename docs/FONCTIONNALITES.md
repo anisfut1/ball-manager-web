@@ -372,6 +372,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).
 - Réglages, Équipes et Gymnases : listes d'abord, formulaires dans un panneau ; équipes sans catégorie signalées, doublons refusés, équipe vide supprimable.
 - Réglages, Intégrations : deux cartes (FFBB, FBI) ; page FBI réorganisée. Les boutons FBI sont exécutés par l'ordinateur du club, jamais par le serveur.
+- Joueurs : un bouton « Rôles » (liste et fiche) à la place de trois icônes. Un coach a toujours au moins une équipe, nommer un admin demande une confirmation, et un coach sans équipe est signalé.
 - Page Équipe : bilan de la saison, dernier match et rang ; fiche d'un joueur en touchant son nom ; dans l'Effectif, « Joignable » ou « Pas connecté » (accès ouvert, même règle que les sondages) à la place de « Lien actif » ; toutes les équipes pour un admin.
 - Menus plus courts : Résultats et Dérogations dans Matchs ; Joueurs, Entraînements et Planning dans Équipes. Dérogations n'apparaît que pour qui y a droit.
 - Espace public et app : un coach ne voit que les demandes de dérogation de ses équipes, et les siennes.

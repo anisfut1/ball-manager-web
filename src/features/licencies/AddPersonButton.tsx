@@ -4,13 +4,19 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Checkbox, Field, Input, Select } from "@/components/ui/Field";
+import { useConfirm } from "@/components/ui/Dialog";
+import { Field, Input, Select } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toast } from "@/components/ui/Toast";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { TeamDto } from "@/lib/api/clubs";
+
+import { teamDisplayName } from "@/features/team-life/labels";
+import { isCoachWithoutTeam, rolesOf } from "./public-roles";
+import { RolesFields } from "./RolesFields";
+import { adminConfirmation } from "./RolesSheet";
 
 const NO_TEAM = "";
 
@@ -26,12 +32,21 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", phone: "", teamId: NO_TEAM, publicCoach: true, publicCoordinator: false, publicAdmin: false, coachedTeamIds: [] as string[] });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
   const [toast, setToast] = useState<string | null>(null);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
+    if (!ready) return;
+    if (form.publicAdmin) {
+      setConfirming(true);
+      const ok = await confirm(adminConfirmation(`${form.firstName.trim()} ${form.lastName.trim()}`));
+      setConfirming(false);
+      if (!ok) return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -58,7 +73,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
     }
   }
 
-  const ready = form.firstName.trim() && form.lastName.trim();
+  const ready = Boolean(form.firstName.trim() && form.lastName.trim()) && !isCoachWithoutTeam(form, teams);
 
   return (
     <>
@@ -68,7 +83,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
       </Button>
       <Sheet
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => (confirming ? undefined : setOpen(false))}
         title="Ajouter une personne"
         description="Pour quelqu'un qui n'est pas licencié dans ce club (ex. un coach). Elle apparaît dans la liste des joueurs et peut recevoir son lien personnel."
         footer={
@@ -108,35 +123,19 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
                 <option value={NO_TEAM}>Sans équipe</option>
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.name}
+                    {teamDisplayName(t)}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
           <fieldset className="flex flex-col">
-            <legend className="mb-1 text-[13px] font-medium text-foreground">Rôles (espace public, avec son lien personnel)</legend>
-            <Checkbox label="Coach" description="Peut demander une dérogation pour les matchs à venir du club" checked={form.publicCoach} onChange={(e) => set("publicCoach", e.target.checked)} />
-            {form.publicCoach && teams.length > 0 ? (
-              <div className="mb-2 ml-8 rounded-[var(--radius-md)] border border-border px-3 py-2">
-                <p className="text-[13px] font-medium text-muted">Équipes coachées, son agenda sur l&apos;accueil</p>
-                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                  {teams.map((t) => (
-                    <Checkbox
-                      key={t.id}
-                      label={t.name}
-                      checked={form.coachedTeamIds.includes(t.id)}
-                      onChange={(e) => set("coachedTeamIds", e.target.checked ? [...form.coachedTeamIds, t.id] : form.coachedTeamIds.filter((id) => id !== t.id))}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            <Checkbox label="Coordinateur" description="Reçoit et traite les demandes de dérogation" checked={form.publicCoordinator} onChange={(e) => set("publicCoordinator", e.target.checked)} />
-            <Checkbox label="Profil admin" description="Accès aux dérogations, dont le statut officiel FBI en lecture" checked={form.publicAdmin} onChange={(e) => set("publicAdmin", e.target.checked)} />
+            <legend className="mb-1 text-[13px] font-medium text-foreground">Rôles dans l&apos;espace public et l&apos;app</legend>
+            <RolesFields value={rolesOf(form)} onChange={(roles) => setForm((f) => ({ ...f, ...roles }))} teams={teams} />
           </fieldset>
         </form>
       </Sheet>
+      {confirmDialog}
     </>
   );
 }
