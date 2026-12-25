@@ -16,8 +16,8 @@ export default async function ClubTeamsAdminPage({ params }: { params: Promise<{
   const teams = await api.clubs.teams(club.id);
 
   return (
-    <PageContainer width="wide">
-      <AdminSection clubSlug={clubSlug} section="reglages" active="teams" description="Les équipes du club. La FFBB les reconnaît par leur catégorie, leur sexe et leur numéro : vous pouvez changer leur nom sans risque." />
+    <PageContainer width="default">
+      <AdminSection clubSlug={clubSlug} section="reglages" active="teams" description="Les équipes arrivent seules de la FFBB. Renommez-les librement : elle les reconnaît par leur catégorie, leur sexe et leur numéro." />
       <TeamsManager clubId={club.id} teams={teams} />
     </PageContainer>
   );

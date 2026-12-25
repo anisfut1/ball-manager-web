@@ -1,6 +1,6 @@
 # Plan 17 : Équipes et Gymnases, et une synchro FFBB qu'un doublon ne casse plus
 
-Dépôts : `ball-manager-back` (e55cc85), `ball-manager-web` (ff88c53), `ball-manager-app` (9e38d8b). Statut : **à valider par Rida, rien n'est codé.** Maquettes envoyées avec ce plan.
+Dépôts : `ball-manager-back` (e55cc85), `ball-manager-web` (ff88c53), `ball-manager-app` (9e38d8b). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 ## Constat
 
