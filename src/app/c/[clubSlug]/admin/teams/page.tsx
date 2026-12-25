@@ -13,12 +13,13 @@ import { TeamsManager } from "@/features/admin/TeamsManager";
 export default async function ClubTeamsAdminPage({ params }: { params: Promise<{ clubSlug: string }> }) {
   const { clubSlug } = await params;
   const club = await requireClubAdminContext(clubSlug);
-  const teams = await api.clubs.teams(club.id);
+  // Sans la liste des équipes vides, la page reste utilisable : seul « Supprimer » manque.
+  const [teams, deletableIds] = await Promise.all([api.clubs.teams(club.id), api.clubs.deletableTeamIds(club.id).catch(() => [])]);
 
   return (
     <PageContainer width="default">
       <AdminSection clubSlug={clubSlug} section="reglages" active="teams" description="Les équipes arrivent seules de la FFBB. Renommez-les librement : elle les reconnaît par leur catégorie, leur sexe et leur numéro." />
-      <TeamsManager clubId={club.id} teams={teams} />
+      <TeamsManager clubId={club.id} teams={teams} deletableIds={deletableIds} />
     </PageContainer>
   );
 }

@@ -45,3 +45,14 @@ export async function createTeam(fetcher: ApiFetcher, clubId: string, body: Crea
 export async function updateTeam(fetcher: ApiFetcher, clubId: string, teamId: string, body: UpdateTeamDto): Promise<TeamDto> {
   return fetcher<TeamDto>(`/v1/clubs/${clubId}/teams/${teamId}`, { method: "PATCH", body });
 }
+
+/** GET /v1/clubs/:clubId/teams/deletable (club_admin) — équipes vides et sans championnat, que l'on peut supprimer. */
+export async function listDeletableTeamIds(fetcher: ApiFetcher, clubId: string): Promise<string[]> {
+  const { teamIds } = await fetcher<{ teamIds: string[] }>(`/v1/clubs/${clubId}/teams/deletable`);
+  return teamIds;
+}
+
+/** DELETE /v1/clubs/:clubId/teams/:teamId (club_admin) — 409 `TEAM_NOT_EMPTY` si l'équipe n'est plus vide. */
+export async function deleteTeam(fetcher: ApiFetcher, clubId: string, teamId: string): Promise<void> {
+  await fetcher<{ deleted: boolean }>(`/v1/clubs/${clubId}/teams/${teamId}`, { method: "DELETE" });
+}

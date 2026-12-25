@@ -1,6 +1,6 @@
 # Plan 18 : supprimer une équipe vide
 
-Dépôts : `ball-manager-back` (aec6cae), `ball-manager-web` (97588dd), `ball-manager-app` (f7bd869). Statut : **à valider par Rida, rien n'est codé.** Maquette envoyée avec ce plan.
+Dépôts : `ball-manager-back` (aec6cae), `ball-manager-web` (97588dd), `ball-manager-app` (f7bd869). Statut : **validé par Rida le 25/12/2026, avec sa maquette.**
 
 ## Demande
 
@@ -21,9 +21,9 @@ Une équipe désactivée suit la même règle.
 
 ### Lot 1, API
 
-- `GET …/teams` ajoute `deletable` à chaque équipe, pour les administrateurs du club ; `false` pour les autres.
-- `DELETE …/teams/:teamId`, administrateur du club seulement. L'API **vérifie de nouveau** au moment de supprimer : 409 `TEAM_NOT_EMPTY`, « Cette équipe n'est plus vide : elle ne peut pas être supprimée. » Équipe d'un autre club : 404.
-- En cas d'erreur de lecture, l'équipe est considérée comme non vide.
+- `GET …/teams/deletable`, administrateur du club seulement : les équipes vides. À part de la liste des équipes, que tous les écrans lisent.
+- `DELETE …/teams/:teamId`, administrateur du club seulement. L'API **vérifie de nouveau** au moment de supprimer : 409 `TEAM_NOT_EMPTY`, « Cette équipe n'est pas vide : elle ne peut pas être supprimée. » Équipe d'un autre club : 404.
+- En cas d'erreur de lecture, rien n'est supprimé.
 
 ### Lot 2, site
 

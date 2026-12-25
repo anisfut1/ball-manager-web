@@ -38,7 +38,7 @@ function TeamRow({ team, onOpen }: { team: TeamDto; onOpen: () => void }) {
  * leur engagement : la synchro les retrouve ensuite par catégorie, sexe et
  * numéro, jamais par le nom (docs/TEAMS.md du back).
  */
-export function TeamsManager({ clubId, teams }: { clubId: string; teams: TeamDto[] }) {
+export function TeamsManager({ clubId, teams, deletableIds }: { clubId: string; teams: TeamDto[]; deletableIds: string[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<TeamDto | "new" | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -74,6 +74,7 @@ export function TeamsManager({ clubId, teams }: { clubId: string; teams: TeamDto
           key={editing === "new" ? "new" : editing.id}
           clubId={clubId}
           team={editing === "new" ? null : editing}
+          deletable={editing !== "new" && deletableIds.includes(editing.id)}
           onClose={() => setEditing(null)}
           onSaved={(message) => {
             setEditing(null);

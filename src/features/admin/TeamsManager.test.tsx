@@ -4,14 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import type { TeamDto } from "@/lib/api/clubs";
 
-const { createTeam, updateTeam, refresh } = vi.hoisted(() => ({ createTeam: vi.fn(), updateTeam: vi.fn(), refresh: vi.fn() }));
+const { createTeam, updateTeam, deleteTeam, refresh } = vi.hoisted(() => ({ createTeam: vi.fn(), updateTeam: vi.fn(), deleteTeam: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
-vi.mock("@/lib/api/browserClient", () => ({ browserApi: { clubs: { createTeam, updateTeam } } }));
+vi.mock("@/lib/api/browserClient", () => ({ browserApi: { clubs: { createTeam, updateTeam, deleteTeam } } }));
 
 import { TeamsManager } from "./TeamsManager";
 
 const team = (name: string, over: Partial<TeamDto> = {}): TeamDto => ({ id: name, name, category: "U15", sexe: "F", numeroEquipe: "1", active: true, ...over });
-const show = (...teams: TeamDto[]) => render(<TeamsManager clubId="club-1" teams={teams} />);
+const show = (...teams: TeamDto[]) => render(<TeamsManager clubId="club-1" teams={teams} deletableIds={["Vide"]} />);
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const fill = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const WARNING = "La FFBB ne reconnaîtra plus cette équipe";
@@ -81,5 +81,38 @@ describe("TeamsManager", () => {
     click("Créer l'équipe");
     expect(await screen.findByText(/L'équipe U15 F a déjà/)).toBeTruthy();
     expect((screen.getByLabelText(/^Nom/) as HTMLInputElement).value).toBe("Copie");
+  });
+
+  it("« Supprimer » seulement sur une équipe vide, après confirmation", async () => {
+    deleteTeam.mockResolvedValue(undefined);
+    show(team("U15 F"), team("Vide"));
+    click("Nouvelle équipe");
+    expect(screen.queryByRole("button", { name: "Supprimer l'équipe" })).toBeNull();
+    click(/U15 F/);
+    expect(screen.queryByRole("button", { name: "Supprimer l'équipe" })).toBeNull();
+    click(/Vide/);
+    click("Supprimer l'équipe");
+    expect(await screen.findByText("Supprimer l'équipe Vide ?")).toBeTruthy();
+    expect(deleteTeam).not.toHaveBeenCalled();
+    click("Supprimer");
+    expect(await screen.findByText("Équipe supprimée.")).toBeTruthy();
+    expect(deleteTeam).toHaveBeenCalledExactlyOnceWith("club-1", "Vide");
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("Échap annule la confirmation, pas le panneau ; un refus de l'API s'affiche", async () => {
+    deleteTeam.mockRejectedValue(new ApiError(409, "TEAM_NOT_EMPTY", "Cette équipe n'est pas vide : elle ne peut pas être supprimée."));
+    show(team("Vide"));
+    click(/Vide/);
+    click("Supprimer l'équipe");
+    fireEvent.keyDown(await screen.findByRole("alertdialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(deleteTeam).not.toHaveBeenCalled();
+    await waitFor(() => expect((screen.getByRole("button", { name: "Supprimer l'équipe" }) as HTMLButtonElement).disabled).toBe(false));
+    click("Supprimer l'équipe");
+    fireEvent.click(await screen.findByRole("button", { name: "Supprimer" }));
+    expect(await screen.findByText(/n'est pas vide/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Nom/)).toBeTruthy();
+    expect(refresh).not.toHaveBeenCalled();
   });
 });
