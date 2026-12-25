@@ -19878,6 +19878,7 @@ export interface components {
             publicCoordinator: boolean;
             coachedTeamIds: string[];
             sensitiveHidden?: boolean;
+            reachable?: boolean;
         };
         LicencieProfileDto: {
             licencie: components["schemas"]["LicencieDto"];
@@ -19979,6 +19980,7 @@ export interface components {
                 /** @enum {string} */
                 source: "fbi" | "file";
                 at: string;
+                notInExportIds: string[] | null;
             } | null);
             job: {
                 id: string;

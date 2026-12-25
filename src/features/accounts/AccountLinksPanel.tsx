@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { UserRoundX, Unlink } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/Field";
-import { SectionHeader } from "@/components/ui/PageHeader";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { useConfirm } from "@/components/ui/Dialog";
 import { browserApi } from "@/lib/api/browserClient";
@@ -20,7 +19,7 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "sh
  * sans preuve restent actifs (voir « Demandes de rattachement »). Le club garde la
  * main : retirer un rattachement (accès coupé, nouvelle demande sans preuve bloquée)
  * ou retirer le compte entier du club (supprimé s'il ne suit personne ailleurs).
- * Replié par défaut.
+ * Contenu d'une ligne de `ManagementCard`, qui porte le titre et le repli.
  */
 export function AccountLinksPanel({ clubId, links }: { clubId: string; links: AdminAccountLinkDto[] }) {
   const router = useRouter();
@@ -67,12 +66,7 @@ export function AccountLinksPanel({ clubId, links }: { clubId: string; links: Ad
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <details className="group">
-        <summary className="cursor-pointer list-none">
-          <SectionHeader title="Comptes rattachés" description={`${links.length} compte${links.length > 1 ? "s suivent" : " suit"} un licencié. Ouvre pour retirer un accès ou supprimer un compte.`} />
-        </summary>
-        <div className="mt-3 flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
           {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
           {notice ? <FormMessage tone="success">{notice}</FormMessage> : null}
           {links.length > 8 ? (
@@ -109,9 +103,7 @@ export function AccountLinksPanel({ clubId, links }: { clubId: string; links: Ad
               );
             })}
           </ul>
-        </div>
-      </details>
-      {confirmDialog}
-    </section>
+          {confirmDialog}
+    </div>
   );
 }

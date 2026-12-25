@@ -1,57 +1,37 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { LicencieDto } from "@/lib/api/licencies";
 import type { TeamDto } from "@/lib/api/clubs";
-import { GripVertical, Search, Shirt, Trash2, UserCog, UserX, Wand2 } from "lucide-react";
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GripVertical, Search, Shirt, Trash2, UserCog, UserX, Wand2 } from "lucide-react";
+import { cn } from "@/components/ui/cn";
 import { Button, IconButton } from "@/components/ui/Button";
 import { FormMessage, Input, Select } from "@/components/ui/Field";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
+import { EmptyState } from "@/components/ui/States";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import type { PublicRoles } from "./public-roles";
 import { RoleBadges } from "./RolesCard";
+import { NO_TEAM, rosterFilters, rosterGroups, sortedTeams } from "./roster-groups";
+import { useRosterView, type RosterFilter } from "./roster-view";
 import { RolesSheet } from "./RolesSheet";
 import { hasHiddenLicence, licenceNumberLabel, licenceSearchPlaceholder, matchesLicencieQuery } from "./licence-number";
 
-interface Bucket {
-  teamId: string | null;
-  title: string;
-  licencies: LicencieDto[];
-}
-
-function bucketsFor(licencies: LicencieDto[], teams: TeamDto[]): Bucket[] {
-  const byTeamId = new Map<string, LicencieDto[]>();
-  const withoutTeam: LicencieDto[] = [];
-  for (const l of licencies) {
-    if (!l.teamId) {
-      withoutTeam.push(l);
-      continue;
-    }
-    const bucket = byTeamId.get(l.teamId) ?? [];
-    bucket.push(l);
-    byTeamId.set(l.teamId, bucket);
-  }
-
-  const sortedTeams = [...teams].sort((a, b) => a.name.localeCompare(b.name));
-  const buckets: Bucket[] = sortedTeams.map((t) => ({ teamId: t.id, title: t.name, licencies: byTeamId.get(t.id) ?? [] }));
-  buckets.push({ teamId: null, title: "Sans équipe", licencies: withoutTeam });
-  return buckets;
-}
-
-/** "Sans équipe" — même valeur conventionnelle que `bucketsFor`/`assignTeam` : jamais une chaîne vide ambiguë avec un id réel. */
-const NO_TEAM_VALUE = "__no_team__";
+const NONE: string[] = [];
 
 function LicencieCard({
   clubSlug,
   licencie,
   teams,
+  teamOptions,
   isAdmin,
-  hasAccount,
+  notInFbi,
+  onOpenPerson,
   onAssignTeam,
   onEditRoles,
   isConfirmingDelete,
@@ -63,8 +43,10 @@ function LicencieCard({
   licencie: LicencieDto;
   teams: TeamDto[];
   isAdmin: boolean;
-  /** Admin seulement : `true` = au moins un compte suit ce licencié ; `undefined` = pas d'info (pas de pastille). */
-  hasAccount?: boolean;
+  teamOptions: { id: string; label: string }[];
+  /** Absent du dernier export des licences validées. */
+  notInFbi: boolean;
+  onOpenPerson: () => void;
   onAssignTeam: (teamId: string | null) => void;
   onEditRoles: () => void;
   isConfirmingDelete: boolean;
@@ -77,18 +59,8 @@ function LicencieCard({
     <div className="group flex flex-col gap-2 px-3 py-2.5 transition-colors duration-150 hover:bg-surface sm:flex-row sm:items-center sm:gap-3 sm:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {isAdmin ? <GripVertical aria-hidden className="hidden size-4 shrink-0 text-subtle opacity-60 group-hover:opacity-100 sm:block" /> : null}
-        <Link href={`/c/${clubSlug}/joueurs/${licencie.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md">
-          <span className="relative shrink-0">
-            <PersonAvatar name={name} src={licencie.photoUrl} />
-            {hasAccount !== undefined ? (
-              <span
-                role="img"
-                aria-label={hasAccount ? "A un compte Ball Manager" : "Pas encore de compte Ball Manager"}
-                title={hasAccount ? "A un compte Ball Manager" : "Pas encore de compte Ball Manager"}
-                className={`absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-surface-raised ${hasAccount ? "bg-[#16a34a]" : "bg-[#f59e0b]"}`}
-              />
-            ) : null}
-          </span>
+        <Link href={`/c/${clubSlug}/joueurs/${licencie.id}`} onClick={onOpenPerson} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md">
+          <PersonAvatar name={name} src={licencie.photoUrl} />
           <span className="flex min-w-0 flex-col">
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <span className="min-w-0 truncate text-sm font-medium text-foreground">{name}</span>
@@ -98,6 +70,16 @@ function LicencieCard({
                 </StatusBadge>
               ) : null}
               <RoleBadges roles={licencie} teams={teams} />
+              {licencie.active && licencie.reachable === false ? (
+                <StatusBadge size="sm" tone="neutral">
+                  Pas connecté
+                </StatusBadge>
+              ) : null}
+              {notInFbi ? (
+                <StatusBadge size="sm" tone="warning">
+                  Plus dans FBI
+                </StatusBadge>
+              ) : null}
             </span>
             {/* Catégorie/sexe FFBB — repère pour choisir la bonne équipe (un club a souvent plusieurs équipes par catégorie, ex. SM1/SM2/SF). */}
             <span className="type-meta truncate">
@@ -123,14 +105,14 @@ function LicencieCard({
               <span className="w-44 sm:w-36 2xl:w-44">
                 <Select
                   aria-label={`Équipe de ${name}`}
-                  value={licencie.teamId ?? NO_TEAM_VALUE}
-                  onChange={(e) => onAssignTeam(e.target.value === NO_TEAM_VALUE ? null : e.target.value)}
+                  value={licencie.teamId ?? NO_TEAM}
+                  onChange={(e) => onAssignTeam(e.target.value === NO_TEAM ? null : e.target.value)}
                   className="h-9 text-[13px] sm:h-9 sm:text-[13px]"
                 >
-                  <option value={NO_TEAM_VALUE}>Sans équipe</option>
-                  {teams.map((t) => (
+                  <option value={NO_TEAM}>Sans équipe</option>
+                  {teamOptions.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.name}
+                      {t.label}
                     </option>
                   ))}
                 </Select>
@@ -168,17 +150,16 @@ export function RosterBoard({
   licencies,
   teams,
   isAdmin,
-  accountLicencieIds,
+  notInFbiIds = NONE,
 }: {
   clubId: string;
   clubSlug: string;
   licencies: LicencieDto[];
   teams: TeamDto[];
   isAdmin: boolean;
-  /** Admin : licenciés suivis par au moins un compte actif (pastille verte), les autres en orange. */
-  accountLicencieIds?: string[];
+  /** Admin : fiches absentes du dernier export des licences validées de FBI. */
+  notInFbiIds?: string[];
 }) {
-  const withAccount = useMemo(() => (accountLicencieIds ? new Set(accountLicencieIds) : null), [accountLicencieIds]);
   const router = useRouter();
   const [items, setItems] = useState(licencies);
   // Resynchronise l'état local sur les props fraîches après un
@@ -197,7 +178,9 @@ export function RosterBoard({
   const [error, setError] = useState<string | null>(null);
   const [autoAssignStatus, setAutoAssignStatus] = useState<string | null>(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
+  const [view, setView] = useRosterView(clubSlug);
+  // Pendant une recherche ou un filtre, les équipes concernées sont ouvertes ; celles qu'on réduit alors ne changent pas la vue habituelle.
+  const [collapsed, setCollapsed] = useState<string[]>([]);
   const [rolesFor, setRolesFor] = useState<LicencieDto | null>(null);
 
   function handleAutoAssign() {
@@ -283,87 +266,163 @@ export function RosterBoard({
     assignTeam(licencieId, teamId);
   }
 
-  const buckets = bucketsFor(items, teams);
-  const unassignedCount = buckets.find((b) => b.teamId === null)?.licencies.length ?? 0;
-  const sortedTeams = [...teams].sort((a, b) => a.name.localeCompare(b.name));
+  // Retour d'une fiche (`#joueur-…`) : sa ligne n'existe qu'une fois son équipe rouverte, le navigateur ne la trouve pas seul.
+  const returned = useRef(false);
+  useEffect(() => {
+    if (returned.current || !window.location.hash.startsWith("#joueur-")) return;
+    const row = document.getElementById(window.location.hash.slice(1));
+    if (!row) return;
+    returned.current = true;
+    row.scrollIntoView({ block: "center" });
+  }, [view]);
 
-  const q = query.trim().toLowerCase();
-  const visible = (list: LicencieDto[]) => (q ? list.filter((l) => matchesLicencieQuery(l, q)) : list);
-  const anyHiddenLicence = hasHiddenLicence(items);
+  const groups = rosterGroups(items, teams);
+  const teamOptions = sortedTeams(teams);
+  const filters = rosterFilters(notInFbiIds);
+  const filter = (isAdmin ? filters.find((f) => f.key === view.filter) : undefined) ?? filters[0]!;
+  const gone = new Set(notInFbiIds);
+  const narrowed = view.query.trim() !== "" || filter.key !== "all";
+  const rowsOf = (people: LicencieDto[]) => people.filter((l) => filter.test(l) && matchesLicencieQuery(l, view.query));
+  const shown = groups.map((group) => ({ group, rows: rowsOf(group.people) })).filter(({ rows }) => !narrowed || rows.length > 0);
+  const isOpen = (key: string) => (narrowed ? !collapsed.includes(key) : view.open.includes(key));
+  const allOpen = shown.every(({ group }) => isOpen(group.key));
+
+  function toggleGroup(key: string) {
+    const without = (keys: string[]) => keys.filter((k) => k !== key);
+    if (narrowed) setCollapsed((keys) => (keys.includes(key) ? without(keys) : [...keys, key]));
+    else setView({ open: isOpen(key) ? without(view.open) : [...view.open, key] });
+  }
+
+  function toggleAll() {
+    const keys = shown.map(({ group }) => group.key);
+    if (narrowed) setCollapsed(allOpen ? keys : []);
+    else setView({ open: allOpen ? [] : keys });
+  }
+
+  /** Changer de recherche ou de filtre rouvre toutes les équipes concernées. */
+  function narrow(patch: { query?: string; filter?: RosterFilter }) {
+    setCollapsed([]);
+    setView(patch);
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <label className="relative block w-full sm:max-w-xs">
-          <span className="sr-only">Rechercher un licencié</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={licenceSearchPlaceholder(items)} className="pl-10" />
-        </label>
-        {isAdmin && unassignedCount > 0 ? (
-          <Button variant="secondary" onClick={handleAutoAssign} loading={isPending} icon={<Wand2 />}>
-            {isPending ? "Répartition en cours…" : "Répartir automatiquement par catégorie"}
-          </Button>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <label className="relative block min-w-0 flex-1 sm:max-w-xs">
+            <span className="sr-only">Rechercher un licencié</span>
+            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
+            <Input type="search" value={view.query} onChange={(e) => narrow({ query: e.target.value })} placeholder={licenceSearchPlaceholder(items)} className="pl-10" />
+          </label>
+          {shown.length ? (
+            <Button variant="ghost" size="sm" icon={allOpen ? <ChevronsDownUp /> : <ChevronsUpDown />} onClick={toggleAll} className="shrink-0">
+              {allOpen ? "Tout réduire" : "Tout ouvrir"}
+            </Button>
+          ) : null}
+        </div>
+        {isAdmin ? (
+          <div role="group" aria-label="Filtrer les joueurs" className="flex flex-wrap gap-2">
+            {filters.map((f) => {
+              const count = items.filter(f.test).length;
+              const active = f.key === filter.key;
+              if (count === 0 && !active) return null;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => narrow({ filter: f.key })}
+                  className={cn("focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors", active ? "border-foreground bg-foreground text-white" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-muted")}
+                >
+                  {f.label} <span className={cn("type-numeric", active ? "opacity-80" : "text-muted")}>{count}</span>
+                </button>
+              );
+            })}
+          </div>
         ) : null}
       </div>
-      {anyHiddenLicence ? <p className="type-meta -mt-2">Le n° de licence de certaines fiches est masqué pour votre rôle : on les trouve par leur nom.</p> : null}
-      {autoAssignStatus ? <Notice tone="info" live>{autoAssignStatus}</Notice> : null}
-      {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
-      {isAdmin ? (
-        <p className="type-meta -mt-2">
-          <span className="hidden sm:inline">Glissez une carte d&apos;une équipe à l&apos;autre, ou utilisez le sélecteur d&apos;équipe de chaque ligne. </span>
-« Rôles » dit ce qu&apos;une personne peut faire dans l&apos;espace public et l&apos;app.
-        </p>
+      {filter.key === "gone" ? <p className="type-meta">Ces personnes ne sont plus dans les licences validées de FBI. Rien n&apos;a été supprimé : retirez celles qui ont quitté le club.</p> : null}
+      {hasHiddenLicence(items) ? <p className="type-meta">Le n° de licence de certaines fiches est masqué pour votre rôle : on les trouve par leur nom.</p> : null}
+      {autoAssignStatus ? (
+        <Notice tone="info" live>
+          {autoAssignStatus}
+        </Notice>
       ) : null}
+      {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
+      {isAdmin && !narrowed ? <p className="type-meta hidden sm:block">Glissez une carte d&apos;une équipe à l&apos;autre, même réduite, ou choisissez l&apos;équipe sur la ligne.</p> : null}
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
-        {buckets.map((bucket) => {
-          const rows = visible(bucket.licencies);
-          if (q && rows.length === 0) return null;
-          const isOver = dragOverTeamId === bucket.teamId;
+      {shown.length === 0 ? <EmptyState compact title={view.query.trim() ? "Personne ne correspond à cette recherche" : "Plus personne dans ce filtre"} action={<Button onClick={() => narrow({ query: "", filter: "all" })}>Voir tout le monde</Button>} /> : null}
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+        {shown.map(({ group, rows }) => {
+          const open = isOpen(group.key);
+          const isOver = dragOverTeamId === group.teamId;
+          const bodyId = `equipe-${group.key}`;
           return (
             <section
-              key={bucket.teamId ?? "no-team"}
-              aria-label={bucket.title}
+              key={group.key}
+              aria-label={group.title}
               onDragOver={
                 isAdmin
                   ? (e) => {
                       e.preventDefault();
-                      setDragOverTeamId(bucket.teamId);
+                      setDragOverTeamId(group.teamId);
                     }
                   : undefined
               }
-              onDragLeave={isAdmin ? () => setDragOverTeamId((current) => (current === bucket.teamId ? undefined : current)) : undefined}
-              onDrop={isAdmin ? () => handleDrop(bucket.teamId) : undefined}
+              onDragLeave={isAdmin ? () => setDragOverTeamId((current) => (current === group.teamId ? undefined : current)) : undefined}
+              onDrop={isAdmin ? () => handleDrop(group.teamId) : undefined}
               data-glow={isOver || undefined}
-              className="surface-card overflow-hidden"
+              className={cn("surface-card overflow-hidden", open && !narrowed && "lg:col-span-2")}
             >
-              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-                <h2 className="type-card flex items-center gap-2 text-foreground">
-                  {bucket.teamId ? <Shirt aria-hidden className="size-4 text-subtle" /> : <UserX aria-hidden className="size-4 text-subtle" />}
-                  {bucket.title}
-                </h2>
-                <span className="type-numeric rounded-full bg-surface-muted px-2 text-xs leading-6 text-muted">{bucket.licencies.length}</span>
-              </div>
-              {rows.length === 0 ? (
-                <p className={`type-meta m-3 rounded-[var(--radius-md)] border border-dashed px-4 py-5 text-center ${isOver ? "border-accent bg-accent-softer" : "border-border-strong"}`}>
-                  {isAdmin ? "Glisse une carte ici pour l'ajouter à cette équipe." : "Aucun·e licencié·e rattaché·e à cette équipe pour l'instant."}
+              <h2>
+                <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => toggleGroup(group.key)} className={cn("focus-ring flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface", isOver && "bg-accent-softer")}>
+                  {group.teamId ? <Shirt aria-hidden className="size-4 shrink-0 text-subtle" /> : <UserX aria-hidden className="size-4 shrink-0 text-subtle" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className="type-card whitespace-nowrap text-foreground">{group.title}</span>
+                      <span className="type-numeric whitespace-nowrap text-sm font-normal text-muted">{narrowed ? `${rows.length} sur ${group.people.length}` : group.people.length}</span>
+                    </span>
+                    <span className="type-meta block truncate font-normal">{group.teamId === null ? (group.people.length ? "À placer dans une équipe" : "Tout le monde a une équipe") : group.coaches.length ? `Coach : ${group.coaches.join(", ")}` : "Aucun coach"}</span>
+                  </span>
+                  {group.notConnected && !narrowed ? (
+                    <StatusBadge size="sm" tone="neutral">
+                      {group.notConnected} pas connecté{group.notConnected > 1 ? "s" : ""}
+                    </StatusBadge>
+                  ) : null}
+                  <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-subtle transition-transform duration-150", open && "rotate-180")} />
+                </button>
+              </h2>
+              {isAdmin && group.teamId === null && group.people.length > 0 ? (
+                <div className="border-t border-border px-4 py-2.5">
+                  <Button variant="secondary" size="sm" onClick={handleAutoAssign} loading={isPending} icon={<Wand2 />}>
+                    {isPending ? "Répartition en cours…" : "Répartir automatiquement par catégorie"}
+                  </Button>
+                </div>
+              ) : null}
+              {!open ? null : rows.length === 0 ? (
+                <p id={bodyId} className={cn("type-meta m-3 rounded-[var(--radius-md)] border border-dashed px-4 py-5 text-center", isOver ? "border-accent bg-accent-softer" : "border-border-strong")}>
+                  {isAdmin ? "Glissez une carte ici pour l'ajouter à cette équipe." : "Personne dans cette équipe pour l'instant."}
                 </p>
               ) : (
-                <ul className="divide-y divide-border">
+                <ul id={bodyId} className="divide-y divide-border border-t border-border">
                   {rows.map((licencie) => (
                     <li
                       key={licencie.id}
+                      id={`joueur-${licencie.id}`}
                       draggable={isAdmin}
                       onDragStart={isAdmin ? () => setDragLicencieId(licencie.id) : undefined}
                       onDragEnd={isAdmin ? () => setDragLicencieId(null) : undefined}
-                      className={isAdmin ? "cursor-grab active:cursor-grabbing" : undefined}
+                      className={cn("scroll-mt-32", isAdmin && "cursor-grab active:cursor-grabbing")}
                     >
                       <LicencieCard
                         clubSlug={clubSlug}
                         licencie={licencie}
-                        teams={sortedTeams}
+                        teams={teams}
+                        teamOptions={teamOptions}
                         isAdmin={isAdmin}
-                        hasAccount={withAccount ? withAccount.has(licencie.id) : undefined}
+                        notInFbi={licencie.active && gone.has(licencie.id)}
+                        // Ouverte par une recherche : l'équipe le reste au retour de la fiche.
+                        onOpenPerson={() => (view.open.includes(group.key) ? undefined : setView({ open: [...view.open, group.key] }))}
                         onAssignTeam={(teamId) => assignTeam(licencie.id, teamId)}
                         onEditRoles={() => setRolesFor(licencie)}
                         isConfirmingDelete={confirmingDeleteId === licencie.id}
