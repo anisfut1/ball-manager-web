@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
-import { changesKnown, derogationVerdict, isRetainedSchedule, supersededBy, describeRequestedChanges, etatTone, groupDerogationsByMatch, hasDerogationDetail, parisSlot, parseFbiDate, requestMatchesOfficial } from "./derogation-groups";
+import { changesKnown, derogationVerdict, isRetainedSchedule, supersededBy, describeRequestedChanges, etatTone, groupDerogationsByMatch, hasDerogationDetail, parisSlot, parseFbiDate, requestMatchesOfficial, requestedSchedule } from "./derogation-groups";
 
 function derogation(overrides: Partial<DerogationListItemDto>): DerogationListItemDto {
   return {
@@ -160,5 +160,24 @@ describe("remplacement d'une salle (n°25 vs Sauvian : salle → Lido le 14/09, 
     expect(supersededBy(lido, [lido, horaire, clavel])).toBe("18/09/2026 09:37");
     expect(supersededBy(horaire, [lido, horaire, clavel])).toBeNull();
     expect(supersededBy(clavel, [lido, horaire, clavel])).toBeNull();
+  });
+});
+
+describe("requestedSchedule", () => {
+  const ask = (over: Partial<DerogationListItemDto>) => requestedSchedule(derogation({ matchDatetime: "2027-01-16T14:00:00Z", ...over }));
+
+  it("une seule valeur changée : l'autre vient de l'horaire officiel si FBI dit qu'elle ne change pas", () => {
+    expect(ask({ modifierHoraire: true, heureDemandee: "16:30" })).toEqual({ schedule: "Samedi 16 janvier 2027 à 16h30", notes: ["Même salle"] });
+    expect(ask({ modifierDate: true, dateRencontreDemandee: "17/01/2027" })).toEqual({ schedule: "Dimanche 17 janvier 2027 à 15h00", notes: ["Même salle"] });
+  });
+
+  it("cases non lues ou valeur manquante : rien n'est supposé", () => {
+    expect(ask({ heureDemandee: "16:30" })).toEqual({ schedule: null, notes: [] });
+    expect(ask({ modifierDate: true, modifierHoraire: true, heureDemandee: "16:30" }).schedule).toBeNull();
+    expect(ask({ modifierSalle: true, salleDemandee: "HALLE" })).toEqual({ schedule: null, notes: [] });
+  });
+
+  it("salle et inversion", () => {
+    expect(ask({ modifierHoraire: true, heureDemandee: "16:30", modifierSalle: true, salleDemandee: "HALLE", inverserRencontre: true }).notes).toEqual(["Salle : HALLE", "Inversion de la rencontre"]);
   });
 });

@@ -1,6 +1,6 @@
 # Plan 20 : Dérogations FBI, répondre d'un coup d'œil et savoir si la réponse est partie
 
-Dépôts : `ball-manager-back` (6b89adf), `ball-manager-web` (96ed35b), `ball-manager-app` (3cc8c36). Statut : **à valider par Rida, rien n'est codé.** Maquettes envoyées avec ce plan.
+Dépôts : `ball-manager-back` (6b89adf), `ball-manager-web` (96ed35b), `ball-manager-app` (3cc8c36). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 ## Constat
 

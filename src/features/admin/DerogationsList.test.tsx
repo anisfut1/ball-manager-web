@@ -64,7 +64,7 @@ describe("rien ne disparaît de la page", () => {
 
   it("chaque match : rencontre, équipe (sinon catégorie), adversaire, horaire officiel avec l'année, lien vers le match", () => {
     show([ASKED, PENDING]);
-    for (const part of ["Rencontre 9538", "U15 F", "AGDE", "16 janvier 2027 à 15h00", "Rencontre 9510", "U13", "SETE"]) expect(text()).toContain(part);
+    for (const part of ["Horaire officiel", "Rencontre 9538", "U15 F", "AGDE", "16 janvier 2027 à 15h00", "Rencontre 9510", "U13", "SETE"]) expect(text()).toContain(part);
     expect(new Set(screen.getAllByRole("link").map((l) => l.getAttribute("href")))).toEqual(new Set(["/c/club-a/matchs/m1", "/c/club-a/matchs/m2"]));
   });
 
@@ -133,5 +133,54 @@ describe("rien ne disparaît de la page", () => {
     show([ASKED]);
     fireEvent.click(filter(/^Archives/));
     expect(text()).toContain("Aucun match passé pour ce filtre");
+  });
+});
+
+describe("nouveautés du plan 20", () => {
+  const RESPONSE = { decision: "accepted", state: "waiting", answeredAt: "2026-12-25T09:13:00Z", message: null } as const;
+  const buttons = () => ["Accepter", "Refuser"].map((name) => (screen.getByRole("button", { name }) as HTMLButtonElement).disabled);
+
+  it("trois groupes, dans l'ordre de ce qui demande une action", () => {
+    show();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["À répondre2", "En attente d'une réponse1", "Terminées3"]);
+  });
+
+  it("à répondre : horaire et salle demandés, conflit visible sans rien ouvrir, équipe qui reçoit en premier", () => {
+    show([ASKED]);
+    expect(text()).toContain("Dimanche 17 janvier 2027 à 11h00");
+    expect(text()).toContain("Même salle");
+    expect(screen.getByText(/est déjà prévu/).closest("details")).toBeNull();
+    expect(screen.getByRole("link", { name: "U15 F – AGDE" })).toBeTruthy();
+    cleanup();
+    show([{ ...ASKED, isHome: false }]);
+    expect(screen.getByRole("link", { name: "AGDE – U15 F" })).toBeTruthy();
+  });
+
+  it("FBI répond directement : aucun suivi, boutons actifs", () => {
+    show([ASKED]);
+    expect(buttons()).toEqual([false, false]);
+    expect(text()).not.toMatch(/en attente|non envoyé/);
+  });
+
+  it.each([
+    ["waiting", "envoi à FBI en attente", true],
+    ["sent", "bien envoyé à FBI", true],
+    ["failed", "non envoyé, réponse à redonner", false],
+    ["uncertain", "résultat incertain", false],
+  ] as const)("réponse « %s » : les boutons restent affichés", (state, label, locked) => {
+    show([{ ...ASKED, response: { ...RESPONSE, state, message: "La raison." } }]);
+    expect(text()).toContain(`Acceptation du 25 décembre à 10:13 : ${label}`);
+    expect(text().includes("La raison.")).toBe(!locked);
+    expect(buttons()).toEqual([locked, locked]);
+  });
+
+  it("réponse mise en file : la liste est rechargée, y compris dans l'espace public", async () => {
+    const onChanged = vi.fn();
+    const send = vi.fn().mockResolvedValue({ outcome: "unknown", message: "Demande enregistrée." });
+    show([ASKED], { clubId: undefined, respond: send, onChanged });
+    fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer l'acceptation" }));
+    expect(await screen.findByText("Demande enregistrée.")).toBeTruthy();
+    expect(onChanged).toHaveBeenCalledTimes(1);
   });
 });

@@ -196,3 +196,42 @@ export function etatTone(etat: string | null | undefined): "success" | "danger" 
   if (value.includes("en cours")) return "warning";
   return "neutral";
 }
+
+export type DerogationStage = "answer" | "waiting" | "done";
+
+/** Ce que le match demande au club : répondre, attendre, ou rien. */
+export function derogationStage(group: DerogationMatchGroup): DerogationStage {
+  const { kind } = derogationVerdict(group);
+  return kind === "action_required" ? "answer" : kind === "pending" ? "waiting" : "done";
+}
+
+/**
+ * Date et heure du match si la demande est acceptée, et les autres changements.
+ * Une valeur que FBI ne donne pas est reprise de l'horaire officiel seulement
+ * si la case correspondante n'est pas cochée ; sinon rien n'est supposé.
+ */
+export function requestedSchedule(d: DerogationListItemDto): { schedule: string | null; notes: string[] } {
+  const known = changesKnown(d);
+  const official = parisSlot(d.matchDatetime);
+  const date = d.dateRencontreDemandee?.trim() || (known && !d.modifierDate ? official?.date : null) || null;
+  const time = d.heureDemandee?.trim() || (known && !d.modifierHoraire ? official?.time : null) || null;
+  const at = date ? parseFbiDate(date) : null;
+  const asksSchedule = Boolean(d.dateRencontreDemandee || d.heureDemandee);
+
+  const notes: string[] = [];
+  if (d.modifierSalle) notes.push(`Salle : ${d.salleDemandee ?? "non précisée"}`);
+  else if (known) notes.push("Même salle");
+  if (d.inverserRencontre) notes.push("Inversion de la rencontre");
+  if (d.inverserEquipe) notes.push("Inversion des équipes seulement");
+  if (!asksSchedule || at === null || time === null) return { schedule: null, notes: notes.filter((note) => note === "Même salle") };
+
+  const day = new Date(at).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return { schedule: `${day.charAt(0).toUpperCase()}${day.slice(1)} à ${time.replace(":", "h")}`, notes };
+}
+
+/** « Dernière vérification sur FBI le 25/12/2026 à 10:00. », vide si rien n'a encore été lu. */
+export function lastCheckLabel(derogations: readonly DerogationListItemDto[]): string {
+  const latest = derogations.reduce<string | null>((max, d) => (max === null || d.checkedAt > max ? d.checkedAt : max), null);
+  const slot = parisSlot(latest);
+  return slot ? ` Dernière vérification sur FBI le ${slot.date} à ${slot.time}.` : "";
+}
