@@ -6,12 +6,11 @@ import { Copy, Eye, Link2, Mail, RotateCcw, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardDivider, CardHeader } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/Badge";
-import { Checkbox, FormMessage, Input } from "@/components/ui/Field";
+import { FormMessage, Input } from "@/components/ui/Field";
 import { useConfirm } from "@/components/ui/Dialog";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { PublicAccessEntryDto } from "@/lib/api/tables";
-import type { TeamDto } from "@/lib/api/clubs";
 
 function formatDate(value: string | null): string | null {
   return value ? new Date(value).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) : null;
@@ -29,11 +28,6 @@ export function LicenciePublicAccessCard({
   licencieId,
   licencieName,
   licencieEmail,
-  publicAdmin,
-  publicCoach,
-  publicCoordinator,
-  coachedTeamIds,
-  teams,
   entry,
 }: {
   clubId: string;
@@ -41,57 +35,12 @@ export function LicenciePublicAccessCard({
   licencieId: string;
   licencieName: string;
   licencieEmail: string | null;
-  publicAdmin: boolean;
-  publicCoach: boolean;
-  publicCoordinator: boolean;
-  coachedTeamIds: string[];
-  teams: TeamDto[];
   entry: PublicAccessEntryDto | null;
 }) {
   const router = useRouter();
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
-  // Rôles de l'espace public sans compte (retour du club, 2026-10-01) : admin, puis coach / coordinateur des dérogations.
-  const [flags, setFlags] = useState({ publicAdmin, publicCoach, publicCoordinator });
-  const [savingFlag, setSavingFlag] = useState<keyof typeof flags | null>(null);
-
-  async function toggleFlag(flag: keyof typeof flags, next: boolean) {
-    setFlags((f) => ({ ...f, [flag]: next }));
-    setSavingFlag(flag);
-    setError(null);
-    try {
-      await browserApi.licencies.updateProfile(clubId, licencieId, { [flag]: next });
-      router.refresh();
-    } catch (err) {
-      setFlags((f) => ({ ...f, [flag]: !next }));
-      setError(err instanceof ApiError ? err.message : "Modification du rôle impossible.");
-    } finally {
-      setSavingFlag(null);
-    }
-  }
-
-  // Équipes coachées (retour du club, 2026-10-01) : son accueil public affiche l'agenda de ces équipes.
-  const [coached, setCoached] = useState<string[]>(coachedTeamIds);
-  const [savingTeams, setSavingTeams] = useState(false);
-
-  async function toggleCoachedTeam(teamId: string, on: boolean) {
-    const previous = coached;
-    const next = on ? [...coached, teamId] : coached.filter((id) => id !== teamId);
-    setCoached(next);
-    setSavingTeams(true);
-    setError(null);
-    try {
-      await browserApi.licencies.updateProfile(clubId, licencieId, { coachedTeamIds: next });
-      router.refresh();
-    } catch (err) {
-      setCoached(previous);
-      setError(err instanceof ApiError ? err.message : "Modification des équipes impossible.");
-    } finally {
-      setSavingTeams(false);
-    }
-  }
-
   const claimed = entry?.claimed === true;
   const since = formatDate(entry?.claimedAt ?? null);
   // Adresse à laquelle partira le prochain lien : celle de la fiche en priorité, sinon celle du lien actif (même règle que ball-manager-back).
@@ -123,7 +72,7 @@ export function LicenciePublicAccessCard({
       <CardHeader
         icon={<Link2 />}
         title="Lien personnel"
-        description="Accès sans compte à l'espace public (Tables, et Dérogations pour les admins, coachs et coordinateurs), envoyé par email"
+        description="Accès sans compte à l'espace public, selon ses rôles, envoyé par email"
         actions={
           claimed ? (
             <StatusBadge tone="success" size="sm">
@@ -153,41 +102,6 @@ export function LicenciePublicAccessCard({
           <p className="type-meta">
             Lien de connexion : <span className="type-numeric">/public/{clubSlug}/connexion</span>
           </p>
-        </div>
-        {/* Retour du club, 2026-10-01 : rôles de l'espace public sans compte — aucun droit dans l'espace connecté. */}
-        <div className="flex flex-col">
-          <Checkbox
-            label="Profil admin"
-            description="Accès aux dérogations (dont le statut officiel FBI, en lecture) depuis l'espace public, avec son lien personnel"
-            checked={flags.publicAdmin}
-            disabled={savingFlag !== null}
-            onChange={(e) => toggleFlag("publicAdmin", e.target.checked)}
-          />
-          <Checkbox
-            label="Coach"
-            description="Peut demander une dérogation pour les matchs à venir du club. Ses équipes servent à son agenda d'accueil."
-            checked={flags.publicCoach}
-            disabled={savingFlag !== null}
-            onChange={(e) => toggleFlag("publicCoach", e.target.checked)}
-          />
-          {flags.publicCoach ? (
-            <fieldset className="mb-2 ml-8 flex flex-col rounded-[var(--radius-md)] border border-border px-3 py-2">
-              <legend className="px-1 text-[13px] font-medium text-muted">Équipes coachées, son agenda sur l&apos;accueil</legend>
-              {teams.length === 0 ? <p className="type-meta py-1">Aucune équipe créée pour le club.</p> : null}
-              <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                {teams.map((t) => (
-                  <Checkbox key={t.id} label={t.name} checked={coached.includes(t.id)} disabled={savingTeams} onChange={(e) => toggleCoachedTeam(t.id, e.target.checked)} />
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-          <Checkbox
-            label="Coordinateur"
-            description="Reçoit et traite les demandes de dérogation des coachs"
-            checked={flags.publicCoordinator}
-            disabled={savingFlag !== null}
-            onChange={(e) => toggleFlag("publicCoordinator", e.target.checked)}
-          />
         </div>
         {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
         <PersonalLinkReveal clubId={clubId} licencieId={licencieId} licencieName={licencieName} email={sendTo} wasClaimed={claimed} onIssued={() => router.refresh()} />

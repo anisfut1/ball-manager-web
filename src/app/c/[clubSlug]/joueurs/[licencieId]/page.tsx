@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarChart3, Mail, Phone, UserRound } from "lucide-react";
+import { RolesCard } from "@/features/licencies/RolesCard";
+import { rolesOf } from "@/features/licencies/public-roles";
 import { requireClubContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { ApiError } from "@/lib/api/client";
@@ -92,6 +94,8 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
         </Card>
       ) : null}
 
+      {admin ? <RolesCard clubId={club.id} licencieId={licencie.id} name={`${licencie.firstName} ${licencie.lastName}`} roles={rolesOf(licencie)} teams={teams} /> : null}
+
       {admin ? (
         <LicenciePublicAccessCard
           clubId={club.id}
@@ -99,11 +103,6 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
           licencieId={licencie.id}
           licencieName={`${licencie.firstName} ${licencie.lastName}`}
           licencieEmail={licencie.email}
-          publicAdmin={licencie.publicAdmin}
-          publicCoach={licencie.publicCoach}
-          publicCoordinator={licencie.publicCoordinator}
-          coachedTeamIds={licencie.coachedTeamIds}
-          teams={teams}
           entry={publicAccessEntry}
         />
       ) : null}

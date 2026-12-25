@@ -94,3 +94,19 @@ describe("Page Joueurs : rien ne disparaît", () => {
     expect(screen.queryByRole("button", { name: /Supprimer|Répartir|rôle|Rôles/ })).toBeNull();
   });
 });
+
+describe("Page Joueurs : rôles (plan 28)", () => {
+  it("un seul bouton « Rôles » ; la ligne montre aussitôt le nouveau rôle", async () => {
+    show();
+    fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Rôles : EXEMPLE Lina" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Coach/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^U11/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(await within(row("EXEMPLE Lina")).findByText("Coach U11")).toBeTruthy();
+  });
+
+  it("coach déjà nommé sans équipe : signalé sur sa ligne", () => {
+    show(true, [person("p1", "Lina", { publicCoach: true })]);
+    expect(within(row("EXEMPLE Lina")).getByText("Coach sans équipe")).toBeTruthy();
+  });
+});
