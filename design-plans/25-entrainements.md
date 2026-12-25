@@ -1,6 +1,6 @@
 # Plan 25 : Entraînements, quatre points qui gênent les coachs, et le carrousel des présences
 
-Dépôts : `ball-manager-back` (095d51e), `ball-manager-web` (8e75be8), `ball-manager-app` (04e557e). Statut : **à valider, avec ses maquettes.**
+Dépôts : `ball-manager-back` (095d51e), `ball-manager-web` (8e75be8), `ball-manager-app` (04e557e). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 La page garde sa présentation, son ordre et tous ses boutons. Ce plan ajoute cinq choses, sur le site (espace public et espace club) et dans l'app. Constats lus dans le code.
 
