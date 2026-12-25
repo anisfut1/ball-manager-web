@@ -7,6 +7,7 @@ import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { ApiError } from "@/lib/api/errors";
 import { publicTeamLife } from "@/lib/api/teamLife";
 import { getDeviceTokens } from "@/lib/publicToken";
+import { TeamPollsSection } from "@/features/team-polls/TeamPollsSection";
 import { TeamPageView } from "./TeamPageView";
 import type { TeamTab } from "./team-tab";
 
@@ -48,6 +49,7 @@ export function PublicTeamPageApp({ clubSlug, clubName, teamId, timezone, tab }:
       loadOverview={loadOverview}
       loadPlanning={loadPlanning}
       matchHref={(id) => `/public/${clubSlug}/matchs/${id}`}
+      pollsSection={<TeamPollsSection clubSlug={clubSlug} teamId={teamId} timezone={timezone} />}
       manageTrainingsHref={`/public/${clubSlug}/entrainements?equipe=${teamId}`}
     />
   );

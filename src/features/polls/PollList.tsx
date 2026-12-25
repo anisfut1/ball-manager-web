@@ -27,7 +27,7 @@ export function PollList({ polls, scope, clubSlug, timezone }: { polls: PollDto[
         }
       />
     ) : (
-      <EmptyState icon={<Vote />} title="Aucun sondage d'équipe" description="Les coachs créent les sondages d'équipe depuis l'app. Ils apparaîtront ici dès leur envoi." />
+      <EmptyState icon={<Vote />} title="Aucun sondage d'équipe" description="Les coachs créent les sondages d'équipe depuis l'app ou le site. Ils apparaîtront ici dès leur envoi." />
     );
   }
 

@@ -14,7 +14,7 @@ import { closesAtFromPreset, REOPEN_PRESETS, reopenChoice, reopenErrorMessage, t
 type Mode = "keep" | "new";
 
 /** Bouton « Rouvrir » et sa boîte de dialogue : garder la date de fin d'origine (si elle est à venir) ou en choisir une nouvelle. */
-export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void }) {
+export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened, informal = false, describeError = reopenErrorMessage }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void; /** Espace des coachs : on tutoie. */ informal?: boolean; describeError?: (error: unknown) => string }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("new");
   const [date, setDate] = useState("");
@@ -56,7 +56,7 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
       setOpen(false);
       onReopened();
     } catch (e) {
-      setError(reopenErrorMessage(e));
+      setError(describeError(e));
     } finally {
       setBusy(false);
     }
@@ -79,7 +79,7 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
                 <ModeOption checked={mode === "new"} onSelect={() => setMode("new")} label="Choisir une nouvelle date" />
               </div>
             ) : (
-              <p className="font-medium text-foreground">La date de fin d&apos;origine est passée : choisissez une nouvelle date.</p>
+              <p className="font-medium text-foreground">La date de fin d&apos;origine est passée : {informal ? "choisis" : "choisissez"} une nouvelle date.</p>
             )}
             {needsDate ? (
               <div className="flex flex-col gap-3">

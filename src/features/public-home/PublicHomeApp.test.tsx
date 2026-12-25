@@ -215,7 +215,7 @@ describe("Accueil : rien ne disparaît", () => {
   it("raccourcis : autres équipes, entraînements, dérogations, tâches coachs, compte", async () => {
     await show({ home: { ...f.COACH_HOME, roles: { coach: true, coordinator: true, admin: true } } });
     const section = screen.getByRole("heading", { name: "Raccourcis" }).closest("section")!;
-    expect(within(section).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/public/demo/equipes/t15", "/public/demo/entrainements", "/public/demo/derogations/nouvelle", "/public/demo/derogations", "/public/demo/taches-coachs", "/public/demo/compte"]);
+    expect(within(section).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/public/demo/equipes/t15", "/public/demo/entrainements", "/public/demo/sondages", "/public/demo/derogations/nouvelle", "/public/demo/derogations", "/public/demo/taches-coachs", "/public/demo/compte"]);
   });
 
   it("lien expiré : demander un nouveau lien", async () => {
@@ -315,6 +315,14 @@ describe("Accueil : comptes et pannes", () => {
     await show({ home: f.COACH_HOME, token: "lien-coach" });
     expect(screen.queryByText("Crée ton compte")).toBeNull();
     expect(href(/^Créer mon compte/)).toEqual(["/public/demo/compte"]);
+  });
+
+  it("« Créer un sondage » en haut pour un coach, jamais pour un joueur", async () => {
+    await show({ home: f.COACH_HOME });
+    expect(href(/^Créer un sondage/)).toEqual(["/public/demo/sondages/nouveau"]);
+    cleanup();
+    await show();
+    expect(screen.queryByRole("link", { name: /sondage/i })).toBeNull();
   });
 
   it("accueil indisponible : « Réessayer » recharge", async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Dumbbell, Link2, Megaphone, Trophy } from "lucide-react";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
@@ -34,6 +34,7 @@ export function TeamPageView({
   trainingHref,
   manageTrainingsHref,
   calendar,
+  pollsSection,
 }: {
   tab: TeamTab;
   /** URL de la page (sans `?vue=`) pour les onglets. */
@@ -47,6 +48,8 @@ export function TeamPageView({
   manageTrainingsHref?: string;
   /** Espace public : affiche « Ajouter à mon agenda » (flux .ics des matchs de l'équipe). */
   calendar?: { clubSlug: string; clubName: string };
+  /** Espace public : sondages de l'équipe, montrés seulement à qui la gère. */
+  pollsSection?: ReactNode;
 }) {
   const [state, setState] = useState<{ data: TeamOverviewDto | null; error: Error | null } | null>(null);
 
@@ -96,13 +99,13 @@ export function TeamPageView({
       ) : tab === "effectif" ? (
         <RosterTab team={team} />
       ) : (
-        <OverviewTab team={team} timezone={timezone} matchHref={matchHref} effectifHref={href("effectif")} manageTrainingsHref={team.canManage ? manageTrainingsHref : undefined} />
+        <OverviewTab team={team} timezone={timezone} matchHref={matchHref} effectifHref={href("effectif")} manageTrainingsHref={team.canManage ? manageTrainingsHref : undefined} pollsSection={team.canManage ? pollsSection : undefined} />
       )}
     </div>
   );
 }
 
-function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsHref }: { team: TeamOverviewDto; timezone: string; matchHref: (id: string) => string; effectifHref: string; manageTrainingsHref?: string }) {
+function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsHref, pollsSection }: { team: TeamOverviewDto; timezone: string; matchHref: (id: string) => string; effectifHref: string; manageTrainingsHref?: string; pollsSection?: ReactNode }) {
   const m = team.nextMatch;
   const t = team.nextTraining;
   const coaches = team.roster.filter((r) => r.isCoach);
@@ -180,6 +183,8 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
           </Link>
         ) : null}
       </Card>
+
+      {pollsSection}
 
       <Card className="flex flex-col gap-3 lg:col-span-2">
         <h2 className="type-eyebrow flex items-center gap-1.5 [&_svg]:size-3.5">

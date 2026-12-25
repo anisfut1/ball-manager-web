@@ -379,6 +379,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 
 **2026-12-12 au 2026-12-15**
 - Sondages du club : création, envoi, réponse depuis l'espace licencié, résultats par catégorie, relances, export, réouverture. Titre obligatoire, publics « staff » et « coachs ».
+- **Sondages d'équipe sur le site** (coachs, espace public) : créer et envoyer (un choix, plusieurs, texte libre ; une ou plusieurs équipes ; fin en 24 h, 3 jours, 1 ou 2 semaines, ou autre date), suivre qui a répondu quoi, relancer (3 fois au plus, 12 h d'écart), clore, rouvrir, supprimer. Mêmes règles que l'app. Écrans : `/public/{club}/sondages`, `/public/{club}/sondages/nouveau?equipe=…`, `/public/{club}/sondages/{id}/resultats`, bouton « Créer un sondage » et raccourci « Sondages » de l'accueil du coach, « Sondages de l'équipe » de la page de l'équipe. `/public/{club}/sondages/{id}` reste l'écran de réponse. API : `POST /v1/public/clubs/{slug}/team-polls` (`/list`, `/{id}/results`, `/recipients`, `/remind`, `/close`, `/reopen`, `/delete`).
 - Relance des réponses aux entraînements, avec historique et limites.
 
 **2026-12-06 au 2026-12-11**
