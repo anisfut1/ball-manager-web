@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "./client";
 import { checkAllDerogations, getIntegrationStatus, isQueuedForClubComputer, listSyncRuns, parseFbiDocuments, processFbiJobs, testFbiConnection, triggerFfbbSync } from "./integrations";
 import type { ApiFetcher } from "./client";
