@@ -1,6 +1,6 @@
 # Plan 11 : mettre les rappels en pause depuis l'app
 
-Dépôt : `ball-manager-app` (4a20e23). Statut : **à valider par Rida, rien n'est codé.**
+Dépôt : `ball-manager-app` (4a20e23). Statut : **validé par Rida le 25/12/2026.**
 
 ## Constat
 
