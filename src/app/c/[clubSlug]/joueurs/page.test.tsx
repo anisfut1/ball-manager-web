@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClubRole } from "@/lib/permissions/roles";
 
@@ -37,12 +37,14 @@ afterEach(cleanup);
 async function renderPage() {
   render(await JoueursPage({ params: Promise.resolve({ clubSlug: "club-a" }) }));
 }
+const openRequests = () => fireEvent.click(screen.getByRole("button", { name: /^Demandes à traiter/ }));
 
 describe("page Joueurs — file des demandes de rattachement", () => {
   it.each([["club_admin"], ["correspondant_club"]] as const)("%s : le bloc est affiché en tête, avant les autres panneaux", async (role) => {
     roles = [role];
     await renderPage();
     expect(queue).toHaveBeenCalledWith("club-1");
+    openRequests();
     const block = screen.getByTestId("queue");
     expect(block.textContent).toBe("2");
     for (const id of ["linked", "claims", "import", "roster"]) {
@@ -54,14 +56,18 @@ describe("page Joueurs — file des demandes de rattachement", () => {
   it.each([["coach"], ["joueur"], ["parent"], ["responsable_tables"]] as const)("%s : ni bloc ni appel à la file", async (role) => {
     roles = [role];
     await renderPage();
-    expect(screen.queryByTestId("queue")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Gestion des joueurs" })).toBeNull();
     expect(queue).not.toHaveBeenCalled();
   });
 
   it("le correspondant ne voit pas les autres panneaux d'administration", async () => {
     roles = ["correspondant_club"];
+    api.accountLinks.list.mockResolvedValue([{ id: "x" }]);
     await renderPage();
-    for (const id of ["linked", "claims", "import"]) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByTestId("import")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Comptes rattachés/ })).toBeNull();
+    expect(api.tables.claimRequests).not.toHaveBeenCalled();
+    expect(api.accountLinks.list).not.toHaveBeenCalled();
   });
 
   it("une erreur de la file garde le bloc (items null) et le reste de la page", async () => {
@@ -69,6 +75,8 @@ describe("page Joueurs — file des demandes de rattachement", () => {
     queue.mockRejectedValue(new Error("boom"));
     await renderPage();
     expect(screen.getByTestId("roster")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Une partie n'a pas pu être lue/ })).toBeTruthy();
+    openRequests();
     expect(screen.getByTestId("queue").textContent).toBe("erreur");
   });
 });

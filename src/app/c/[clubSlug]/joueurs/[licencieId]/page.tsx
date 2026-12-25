@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarChart3, Mail, Phone, UserRound } from "lucide-react";
+import { DeletePersonButton } from "@/features/licencies/DeletePersonButton";
 import { RolesCard } from "@/features/licencies/RolesCard";
 import { rolesOf } from "@/features/licencies/public-roles";
 import { requireClubContext } from "@/lib/tenancy/club-context";
@@ -52,7 +53,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
 
   return (
     <PageContainer width="default">
-      {typeof equipe === "string" ? <BackButton href={`/c/${clubSlug}/equipes/${encodeURIComponent(equipe)}?vue=effectif`} label="Retour à l'équipe" /> : <BackButton href={`/c/${clubSlug}/joueurs`} label="Retour aux licenciés" />}
+      {typeof equipe === "string" ? <BackButton href={`/c/${clubSlug}/equipes/${encodeURIComponent(equipe)}?vue=effectif`} label="Retour à l'équipe" /> : <BackButton href={`/c/${clubSlug}/joueurs#joueur-${licencie.id}`} label="Retour aux joueurs" />}
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <PersonAvatar name={name} src={licencie.photoUrl} size="xl" />
@@ -168,6 +169,14 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
           </Table>
         )}
       </section>
+      {admin ? (
+        <DeletePersonButton
+          clubId={club.id}
+          licencieId={licencie.id}
+          name={`${licencie.firstName} ${licencie.lastName}`}
+          backHref={typeof equipe === "string" ? `/c/${clubSlug}/equipes/${encodeURIComponent(equipe)}?vue=effectif` : `/c/${clubSlug}/joueurs`}
+        />
+      ) : null}
     </PageContainer>
   );
 }

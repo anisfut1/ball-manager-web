@@ -3,13 +3,12 @@
 import { cn } from "@/components/ui/cn";
 import { Checkbox } from "@/components/ui/Field";
 import type { TeamDto } from "@/lib/api/clubs";
-import { teamDisplayName } from "@/features/team-life/labels";
+import { sortedTeams } from "./roster-groups";
 import { isCoachWithoutTeam, type PublicRoles } from "./public-roles";
 
 /** Coach (avec ses équipes), Coordinateur, Admin : mêmes champs dans la liste, la fiche et « Ajouter une personne ». */
 export function RolesFields({ value, onChange, teams }: { value: PublicRoles; onChange: (next: PublicRoles) => void; teams: TeamDto[] }) {
   const missingTeam = isCoachWithoutTeam(value, teams);
-  const sorted = [...teams].sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   const toggleTeam = (id: string, on: boolean) => onChange({ ...value, coachedTeamIds: on ? [...value.coachedTeamIds, id] : value.coachedTeamIds.filter((t) => t !== id) });
   return (
     <div className="flex flex-col">
@@ -28,8 +27,8 @@ export function RolesFields({ value, onChange, teams }: { value: PublicRoles; on
             </p>
           ) : null}
           <div className="grid grid-cols-2 gap-x-4">
-            {sorted.map((t) => (
-              <Checkbox key={t.id} label={teamDisplayName(t)} checked={value.coachedTeamIds.includes(t.id)} onChange={(e) => toggleTeam(t.id, e.target.checked)} />
+            {sortedTeams(teams).map((t) => (
+              <Checkbox key={t.id} label={t.label} checked={value.coachedTeamIds.includes(t.id)} onChange={(e) => toggleTeam(t.id, e.target.checked)} />
             ))}
           </div>
         </fieldset>

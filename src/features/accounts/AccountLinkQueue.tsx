@@ -16,7 +16,7 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "sh
 
 const ERROR_MESSAGES: Record<string, string> = {
   STAFF_LINK_REQUIRES_ADMIN: "Seul un administrateur peut valider cette fiche.",
-  SELF_DECISION: "Tu ne peux pas valider ta propre demande.",
+  SELF_DECISION: "Vous ne pouvez pas valider votre propre demande.",
   LINK_NOT_PENDING: "Cette demande a déjà été traitée.",
 };
 
@@ -31,13 +31,13 @@ type Action = "accept" | "refuse" | "remove";
  * un faux « Aucune demande »). Seuls le nom de la fiche, l'e-mail du COMPTE demandeur et la date sont
  * montrés : jamais date de naissance, téléphone ni e-mail de la fiche.
  */
-export function AccountLinkQueue({ clubId, items }: { clubId: string; items: AccountLinkQueueItemDto[] | null }) {
+export function AccountLinkQueue({ clubId, items, embedded = false }: { clubId: string; items: AccountLinkQueueItemDto[] | null; /** Dans une carte déjà dépliable : contenu direct, sans second repli. */ embedded?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
   // L'état replié/déplié vit ici : il survit à `router.refresh()` tant que l'utilisateur reste sur la page.
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(embedded);
   const [pendingOpen, setPendingOpen] = useState(true);
   const [noProofOpen, setNoProofOpen] = useState(false);
   const pendingItems = (items ?? []).filter((i) => i.status === "pending");
@@ -138,7 +138,7 @@ export function AccountLinkQueue({ clubId, items }: { clubId: string; items: Acc
     <section aria-labelledby="account-link-queue-title" className="flex flex-col gap-3">
       <div className="text-reflow">
         <h2 id="account-link-queue-title" className="type-section text-foreground">
-          {items !== null && hasItems ? (
+          {items !== null && hasItems && !embedded ? (
             <button type="button" aria-expanded={open} aria-controls="account-link-queue-body" onClick={() => setOpen((v) => !v)} className="focus-ring flex w-full flex-wrap items-center gap-2 rounded-md text-left">
               <span className="flex items-center gap-2">{title}</span>
               {pendingItems.length > 0 ? <StatusBadge tone="info" size="sm">{pendingItems.length} en attente</StatusBadge> : null}
@@ -150,12 +150,12 @@ export function AccountLinkQueue({ clubId, items }: { clubId: string; items: Acc
           )}
         </h2>
         {items === null ? null : hasItems ? (
-          <p className="type-meta mt-0.5">Ouvre pour valider ou refuser les demandes des comptes qui veulent suivre un licencié.</p>
+          <p className="type-meta mt-0.5">{embedded ? "Des comptes veulent suivre un licencié : validez ou refusez." : "Ouvrez pour valider ou refuser les demandes des comptes qui veulent suivre un licencié."}</p>
         ) : (
           <p className="type-meta mt-0.5">Aucune demande</p>
         )}
       </div>
-      {items === null ? <FormMessage tone="danger">Impossible de charger les demandes de rattachement. Réessaie dans un instant.</FormMessage> : null}
+      {items === null ? <FormMessage tone="danger">Impossible de charger les demandes de rattachement. Réessayez dans un instant.</FormMessage> : null}
       {items !== null && hasItems && open ? (
         <div id="account-link-queue-body" className="flex flex-col gap-3">
           {error ? <FormMessage tone="danger">{error}</FormMessage> : null}

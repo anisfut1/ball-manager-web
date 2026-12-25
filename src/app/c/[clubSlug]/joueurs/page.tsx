@@ -5,13 +5,11 @@ import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { EmptyState } from "@/components/ui/States";
-import { StatusBadge } from "@/components/ui/Badge";
-import { LicenceImportPanel } from "@/features/licencies/LicenceImportPanel";
-import { ClaimRequestsPanel } from "@/features/tables/ClaimRequestsPanel";
-import { AccountLinkQueue } from "@/features/accounts/AccountLinkQueue";
-import { AccountLinksPanel } from "@/features/accounts/AccountLinksPanel";
+import { ManagementCard } from "@/features/licencies/ManagementCard";
 import { RosterBoard } from "@/features/licencies/RosterBoard";
 import { AddPersonButton } from "@/features/licencies/AddPersonButton";
+
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 /**
  * Roster du club, sectorisé par équipe (demande du club, voir
@@ -49,28 +47,14 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
   return (
     <PageContainer width="wide">
       <PageHeader
-        eyebrow="Effectif"
         title="Joueurs"
-        description="Licenciés du club, regroupés par équipe. Chaque fiche retrace les matchs et statistiques lus sur les feuilles e-Marque."
+        description={licencies.length ? `${plural(licencies.length, "personne")} dans ${plural(teams.length, "équipe")}` : "Les licenciés du club, équipe par équipe"}
         actions={isAdmin ? <AddPersonButton clubId={club.id} teams={teams} /> : null}
-        meta={
-          licencies.length > 0 ? (
-            <>
-              <StatusBadge tone="neutral" icon={<Users />}>
-                {licencies.length} licencié{licencies.length > 1 ? "s" : ""}
-              </StatusBadge>
-              <StatusBadge tone="neutral">
-                {teams.length} équipe{teams.length > 1 ? "s" : ""}
-              </StatusBadge>
-            </>
-          ) : null
-        }
       />
       <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="joueurs" roles={club.roles} />
-      {canReviewLinks ? <AccountLinkQueue clubId={club.id} items={linkQueue} /> : null}
-      {isAdmin ? <AccountLinksPanel clubId={club.id} links={accountLinkRequests} /> : null}
-      {isAdmin ? <ClaimRequestsPanel clubId={club.id} requests={claimRequests} /> : null}
-      {isAdmin ? <LicenceImportPanel clubId={club.id} clubSlug={clubSlug} initialStatus={importStatus} /> : null}
+      {canReviewLinks ? (
+        <ManagementCard clubId={club.id} clubSlug={clubSlug} queue={linkQueue} claims={claimRequests} links={isAdmin ? accountLinkRequests : undefined} fbi={isAdmin ? { status: importStatus } : undefined} />
+      ) : null}
       {licencies.length === 0 ? (
         <EmptyState
           icon={<Users />}
@@ -78,7 +62,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
           description="Les licencié·e·s du club sont créé·e·s automatiquement à partir des documents e-Marque importés (numéro de licence lu sur une feuille de match), ou peuvent être ajouté·e·s manuellement par un·e administrateur·rice"
         />
       ) : (
-        <RosterBoard clubId={club.id} clubSlug={clubSlug} licencies={licencies} teams={teams} isAdmin={isAdmin} accountLicencieIds={isAdmin ? accountLinkRequests.map((l) => l.licencieId) : undefined} />
+        <RosterBoard clubId={club.id} clubSlug={clubSlug} licencies={licencies} teams={teams} isAdmin={isAdmin} notInFbiIds={importStatus?.lastRun?.notInExportIds ?? undefined} />
       )}
     </PageContainer>
   );

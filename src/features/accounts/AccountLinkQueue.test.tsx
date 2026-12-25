@@ -73,7 +73,7 @@ describe("AccountLinkQueue — affichage", () => {
 
   it("chargement en échec (items null) : message d'erreur, ni liste ni « Aucune demande »", () => {
     render(<AccountLinkQueue clubId="club-1" items={null} />);
-    expect(screen.getByRole("alert").textContent).toBe("Impossible de charger les demandes de rattachement. Réessaie dans un instant.");
+    expect(screen.getByRole("alert").textContent).toBe("Impossible de charger les demandes de rattachement. Réessayez dans un instant.");
     expect(screen.getByText("Demandes de rattachement")).toBeTruthy();
     expect(screen.queryByText(/Aucune demande/)).toBeNull();
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
@@ -136,7 +136,7 @@ describe("AccountLinkQueue — actions", () => {
 
   it.each([
     [new ApiError(403, "STAFF_LINK_REQUIRES_ADMIN", "brut"), "Seul un administrateur peut valider cette fiche.", false],
-    [new ApiError(403, "SELF_DECISION", "brut"), "Tu ne peux pas valider ta propre demande.", false],
+    [new ApiError(403, "SELF_DECISION", "brut"), "Vous ne pouvez pas valider votre propre demande.", false],
     [new ApiError(409, "LINK_NOT_PENDING", "brut"), "Cette demande a déjà été traitée.", true],
   ])("erreur %#: message validé", async (error, message, refreshes) => {
     decide.mockRejectedValue(error);
