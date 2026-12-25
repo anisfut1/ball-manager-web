@@ -1,6 +1,6 @@
 # Plan 23 : page Matchs, voir les reports et trouver son équipe
 
-Dépôts : `ball-manager-web` (7d35b2e), `ball-manager-app` (8f17807). Aucun changement d'API. Statut : **à valider, avec ses maquettes.**
+Dépôts : `ball-manager-web` (7d35b2e), `ball-manager-app` (8f17807). Aucun changement d'API. Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
 
 Écran : la liste des matchs, sur le site (`/public/{club}/matchs` et `/c/{club}/matchs`) et l'onglet Matchs de l'app. La fiche d'un match n'est pas concernée.
 
