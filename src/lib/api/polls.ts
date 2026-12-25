@@ -136,3 +136,30 @@ export const publicPolls = {
   respond: async (clubSlug: string, tokens: string[], pollId: string, answer: Omit<PollRespondDto, "tokens">) =>
     apiFetch<PollPublicDetailDto>(`${publicBase(clubSlug, pollId)}/respond`, { method: "POST", body: { tokens, ...answer }, accessToken: await accountAccessFor(tokens) }),
 };
+
+// ── Sondages d'équipe (coachs, espace public) : mêmes liens, toujours dans le corps ──
+
+export type CreateTeamPollDto = components["schemas"]["CreateTeamPollDto"];
+export type TeamPollSummaryDto = components["schemas"]["TeamPollSummaryDto"];
+export type TeamPollListDto = components["schemas"]["TeamPollListDto"];
+
+const teamPollsBase = (clubSlug: string, rest = "") => `/v1/public/clubs/${encodeURIComponent(clubSlug)}/team-polls${rest}`;
+
+async function teamPollPost<T>(clubSlug: string, rest: string, tokens: string[], body: Record<string, unknown> = {}): Promise<T> {
+  return apiFetch<T>(teamPollsBase(clubSlug, rest), { method: "POST", body: { ...body, tokens }, accessToken: await accountAccessFor(tokens) });
+}
+
+/** L'API calcule les droits de coach à partir des personnes de l'appareil ; un sondage d'une équipe non gérée répond 404 `POLL_NOT_FOUND`. */
+export const publicTeamPolls = {
+  /** Ouverts d'abord, puis clos depuis moins de 30 jours. */
+  list: async (clubSlug: string, tokens: string[]) => (await teamPollPost<TeamPollListDto>(clubSlug, "/list", tokens)).polls,
+  /** Crée ET envoie : il n'y a pas de brouillon. */
+  create: (clubSlug: string, tokens: string[], body: Omit<CreateTeamPollDto, "tokens">) => teamPollPost<PollDto>(clubSlug, "", tokens, body),
+  results: (clubSlug: string, tokens: string[], pollId: string) => teamPollPost<PollResultsDto>(clubSlug, `/${encodeURIComponent(pollId)}/results`, tokens),
+  recipients: (clubSlug: string, tokens: string[], pollId: string, params: { status: string; cursor?: string }) => teamPollPost<PollRecipientListDto>(clubSlug, `/${encodeURIComponent(pollId)}/recipients`, tokens, params),
+  remind: (clubSlug: string, tokens: string[], pollId: string, body: PollRemindDto) => teamPollPost<PollRemindResultDto>(clubSlug, `/${encodeURIComponent(pollId)}/remind`, tokens, body),
+  close: (clubSlug: string, tokens: string[], pollId: string) => teamPollPost<PollDto>(clubSlug, `/${encodeURIComponent(pollId)}/close`, tokens),
+  /** Sans `closesAt` : la date d'origine est gardée. */
+  reopen: (clubSlug: string, tokens: string[], pollId: string, closesAt?: string) => teamPollPost<PollDto>(clubSlug, `/${encodeURIComponent(pollId)}/reopen`, tokens, closesAt ? { closesAt } : {}),
+  remove: (clubSlug: string, tokens: string[], pollId: string) => teamPollPost<void>(clubSlug, `/${encodeURIComponent(pollId)}/delete`, tokens),
+};

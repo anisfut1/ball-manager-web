@@ -19,7 +19,7 @@ export interface RemindClient {
  * Bouton de relance et sa fenêtre. Désactivé (avec la raison en libellé) tant que le délai
  * de 12 h n'est pas écoulé ou que la limite est atteinte ; les erreurs 409 s'affichent à côté du bouton.
  */
-export function RemindButton({ client, pollId, quota, timezone, count, label, categories, licencieIds, variant = "primary", now }: { client: RemindClient; pollId: string; quota: ReminderQuota; timezone: string; count: number; label: string; categories?: readonly (string | null)[]; licencieIds?: readonly string[]; variant?: "primary" | "secondary"; now?: Date }) {
+export function RemindButton({ client, pollId, quota, timezone, count, label, categories, licencieIds, variant = "primary", now, onReminded, describeError = remindError }: { client: RemindClient; pollId: string; quota: ReminderQuota; timezone: string; count: number; label: string; categories?: readonly (string | null)[]; licencieIds?: readonly string[]; variant?: "primary" | "secondary"; now?: Date; /** Page chargée dans le navigateur : recharge ses données (sinon la page serveur est rafraîchie). */ onReminded?: () => void; describeError?: typeof remindError }) {
   const router = useRouter();
   const titleId = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -64,9 +64,10 @@ export function RemindButton({ client, pollId, quota, timezone, count, label, ca
       setOpen(false);
       setMessage("");
       setToast(`${plural(result.reminded, "licencié relancé", "licenciés relancés")}`);
-      router.refresh();
+      if (onReminded) onReminded();
+      else router.refresh();
     } catch (e) {
-      const mapped = remindError(e, timezone);
+      const mapped = describeError(e, timezone);
       if (mapped.nextAllowedAt) setNextAllowedAt(mapped.nextAllowedAt);
       setError(mapped.message);
     } finally {

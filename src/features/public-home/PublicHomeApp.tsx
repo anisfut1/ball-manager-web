@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Dumbbell, ListChecks, UserRound, Users } from "lucide-react";
+import { ArrowRight, CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Dumbbell, ListChecks, UserRound, Users, Vote } from "lucide-react";
 import { CountUp } from "@/components/motion/CountUp";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -138,6 +138,11 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
           <ButtonLink href={`${base}/planning`} variant="secondary" icon={<CalendarRange />}>
             Mon planning
           </ButtonLink>
+          {home?.roles.coach ? (
+            <ButtonLink href={`${base}/sondages/nouveau`} variant="secondary" icon={<Vote />}>
+              Créer un sondage
+            </ButtonLink>
+          ) : null}
         </div>
       </header>
 
@@ -194,6 +199,7 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
   const shortcuts: { href: string; label: string; hint?: string; icon: React.ReactNode }[] = [
     ...myTeams.slice(1).map((t) => ({ href: `${base}/equipes/${t.id}`, label: `${t.coach ? "Fiche équipe" : "Mon équipe"} ${t.name}`, icon: <Users /> })),
     ...(home.roles.coach || home.roles.admin ? [{ href: `${base}/entrainements`, label: "Entraînements", hint: "Présences et séances", icon: <Dumbbell /> }] : []),
+    ...(home.roles.coach || home.roles.admin ? [{ href: `${base}/sondages`, label: "Sondages", hint: "Questions à tes équipes et réponses", icon: <Vote /> }] : []),
     ...(home.roles.coach ? [{ href: `${base}/derogations/nouvelle`, label: "Demander une dérogation", icon: <CalendarPlus /> }] : []),
     ...(home.roles.coach || home.roles.coordinator || home.roles.admin ? [{ href: `${base}/derogations`, label: "Dérogations", hint: "Suivi des demandes", icon: <CalendarClock /> }] : []),
     ...(home.roles.admin ? [{ href: `${base}/taches-coachs`, label: "Tâches coachs", icon: <ListChecks /> }] : []),
