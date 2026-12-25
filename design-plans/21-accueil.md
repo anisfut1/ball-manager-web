@@ -1,6 +1,6 @@
 # Plan 21 : Accueil, voir tout de suite ce qu'il y a à faire
 
-Dépôts : `ball-manager-web` (9356d55), `ball-manager-app` (6e8fc6c). Aucun changement d'API. Statut : **à valider, version 4 après les retours de Rida du 25/12/2026.**
+Dépôts : `ball-manager-web` (9356d55), `ball-manager-app` (6e8fc6c). Aucun changement d'API. Statut : **version 4 validée par Rida le 25/12/2026, avec ses maquettes.**
 
 Écran concerné : l'accueil personnel des coachs, joueurs et familles (`/public/{club}/accueil` et premier onglet de l'app). L'accueil de l'espace club (administrateurs) ne change pas.
 
