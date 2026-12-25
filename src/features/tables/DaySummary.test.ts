@@ -8,7 +8,7 @@ function slot(hasConflict = false): TableAssignmentSlotDto {
 
 function match(overrides: Partial<TableAssignmentsForMatchDto["assignments"]> = {}, opts: { hasConflict?: boolean; refereeNotNeeded?: boolean } = {}): TableAssignmentsForMatchDto {
   return {
-    match: { id: "m1", numero: null, matchDatetime: null, teamName: null, opponentName: null, venueLabel: null },
+    match: { id: "m1", numero: null, matchDatetime: null, teamName: null, opponentName: null, venueLabel: null, status: "scheduled" },
     assignments: { scorer: null, timekeeper: null, clubDelegate: null, referee: null, ...overrides },
     refereeNotNeeded: opts.refereeNotNeeded ?? false,
     hasConflict: opts.hasConflict ?? false,
