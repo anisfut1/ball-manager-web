@@ -235,6 +235,8 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 
 **Compteurs** (`club_admin`) : `issues.list` et `derogations.list`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club, pour la pastille de « Suivi » ; les onglets de Suivi réutilisent la même réponse.
 
+**Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les onglets de « Matchs » ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
+
 Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 
 ### Plateforme, compte, public
@@ -370,6 +372,8 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).
 - Réglages, Équipes et Gymnases : listes d'abord, formulaires dans un panneau ; équipes sans catégorie signalées, doublons refusés, équipe vide supprimable.
 - Réglages, Intégrations : deux cartes (FFBB, FBI) ; page FBI réorganisée. Les boutons FBI sont exécutés par l'ordinateur du club, jamais par le serveur.
+- Menus plus courts : Résultats et Dérogations dans Matchs ; Joueurs, Entraînements et Planning dans Équipes. Dérogations n'apparaît que pour qui y a droit.
+- Espace public et app : un coach ne voit que les demandes de dérogation de ses équipes, et les siennes.
 - Suivi, onglet Stats : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
 - Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque), avec un compteur sur l'onglet et dans le menu quand un service est à vérifier. Feuilles e-Marque en 4 cases au lieu de 11.
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.

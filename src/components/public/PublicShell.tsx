@@ -12,11 +12,11 @@ import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
 
 /**
  * Cadre de l'espace public sans compte (/public/{slug}/...) : identité et
- * couleur du club, onglets Matchs / Tables / Dérogations (en-tête ≥ lg,
+ * couleur du club, menu selon les droits (en-tête ≥ lg,
  * barre du bas en dessous), identité par lien personnel partagée par tous
  * les onglets. Aucune action d'administration ici.
  */
-export function PublicShell({ clubSlug, club, children }: { clubSlug: string; club: { name: string; logoUrl: string | null; accentColor: string | null }; children: ReactNode }) {
+export function PublicShell({ clubSlug, known, club, children }: { clubSlug: string; /** Déjà reconnu sur ce navigateur (marqueur, pas une preuve). */ known: boolean; club: { name: string; logoUrl: string | null; accentColor: string | null }; children: ReactNode }) {
   return (
     <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }}>
       <div style={clubAccentStyle(club.accentColor)} className="accent-scope flex min-h-full flex-1 flex-col">
@@ -32,7 +32,7 @@ export function PublicShell({ clubSlug, club, children }: { clubSlug: string; cl
               <ClubLogo name={club.name} src={club.logoUrl} size="sm" />
               <p className="min-w-0 truncate text-[15px] font-medium text-foreground">{club.name}</p>
             </div>
-            <PublicTopTabs clubSlug={clubSlug} />
+            <PublicTopTabs clubSlug={clubSlug} known={known} />
             <div className="flex items-center gap-2 lg:ml-auto">
               <InstallAppButton />
               <PublicAccountChip />
@@ -49,7 +49,7 @@ export function PublicShell({ clubSlug, club, children }: { clubSlug: string; cl
             {PLATFORM_NAME}
           </div>
         </footer>
-        <PublicBottomNav clubSlug={clubSlug} />
+        <PublicBottomNav clubSlug={clubSlug} known={known} />
         <div id="overlay-root" />
       </div>
     </PublicIdentityProvider>

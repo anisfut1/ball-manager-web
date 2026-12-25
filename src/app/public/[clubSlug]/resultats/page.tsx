@@ -2,6 +2,7 @@ import { getPublicClub } from "@/lib/api/publicTables";
 import { listPublicMatches, listPublicStandings } from "@/lib/api/publicMatches";
 import { currentSeasonStart } from "@/lib/season";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
 import { ResultsView } from "@/features/results/ResultsView";
 import { buildResultGroups } from "@/features/results/result-groups";
 
@@ -33,6 +34,7 @@ export default async function PublicResultsPage({
   return (
     <PageContainer width="wide">
       <PageHeader title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe" />
+      <PublicMatchTabs clubSlug={clubSlug} active="resultats" />
       <ResultsView
         groups={groups}
         selectedKey={typeof equipe === "string" ? equipe : null}

@@ -3,35 +3,43 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarClock, CalendarDays, ClipboardList, House, Lock, Trophy, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ClipboardList, House, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { TabIndicator } from "@/components/motion/TabIndicator";
-import { usePublicIdentity, type PublicIdentityState } from "@/features/public/PublicIdentityProvider";
+import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 
 interface PublicNavItem {
-  segment: "accueil" | "equipes" | "resultats" | "matchs" | "tables" | "derogations";
+  segment: "accueil" | "equipes" | "matchs" | "tables";
   label: string;
   icon: LucideIcon;
+  /** Pages rangées en onglets de cette entrée. */
+  tabs?: string[];
+  /** Montrée seulement à une personne reconnue. */
+  licensed?: boolean;
 }
 
 /**
- * Onglets de l'espace public (retour du club, 2026-10-01 : "la personne
- * doit avoir accès aussi à la tab bar en bas"). Toujours les mêmes
- * destinations : un onglet qui exige un lien personnel (Tables,
- * Dérogations) ne disparaît jamais, il demande à s'identifier une fois
- * ouvert. Le cadenas sur Dérogations signale seulement l'accès réservé.
+ * Menu de l'espace public (plan 27, demandes de Rida) : court, et jamais une
+ * entrée sans droit. Résultats et Dérogations sont des onglets de Matchs
+ * (`PublicMatchTabs`). Accueil et Tables restent pour un visiteur : il se
+ * connecte sur l'Accueil, et le classement des tables est public.
  */
 const ITEMS: PublicNavItem[] = [
-  // Retour du club, 2026-10-01 : accueil personnel (agenda du coach, équipe du joueur).
   { segment: "accueil", label: "Accueil", icon: House },
   // Retour du club, 2026-10-10 : la page de son équipe accessible en un geste.
-  { segment: "equipes", label: "Équipe", icon: Users },
-  // Retour du club, 2026-10-01 : « à gauche de matchs dans la barre, un nouveau truc "derniers résultats" ».
-  { segment: "resultats", label: "Résultats", icon: Trophy },
-  { segment: "matchs", label: "Matchs", icon: CalendarDays },
+  { segment: "equipes", label: "Équipe", icon: Users, licensed: true },
+  { segment: "matchs", label: "Matchs", icon: CalendarDays, tabs: ["resultats", "derogations"] },
   { segment: "tables", label: "Tables", icon: ClipboardList },
-  { segment: "derogations", label: "Dérogations", icon: CalendarClock },
 ];
+
+/** `known` : déjà reconnu sur cet appareil ; garde la forme du menu pendant la vérification, rien ne surgit sous le doigt. */
+function useItems(known: boolean): PublicNavItem[] {
+  const { identity } = usePublicIdentity();
+  const licensed = identity === undefined ? known : identity !== null;
+  return ITEMS.filter((item) => licensed || !item.licensed);
+}
+
+const isCurrent = (item: PublicNavItem, segment: string | null) => segment !== null && (segment === item.segment || (item.tabs?.includes(segment) ?? false));
 
 function useActiveSegment(clubSlug: string): string | null {
   const pathname = usePathname();
@@ -40,21 +48,15 @@ function useActiveSegment(clubSlug: string): string | null {
   return pathname.slice(prefix.length).split("/")[0] ?? null;
 }
 
-/** Cadenas sur Dérogations tant que l'identité n'y donne aucun accès (admin, coach ou coordinateur). */
-function showsLock(segment: PublicNavItem["segment"], identity: PublicIdentityState): boolean {
-  if (segment !== "derogations") return false;
-  return !(identity && (identity.isClubAdmin || identity.derogationRequests.canCreate || identity.derogationRequests.canManage));
-}
-
 /** Onglets horizontaux dans l'en-tête, ≥ lg. */
-export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
+export function PublicTopTabs({ clubSlug, known }: { clubSlug: string; known: boolean }) {
   const active = useActiveSegment(clubSlug);
-  const { identity } = usePublicIdentity();
+  const items = useItems(known);
   const ref = useRef<HTMLElement>(null);
   return (
     <nav ref={ref} aria-label="Espace public" className="relative hidden h-full items-stretch gap-1 lg:flex">
-      {ITEMS.map((item) => {
-        const isActive = active === item.segment;
+      {items.map((item) => {
+        const isActive = isCurrent(item, active);
         const Icon = item.icon;
         return (
           <Link
@@ -68,7 +70,6 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
           >
             <Icon aria-hidden strokeWidth={1.5} className="size-4" />
             {item.label}
-            {showsLock(item.segment, identity) ? <Lock aria-label="Accès réservé" className="size-3 text-subtle" /> : null}
           </Link>
         );
       })}
@@ -78,14 +79,14 @@ export function PublicTopTabs({ clubSlug }: { clubSlug: string }) {
 }
 
 /** Barre du bas, < lg — même gabarit que la barre de l'espace connecté (MobileChrome). */
-export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
+export function PublicBottomNav({ clubSlug, known }: { clubSlug: string; known: boolean }) {
   const active = useActiveSegment(clubSlug);
-  const { identity } = usePublicIdentity();
+  const items = useItems(known);
   return (
     <nav aria-label="Espace public" style={{ viewTransitionName: "bottom-nav" }} className="surface-glass dock lg:hidden">
       <ul className="mx-auto flex h-[62px] max-w-xl items-stretch px-1.5">
-        {ITEMS.map((item) => {
-          const isActive = active === item.segment;
+        {items.map((item) => {
+          const isActive = isCurrent(item, active);
           const Icon = item.icon;
           return (
             <li key={item.segment} className="flex-1">
@@ -95,14 +96,7 @@ export function PublicBottomNav({ clubSlug }: { clubSlug: string }) {
                 data-press
                 className={cn("dock-item group relative flex h-full flex-col items-center justify-center gap-0.5 text-[11px] transition-colors duration-[var(--duration-base)]", isActive ? "font-semibold text-accent-text" : "text-muted")}
               >
-                <span className="relative inline-flex">
-                  <Icon aria-hidden strokeWidth={1.5} className="size-5" />
-                  {showsLock(item.segment, identity) ? (
-                    <span className="absolute -right-2 -top-1 inline-flex size-3.5 items-center justify-center rounded-full bg-surface-raised">
-                      <Lock aria-label="Accès réservé" className="size-2.5 text-subtle" />
-                    </span>
-                  ) : null}
-                </span>
+                <Icon aria-hidden strokeWidth={1.5} className="size-5" />
                 <span className="max-w-full truncate px-1">{item.label}</span>
               </Link>
             </li>

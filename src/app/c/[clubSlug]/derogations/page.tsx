@@ -5,6 +5,7 @@ import { api } from "@/lib/api/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { EmptyState } from "@/components/ui/States";
 import { RequestSections } from "@/features/derogation-requests/RequestList";
 import { NO_COORDINATOR_MESSAGE } from "@/features/derogation-requests/RequestWizard";
@@ -40,6 +41,7 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
           ) : null
         }
       />
+      <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="derogations" roles={club.roles} />
 
       {!context.coordinatorsConfigured ? (
         <Notice

@@ -5,6 +5,7 @@ import { getShellIdentity } from "@/components/shell/session";
 import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { ButtonLink } from "@/components/ui/Button";
 import { MatchesView } from "@/features/matches/MatchesView";
 import { parseMatchFilters } from "@/features/matches/match-filters";
@@ -63,6 +64,7 @@ export default async function MatchsPage({
           </>
         }
       />
+      <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="matchs" roles={club.roles} />
       <MatchesView all={matches} teams={teams} filters={filters} basePath={`/c/${clubSlug}/matchs`} club={{ name: club.shortName ?? club.name, logoUrl: club.logoUrl, showDerogation: isAdmin }} />
     </PageContainer>
   );

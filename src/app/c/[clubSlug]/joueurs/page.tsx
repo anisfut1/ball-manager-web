@@ -3,6 +3,7 @@ import { requireClubContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
+import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { EmptyState } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/Badge";
 import { LicenceImportPanel } from "@/features/licencies/LicenceImportPanel";
@@ -65,6 +66,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
           ) : null
         }
       />
+      <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="joueurs" roles={club.roles} />
       {canReviewLinks ? <AccountLinkQueue clubId={club.id} items={linkQueue} /> : null}
       {isAdmin ? <AccountLinksPanel clubId={club.id} links={accountLinkRequests} /> : null}
       {isAdmin ? <ClaimRequestsPanel clubId={club.id} requests={claimRequests} /> : null}

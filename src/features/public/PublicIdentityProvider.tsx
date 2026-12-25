@@ -36,6 +36,15 @@ export interface PublicIdentity {
   tables: { canManage: boolean };
 }
 
+/**
+ * Page et onglet Dérogations : admin, coordinateur, coach. Un coach sans équipe
+ * cochée ne peut plus créer (`canCreate` faux) mais retrouve ses demandes ; le
+ * droit sur les tables, donné à tout coach, permet de le reconnaître.
+ */
+export function hasDerogationAccess(identity: PublicIdentity): boolean {
+  return identity.isClubAdmin || identity.derogationRequests.canCreate || identity.derogationRequests.canManage || identity.tables.canManage;
+}
+
 /** `undefined` = résolution en cours, `null` = aucun lien reconnu, sinon identité résolue. */
 export type PublicIdentityState = PublicIdentity | null | undefined;
 
