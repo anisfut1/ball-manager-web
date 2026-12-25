@@ -1,3 +1,4 @@
+import { teamDisplayName } from "@/features/team-life/labels";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import type { TeamDto } from "@/lib/api/clubs";
 import { currentOrNextWeekendSaturday, formatWeekendLabel } from "@/lib/timezone";
@@ -74,10 +75,26 @@ export function buildFilterHref(basePath: string, current: MatchFiltersState, ch
   return query ? `${basePath}?${query}` : basePath;
 }
 
+/** Équipes proposées au filtre : actives, ou inactives avec un match cette saison (sinon le filtre ne donnerait rien). */
+export function teamOptions(teams: readonly TeamDto[], all: readonly MatchListItemDto[], selected: string | null = null): { id: string; label: string }[] {
+  const playing = new Set(all.map((m) => m.teamName));
+  return teams.map((t) => ({ id: t.id, label: teamDisplayName(t), active: t.active })).filter((t) => t.active || t.id === selected || playing.has(t.label)).map(({ id, label }) => ({ id, label }));
+}
+
+/** « 1 match reporté, 2 matchs annulés » ; `null` si tous les matchs sont maintenus. */
+export function calledOffSummary(matches: readonly Pick<MatchListItemDto, "status">[]): string | null {
+  const count = (status: MatchListItemDto["status"]) => matches.filter((m) => m.status === status).length;
+  const part = (n: number, word: string) => (n ? `${n} match${n > 1 ? "s" : ""} ${word}${n > 1 ? "s" : ""}` : null);
+  const forfeits = count("forfeit");
+  return [part(count("postponed"), "reporté"), part(count("cancelled"), "annulé"), forfeits ? `${forfeits} forfait${forfeits > 1 ? "s" : ""}` : null].filter(Boolean).join(", ") || null;
+}
+
 export function applyMatchFilters(all: MatchListItemDto[], teams: TeamDto[], filters: MatchFiltersState, now: Date = new Date()): MatchListItemDto[] {
   let matches = all;
   if (filters.team) {
-    const teamName = teams.find((t) => t.id === filters.team)?.name ?? null;
+    // L'API nomme l'équipe d'un match avec son genre (« SM (M) ») : on compare le même nom, jamais le nom brut.
+    const team = teams.find((t) => t.id === filters.team);
+    const teamName = team ? teamDisplayName(team) : null;
     matches = teamName ? matches.filter((m) => m.teamName === teamName) : matches;
   }
   if (filters.side !== "all") matches = matches.filter((m) => m.isHome === (filters.side === "home"));

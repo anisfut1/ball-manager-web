@@ -123,9 +123,9 @@ export function JourneePicker({ options, prevHref, nextHref, currentHref }: { op
       )}
 
       {currentHref ? (
-        <Link href={currentHref} scroll={false} className={buttonClasses({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })}>
+        <Link href={currentHref} scroll={false} className={buttonClasses({ variant: "ghost", size: "sm", className: "min-h-11 shrink-0 max-sm:px-2.5 sm:min-h-0" })}>
           <Undo2 aria-hidden />
-          Cette semaine
+          <span className="max-sm:sr-only">Cette semaine</span>
         </Link>
       ) : null}
     </nav>

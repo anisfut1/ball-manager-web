@@ -1,54 +1,13 @@
 import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
+import { StatusBadge } from "@/components/ui/Badge";
+import { cn } from "@/components/ui/cn";
 import { TeamLogo } from "@/components/ui/Logo";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { displayName } from "@/lib/ui/display-name";
 import { OutcomeBox, type MatchCardClub } from "./MatchCard";
-import { clubSideLabel, matchDateParts, matchOutcome } from "./match-display";
-
-/**
- * "Pour les matchs à domicile, faut faire 2 colonnes car là il y a 2
- * gymnases pour le club de sète. Je veux un rendu type agenda carré propre
- * premium" (demande du club, 2026-09-28).
- *
- * Les 2 gymnases réels du club, confirmés par les données réelles (jamais
- * devinés — requête SQL sur `matches.venue_raw_label` pour les matchs à
- * domicile de SC Sète Basket, 2026-09-28) : GYMNASE MAURICE CLAVEL (67
- * matchs) et COMPLEXE SPORTIF DU LIDO (9 matchs). Une poignée de matchs
- * "à domicile" pointent vers d'autres salles (GYMNASE LE HETET, PALAIS DES
- * SPORTS, SALLE THOMAS BARONCHELLI) avec un adversaire ET une équipe Sète
- * inconnue — a priori une particularité FFBB (plateau/salle de repli) plutôt
- * qu'une 3e salle régulière du club ; ils sont regroupés dans "Autre salle"
- * plutôt que forcés dans l'une des 2 colonnes, pour ne jamais afficher une
- * fausse localisation.
- *
- * Le rapprochement se fait par mot-clé tolérant (normalisation des accents,
- * comme `venuesLikelyMatch` côté ball-manager-back) plutôt que par égalité
- * stricte : `venueLabel` renvoyé par l'API peut différer en formatage de
- * `venue_raw_label` observé en base.
- */
-const HOME_VENUES = [
-  { key: "clavel", keyword: "CLAVEL", label: "Gymnase Maurice Clavel" },
-  { key: "lido", keyword: "LIDO", label: "Complexe sportif du Lido" },
-] as const;
-
-/** Retire les diacritiques (accents) après décomposition NFD — évite tout souci d'échappement Unicode dans une regex. */
-function normalizeVenue(label: string): string {
-  let result = "";
-  for (const char of label.normalize("NFD")) {
-    const codePoint = char.codePointAt(0) ?? 0;
-    const isCombiningMark = codePoint >= 0x0300 && codePoint <= 0x036f;
-    if (!isCombiningMark) result += char;
-  }
-  return result.toUpperCase();
-}
-
-function resolveVenueColumnKey(venueLabel: string | null): (typeof HOME_VENUES)[number]["key"] | "autre" {
-  if (!venueLabel) return "autre";
-  const normalized = normalizeVenue(venueLabel);
-  const match = HOME_VENUES.find((venue) => normalized.includes(venue.keyword));
-  return match?.key ?? "autre";
-}
+import { clubSideLabel, derogationBadge, matchDateParts, matchOutcome, matchReference, matchStatusBadge } from "./match-display";
+import { groupByVenue } from "./venue-groups";
 
 function dayLabel(iso: string | null): string {
   if (!iso) return "Date à confirmer";
@@ -56,19 +15,28 @@ function dayLabel(iso: string | null): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-/** Une ligne du planning de salle : heure, filet vertical, affiche, score. */
-export function TimelineRow({ match, href, club, showVenue = false, lead = "time" }: { match: MatchListItemDto; href: string; club: MatchCardClub; showVenue?: boolean; lead?: "time" | "date" }) {
+/**
+ * Une ligne du planning de salle : heure, affiche, score. `details` (page
+ * Matchs) ajoute le numéro, la journée et la compétition, et surtout le
+ * report ou l'annulation : une heure maintenue pour un match annulé ferait
+ * déplacer une famille pour rien.
+ */
+export function TimelineRow({ match, href, club, showVenue = false, lead = "time", details = false }: { match: MatchListItemDto; href: string; club: MatchCardClub; showVenue?: boolean; lead?: "time" | "date"; details?: boolean }) {
   const parts = matchDateParts(match.matchDatetime);
   const played = match.scoreHome !== null && match.scoreAway !== null;
   const outcome = matchOutcome(match);
   const ours = played ? (match.isHome === false ? match.scoreAway : match.scoreHome) : null;
   const theirs = played ? (match.isHome === false ? match.scoreHome : match.scoreAway) : null;
   const opponent = displayName(match.opponentName) || "Adversaire à confirmer";
+  const status = details ? matchStatusBadge(match.status) : null;
+  const derogation = details && club.showDerogation ? derogationBadge(match.derogationStatus) : null;
+  const calledOff = details && (match.status === "postponed" || match.status === "cancelled");
+  const reference = details ? matchReference(match) : "";
   return (
     <Link
       href={href}
       data-press
-      aria-label={`${clubSideLabel(match, club.name)} contre ${opponent}${parts ? ` à ${parts.time}` : ""}${played ? `, score ${ours} à ${theirs}` : ""}`}
+      aria-label={`${clubSideLabel(match, club.name)} contre ${opponent}${parts ? ` à ${parts.time}` : ""}${played ? `, score ${ours} à ${theirs}` : ""}${status ? `, ${status.label.toLowerCase()}` : ""}${derogation ? `, ${derogation.label.toLowerCase()}` : ""}`}
       className="row-link group grid grid-cols-[56px_minmax(0,1fr)_auto] items-start gap-x-4 px-4 py-3.5 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:px-5"
     >
       {lead === "date" ? (
@@ -77,12 +45,17 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
           <span className="mt-1 text-[13px] text-muted">{parts?.month ?? ""}</span>
         </span>
       ) : (
-        <span className="type-numeric pt-0.5 text-xl leading-none text-foreground">{parts?.time ?? "--:--"}</span>
+        <span className={cn("type-numeric pt-0.5 text-xl leading-none", calledOff ? "text-subtle line-through" : "text-foreground")}>{parts?.time ?? "--:--"}</span>
       )}
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex min-w-0 items-center gap-2">
           <TeamLogo name={club.name} src={club.logoUrl} size="xs" accent />
           <span className="truncate text-[15px] font-medium text-foreground">{clubSideLabel(match, club.name)}</span>
+          {status ? (
+            <StatusBadge size="sm" tone={status.tone} icon={status.icon} className="ml-auto shrink-0">
+              {status.label}
+            </StatusBadge>
+          ) : null}
         </span>
         <span className="flex min-w-0 items-center gap-2">
           <TeamLogo name={match.opponentName ?? "?"} src={match.opponentLogoUrl} size="xs" />
@@ -95,6 +68,14 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
           <span className="flex min-w-0 items-center gap-1.5 pl-8 text-[13px] text-muted">
             <MapPin aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0" />
             <span className="truncate">{displayName(match.venueLabel) || "Salle à confirmer"}</span>
+          </span>
+        ) : null}
+        {reference ? <span className="truncate pl-8 text-[13px] text-subtle">{reference}</span> : null}
+        {derogation ? (
+          <span className="pl-8">
+            <StatusBadge size="sm" tone={derogation.tone} icon={derogation.icon}>
+              {derogation.label}
+            </StatusBadge>
           </span>
         ) : null}
       </span>
@@ -124,7 +105,6 @@ export function AgendaColumn({
 }: {
   showVenue?: boolean;
   icon?: React.ReactNode;
-  wide?: boolean;
   label: string;
   matches: MatchListItemDto[];
   basePath: string;
@@ -154,7 +134,7 @@ export function AgendaColumn({
           <ul className="stagger divide-y divide-border">
             {day.items.map((match) => (
               <li key={match.id}>
-                <TimelineRow match={match} href={`${basePath}/${match.id}`} club={club} showVenue={showVenue} />
+                <TimelineRow match={match} href={`${basePath}/${match.id}`} club={club} showVenue={showVenue} details />
               </li>
             ))}
           </ul>
@@ -164,33 +144,13 @@ export function AgendaColumn({
   );
 }
 
-/**
- * Rendu "agenda carré" des matchs à domicile, 2 colonnes (une par gymnase du
- * club) + une 3e colonne repliée uniquement si des matchs "autre salle"
- * existent réellement (jamais affichée vide).
- */
-export function HomeMatchesAgenda({
-  matches,
-  basePath,
-  club,
-}: {
-  matches: MatchListItemDto[];
-  /** Préfixe des liens vers la fiche match — `/c/{clubSlug}/matchs` (vue admin) ou `/public/{clubSlug}/matchs` (vue publique sans compte, retour du club, 2026-09-29). */
-  basePath: string;
-  club: MatchCardClub;
-}) {
-  const autreMatches = matches.filter((match) => resolveVenueColumnKey(match.venueLabel) === "autre");
-  // Colonnes vides masquées : avec le regroupement par week-end, une salle
-  // sans match ce week-end-là répéterait sinon « aucun match » à chaque journée.
-  const columns = [
-    ...HOME_VENUES.map((venue) => ({ key: venue.key as string, label: venue.label as string, matches: matches.filter((match) => resolveVenueColumnKey(match.venueLabel) === venue.key) })),
-    { key: "autre", label: "Autre salle", matches: autreMatches },
-  ].filter((column) => column.matches.length > 0);
-
+/** Matchs à domicile, une colonne par gymnase (demande du club, 2026-09-28), le plus utilisé d'abord. */
+export function HomeMatchesAgenda({ matches, basePath, club }: { matches: MatchListItemDto[]; /** Préfixe des liens vers la fiche match : `/c/{clubSlug}/matchs` ou `/public/{clubSlug}/matchs`. */ basePath: string; club: MatchCardClub }) {
+  const columns = groupByVenue(matches);
   return (
-    <div className={`grid grid-cols-1 items-start gap-4 ${columns.length >= 3 ? "xl:grid-cols-3" : columns.length === 2 ? "lg:grid-cols-2" : ""}`}>
+    <div className={cn("grid grid-cols-1 items-start gap-4", columns.length >= 3 ? "lg:grid-cols-2 xl:grid-cols-3" : columns.length === 2 && "lg:grid-cols-2")}>
       {columns.map((column) => (
-        <AgendaColumn key={column.key} label={column.label} matches={column.matches} basePath={basePath} club={club} wide={columns.length === 1} />
+        <AgendaColumn key={column.key} label={column.label} matches={column.matches} basePath={basePath} club={club} />
       ))}
     </div>
   );

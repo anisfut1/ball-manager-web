@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarSearch, Route } from "lucide-react";
+import { CalendarDays, CalendarSearch, CalendarX2, Route } from "lucide-react";
 import type { TeamDto } from "@/lib/api/clubs";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { EmptyState } from "@/components/ui/States";
@@ -6,8 +6,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { AgendaColumn, HomeMatchesAgenda } from "./HomeMatchesAgenda";
 import type { MatchCardClub } from "./MatchCard";
 import { MatchFilters } from "./MatchFilters";
-import { SIDE_OPTIONS, WHEN_OPTIONS, applyMatchFilters, buildFilterHref, defaultWeekend, groupMatchesByWeekend, weekendOptions, type MatchFiltersState, type WeekendGroup } from "./match-filters";
+import { SIDE_OPTIONS, WHEN_OPTIONS, applyMatchFilters, buildFilterHref, calledOffSummary, defaultWeekend, groupMatchesByWeekend, teamOptions, weekendOptions, type MatchFiltersState, type WeekendGroup } from "./match-filters";
 import { JourneePicker, type JourneeOption } from "./JourneePicker";
+import { MyTeamsFilter } from "./MyTeamsFilter";
 import { formatWeekendLabel } from "@/lib/timezone";
 
 /**
@@ -20,15 +21,20 @@ export function MatchesView({
   filters,
   basePath,
   club,
+  publicClubSlug,
 }: {
   all: MatchListItemDto[];
   teams: TeamDto[];
   filters: MatchFiltersState;
   basePath: string;
   club: MatchCardClub;
+  /** Espace public seulement : affiche « Mes équipes ». */
+  publicClubSlug?: string;
 }) {
   const matches = applyMatchFilters(all, teams, filters);
   const href = (changes: Partial<MatchFiltersState>) => buildFilterHref(basePath, filters, changes);
+  const options = teamOptions(teams, all, filters.team);
+  const calledOff = filters.when === "weekend" ? calledOffSummary(matches) : null;
   const isDefault = filters.when === "weekend" && filters.side === "all" && !filters.team && !filters.weekend;
 
   // Sélecteur de journée (mode « Journée ») : la journée affichée + toutes
@@ -52,9 +58,12 @@ export function MatchesView({
       <MatchFilters
         when={WHEN_OPTIONS.map((o) => ({ label: o.label, href: href({ when: o.value }), active: filters.when === o.value }))}
         side={SIDE_OPTIONS.map((o) => ({ label: o.label, href: href({ side: o.value }), active: filters.side === o.value }))}
-        teams={[{ label: "Toutes les équipes", href: href({ team: null }), active: !filters.team }, ...teams.map((t) => ({ label: t.name, href: href({ team: t.id }), active: filters.team === t.id }))]}
+        teams={[{ label: "Toutes les équipes", href: href({ team: null }), active: !filters.team }, ...options.map((t) => ({ label: t.label, href: href({ team: t.id }), active: filters.team === t.id }))]}
         resetHref={isDefault ? null : basePath}
       />
+
+      {/* Espace public : raccourci vers ses équipes pour une personne reconnue (rien n'est filtré d'office). */}
+      {publicClubSlug ? <MyTeamsFilter clubSlug={publicClubSlug} teams={options.map((t) => ({ id: t.id, label: t.label, active: filters.team === t.id, href: href({ team: filters.team === t.id ? null : t.id }) }))} /> : null}
 
       {filters.when === "weekend" ? (
         <JourneePicker
@@ -65,17 +74,23 @@ export function MatchesView({
         />
       ) : null}
 
-{filters.when !== "weekend" ? (
-      <p className="type-meta -mt-4" aria-live="polite">
-        <span className="type-numeric font-medium text-foreground">{matches.length}</span> match{matches.length > 1 ? "s" : ""} · {periodLabel}
-      </p>
-) : null}
+      {filters.when !== "weekend" ? (
+        <p className="type-meta -mt-4" aria-live="polite">
+          <span className="type-numeric font-medium text-foreground">{matches.length}</span> match{matches.length > 1 ? "s" : ""} · {periodLabel}
+        </p>
+      ) : null}
+
+      {calledOff ? (
+        <p className="-mt-4 flex items-center gap-2 rounded-[var(--radius-md)] bg-warning-soft px-3 py-2 text-sm font-medium text-warning [&_svg]:size-4 [&_svg]:shrink-0">
+          <CalendarX2 aria-hidden /> {calledOff} cette journée
+        </p>
+      ) : null}
 
       {matches.length === 0 ? (
         <EmptyState
           icon={<CalendarSearch />}
           title={filters.when === "weekend" ? "Aucun match cette journée" : "Aucun match ne correspond"}
-          description="Élargissez la période ou retirez un filtre pour voir d'autres rencontres de la saison"
+          description="Une période plus large, ou un filtre en moins, montrera d'autres rencontres de la saison"
           action={
             filters.when === "weekend" && nextJournee ? (
               <ButtonLink href={journeeHref(nextJournee.saturday)} variant="secondary" scroll={false}>
