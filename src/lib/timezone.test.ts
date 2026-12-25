@@ -1,26 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { addDaysToDateString, isValidTimezone, currentOrNextWeekendSaturday, formatWeekendLabel, todayInTimezone, weekendRangeForSaturday } from "./timezone";
+import { addDaysToDateString, isValidTimezone, currentOrNextWeekendSaturday, formatWeekendLabel, saturdayOfWeek, todayInTimezone, weeksRangeFromSaturday } from "./timezone";
 
 const PARIS = "Europe/Paris";
 
-describe("weekendRangeForSaturday", () => {
-  it("borne le week-end (samedi 00:00 -> lundi 00:00) en heure d'hiver (Europe/Paris = UTC+1)", () => {
-    const { from, to } = weekendRangeForSaturday("2026-01-17", PARIS); // samedi 17 -> lundi 19 janvier 2026
-    expect(from).toBe("2026-01-16T23:00:00.000Z");
-    expect(to).toBe("2026-01-18T23:00:00.000Z");
+describe("weeksRangeFromSaturday", () => {
+  it("une semaine entière, du lundi au dimanche, dans le fuseau du club", () => {
+    expect(weeksRangeFromSaturday("2026-01-17", 1, PARIS)).toEqual({ from: "2026-01-11T23:00:00.000Z", to: "2026-01-18T23:00:00.000Z" });
+    expect(weeksRangeFromSaturday("2026-07-04", 1, PARIS)).toEqual({ from: "2026-06-28T22:00:00.000Z", to: "2026-07-05T22:00:00.000Z" });
   });
 
-  it("borne le week-end en heure d'été (Europe/Paris = UTC+2)", () => {
-    const { from, to } = weekendRangeForSaturday("2026-07-04", PARIS); // samedi 4 -> lundi 6 juillet 2026
-    expect(from).toBe("2026-07-03T22:00:00.000Z");
-    expect(to).toBe("2026-07-05T22:00:00.000Z");
+  it("plusieurs semaines, bornes recalculées autour du changement d'heure du 25 octobre", () => {
+    expect(weeksRangeFromSaturday("2026-10-24", 2, PARIS)).toEqual({ from: "2026-10-18T22:00:00.000Z", to: "2026-11-01T23:00:00.000Z" });
   });
+});
 
-  it("recalcule chaque borne indépendamment autour d'un changement d'heure (jamais start + 48h)", () => {
-    // Bascule heure d'été -> hiver en France le dimanche 25 octobre 2026, à l'intérieur du week-end du 24-25.
-    const { from, to } = weekendRangeForSaturday("2026-10-24", PARIS);
-    expect(from).toBe("2026-10-23T22:00:00.000Z"); // samedi encore en heure d'été (UTC+2)
-    expect(to).toBe("2026-10-25T23:00:00.000Z"); // lundi déjà en heure d'hiver (UTC+1) : 49h réelles, jamais 48h fixes
+describe("saturdayOfWeek", () => {
+  it("lundi et dimanche soir (heure de Paris) sont dans la même semaine", () => {
+    expect(saturdayOfWeek("2026-12-06T23:30:00Z", PARIS)).toBe("2026-12-12");
+    expect(saturdayOfWeek("2026-12-09T18:00:00Z", PARIS)).toBe("2026-12-12");
+    expect(saturdayOfWeek("2026-12-13T22:30:00Z", PARIS)).toBe("2026-12-12");
+    expect(saturdayOfWeek("2026-12-13T23:30:00Z", PARIS)).toBe("2026-12-19");
   });
 });
 

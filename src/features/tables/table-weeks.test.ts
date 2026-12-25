@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDaySummary } from "./DaySummary";
+import { summarizeTables } from "./table-weeks";
 import type { TableAssignmentSlotDto, TableAssignmentsForMatchDto } from "@/lib/api/tables";
 
 function slot(hasConflict = false): TableAssignmentSlotDto {
@@ -8,25 +8,25 @@ function slot(hasConflict = false): TableAssignmentSlotDto {
 
 function match(overrides: Partial<TableAssignmentsForMatchDto["assignments"]> = {}, opts: { hasConflict?: boolean; refereeNotNeeded?: boolean } = {}): TableAssignmentsForMatchDto {
   return {
-    match: { id: "m1", numero: null, matchDatetime: null, teamName: null, opponentName: null, venueLabel: null },
+    match: { id: "m1", numero: null, matchDatetime: null, teamName: null, opponentName: null, venueLabel: null, status: "scheduled" },
     assignments: { scorer: null, timekeeper: null, clubDelegate: null, referee: null, ...overrides },
     refereeNotNeeded: opts.refereeNotNeeded ?? false,
     hasConflict: opts.hasConflict ?? false,
   };
 }
 
-describe("computeDaySummary", () => {
+describe("summarizeTables", () => {
   it("compte 0 poste/0 match sur une journée vide", () => {
-    expect(computeDaySummary([])).toEqual({ matchCount: 0, totalSlots: 0, assignedSlots: 0, toAssign: 0, conflictSlots: 0 });
+    expect(summarizeTables([])).toEqual({ matchCount: 0, totalSlots: 0, assignedSlots: 0, toAssign: 0, conflictSlots: 0 });
   });
 
   it("4 postes par match (marqueur/chrono/délégué/arbitre), jamais affectés/à attribuer confondus", () => {
-    const result = computeDaySummary([match(), match()]);
+    const result = summarizeTables([match(), match()]);
     expect(result).toEqual({ matchCount: 2, totalSlots: 8, assignedSlots: 0, toAssign: 8, conflictSlots: 0 });
   });
 
   it("compte les postes affectés (peu importe le rôle) et les conflits séparément", () => {
-    const result = computeDaySummary([
+    const result = summarizeTables([
       match({ scorer: slot(), timekeeper: slot(true), clubDelegate: null }, { hasConflict: true }),
       match({ scorer: slot(), timekeeper: slot(), clubDelegate: slot(), referee: slot() }),
     ]);
@@ -34,12 +34,12 @@ describe("computeDaySummary", () => {
   });
 
   it("retour du club, 2026-09-28 : refereeNotNeeded retire le poste Arbitre du total ET du compte à attribuer, même si null", () => {
-    const result = computeDaySummary([match({}, { refereeNotNeeded: true })]);
+    const result = summarizeTables([match({}, { refereeNotNeeded: true })]);
     expect(result).toEqual({ matchCount: 1, totalSlots: 3, assignedSlots: 0, toAssign: 3, conflictSlots: 0 });
   });
 
   it("refereeNotNeeded n'affecte jamais les 3 autres postes", () => {
-    const result = computeDaySummary([match({ scorer: slot(), timekeeper: slot(), clubDelegate: slot() }, { refereeNotNeeded: true })]);
+    const result = summarizeTables([match({ scorer: slot(), timekeeper: slot(), clubDelegate: slot() }, { refereeNotNeeded: true })]);
     expect(result).toEqual({ matchCount: 1, totalSlots: 3, assignedSlots: 3, toAssign: 0, conflictSlots: 0 });
   });
 });

@@ -2534,6 +2534,7 @@ export interface paths {
                 query?: {
                     from?: string;
                     to?: string;
+                    calledOff?: "true";
                 };
                 header?: never;
                 path: {
@@ -3580,6 +3581,7 @@ export interface paths {
                 query?: {
                     from?: string;
                     to?: string;
+                    calledOff?: "true";
                 };
                 header?: never;
                 path: {
@@ -19585,6 +19587,8 @@ export interface components {
             teamName: string | null;
             opponentName: string | null;
             venueLabel: string | null;
+            /** @enum {string} */
+            status: "scheduled" | "played" | "postponed" | "cancelled" | "forfeit";
         };
         RefereeStatusResultDto: {
             refereeNotNeeded: boolean;

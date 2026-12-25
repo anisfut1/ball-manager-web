@@ -1,28 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Hand, House, MapPin, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
+import { Hand, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { StatusBadge } from "@/components/ui/Badge";
 import { FormMessage } from "@/components/ui/Field";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { useConfirm } from "@/components/ui/Dialog";
+import { calledOffLabel } from "@/features/tables/table-weeks";
 import { cn } from "@/components/ui/cn";
-import { Card } from "@/components/ui/Card";
 import { deletePublicTableAssignment, putPublicTableAssignment, type PublicTableAssignmentsForMatchDto, type TableAssignmentRole } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
-import { formatMatchDateTime, matchDateParts } from "@/features/matches/match-display";
 import { TABLE_ROLES, TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
 
 /**
- * Card d'un match public (retour du club, 2026-09-29) : pas de panneau de
+ * Postes d'un match, vus par un joueur ou un parent (retour du club, 2026-09-29) : pas de panneau de
  * suggestions (le flux public n'est QUE de l'auto-affectation, jamais une
  * suggestion pour quelqu'un d'autre) — un poste vide se prend directement
  * ("Se positionner"), le sien se libère directement ("Se retirer"), et
  * celui de quelqu'un d'autre n'a AUCUNE action (ni "Modifier" ni
  * "Retirer") : c'est tout le sens de la demande.
  */
-export function PublicMatchCard({
+export function PublicMatchPosts({
   clubSlug,
   token,
   meId,
@@ -76,34 +74,12 @@ export function PublicMatchCard({
     }
   }
 
-  const parts = matchDateParts(match.match.matchDatetime);
+  const roles = calledOffLabel(match) ? TABLE_ROLES.filter((role) => slotByRole[role]) : TABLE_ROLES;
 
   return (
-    <Card>
-      <div className="flex items-start gap-3">
-        <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface py-2">
-          <span className="type-eyebrow">{parts?.weekday ?? "—"}</span>
-          <span className="type-numeric text-xl font-medium leading-tight text-foreground">{parts?.time ?? "--:--"}</span>
-        </div>
-        <div className="text-reflow flex-1">
-          <h2 className="type-card text-foreground">
-            {match.match.teamName ?? "Équipe"} <span className="font-normal text-muted">vs</span> {match.match.opponentName ?? "?"}
-          </h2>
-          <div className="type-meta mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>{formatMatchDateTime(match.match.matchDatetime)}</span>
-            <span className="flex items-center gap-1">
-              <MapPin className="size-3.5 shrink-0 text-subtle" aria-hidden />
-              {match.match.venueLabel ?? "Lieu à confirmer"}
-            </span>
-          </div>
-        </div>
-        <StatusBadge tone="accent" icon={<House />} size="sm" className="hidden sm:inline-flex">
-          Domicile
-        </StatusBadge>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {TABLE_ROLES.map((role) => {
+    <>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {roles.map((role) => {
           const slot = slotByRole[role];
           const isMe = slot?.licencie.id === meId;
           const refereeSkipped = role === "REFEREE" && match.refereeNotNeeded;
@@ -189,6 +165,6 @@ export function PublicMatchCard({
         })}
       </div>
       {confirmDialog}
-    </Card>
+    </>
   );
 }

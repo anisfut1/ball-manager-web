@@ -12,7 +12,7 @@ import { BoardView } from "./BoardView";
  * l'espace public (`PublicIdentityProvider`, posé par le layout) — aucune
  * session Supabase nulle part dans cet arbre.
  */
-export function PublicTablesApp({ clubSlug, clubTimezone }: { clubSlug: string; clubTimezone: string }) {
+export function PublicTablesApp({ clubSlug, clubTimezone, focusMatchId }: { clubSlug: string; clubTimezone: string; focusMatchId: string | null }) {
   const { identity, forget } = usePublicIdentity();
 
   if (identity === undefined) return <ListSkeleton rows={4} />;
@@ -21,5 +21,5 @@ export function PublicTablesApp({ clubSlug, clubTimezone }: { clubSlug: string; 
     return <LicensedAccessGate module="tables" />;
   }
 
-  return <BoardView clubSlug={clubSlug} clubTimezone={clubTimezone} token={identity.token} me={identity.licencie} canManage={identity.tables.canManage} onLogout={forget} />;
+  return <BoardView clubSlug={clubSlug} clubTimezone={clubTimezone} token={identity.token} me={identity.licencie} canManage={identity.tables.canManage} onLogout={forget} focusMatchId={focusMatchId} />;
 }

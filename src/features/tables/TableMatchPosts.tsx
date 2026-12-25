@@ -1,27 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { House, MapPin, TriangleAlert } from "lucide-react";
-import { Card } from "@/components/ui/Card";
-import { StatusBadge } from "@/components/ui/Badge";
 import { useConfirm } from "@/components/ui/Dialog";
 import { ApiError } from "@/lib/api/client";
 import type { TableAssignmentRole, TableAssignmentResultDto, TableAssignmentsForMatchDto } from "@/lib/api/tables";
-import { formatMatchDateTime, matchDateParts } from "@/features/matches/match-display";
 import { TableAssignmentSlot } from "./TableAssignmentSlot";
 import { TableSuggestionsSheet } from "./TableSuggestionsSheet";
 import { TABLE_ROLES, TABLE_ROLE_LABELS } from "./role-labels";
+import { calledOffLabel } from "./table-weeks";
 import type { TablesClient } from "./tables-client";
 
 /**
- * Card d'un match à domicile avec ses 4 postes (§64-§66 de la demande,
+ * Les 4 postes d'un match à domicile, dans sa ligne ouverte (`TablesWeeks`) (§64-§66 de la demande,
  * Arbitre ajouté le 2026-09-28). Le rafraîchissement après
  * affectation/retrait/bascule "pas besoin d'arbitre" passe par `onChanged`
  * (fourni par `TablesBoard`, qui appelle `router.refresh()` + affiche un
  * toast) — jamais de ré-affectation locale silencieuse qui divergerait de
  * l'état réel côté serveur.
  */
-export function TableMatchCard({ client, match, onChanged }: { client: TablesClient; match: TableAssignmentsForMatchDto; onChanged: (message: string) => void }) {
+export function TableMatchPosts({ client, match, onChanged }: { client: TablesClient; match: TableAssignmentsForMatchDto; onChanged: (message: string) => void }) {
   const [openRole, setOpenRole] = useState<TableAssignmentRole | null>(null);
   const [removingRole, setRemovingRole] = useState<TableAssignmentRole | null>(null);
   const [togglingReferee, setTogglingReferee] = useState(false);
@@ -78,40 +75,14 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
     }
   }
 
-  const parts = matchDateParts(match.match.matchDatetime);
+  const calledOff = calledOffLabel(match) !== null;
+  // Match qui ne se joue pas : seules les personnes prévues restent, à retirer si besoin.
+  const roles = calledOff ? TABLE_ROLES.filter((role) => slotByRole[role]) : TABLE_ROLES;
 
   return (
-    <Card data-glow={match.hasConflict || undefined}>
-      <div className="flex items-start gap-3">
-        <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface py-2">
-          <span className="type-eyebrow">{parts?.weekday ?? "—"}</span>
-          <span className="type-numeric text-xl font-medium leading-tight text-foreground">{parts?.time ?? "--:--"}</span>
-        </div>
-        <div className="text-reflow flex-1">
-          <h2 className="type-card flex flex-wrap items-center gap-2 text-foreground">
-            {match.match.teamName ?? "Équipe"} <span className="font-normal text-muted">vs</span> {match.match.opponentName ?? "?"}
-          </h2>
-          <div className="type-meta mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>{formatMatchDateTime(match.match.matchDatetime)}</span>
-            <span className="flex items-center gap-1">
-              <MapPin className="size-3.5 shrink-0 text-subtle" aria-hidden />
-              {match.match.venueLabel ?? "Lieu à confirmer"}
-            </span>
-          </div>
-        </div>
-        {match.hasConflict ? (
-          <StatusBadge tone="danger" icon={<TriangleAlert />} size="sm">
-            Conflit
-          </StatusBadge>
-        ) : (
-          <StatusBadge tone="accent" icon={<House />} size="sm">
-            Domicile
-          </StatusBadge>
-        )}
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {TABLE_ROLES.map((role) => (
+    <>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {roles.map((role) => (
           <TableAssignmentSlot
             key={role}
             role={role}
@@ -119,8 +90,9 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
             onChoose={() => setOpenRole(role)}
             onRemove={() => handleRemove(role)}
             removing={removingRole === role}
+            readOnly={calledOff}
             headerExtra={
-              role === "REFEREE" ? (
+              role === "REFEREE" && !calledOff ? (
                 <label className="flex min-h-8 cursor-pointer items-center gap-1.5 text-xs text-muted">
                   <input
                     type="checkbox"
@@ -133,7 +105,7 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
                 </label>
               ) : undefined
             }
-            notice={role === "REFEREE" && match.refereeNotNeeded ? "Arbitre officiel FFBB déjà désigné, aucune affectation nécessaire." : undefined}
+            notice={role === "REFEREE" && match.refereeNotNeeded && !calledOff ? "Arbitre officiel FFBB déjà désigné, aucune affectation nécessaire." : undefined}
           />
         ))}
       </div>
@@ -149,6 +121,6 @@ export function TableMatchCard({ client, match, onChanged }: { client: TablesCli
         />
       ) : null}
       {confirmDialog}
-    </Card>
+    </>
   );
 }

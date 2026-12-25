@@ -62,15 +62,23 @@ export function currentOrNextWeekendSaturday(timezone: string, now: Date = new D
   return addDaysToDateString(today, 6 - weekday);
 }
 
-/** Fenêtre `[from, to)` en UTC du week-end (samedi 00:00 -> lundi 00:00) dont `saturdayDateStr` est le samedi, dans `timezone`. Bornes recalculées indépendamment (jamais `start + 48h`, un changement d'heure peut tomber ce week-end-là). */
-export function weekendRangeForSaturday(saturdayDateStr: string, timezone: string): { from: string; to: string } {
-  const [satYear, satMonth, satDay] = saturdayDateStr.split("-").map(Number);
-  const mondayDateStr = addDaysToDateString(saturdayDateStr, 2);
-  const [monYear, monMonth, monDay] = mondayDateStr.split("-").map(Number);
+/** Samedi de la semaine (lundi → dimanche) d'un instant, vu dans `timezone`. */
+export function saturdayOfWeek(iso: string, timezone: string): string {
+  return currentOrNextWeekendSaturday(timezone, new Date(iso));
+}
 
-  const start = zonedWallTimeToUtc(satYear, satMonth, satDay, 0, 0, 0, timezone);
-  const end = zonedWallTimeToUtc(monYear, monMonth, monDay, 0, 0, 0, timezone);
-  return { from: start.toISOString(), to: end.toISOString() };
+/**
+ * Fenêtre `[from, to)` en UTC de `weeks` semaines entières, du lundi 00:00 de
+ * celle de `saturdayDateStr` : un match à domicile en semaine a aussi sa table
+ * (plan 29). Bornes recalculées dans `timezone`, jamais « + n × 24 h » : un
+ * changement d'heure peut tomber dedans.
+ */
+export function weeksRangeFromSaturday(saturdayDateStr: string, weeks: number, timezone: string): { from: string; to: string } {
+  const midnight = (dateStr: string) => {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    return zonedWallTimeToUtc(year, month, day, 0, 0, 0, timezone).toISOString();
+  };
+  return { from: midnight(addDaysToDateString(saturdayDateStr, -5)), to: midnight(addDaysToDateString(saturdayDateStr, 2 + 7 * (weeks - 1))) };
 }
 
 function dayAndMonth(dateStr: string): { day: string; month: string } {

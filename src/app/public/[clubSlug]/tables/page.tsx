@@ -9,8 +9,8 @@ import { PublicTablesApp } from "@/features/public-tables/PublicTablesApp";
  * 2026-09-29) — le club est déjà validé par le layout (404 sinon). Toute
  * la logique (identification, tableau) vit côté client.
  */
-export default async function PublicTablesPage({ params }: { params: Promise<{ clubSlug: string }> }) {
-  const { clubSlug } = await params;
+export default async function PublicTablesPage({ params, searchParams }: { params: Promise<{ clubSlug: string }>; searchParams: Promise<{ match?: string | string[] }> }) {
+  const [{ clubSlug }, { match }] = await Promise.all([params, searchParams]);
   const club = await getPublicClub(clubSlug);
 
   return (
@@ -26,7 +26,7 @@ export default async function PublicTablesPage({ params }: { params: Promise<{ c
         </span>
         <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
       </Link>
-      <PublicTablesApp clubSlug={clubSlug} clubTimezone={club.timezone} />
+      <PublicTablesApp clubSlug={clubSlug} clubTimezone={club.timezone} focusMatchId={typeof match === "string" ? match : null} />
     </PageContainer>
   );
 }
