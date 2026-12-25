@@ -1,0 +1,28 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/client";
+
+const { relaunch } = vi.hoisted(() => ({ relaunch: vi.fn() }));
+vi.mock("@/lib/api/browserClient", () => ({ browserApi: { emarqueTracking: { relaunch } } }));
+
+import { RelaunchEmarqueButton } from "./RelaunchEmarqueButton";
+
+afterEach(cleanup);
+
+it("confirme la relance sans promettre de délai court, et une seule fois", async () => {
+  relaunch.mockResolvedValue({});
+  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" />);
+  fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+  expect(await screen.findByText(/dans les prochaines heures/)).toBeTruthy();
+  expect(relaunch).toHaveBeenCalledWith("club-1", "m1");
+  expect((screen.getByRole("button", { name: "Relancé" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it("montre l'erreur de l'API et permet de réessayer", async () => {
+  relaunch.mockRejectedValue(new ApiError(400, "BAD_REQUEST", "Match introuvable."));
+  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" />);
+  fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+  expect(await screen.findByText("Match introuvable.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Relancer" }) as HTMLButtonElement).disabled).toBe(false);
+});
