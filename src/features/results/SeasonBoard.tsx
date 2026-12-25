@@ -4,6 +4,7 @@ import type { MatchListItemDto } from "@/lib/api/matches";
 import { displayName } from "@/lib/ui/display-name";
 import { matchOutcome } from "@/features/matches/match-display";
 import type { ResultGroup } from "./result-groups";
+import { seasonRecord } from "./season-record";
 
 /** Les dernières cases de feuille de marque, de la plus ancienne à la plus récente. */
 export function FormStrip({ results, limit = 5, size = "md" }: { results: MatchListItemDto[]; limit?: number; size?: "sm" | "md" }) {
@@ -30,14 +31,7 @@ export function FormStrip({ results, limit = 5, size = "md" }: { results: MatchL
  */
 export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; matchBasePath: string }) {
   const all = groups.flatMap((g) => g.results).sort((a, b) => (b.matchDatetime ?? "").localeCompare(a.matchDatetime ?? ""));
-  const won = groups.reduce((n, g) => n + g.record.won, 0);
-  const lost = groups.reduce((n, g) => n + g.record.lost, 0);
-  const played = won + lost + groups.reduce((n, g) => n + g.record.draw, 0);
-  const pct = played ? Math.round((won / played) * 100) : 0;
-  const best = all
-    .filter((m) => matchOutcome(m) === "win")
-    .map((m) => ({ m, gap: Math.abs((m.scoreHome ?? 0) - (m.scoreAway ?? 0)) }))
-    .sort((a, b) => b.gap - a.gap)[0];
+  const { won, lost, played, pct, best } = seasonRecord(all);
   if (played === 0) return null;
 
   return (
@@ -84,11 +78,11 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
       </div>
 
       {best ? (
-        <Link href={`${matchBasePath}/${best.m.id}`} className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-white/10 px-4 py-3 transition-colors duration-[var(--duration-base)] hover:border-white/30">
+        <Link href={`${matchBasePath}/${best.match.id}`} className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-white/10 px-4 py-3 transition-colors duration-[var(--duration-base)] hover:border-white/30">
           <span className="board-muted text-[13px]">Plus large victoire</span>
           <span className="type-numeric text-2xl text-white">+{best.gap}</span>
           <span className="board-muted max-w-48 truncate text-[13px]">
-            {best.m.teamName ?? "Le club"} contre {displayName(best.m.opponentName)}
+            {best.match.teamName ?? "Le club"} contre {displayName(best.match.opponentName)}
           </span>
         </Link>
       ) : null}

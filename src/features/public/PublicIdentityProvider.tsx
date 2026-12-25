@@ -68,7 +68,7 @@ interface PublicIdentityContextValue {
   forget: () => void;
   /**
    * Plusieurs liens sur l'appareil (un par enfant, Vie d'équipe 2026-10-09) :
-   * `switchTo` fait d'un lien déjà connu l'identité courante (Tables,
+   * `switchTo` fait d'un lien déjà connu l'identité courante, sans repasser par « en cours » (Tables,
    * Dérogations…), `forgetToken` en retire un seul.
    */
   switchTo: (token: string) => void;
@@ -208,13 +208,11 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
       resetConsumedPublicToken();
       if (isAccountToken(token)) {
         writeActive(clubSlug, licencieIdOfAccountToken(token));
-        setIdentity(undefined);
         setResolveCount((n) => n + 1);
         return;
       }
       if (serverSession.current) {
         void saveSessionTokens(clubSlug, [token], token).then(() => {
-          setIdentity(undefined);
           setResolveCount((n) => n + 1);
         });
         return;
@@ -223,7 +221,6 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
       const rest = getDeviceTokens(clubSlug).filter((t) => t !== token);
       clearStoredPublicToken(clubSlug);
       setSessionDeviceTokens(clubSlug, [token, ...rest]);
-      setIdentity(undefined);
       setResolveCount((n) => n + 1);
     },
     [clubSlug],

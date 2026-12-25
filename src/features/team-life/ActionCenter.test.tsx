@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionCenter, useActionCenter } from "./ActionCenter";
 
@@ -172,16 +172,50 @@ describe("Home « À faire » — coach : tables de marque (retour du club, 2026
     laundryAssigned: true,
   });
 
-  it("table incomplète = à faire (1/4) ; table complète et convocation envoyée = « Fait », en dernier", async () => {
+  it("une carte par match ; table incomplète = à faire (1/4) ; match entièrement prêt = « Déjà fait », en dernier", async () => {
     actionCenter.mockResolvedValue({ ...DTO, actions: [coachMatch("m-full", 4), coachMatch("m-todo", 1)] });
     render(<Home />);
-    expect(await screen.findByText("Table de marque", { selector: "p" }).catch(() => screen.findAllByText("Table de marque"))).toBeTruthy();
-    expect(screen.getByText(/1\/4/)).toBeTruthy();
-    const items = screen.getAllByRole("listitem");
-    // La table incomplète reste à faire (pas de « Fait ») et passe avant les éléments faits.
-    expect(items[0]?.textContent).not.toContain("Fait");
-    expect(items[items.length - 1]?.textContent).toContain("Fait");
+    expect(await screen.findByText("À faire · 1")).toBeTruthy();
+    expect(screen.getAllByText("Table de marque")).toHaveLength(1);
+    expect(screen.getByText("1/4 postes définis")).toBeTruthy();
+    expect(screen.getByText("Déjà fait · 1")).toBeTruthy();
+    const todo = screen.getByText("U11 (M) contre Adversaire m-todo");
+    const done = screen.getByText("U11 (M) contre Adversaire m-full");
+    expect(todo.compareDocumentPosition(done) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByText("Tout est à jour")).toBeNull();
+  });
+});
+
+describe("Home « À faire » : panne et ordre (plan 21)", () => {
+  it("chargement impossible : dit clairement, « Réessayer » recharge", async () => {
+    actionCenter.mockRejectedValueOnce(new Error("réseau"));
+    render(<Home />);
+    expect(await screen.findByText("Impossible de charger ce que tu as à faire")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByText(/Lina, entraînement/)).toBeTruthy();
+    expect(screen.queryByText("Impossible de charger ce que tu as à faire")).toBeNull();
+  });
+
+  it("la convocation passe avant les entraînements ; une réponse donnée reste en place, en vert", async () => {
+    respond.mockResolvedValue({});
+    const convocation = {
+      type: "CONVOCATION_RESPONSE",
+      licencieId: "lina",
+      firstName: "Lina",
+      match: MATCH,
+      convocation: { revision: 1, meetingAt: null, meetingPoint: "Parking", coachMessage: null, matchSnapshot: { startsAt: MATCH.startsAt, isHome: false, opponent: "Agde", venueName: "G", venueAddress: null, teamName: "U15 (F)" }, message: "Bonjour," },
+      currentResponse: "PENDING",
+      matchClosed: false,
+    };
+    actionCenter.mockResolvedValue({ ...DTO, actions: [...DTO.actions, convocation] });
+    render(<Home />);
+    await screen.findByText("À faire · 3");
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]!.textContent).toContain("Convocation");
+    fireEvent.click(within(items[1]!).getAllByRole("button")[0]!);
+    expect(await screen.findByText("À faire · 2")).toBeTruthy();
+    expect(within(screen.getAllByRole("listitem")[1]!).getByText("Fait")).toBeTruthy();
+    expect(screen.queryByText(/Déjà fait/)).toBeNull();
   });
 });
 

@@ -1,17 +1,19 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BellRing, Ban, Check, ClipboardList, Eye, MapPin, Megaphone, Shirt, Trophy, X } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { cn } from "@/components/ui/cn";
 import type { ActionCenterActionDto, ConvocationResponseValue, MatchAvailabilityValue, TeamLifeMatchDto } from "@/lib/api/teamLife";
+import { areTablesFilled, isConvocationSettled, type CoachMatchAction } from "./action-status";
 import { availabilitySummary, convocationSummary, matchTitle, shortDateTime, timeOf } from "./labels";
 import { AvailabilityButtons, ChoiceButtons } from "./ResponseButtons";
 
 export type AvailabilityAction = Extract<ActionCenterActionDto, { type: "MATCH_AVAILABILITY" }>;
 export type ConvocationAction = Extract<ActionCenterActionDto, { type: "CONVOCATION_RESPONSE" }>;
-export type CoachMatchAction = Extract<ActionCenterActionDto, { type: "COACH_MATCH" }>;
 
 function MatchLine({ match, timezone }: { match: TeamLifeMatchDto; timezone: string }) {
   return (
@@ -143,73 +145,64 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
   );
 }
 
-const STAGE: Record<CoachMatchAction["stage"], string> = {
-  ASK_AVAILABILITY: "Demander les disponibilités",
-  PREPARE_CONVOCATION: "Préparer la convocation",
-  CONVOCATION_SENT: "Suivre les confirmations",
+const STAGE: Record<CoachMatchAction["stage"], { title: string; cta: string }> = {
+  ASK_AVAILABILITY: { title: "Demander les disponibilités", cta: "Demander" },
+  PREPARE_CONVOCATION: { title: "Préparer la convocation", cta: "Préparer" },
+  CONVOCATION_SENT: { title: "Suivre les confirmations", cta: "Suivre" },
 };
 
-/** Coach : l'étape suivante de chaque match proche, en un coup d'œil. */
-export function CoachMatchCard({ action, timezone, href }: { action: CoachMatchAction; timezone: string; href: string }) {
-  const summary =
-    action.stage === "CONVOCATION_SENT" && action.convocationCounts
-      ? convocationSummary(action.convocationCounts)
-      : action.stage === "PREPARE_CONVOCATION" && action.availabilityCounts
-        ? availabilitySummary(action.availabilityCounts)
-        : "Les disponibilités ne sont pas encore demandées.";
+function convocationDetail(a: CoachMatchAction): string {
+  if (a.stage === "CONVOCATION_SENT") return a.convocationCounts ? convocationSummary(a.convocationCounts) : "Convocation envoyée";
+  if (a.stage === "PREPARE_CONVOCATION" && a.availabilityCounts) return availabilitySummary(a.availabilityCounts);
+  return "Les disponibilités ne sont pas encore demandées.";
+}
+
+function CoachRow({ done, icon, title, detail, cta, href }: { done: boolean; icon: ReactNode; title: string; detail: string; cta: string; href: string }) {
   return (
-    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-      <Card variant="interactive" className="flex items-center gap-3">
-        <Icon tone={action.matchChanged || (action.convocationCounts?.declined ?? 0) > 0 ? "warning" : "info"}>
-          {action.matchChanged ? <AlertTriangle /> : <ClipboardList />}
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow">{STAGE[action.stage]}</p>
-          <p className="text-reflow text-[15px] font-medium text-foreground">{matchTitle(action.match)}</p>
-          <p className="type-meta mt-0.5">
-            <span className="type-numeric">{shortDateTime(action.match.startsAt, timezone)}</span> · {summary}
-          </p>
-          {action.matchChanged ? <p className="mt-1 text-[13px] font-medium text-warning">Le match a été modifié depuis l&apos;envoi de la convocation.</p> : null}
-        </div>
-        <ArrowRight aria-hidden className="size-4 shrink-0 text-subtle" />
-      </Card>
-    </Link>
+    <li>
+      <Link href={href} className="flex min-h-12 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40">
+        <span aria-hidden className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-full [&_svg]:size-4", done ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
+          {done ? <Check /> : icon}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-foreground">
+            {title}
+            {done ? <span className="sr-only"> (fait)</span> : null}
+          </span>
+          <span className="block text-[13px] text-muted">{detail}</span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text [&_svg]:size-4">
+          {cta} <ArrowRight aria-hidden />
+        </span>
+      </Link>
+    </li>
   );
 }
 
 /**
- * Table de marque d'un match à domicile coaché (retour du club, 2026-10-10) :
- * « 1/4 postes définis » tant que ce n'est pas complet, avec un bouton vers
- * l'écran Tables.
+ * Coach : UNE carte par match (plan 21), le gymnase une seule fois en titre,
+ * puis une ligne par sujet avec son lien : convocation, table de marque (à
+ * domicile), maillots.
  */
-export function TablesCard({ action, timezone, href }: { action: CoachMatchAction; timezone: string; href: string }) {
-  const t = action.tables!;
-  const complete = t.filled >= t.total;
+export function CoachMatchCard({ action: a, timezone, base }: { action: CoachMatchAction; timezone: string; base: string }) {
+  const sheet = `${base}/matchs/${a.match.id}#vie-equipe`;
   return (
-    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-      <Card variant="interactive" className="flex items-center gap-3">
-        <Icon tone={complete ? "info" : "warning"}>
-          <ClipboardList />
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow">Table de marque</p>
-          <p className="text-reflow text-[15px] font-medium text-foreground">{matchTitle(action.match)}</p>
-          <p className="type-meta mt-0.5">
-            <span className="type-numeric">{shortDateTime(action.match.startsAt, timezone)}</span> ·{" "}
-            <span className={complete ? "font-medium text-success" : "font-medium text-warning"}>
-              <span className="type-numeric">
-                {t.filled}/{t.total}
-              </span>{" "}
-              postes définis
-            </span>
+    <Card padded={false} className="overflow-hidden">
+      <Link href={`${base}/matchs/${a.match.id}`} className="block px-4 pb-3 pt-4 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40">
+        <p className="text-reflow text-base font-medium leading-snug text-foreground">{matchTitle(a.match)}</p>
+        <MatchLine match={a.match} timezone={timezone} />
+        {a.matchChanged ? (
+          <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-warning [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+            <AlertTriangle aria-hidden /> Le match a été modifié depuis l&apos;envoi de la convocation.
           </p>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text [&_svg]:size-4">
-          <span className="sm:hidden">Tables</span>
-          <span className="hidden sm:inline">Voir les tables</span> <ArrowRight aria-hidden />
-        </span>
-      </Card>
-    </Link>
+        ) : null}
+      </Link>
+      <ul className="divide-y divide-border border-t border-border">
+        <CoachRow done={isConvocationSettled(a)} icon={<Megaphone />} title={STAGE[a.stage].title} detail={convocationDetail(a)} cta={STAGE[a.stage].cta} href={sheet} />
+        {a.tables ? <CoachRow done={areTablesFilled(a)} icon={<ClipboardList />} title="Table de marque" detail={`${a.tables.filled}/${a.tables.total} postes définis`} cta="Voir les tables" href={`${base}/tables`} /> : null}
+        <CoachRow done={a.laundryAssigned} icon={<Shirt />} title="Maillots" detail={a.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"} cta="Choisir" href={sheet} />
+      </ul>
+    </Card>
   );
 }
 
@@ -236,28 +229,5 @@ export function LaundryDutyCard({ action, timezone, seen, saving, onSeen }: { ac
         </Button>
       )}
     </Card>
-  );
-}
-
-/** Coach : maillots à attribuer pour ce match (bouton vers la fiche match). */
-export function CoachLaundryCard({ action, timezone, href }: { action: CoachMatchAction; timezone: string; href: string }) {
-  return (
-    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-      <Card variant="interactive" className="flex items-center gap-3">
-        <Icon tone={action.laundryAssigned ? "info" : "warning"}>
-          <Shirt />
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow">Maillots</p>
-          <p className="text-reflow text-[15px] font-medium text-foreground">{matchTitle(action.match)}</p>
-          <p className="type-meta mt-0.5">
-            <span className="type-numeric">{shortDateTime(action.match.startsAt, timezone)}</span> · {action.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"}
-          </p>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text [&_svg]:size-4">
-          Choisir <ArrowRight aria-hidden />
-        </span>
-      </Card>
-    </Link>
   );
 }

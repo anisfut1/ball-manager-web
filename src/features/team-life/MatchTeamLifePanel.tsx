@@ -25,7 +25,7 @@ const CHANGE_LABEL: Record<string, string> = { DATE: "la date ou l'heure", VENUE
  * demander les disponibilités → préparer la convocation → suivre les
  * confirmations.
  */
-export function MatchTeamLifePanel({ client, matchId, timezone }: { client: TeamLifeClient; matchId: string; timezone: string }) {
+export function MatchTeamLifePanel({ client, matchId, timezone, onHidden }: { client: TeamLifeClient; matchId: string; timezone: string; /** La personne n'est pas coach de ce match : le bloc reste absent. */ onHidden?: () => void }) {
   const [data, setData] = useState<MatchTeamLifeDto | null>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -42,13 +42,16 @@ export function MatchTeamLifePanel({ client, matchId, timezone }: { client: Team
       .catch((err: unknown) => {
         if (cancelled) return;
         // Pas coach de cette équipe (403), match sans équipe (409), lien absent : bloc absent.
-        if (err instanceof ApiError && (err.status === 403 || err.status === 404 || err.status === 409 || err.status === 400 || err.isUnauthorized)) setHidden(true);
+        if (err instanceof ApiError && (err.status === 403 || err.status === 404 || err.status === 409 || err.status === 400 || err.isUnauthorized)) {
+          setHidden(true);
+          onHidden?.();
+        }
         else setError(err instanceof Error ? err.message : "Chargement impossible.");
       });
     return () => {
       cancelled = true;
     };
-  }, [client, matchId]);
+  }, [client, matchId, onHidden]);
 
   if (hidden) return null;
   if (!data) {

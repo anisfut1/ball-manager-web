@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
+import { getDeviceTokens } from "@/lib/publicToken";
 import { ActionCenter, useActionCenter } from "./ActionCenter";
 import { MatchTeamLifePanel } from "./MatchTeamLifePanel";
 import { clubTeamLifeClient, publicTeamLifeClient } from "./team-life-client";
@@ -12,13 +13,26 @@ export function ClubMatchTeamLifeBlock({ clubId, matchId, timezone }: { clubId: 
   return <MatchTeamLifePanel client={client} matchId={matchId} timezone={timezone} />;
 }
 
-/** Fiche match, espace public : coach de l'équipe / admin reconnu par son lien personnel ; rien pour les autres visiteurs. */
+/**
+ * Fiche match, espace public : coach de l'équipe / admin reconnu sur cet
+ * appareil ; rien pour les autres visiteurs. L'onglet ouvert sur l'accueil
+ * peut être celui d'un enfant : les autres personnes sont essayées ensuite,
+ * pour qu'un coach qui est aussi parent retrouve toujours son bloc.
+ */
 export function PublicMatchTeamLifeBlock({ clubSlug, matchId, timezone }: { clubSlug: string; matchId: string; timezone: string }) {
   const { identity } = usePublicIdentity();
-  const token = identity?.token;
+  if (!identity) return null;
+  return <CoachPanel key={`${identity.token}:${matchId}`} clubSlug={clubSlug} matchId={matchId} timezone={timezone} activeToken={identity.token} />;
+}
+
+function CoachPanel({ clubSlug, matchId, timezone, activeToken }: { clubSlug: string; matchId: string; timezone: string; activeToken: string }) {
+  const [tokens] = useState(() => [...new Set([activeToken, ...getDeviceTokens(clubSlug)])]);
+  const [index, setIndex] = useState(0);
+  const token = tokens[index];
   const client = useMemo(() => (token ? publicTeamLifeClient(clubSlug, token) : null), [clubSlug, token]);
+  const next = useCallback(() => setIndex((i) => i + 1), []);
   if (!client) return null;
-  return <MatchTeamLifePanel key={token} client={client} matchId={matchId} timezone={timezone} />;
+  return <MatchTeamLifePanel key={token} client={client} matchId={matchId} timezone={timezone} onHidden={next} />;
 }
 
 /**

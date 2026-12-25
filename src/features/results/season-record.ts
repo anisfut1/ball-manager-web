@@ -1,0 +1,36 @@
+import type { MatchListItemDto } from "@/lib/api/matches";
+import { matchOutcome } from "@/features/matches/match-display";
+
+export interface SeasonRecord {
+  /** Matchs joués avec score, du plus récent au plus ancien. */
+  results: MatchListItemDto[];
+  won: number;
+  lost: number;
+  draw: number;
+  played: number;
+  /** Part des victoires, arrondie (0 si rien n'est joué). */
+  pct: number;
+  /** Plus large victoire. */
+  best: { match: MatchListItemDto; gap: number } | null;
+}
+
+/** Matchs joués avec score, du plus récent au plus ancien (un match futur ou sans date n'en fait pas partie). */
+export function playedResults(matches: readonly MatchListItemDto[], now: Date = new Date()): MatchListItemDto[] {
+  return matches
+    .filter((m) => m.scoreHome !== null && m.scoreAway !== null && m.matchDatetime !== null && new Date(m.matchDatetime) <= now)
+    .sort((a, b) => new Date(b.matchDatetime!).getTime() - new Date(a.matchDatetime!).getTime());
+}
+
+/** Bilan d'une série de matchs joués : le même calcul pour la page Résultats (tout le club) et l'accueil (une équipe). */
+export function seasonRecord(results: readonly MatchListItemDto[]): SeasonRecord {
+  const count = (outcome: "win" | "loss" | "draw") => results.filter((m) => matchOutcome(m) === outcome).length;
+  const won = count("win");
+  const lost = count("loss");
+  const draw = count("draw");
+  const played = won + lost + draw;
+  const best = results
+    .filter((m) => matchOutcome(m) === "win")
+    .map((match) => ({ match, gap: Math.abs((match.scoreHome ?? 0) - (match.scoreAway ?? 0)) }))
+    .sort((a, b) => b.gap - a.gap)[0];
+  return { results: [...results], won, lost, draw, played, pct: played ? Math.round((won / played) * 100) : 0, best: best ?? null };
+}

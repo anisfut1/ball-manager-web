@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ActionCenterDto } from "@/lib/api/teamLife";
 import { ActionCenter } from "@/features/team-life/ActionCenter";
@@ -24,7 +24,7 @@ const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({
   actions,
   upcoming: [],
 });
-const view = (data: ActionCenterDto) => render(<ActionCenter clubSlug="sete" timezone="Europe/Paris" data={data} tokens={["a", "b"]} failed={false} />);
+const view = (data: ActionCenterDto) => render(<ActionCenter clubSlug="sete" timezone="Europe/Paris" data={data} tokens={["a", "b"]} failed={false} answers={{}} setAnswer={() => undefined} reload={() => undefined} />);
 
 describe("carte d'accueil CLUB_POLL", () => {
   it("titre sur la carte, question en dessous ; sans titre, la question n'est pas répétée", () => {
@@ -52,9 +52,11 @@ describe("carte d'accueil CLUB_POLL", () => {
     expect(screen.getByRole("link", { name: /Répondre/ })).toBeTruthy();
   });
 
-  it("tout le monde a répondu : « Fait », « Modifier ma réponse », rien d'autre à faire", () => {
+  it("tout le monde a répondu : une ligne « Déjà fait », « Modifier » rouvre la carte, rien d'autre à faire", () => {
     view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: false }, { licencieId: "adam", firstName: "Adam", currentResponse: answered, reminded: false }])));
-    expect(screen.getByText("Fait")).toBeTruthy();
+    expect(screen.getByText("Déjà fait · 1")).toBeTruthy();
+    expect(screen.getByText("Réponse donnée")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Modifier : Sondage/ }));
     expect(screen.getByRole("link", { name: /Modifier ma réponse/ }).getAttribute("href")).toBe("/public/sete/sondages/p1");
     expect(screen.getByText("Tout est à jour")).toBeTruthy();
   });
@@ -79,7 +81,7 @@ describe("carte d'accueil CLUB_POLL", () => {
     view(dto(done, poll({ id: "p-todo", question: "À répondre ?" })));
     const items = screen.getAllByRole("listitem");
     expect(within(items[0]!).getByText("À répondre ?")).toBeTruthy();
-    expect(within(items[1]!).getByText("Déjà répondu ?")).toBeTruthy();
+    expect(within(items[1]!).getByText("Sondage : Déjà répondu ?")).toBeTruthy();
   });
 
   it("sondage clos avant sa fin : badge « Clos », lecture seule, après le sondage à faire, jamais « Fait » ni d'alerte", () => {

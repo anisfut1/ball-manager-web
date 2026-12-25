@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 
@@ -24,5 +24,6 @@ it("montre l'erreur de l'API et permet de réessayer", async () => {
   render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" />);
   fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
   expect(await screen.findByText("Match introuvable.")).toBeTruthy();
-  expect((screen.getByRole("button", { name: "Relancer" }) as HTMLButtonElement).disabled).toBe(false);
+  // React affiche l'erreur dans un premier rendu, puis réactive le bouton à la fin de la transition : on attend ce second rendu.
+  await waitFor(() => expect((screen.getByRole("button", { name: "Relancer" }) as HTMLButtonElement).disabled).toBe(false));
 });
