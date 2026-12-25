@@ -47,12 +47,20 @@ describe("StatsGroups", () => {
 
   it("une lecture en cours ne se relance pas ; les plus récents d'abord", () => {
     show([match("vieux", "processing", { matchDatetime: "2026-12-01T15:00:00Z" }), match("neuf", "waiting")]);
-    expect(within(group("En attente")).getAllByRole("link").map((l) => l.textContent)).toEqual(["U15 (F) – Adversaire neuf", "U15 (F) – Adversaire vieux"]);
+    expect(within(group("En attente")).getAllByRole("link", { name: /^U15/ }).map((l) => l.textContent)).toEqual(["U15 (F) – Adversaire neuf", "U15 (F) – Adversaire vieux"]);
     expect(screen.queryByRole("button", { name: "Relancer vieux" })).toBeNull();
   });
 
   it("publiées : signale les joueurs non rattachés, et rien si tout va bien", () => {
     show([match("a", "published", { clubPlayersLinked: 8, clubPlayersTotal: 10 }), match("b", "published", { clubPlayersLinked: 9, clubPlayersTotal: 10 }), match("c", "published", { clubPlayersLinked: 10, clubPlayersTotal: 10 })]);
     expect(screen.getAllByText(/non rattaché/).map((e) => e.textContent)).toEqual(["2 joueurs non rattachés", "1 joueur non rattaché"]);
+  });
+
+  it("informations de chaque match : heure, date de lecture, joueurs rattachés, bouton « Ouvrir le match »", () => {
+    const read = { importedAt: "2026-12-20T18:10:00Z", clubPlayersLinked: 8, clubPlayersTotal: 10 };
+    show([match("p", "published", read), match("r", "needs_review", read), match("w", "waiting"), match("n", "not_available")]);
+    expect(screen.getAllByText(/dim\. 20 déc\., 16:00 · 62 – 55 · Rencontre 1480/)).toHaveLength(4);
+    expect(screen.getAllByText("Lu le dim. 20 déc., 19:10 · Joueurs du club rattachés : 8/10")).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: /^Ouvrir le match/ }).map((l) => l.getAttribute("href"))).toEqual(["w", "n", "p"].map((id) => `/c/club-a/matchs/${id}?tab=emarque`));
   });
 });

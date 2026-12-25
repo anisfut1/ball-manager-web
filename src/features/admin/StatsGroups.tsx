@@ -7,9 +7,10 @@ import { Notice } from "@/components/ui/Notice";
 import type { EmarqueTrackingMatchDto } from "@/lib/api/emarqueTracking";
 import { Fold } from "./Fold";
 import { RelaunchEmarqueButton } from "./RelaunchEmarqueButton";
-import { groupTracking, lastCheck, matchMeta, matchTitle, nextCheck, reasons, unlinkedPlayers } from "./stats-groups";
+import { groupTracking, lastCheck, matchMeta, matchTitle, nextCheck, readingInfo, reasons, unlinkedPlayers } from "./stats-groups";
 
 function MatchRow({ match, href, status, note, action }: { match: EmarqueTrackingMatchDto; href: string; status?: ReactNode; note?: string | null; action?: ReactNode }) {
+  const info = readingInfo(match);
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
       <div className="text-reflow min-w-0 flex-1 basis-56">
@@ -18,9 +19,15 @@ function MatchRow({ match, href, status, note, action }: { match: EmarqueTrackin
         </Link>
         <p className="type-meta">{matchMeta(match)}</p>
         {note ? <p className="type-meta">{note}</p> : null}
+        {info ? <p className="type-meta">{info}</p> : null}
       </div>
       {status ? <p className="text-[13px] text-muted">{status}</p> : null}
-      {action}
+      <div className="flex flex-wrap items-start gap-2">
+        <ButtonLink href={href} variant="secondary" size="sm" aria-label={`Ouvrir le match ${matchTitle(match)}`}>
+          Ouvrir le match
+        </ButtonLink>
+        {action}
+      </div>
     </li>
   );
 }
@@ -46,6 +53,7 @@ export function StatsGroups({ matches, clubId, clubSlug }: { matches: readonly E
           <ul className="flex flex-col gap-3">
             {toCheck.map((match) => {
               const check = lastCheck(match);
+              const info = readingInfo(match);
               return (
                 <li key={match.matchId}>
                   <Card className="flex flex-col gap-3">
@@ -53,6 +61,7 @@ export function StatsGroups({ matches, clubId, clubSlug }: { matches: readonly E
                       <h3 className="type-card text-foreground">{matchTitle(match)}</h3>
                       <p className="type-meta mt-0.5">{matchMeta(match)}</p>
                       {check ? <p className="type-meta">{check}</p> : null}
+                      {info ? <p className="type-meta">{info}</p> : null}
                     </div>
                     <ul className="flex flex-col gap-1.5 rounded-[var(--radius-md)] bg-danger-soft px-3 py-2.5 text-[13px] text-foreground">
                       {reasons(match).map((reason, index) => (

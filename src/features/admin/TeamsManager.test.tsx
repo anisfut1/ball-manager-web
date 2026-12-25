@@ -115,4 +115,11 @@ describe("TeamsManager", () => {
     expect(screen.getByLabelText(/^Nom/)).toBeTruthy();
     expect(refresh).not.toHaveBeenCalled();
   });
+
+  it("nombre d'équipes, et badge « Active » ou « Inactive »", () => {
+    show(team("U15 F"), team("U18 M"), team("U20 M", { active: false }));
+    expect(screen.getByRole("heading", { name: "Équipes (3)" })).toBeTruthy();
+    expect(screen.getAllByText("Active")).toHaveLength(2);
+    expect(within(screen.getByText("Équipes désactivées").closest("details")!).getByText("Inactive")).toBeTruthy();
+  });
 });

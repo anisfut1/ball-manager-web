@@ -1,8 +1,9 @@
-import { AlertTriangle, ArrowRight, CalendarRange, CheckCircle2, CircleOff, KeyRound, PlugZap } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarRange, CheckCircle2, CircleOff, FileText, KeyRound, PlugZap } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
+import { DataList } from "@/components/ui/DataList";
 import { Notice } from "@/components/ui/Notice";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { IntegrationCard } from "@/features/admin/IntegrationCard";
@@ -10,7 +11,15 @@ import { since } from "@/features/admin/ServicesStatus";
 import { syncStatusLabel } from "@/features/admin/sync-status";
 import { TriggerFfbbSyncButton } from "@/features/admin/TriggerFfbbSyncButton";
 
-/** D'où viennent les données du club : FFBB et FBI (feuilles e-Marque comprises). Statuts lus tels quels dans l'API. */
+/** « 25/12/2026 09:00 (il y a 40 min) » */
+function exactDate(iso: string | null, now: string): string {
+  if (!iso) return "—";
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
+  return `${at.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} ${time} (${since(iso, now)})`;
+}
+
+/** D'où viennent les données du club : FFBB, FBI et e-Marque. Statuts lus tels quels dans l'API. */
 export default async function IntegrationsPage({ params }: { params: Promise<{ clubSlug: string }> }) {
   const { clubSlug } = await params;
   const club = await requireClubAdminContext(clubSlug);
@@ -31,11 +40,13 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
           status={ffbb.enabled ? { label: "Connecté", tone: "success", icon: <CheckCircle2 /> } : { label: "Désactivé", tone: "neutral", icon: <CircleOff /> }}
           footer={<TriggerFfbbSyncButton clubId={club.id} />}
         >
-          <p className="text-sm text-muted">
-            {ffbb.lastSyncAt
-              ? `Dernière synchronisation ${since(ffbb.lastSyncAt, now)}${ffbb.lastSyncStatus ? ` : ${syncStatusLabel(ffbb.lastSyncStatus).toLowerCase()}` : ""}. Vérifiée environ toutes les heures en journée.`
-              : "Aucune synchronisation pour l'instant."}
-          </p>
+          <DataList
+            items={[
+              { label: "Dernière synchro", value: exactDate(ffbb.lastSyncAt, now) },
+              { label: "Résultat", value: ffbb.lastSyncStatus ? syncStatusLabel(ffbb.lastSyncStatus) : "—" },
+            ]}
+          />
+          <p className="type-meta mt-4">Vérifiée environ toutes les heures en journée.</p>
         </IntegrationCard>
 
         <IntegrationCard
@@ -58,10 +69,14 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
         >
           {fbi.configured ? (
             <div className="flex flex-col gap-4">
-              <p className="text-sm text-muted">
-                {fbi.lastLoginAt ? `Dernier accès ${since(fbi.lastLoginAt, now)}.` : "Aucun accès pour l'instant."}
-                {fbi.activeJob ? " Une opération est en cours." : null}
-              </p>
+              <DataList
+                items={[
+                  { label: "Identifiant", value: fbi.username ?? "—" },
+                  { label: "Dernier accès", value: exactDate(fbi.lastLoginAt, now) },
+                ]}
+              />
+              {fbi.activeJob ? <p className="text-sm text-muted">Une opération est en cours.</p> : null}
+              {!fbi.connected ? <p className="type-meta">Le calendrier reste disponible.</p> : null}
               {fbi.lastError ? (
                 <Notice tone="danger" title="Dernière erreur">
                   {fbi.lastError}
@@ -73,6 +88,34 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
               Optionnel : {club.name} fonctionne sans FBI. Le connecter ajoute les feuilles de match, les compositions, les officiels, les statistiques et les dérogations.
             </p>
           )}
+        </IntegrationCard>
+
+        <IntegrationCard
+          icon={<FileText />}
+          name="e-Marque"
+          role="Composition, officiels, statistiques par joueur"
+          status={
+            !fbi.configured
+              ? { label: "Nécessite FBI", tone: "neutral", icon: <CircleOff /> }
+              : fbi.autoImportEmarque
+                ? { label: "Automatique", tone: "success", icon: <CheckCircle2 /> }
+                : { label: "Désactivé", tone: "neutral", icon: <CircleOff /> }
+          }
+          footer={
+            fbi.configured ? (
+              <ButtonLink href={fbiHref} variant="ghost" iconRight={<ArrowRight />} className="self-start">
+                Documents et traitement
+              </ButtonLink>
+            ) : undefined
+          }
+        >
+          <p className="text-sm text-muted">
+            {!fbi.configured
+              ? "Les feuilles e-Marque sont récupérées via FBI : connectez FBI pour les activer."
+              : fbi.autoImportEmarque
+                ? "Les feuilles de match, compositions, officiels et statistiques sont récupérés automatiquement pour chaque match joué."
+                : "Récupération automatique désactivée pour l'instant."}
+          </p>
         </IntegrationCard>
       </div>
     </PageContainer>

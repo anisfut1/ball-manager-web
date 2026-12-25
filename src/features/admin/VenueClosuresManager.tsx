@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CalendarOff, Dumbbell, Plus, Trash2, Trophy } from "lucide-react";
+import { AlertTriangle, CalendarOff, CheckCircle2, Dumbbell, Plus, Trash2, Trophy } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
 import { FormMessage } from "@/components/ui/Field";
@@ -55,7 +55,7 @@ export function VenueClosuresManager({ clubId, clubSlug, timeZone, venues, initi
       {confirmDialog}
       <SectionHeader
         title="Indisponibilités"
-        description="Les jours où un gymnase est fermé"
+        description="Les jours où un gymnase est fermé. Les matchs à domicile et entraînements prévus pendant ce temps sont signalés ici, et dans Anomalies pour les matchs."
         action={
           venues.length > 0 ? (
             <Button variant="primary" size="sm" icon={<Plus />} onClick={() => setAdding(true)} aria-label="Ajouter une indisponibilité">
@@ -84,7 +84,11 @@ export function VenueClosuresManager({ clubId, clubSlug, timeZone, venues, initi
                   <StatusBadge tone="danger" icon={<AlertTriangle />} size="sm">
                     {closure.conflicts.length} à déplacer
                   </StatusBadge>
-                ) : null}
+                ) : (
+                  <StatusBadge tone="success" icon={<CheckCircle2 />} size="sm">
+                    Aucun conflit
+                  </StatusBadge>
+                )}
                 <IconButton label={`Supprimer l'indisponibilité de ${closure.venueName}`} variant="danger-ghost" size="sm" onClick={() => remove(closure)}>
                   <Trash2 />
                 </IconButton>

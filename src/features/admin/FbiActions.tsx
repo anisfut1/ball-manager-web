@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import { isQueuedForClubComputer } from "@/lib/api/integrations";
+import { derogationsCheckSummary } from "./derogations-check";
 
 const info = (text: string): ActionStatusValue => ({ kind: "info", text });
 const success = (text: string): ActionStatusValue => ({ kind: "success", text });
@@ -68,16 +69,13 @@ const ACTIONS: { title: string; description: string; label: string; icon: ReactN
   },
   { title: "Lancer les opérations FBI en attente", description: "Feuilles e-Marque, dérogations et calendrier en file", label: "Lancer", icon: <Download />, run: queueState },
   { title: "Lire les documents téléchargés", description: "Composition, statistiques et officiels. Fait tout de suite, sans l'ordinateur du club", label: "Lire", icon: <ScanText />, run: readDocuments },
-  { title: "Comparer le calendrier maintenant", description: "Les écarts apparaissent dans Anomalies", label: "Comparer", icon: <CalendarSearch />, run: compareSchedule },
+  { title: "Comparer le calendrier maintenant", description: "Dates, horaires et salles : en cas d'écart, FBI fait foi. Les écarts apparaissent dans Anomalies", label: "Comparer", icon: <CalendarSearch />, run: compareSchedule },
   {
     title: "Vérifier toutes les dérogations maintenant",
-    description: "Le résultat apparaît dans Dérogations FBI",
+    description: "Le résultat apparaît dans Dérogations FBI. Pour une seule demande, ouvrez son match puis « Vérifier sur FBI »",
     label: "Vérifier",
     icon: <CalendarClock />,
-    run: async (clubId) => {
-      const { derogationsFound: found } = await browserApi.integrations.checkAllDerogations(clubId);
-      return success(`${found} dérogation${found > 1 ? "s" : ""} trouvée${found > 1 ? "s" : ""} sur FBI.`);
-    },
+    run: async (clubId) => success(derogationsCheckSummary(await browserApi.integrations.checkAllDerogations(clubId))),
   },
 ];
 

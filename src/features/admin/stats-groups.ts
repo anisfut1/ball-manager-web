@@ -18,7 +18,6 @@ export function groupTracking(matches: readonly EmarqueTrackingMatchDto[]) {
 }
 
 const format = (value: string | null, options: Intl.DateTimeFormatOptions) => (value ? new Date(value).toLocaleString("fr-FR", { timeZone: "Europe/Paris", ...options }) : null);
-const formatDay = (value: string | null) => format(value, { weekday: "short", day: "numeric", month: "short" });
 const formatMoment = (value: string | null) => format(value, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export function matchTitle(m: EmarqueTrackingMatchDto): string {
@@ -27,15 +26,21 @@ export function matchTitle(m: EmarqueTrackingMatchDto): string {
   return m.isHome === false ? `${opponent} – ${team}` : `${team} – ${opponent}`;
 }
 
-/** « dim. 20 déc. · 62 – 55 · Rencontre 1480 » */
+/** « dim. 20 déc., 16:00 · 62 – 55 · Rencontre 1480 » */
 export function matchMeta(m: EmarqueTrackingMatchDto): string {
-  return [formatDay(m.matchDatetime), m.scoreHome !== null && m.scoreAway !== null ? `${m.scoreHome} – ${m.scoreAway}` : null, m.numero ? `Rencontre ${m.numero}` : null].filter(Boolean).join(" · ");
+  return [formatMoment(m.matchDatetime), m.scoreHome !== null && m.scoreAway !== null ? `${m.scoreHome} – ${m.scoreAway}` : null, m.numero ? `Rencontre ${m.numero}` : null].filter(Boolean).join(" · ");
 }
 
 /** Où en est la recherche de la feuille : visible seulement ici, pas sur la fiche du match. */
 export function lastCheck(m: EmarqueTrackingMatchDto): string | null {
   if (!m.lastCheckAt) return null;
   return `Dernier essai ${formatMoment(m.lastCheckAt)}${m.lastCheckResult ? ` : ${m.lastCheckResult}` : ""}`;
+}
+
+/** « Lu le dim. 20 déc., 19:10 · Joueurs du club rattachés : 8/10 » */
+export function readingInfo(m: EmarqueTrackingMatchDto): string | null {
+  const parts = [m.importedAt ? `Lu le ${formatMoment(m.importedAt)}` : null, m.clubPlayersTotal > 0 ? `Joueurs du club rattachés : ${m.clubPlayersLinked}/${m.clubPlayersTotal}` : null];
+  return parts.filter(Boolean).join(" · ") || null;
 }
 
 export function nextCheck(m: EmarqueTrackingMatchDto): string {

@@ -57,6 +57,12 @@ describe("FbiActions", () => {
     expect(api.processFbiJobs).toHaveBeenCalledTimes(1);
   });
 
+  it("dérogations : trouvées et rattachées à un match", async () => {
+    api.checkAllDerogations.mockResolvedValue({ derogationsFound: 3, matched: 2, unmatched: 1 });
+    click("Vérifier toutes les dérogations maintenant");
+    expect(await screen.findByText("3 dérogations trouvées sur FBI, 2 rattachées à un match.")).toBeTruthy();
+  });
+
   it("calendrier déjà demandé : dit où en est la file", async () => {
     api.triggerFbiScheduleReconciliation.mockRejectedValue(new ApiError(409, "RECONCILE_SCHEDULE_ALREADY_QUEUED", "déjà"));
     api.processFbiJobs.mockResolvedValue(queue(1, true));

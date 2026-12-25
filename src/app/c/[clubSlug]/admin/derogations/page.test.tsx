@@ -51,9 +51,9 @@ describe("page Dérogations FBI — onglet de Suivi", () => {
       render(await DerogationsPage({ params: Promise.resolve({ clubSlug: "club-a" }) }));
       fireEvent.click(screen.getByRole("button", { name: "Vérifier sur FBI" }));
     };
-    checkAllDerogations.mockResolvedValue({ derogationsFound: 3 });
+    checkAllDerogations.mockResolvedValue({ derogationsFound: 3, matched: 1, unmatched: 2 });
     await press();
-    expect((await screen.findByText("3 dérogations trouvées sur FBI.")).closest("[role=status]")).toBeTruthy();
+    expect((await screen.findByText("3 dérogations trouvées sur FBI, 1 rattachée à un match.")).closest("[role=status]")).toBeTruthy();
     expect(checkAllDerogations).toHaveBeenCalledWith("club-1");
     expect(refresh).toHaveBeenCalled();
     cleanup();
