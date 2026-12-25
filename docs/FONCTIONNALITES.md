@@ -1,6 +1,6 @@
 # Ball Manager — Référentiel des fonctionnalités
 
-**Dernière mise à jour : 2026-10-08.** État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
+**Dernière mise à jour : 2026-12-25** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
 
 Ce document est la **référence fonctionnelle** : ce que fait l'application, pour qui, avec quels écrans, quels appels API, quelles données et quelles tâches automatiques. Il complète, sans les remplacer :
 
@@ -176,6 +176,12 @@ Deux circuits distincts :
 - **Relance des sans réponse** (fiche match, coach / admin) : « Relancer » marque la relance → « Le coach attend ta réponse » sur l'accueil des personnes concernées ; « Partager le message » (WhatsApp, SMS… depuis le téléphone) ou « Copier le message ». Aucun email / push automatique en V1. API `POST …/team-life/matches/{id}/remind`.
 - **Onglet « Équipe »** dans la barre du bas de l'espace public (`/public/{club}/equipes`) : ouvre directement la page de l'équipe, ou la liste si l'appareil en a plusieurs.
 
+### 3.15 Tâches des coachs
+- L'admin crée des tâches pour un coach ou pour tous : une seule fois, chaque semaine, toutes les 2 semaines ou chaque mois. Il voit qui les a cochées, semaine par semaine, et l'historique des coches.
+- Le coach les coche dans « Ma checklist de la semaine », sur son accueil (site et app).
+- Écrans : `/admin/taches-coachs`, `/public/{club}/taches-coachs` (admin de l'espace public), app mobile (Administration → Tâches coachs).
+- API : `GET|POST /clubs/{id}/coach-tasks`, `PATCH|DELETE …/coach-tasks/{taskId}`, `GET …/coach-tasks/history`, équivalents publics.
+
 ### 3.10 Espace public et accueil personnel
 - Sans compte : matchs, résultats, classements, fiches joueurs, classement des tables.
 - Identification : la personne tape son **prénom et son nom** (ordre libre, fautes tolérées : « ansi abde meriuam » retrouve Anis) ; l'API propose au plus 5 fiches au format « Anis A. », jamais la liste du club. Puis **lien personnel** par email (adresse masquée affichée, rappel « regarde dans tes indésirables »).
@@ -196,7 +202,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/matchs` | membre | `clubs.teams`, `matches.list` |
 | `/matchs/{id}` | membre | `matches.get`, `matches.documents`, `matches.derogation`, `derogationRequests.context/list` |
 | `/resultats` | membre | `matches.list`, `standings.list` |
-| `/joueurs` | membre | `licencies.list`, `clubs.teams` |
+| `/joueurs` | membre | `licencies.list`, `clubs.teams` ; selon le rôle : `licencies.importStatus`, `tables.claimRequests`, `accountLinks.list/queue` |
 | `/joueurs/{id}` | membre | `licencies.get`, `clubs.teams`, `tables.listPublicAccess` (admin) |
 | `/tables` | admin, resp. tables | `tables.list` |
 | `/tables/classement` | membre | `GET /public/clubs/{slug}/table-leaderboard` |
@@ -206,13 +212,18 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/entrainements` | coach, admin | `clubs.teams` ; puis `teamLife.listSeries/listTrainings`, `derogationRequests.context` (gymnases) |
 | `/equipes` | membre | `clubs.teams` |
 | `/equipes/{id}` | membre | puis `teamLife.teamOverview`, `teamLife.planning` (navigateur) |
+| `/matchs/reservation-salle` | admin | `clubs.teams`, `matches.list` |
+| `/sondages` | admin, coordinateur | `polls.list` |
+| `/sondages/nouveau` | admin, coordinateur | `polls.categories`, `polls.teams` |
+| `/sondages/{id}` | selon le rôle | `polls.get`, `polls.results` |
+| `/admin/taches-coachs` | admin | `coachTasks.list` |
 | `/admin/integrations` | admin | `integrations.get`, `clubs.capabilities` |
 | `/admin/integrations/fbi` | admin | `integrations.get` |
 | `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
 | `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
-| `/admin/gymnases` | admin | `members.venues` (`GET …/venues`) |
+| `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
 | `/admin/derogations` | admin | `derogations.list`, compteurs |
 | `/admin/settings` | admin | (données du club déjà chargées) |
 
@@ -351,6 +362,33 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Réglages, onglet Club : raccourcis « Membres et accès ».
 - Administration du club : menu réduit de 9 à 3 entrées (Suivi, Tâches coachs, Réglages) ; les autres pages deviennent des onglets, à la même adresse.
 - Compteurs de « Suivi » (admin) : pastille dans le menu (anomalies + dérogations FBI à répondre) et chiffres sur les onglets Anomalies et Dérogations FBI. Rien à zéro ni si l'API échoue.
+- Textes de l'administration : vouvoiement, fin du vocabulaire technique ; erreurs FBI et FFBB traduites par l'API en messages clairs.
+- App mobile : administration rangée comme le site, avec compteurs, et gestion des tâches des coachs (en attente d'une nouvelle version sur les stores).
+
+**2026-12-12 au 2026-12-15**
+- Sondages du club : création, envoi, réponse depuis l'espace licencié, résultats par catégorie, relances, export, réouverture. Titre obligatoire, publics « staff » et « coachs ».
+- Relance des réponses aux entraînements, avec historique et limites.
+
+**2026-12-06 au 2026-12-11**
+- Lieu d'un match : toucher l'adresse ouvre l'itinéraire. Calendrier d'équipe : abonnement depuis la page Équipe.
+- Rattachements : file de validation en tête de Joueurs, explication pour une fiche sans adresse.
+- Confidentialité : page publique de suppression de compte, affichage réduit des licenciés pour les visiteurs, photos à accès restreint, pages de personnes non indexées.
+
+**2026-12-01 au 2026-12-03**
+- Refonte du design (« la feuille de match », puis « le tableau d'affichage »).
+
+**2026-11-27 au 2026-11-30**
+- Comptes des licenciés : connexion par email et mot de passe, écran « Comptes rattachés », pastille d'accès dans Joueurs.
+- Tâches coachs : page admin et checklist de la semaine.
+
+**2026-11-02 au 2026-11-25**
+- Sécurité : audit du site, en-têtes, lien personnel gardé dans un cookie HttpOnly, dépendances corrigées. Lien personnel expiré signalé clairement.
+
+**2026-10-13 au 2026-10-22**
+- App mobile : retrait de Capacitor, remplacé par l'app Expo.
+- Anomalies : page par sections, bouton « Retirer », rencontres et coachs concernés affichés.
+- Dérogations officielles : modification de la salle, délais d'envoi à FBI allongés.
+- Réservation salle : planning mensuel exportable en PDF. Gymnases : indisponibilités avec conflits.
 
 **2026-10-10**
 - Vie d'équipe : assiduité simple dans l'Effectif, relance des sans réponse depuis la fiche match, onglet « Équipe » dans la barre du bas publique.
