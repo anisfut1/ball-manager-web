@@ -134,7 +134,7 @@ Deux circuits distincts :
 - **FFBB** : calendrier, scores, équipes, poules et classements ; synchro manuelle ou planifiée ; historique des passages.
 - **FBI** : identifiants chiffrés en base (jamais réaffichés), test de connexion, file de jobs (`fbi_jobs`), rapprochement du calendrier officiel, interrupteur de pause global (`platform_settings.fbi_paused_until`).
 - **e-Marque** : téléchargement de la feuille de match, lecture (texte + OCR), compositions, officiels, stats ; contrôle qualité (somme des points = score, maillots en double) ; document purgé après lecture ; suivi match par match et relance.
-- **Anomalies** : liste des problèmes à traiter (import en erreur, à vérifier…), résolution manuelle.
+- **Anomalies** : planning (gymnase fermé, matchs en même temps, équipe qui joue deux fois), feuilles de match, différences avec FBI. Une anomalie de planning ou FBI se retire et se remet ; une feuille se publie (confirmation) ou se relance.
 - **Compteurs de Suivi** (admin) : pastille du menu (anomalies à traiter + dérogations FBI à répondre) et chiffre sur les onglets Anomalies et Dérogations FBI. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
 - Écrans : `/admin/integrations`, `/admin/integrations/fbi`, `/admin/sync`, `/admin/stats`, `/admin/issues`.
 - API : `/clubs/{id}/integrations…` (FBI, FFBB, sync-runs, process-jobs, parse-documents, reconcile-schedule), `GET …/emarque-tracking`, `POST …/emarque-tracking/{mid}/relaunch`, `GET|POST …/issues…`, `GET /jobs/{jobId}`.
@@ -397,7 +397,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 
 **2026-10-13 au 2026-10-22**
 - App mobile : retrait de Capacitor, remplacé par l'app Expo.
-- Anomalies : page par sections, bouton « Retirer », rencontres et coachs concernés affichés.
+- Anomalies : page par sections, boutons « Retirer » et « Remettre », rencontres et coachs concernés affichés.
 - Dérogations officielles : modification de la salle, délais d'envoi à FBI allongés.
 - Réservation salle : planning mensuel exportable en PDF. Gymnases : indisponibilités avec conflits.
 

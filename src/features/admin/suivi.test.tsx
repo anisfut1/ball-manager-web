@@ -16,7 +16,7 @@ const services = (over: Record<string, string> = {}) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  api.issues.list.mockResolvedValue([open, open, open, corrected]);
+  api.issues.list.mockResolvedValue({ issues: [open, open, open, corrected], dismissed: [open] });
   api.derogations.list.mockResolvedValue([{ actionRequired: true }, { actionRequired: false }, { actionRequired: true }]);
   api.services.status.mockResolvedValue(services());
 });
@@ -53,7 +53,7 @@ describe("compteurs de Suivi", () => {
   });
 
   it("rien à zéro", async () => {
-    api.issues.list.mockResolvedValue([corrected]);
+    api.issues.list.mockResolvedValue({ issues: [corrected], dismissed: [] });
     api.derogations.list.mockResolvedValue([]);
     for (const of of ["issues", "derogations", "services", "total"] as const) expect(await text(of)).toBe("");
   });

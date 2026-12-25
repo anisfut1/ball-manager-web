@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { api } from "@/lib/api/server";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
-import type { IssueDto } from "@/lib/api/issues";
+import type { IssueDto, IssuesDto } from "@/lib/api/issues";
 import type { ServicesStatusDto } from "@/lib/api/servicesStatus";
 
 /**
@@ -12,8 +12,17 @@ import type { ServicesStatusDto } from "@/lib/api/servicesStatus";
  * fois l'API quand le menu et la page affichent la même chose.
  */
 
+const getIssues = cache(async (clubId: string): Promise<IssuesDto> => api.issues.list(clubId));
+
 /** Anomalies à traiter : celles « corrigées automatiquement » (FBI fait foi, rien à faire) sont exclues — retour du club, 2026-10-01. */
-export const listIssuesToHandle = cache(async (clubId: string): Promise<IssueDto[]> => (await api.issues.list(clubId)).filter((issue) => issue.status !== "auto_corrected"));
+export async function listIssuesToHandle(clubId: string): Promise<IssueDto[]> {
+  return (await getIssues(clubId)).issues.filter((issue) => issue.status !== "auto_corrected");
+}
+
+/** Anomalies retirées à la main et toujours d'actualité. */
+export async function listDismissedIssues(clubId: string): Promise<IssueDto[]> {
+  return (await getIssues(clubId)).dismissed;
+}
 
 /** Toutes les dérogations FBI connues du club. */
 export const listClubDerogations = cache(async (clubId: string): Promise<DerogationListItemDto[]> => api.derogations.list(clubId));
