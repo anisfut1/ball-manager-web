@@ -56,7 +56,9 @@ export default function PrivacyPage() {
       <h2>Hébergement et prestataires techniques</h2>
       <ul>
         <li>Base de données : Supabase (Union européenne – Irlande).</li>
-        <li>Site et API : Vercel (fonctions hébergées à Dublin).</li>
+        <li>Site : Vercel (fonctions hébergées à Dublin).</li>
+        <li>API : Railway (Union européenne – Amsterdam).</li>
+        <li>Mises à jour de l&apos;app : Expo (prestataire basé aux États-Unis). Il reçoit la version de l&apos;app et du système, jamais ton nom ni ton e-mail.</li>
         <li>Emails : Resend (prestataire basé aux États-Unis).</li>
         <li>Notifications : Apple (Apple Push Notification service) sur iPhone, Google (Firebase Cloud Messaging) sur Android.</li>
       </ul>
