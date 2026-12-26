@@ -13,11 +13,11 @@ const T = "jeton-factice-0002";
 const PATH = "/public/sete/matchs";
 
 function Probe() {
-  const { identity, linkExpired, switchTo } = usePublicIdentity();
+  const { identity, linkExpired, linksEnded, switchTo } = usePublicIdentity();
   return (
     <>
       <p data-testid="state">{identity === undefined ? "loading" : identity === null ? "none" : identity.licencie.firstName}</p>
-      <p data-testid="expired">{linkExpired ? "expired" : "ok"}</p>
+      <p data-testid="expired">{linksEnded ? "ended" : linkExpired ? "expired" : "ok"}</p>
       <button type="button" onClick={() => switchTo("autre-jeton-0003")}>
         switch
       </button>
@@ -172,6 +172,13 @@ describe("PublicIdentityProvider — lien personnel expiré (7 jours)", () => {
     expect(screen.getByTestId("expired").textContent).toBe("expired");
     expect(window.location.href).not.toContain(T);
     expect(window.localStorage.getItem("scsb:public-token:sete")).toBeNull();
+  });
+
+  it("liens arrêtés (raison donnée par l'API) : linksEnded levé", async () => {
+    window.history.replaceState(null, "", `${PATH}#token=${T}`);
+    getPublicMe.mockRejectedValue(new ApiError(401, "PERSONAL_LINK_EXPIRED", "x", { reason: "PERSONAL_LINKS_ENDED" }));
+    mount();
+    await waitFor(() => expect(screen.getByTestId("expired").textContent).toBe("ended"));
   });
 
   it("jeton simplement invalide : linkExpired reste faux", async () => {

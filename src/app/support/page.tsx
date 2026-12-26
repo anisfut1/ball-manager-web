@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, supportEmail } from "@/features/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Aide · Ball Manager", description: "Se connecter, recevoir son lien, notifications : les réponses aux questions fréquentes." };
+export const metadata: Metadata = { title: "Aide · Ball Manager", description: "Se connecter, créer son compte, notifications : les réponses aux questions fréquentes." };
 
 export default function SupportPage() {
   const email = supportEmail();
@@ -10,14 +10,17 @@ export default function SupportPage() {
     <LegalPage title="Aide" updated="décembre 2026">
       <h2>Comment me connecter ?</h2>
       <p>
-        Choisis ton club, puis « Recevoir un lien de connexion » : retrouve ton nom (ou celui de ton enfant), et le lien arrive à l&apos;adresse connue du club. Ouvre-le sur l&apos;iPhone : l&apos;app s&apos;ouvre directement, connectée. Si tu es déjà connecté sur le site dans Safari, « Continuer avec Ball Manager » suffit.
+        Choisis ton club et retrouve ton nom (ou celui de ton enfant). Crée ton compte avec ton adresse email et un mot de passe, puis saisis le code reçu par email. Si le club connaît ton adresse, l&apos;accès est immédiat ; sinon, un responsable valide ta demande.
       </p>
 
-      <h2>Je n&apos;ai pas reçu le lien</h2>
-      <p>Regarde dans les courriers indésirables. Si ton adresse a changé, demande au club de la mettre à jour : le lien n&apos;est jamais envoyé à une autre adresse sans son accord.</p>
+      <h2>Je n&apos;ai pas reçu le code</h2>
+      <p>Regarde dans les courriers indésirables, puis « Renvoyer le code ». Après trop de codes faux, il faut attendre une heure : un email te prévient.</p>
+
+      <h2>J&apos;avais un lien personnel</h2>
+      <p>Les liens personnels s&apos;arrêtent le 31 janvier 2027. Ouvre ton espace avec ton lien et crée ton compte avant cette date : tes enfants et tes réponses sont repris. Après cette date, retrouve ton nom et crée ton compte.</p>
 
       <h2>J&apos;ai plusieurs enfants au club</h2>
-      <p>Dans l&apos;app : Mon compte → « Ajouter un enfant ». Chaque enfant est ajouté avec son propre lien.</p>
+      <p>Avec ton compte, ajoute chaque enfant depuis l&apos;accueil : « Ajouter un enfant ». Chaque parent peut avoir son propre compte.</p>
 
       <h2>Les notifications n&apos;arrivent pas</h2>
       <p>Vérifie Mon compte → Notifications dans l&apos;app, puis dans les réglages de ton téléphone : Réglages → Notifications → Ball Manager sur iPhone, Paramètres → Notifications → Ball Manager sur Android. Les notifications d&apos;un club s&apos;arrêtent si tu t&apos;en déconnectes.</p>

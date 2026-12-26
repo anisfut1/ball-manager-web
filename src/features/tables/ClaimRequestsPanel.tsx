@@ -34,13 +34,13 @@ export function ClaimRequestsPanel({ clubId, requests }: { clubId: string; reque
     const ok = await confirm(
       decision === "approve"
         ? {
-            title: `Envoyer le lien de ${name} ?`,
+            title: `Valider l'accès de ${name} ?`,
             description: `${
               request.licencieHasEmail
-                ? `Le lien personnel part à ${request.requestedEmail ?? "l'adresse demandée"}, qui remplace l'adresse de sa fiche.`
-                : `Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera ${request.requestedEmail ?? "l'adresse du demandeur"} et lui enverra son lien personnel.`
+                ? `${request.requestedEmail ?? "L'adresse demandée"} remplace l'adresse de sa fiche, et reçoit une invitation à créer son compte.`
+                : `Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera ${request.requestedEmail ?? "l'adresse du demandeur"} et lui enverra une invitation à créer son compte.`
             } Approuvez seulement si cette adresse est bien la sienne.`,
-            confirmLabel: "Approuver et envoyer",
+            confirmLabel: "Approuver et inviter",
           }
         : {
             title: "Refuser la demande ?",
@@ -67,7 +67,7 @@ export function ClaimRequestsPanel({ clubId, requests }: { clubId: string; reque
     <section className="flex flex-col gap-3">
       <SectionHeader
         title="Demandes à valider"
-        description={`${requests.length} demande${requests.length > 1 ? "s" : ""} de lien à vérifier. Rien n'est envoyé avant votre décision.`}
+        description={`${requests.length} demande${requests.length > 1 ? "s" : ""} d'accès à vérifier. Rien n'est envoyé avant votre décision.`}
       />
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       <ul className="surface-card divide-y divide-border overflow-hidden">
@@ -84,8 +84,8 @@ export function ClaimRequestsPanel({ clubId, requests }: { clubId: string; reque
                 </span>
                 <span className="type-meta">
                   {request.licencieHasEmail
-                    ? "Demande de lien vers une adresse différente de celle de la fiche."
-                    : "Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera l'adresse du demandeur et lui enverra son lien personnel."}
+                    ? "Demande avec une adresse différente de celle de la fiche."
+                    : "Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera l'adresse du demandeur et lui enverra une invitation à créer son compte."}
                 </span>
               </div>
               <div className="ml-auto flex gap-2">

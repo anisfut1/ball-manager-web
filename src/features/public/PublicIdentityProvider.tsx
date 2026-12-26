@@ -6,6 +6,7 @@ import { getPublicMe } from "@/lib/api/publicTables";
 import { clearDeviceTokens, clearStoredPublicToken, consumePublicTokenFromUrl, getDeviceTokens, removeDeviceTokens, resetConsumedPublicToken, setSessionDeviceTokens } from "@/lib/publicToken";
 import { dropSessionTokens, fetchSessionTokens, saveSessionTokens } from "@/lib/public-session/client";
 import { KNOWN_COOKIE } from "./known-cookie";
+import { isPersonalLinksEnded } from "@/lib/links-end";
 import { accountToken, getAccountAccessToken, isAccountToken, licencieIdOfAccountToken, onAccountChange, setAccountClubSlug, signOutAccount } from "@/lib/account/client";
 import { getAccount, type AccountDto } from "@/lib/api/accounts";
 
@@ -73,6 +74,8 @@ interface PublicIdentityContextValue {
   identity: PublicIdentityState;
   /** `true` quand aucun lien n'est reconnu et que l'un d'eux a expiré (7 jours) : proposer d'en redemander un. */
   linkExpired: boolean;
+  /** Les liens personnels sont arrêtés (date passée) : on entre avec un compte. */
+  linksEnded: boolean;
   /** Oublie TOUS les liens mémorisés dans CE navigateur (le lien de l'email reste valable ailleurs). */
   forget: () => Promise<void>;
   /**
@@ -100,6 +103,7 @@ const PublicIdentityContext = createContext<PublicIdentityContextValue | null>(n
 export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug: string; club: PublicClubInfo; children: ReactNode }) {
   const [identity, setIdentity] = useState<PublicIdentityState>(undefined);
   const [linkExpired, setLinkExpired] = useState(false);
+  const [linksEnded, setLinksEnded] = useState(false);
   const [resolveCount, setResolveCount] = useState(0);
   const [account, setAccount] = useState<AccountDto | null | undefined>(undefined);
 
@@ -118,6 +122,7 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
     let cancelled = false;
     const fromUrl = consumePublicTokenFromUrl();
     let sawExpired = false;
+    let sawEnded = false;
 
     void (async () => {
       // Compte d'abord (docs/ACCOUNTS.md du back) : ses licenciés ACTIFS remplacent les liens personnels.
@@ -183,6 +188,7 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
         } catch (error) {
           if (cancelled) return;
           if (error instanceof ApiError && error.code === "PERSONAL_LINK_EXPIRED") sawExpired = true;
+          if (isPersonalLinksEnded(error)) sawEnded = true;
           if (candidate === fromUrl) resetConsumedPublicToken();
           removeDeviceTokens(clubSlug, [candidate]);
           clearStoredPublicToken(clubSlug);
@@ -192,6 +198,7 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
       if (cancelled) return;
       setKnownCookie(clubSlug, false);
       setLinkExpired(sawExpired);
+      setLinksEnded(sawEnded);
       setIdentity(null);
     })();
 
@@ -259,8 +266,8 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
 
   const { name: clubName, logoUrl: clubLogoUrl } = club;
   const value = useMemo(
-    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, forget, switchTo, forgetToken, account, refresh }),
-    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, forget, switchTo, forgetToken, account, refresh],
+    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, refresh }),
+    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, refresh],
   );
   return <PublicIdentityContext.Provider value={value}>{children}</PublicIdentityContext.Provider>;
 }

@@ -61,7 +61,7 @@ export const licensedAccessModules: Record<LicensedAccessModuleId, LicensedAcces
   },
   app: {
     title: "Application Ball Manager",
-    description: "Ton lien arrive par email. Ouvert sur ce téléphone, il connecte directement l'application",
+    description: "Connecte-toi avec ton compte, ou crée-le en une minute",
     icon: Smartphone,
     returnTo: "accueil",
   },

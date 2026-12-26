@@ -24,7 +24,7 @@ describe("/confidentialite", () => {
 
   it("décrit les comptes, les mineurs, l'hébergement et les droits", () => {
     render(<PrivacyPage />);
-    expect(text()).toContain("Tu peux créer un compte avec ton adresse e-mail et un mot de passe.");
+    expect(text()).toContain("Tu te connectes avec un compte : ton adresse e-mail et un mot de passe.");
     expect(text()).toContain("Sans preuve, la demande doit être validée par le club avant de donner accès ; le club peut aussi retirer un rattachement.");
     expect(text()).not.toContain("Le club peut vérifier et retirer un rattachement.");
     expect(text()).not.toContain("Les noms des joueurs apparaissent sur les pages publiques du club (équipes, matchs, statistiques)");

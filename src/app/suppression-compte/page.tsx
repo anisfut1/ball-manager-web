@@ -90,7 +90,7 @@ export default function AccountDeletionPage() {
       </ul>
       <p>La fiche licencié est gérée par le club ; pour ces données, nous transmettons ta demande au club.</p>
       <p>
-        Si tu supprimes un compte, l&apos;e-mail, le téléphone et la photo de la fiche restent aussi. Les liens personnels envoyés par le club restent valables. Pour faire effacer l&apos;e-mail, le téléphone et la photo, {email ? <>écris à {mailLink}.</> : <>contacte directement ton club.</>}
+        Si tu supprimes un compte, l&apos;e-mail, le téléphone et la photo de la fiche restent aussi. Les liens personnels déjà envoyés par le club restent valables jusqu&apos;au 31 janvier 2027. Pour faire effacer l&apos;e-mail, le téléphone et la photo, {email ? <>écris à {mailLink}.</> : <>contacte directement ton club.</>}
       </p>
 
       <h2>Durée de conservation</h2>

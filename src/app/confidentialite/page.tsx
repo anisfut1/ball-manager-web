@@ -31,7 +31,7 @@ export default function PrivacyPage() {
 
       <h2>Connexion</h2>
       <p>
-        Tu peux créer un compte avec ton adresse e-mail et un mot de passe. Tu peux aussi te connecter avec le lien personnel envoyé par le club. Sur ton téléphone, la session est rangée dans le stockage sécurisé du système. Avec un lien personnel, Ball Manager ne conserve qu&apos;une empreinte de la session. Elle expire après 180 jours sans utilisation, et la déconnexion la désactive aussitôt.
+        Tu te connectes avec un compte : ton adresse e-mail et un mot de passe. Les liens personnels envoyés auparavant par le club s&apos;arrêtent le 31 janvier 2027. Sur ton téléphone, la session est rangée dans le stockage sécurisé du système. Avec un lien personnel, Ball Manager ne conserve qu&apos;une empreinte de la session. Elle expire après 180 jours sans utilisation, et la déconnexion la désactive aussitôt.
       </p>
 
       <h2>Notifications</h2>

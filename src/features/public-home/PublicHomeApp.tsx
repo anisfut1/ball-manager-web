@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkEndNotice } from "./LinkEndNotice";
 import { actionKey } from "@/features/team-life/action-status";
 import { openConflicts } from "@/features/team-life/match-conflicts";
 import { HomeMatchConflicts } from "@/features/team-life/MatchConflicts";
@@ -123,6 +124,7 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
 
   return (
     <div className="flex flex-col gap-7">
+      <LinkEndNotice clubSlug={clubSlug} endsOn={home?.personalLinkEndsOn} />
       <header className="enter flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="text-reflow flex flex-col gap-3">
           <p className="text-[15px] text-muted">

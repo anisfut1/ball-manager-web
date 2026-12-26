@@ -121,15 +121,21 @@ export async function setRefereeStatus(fetcher: ApiFetcher, clubId: string, matc
   });
 }
 
-/**
- * GET /v1/clubs/:clubId/table-assignments/public-access — retour du club,
- * 2026-09-29 : vue admin de qui a déjà revendiqué son lien personnel sans
- * compte (`club_admin` uniquement côté API). Sert à savoir qui
- * réinitialiser en cas de lien perdu signalé.
- */
-export async function listPublicAccess(fetcher: ApiFetcher, clubId: string): Promise<PublicAccessEntryDto[]> {
-  const { entries } = await fetcher<{ entries: PublicAccessEntryDto[] }>(`/v1/clubs/${clubId}/table-assignments/public-access`);
-  return entries;
+export type PublicAccessListDto = components["schemas"]["PublicAccessListDto"];
+
+/** Chaque licencié actif et son accès à l'espace public : comptes, ancien lien, ou à inviter (`club_admin` uniquement). */
+export async function listPublicAccess(fetcher: ApiFetcher, clubId: string): Promise<PublicAccessListDto> {
+  return fetcher<PublicAccessListDto>(`/v1/clubs/${clubId}/table-assignments/public-access`);
+}
+
+/** Invitation à créer son compte, à l'adresse de la fiche. Une par personne et par jour (409 `RECENTLY_INVITED`). */
+export async function inviteToCreateAccount(fetcher: ApiFetcher, clubId: string, licencieId: string): Promise<components["schemas"]["AccountInvitationResultDto"]> {
+  return fetcher(`/v1/clubs/${clubId}/table-assignments/public-access/${licencieId}/invite`, { method: "POST" });
+}
+
+/** Toutes les personnes sans compte et avec une adresse, sauf celles invitées depuis moins de 24 h. */
+export async function inviteEveryone(fetcher: ApiFetcher, clubId: string): Promise<components["schemas"]["AccountInvitationsResultDto"]> {
+  return fetcher(`/v1/clubs/${clubId}/table-assignments/public-access/invitations`, { method: "POST" });
 }
 
 /**
@@ -142,7 +148,6 @@ export async function resetPublicAccess(fetcher: ApiFetcher, clubId: string, lic
   await fetcher<{ reset: true }>(`/v1/clubs/${clubId}/table-assignments/public-access/${licencieId}/reset`, { method: "POST" });
 }
 
-export type PersonalLinkDto = components["schemas"]["PersonalLinkDto"];
 export type ClaimRequestDto = components["schemas"]["ClaimRequestDto"];
 
 /**
@@ -155,16 +160,7 @@ export async function listClaimRequests(fetcher: ApiFetcher, clubId: string): Pr
   return requests;
 }
 
-/** Approuver : le lien part à l'adresse demandée, qui est enregistrée sur la fiche. Refuser : rien n'est envoyé. */
+/** Approuver : l'adresse est enregistrée sur la fiche, et l'invitation à créer son compte y part. Refuser : rien n'est envoyé. */
 export async function decideClaimRequest(fetcher: ApiFetcher, clubId: string, requestId: string, decision: "approve" | "reject"): Promise<void> {
   await fetcher(`/v1/clubs/${clubId}/table-assignments/public-access/claims/${requestId}/${decision}`, { method: "POST" });
-}
-
-/**
- * POST .../public-access/:licencieId/link (club_admin) — retour du club,
- * 2026-10-01 : « l'admin doit avoir accès au lien unique par joueur ».
- * Réaffiche le lien ACTIF (inchangé) ou en émet un s'il n'en a pas (`created`).
- */
-export async function getPersonalLink(fetcher: ApiFetcher, clubId: string, licencieId: string): Promise<PersonalLinkDto> {
-  return fetcher<PersonalLinkDto>(`/v1/clubs/${clubId}/table-assignments/public-access/${licencieId}/link`, { method: "POST" });
 }

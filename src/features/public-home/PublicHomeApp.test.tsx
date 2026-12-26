@@ -239,6 +239,17 @@ describe("Accueil : rien ne disparaît", () => {
 const LINA_ADAM = [f.LINA, f.ADAM];
 const adamHome = f.homeOf({ licencie: { id: "l2", firstName: "Adam", lastName: "Exemple" }, teams: [{ ...f.U15, relation: "PLAYER" }], upcoming: [], recentResults: [{ match: f.played("r9", f.U15, "Ganges", 58, 49), relations: ["PLAYER"] }] });
 
+describe("Accueil : fin des liens personnels", () => {
+  it("entré avec un lien : créer son compte avant la date de l'API ; avec un compte : rien", async () => {
+    await show({ home: f.homeOf({ personalLinkEndsOn: "2027-01-31" }) });
+    expect(text()).toContain("Crée ton compte avant le 31 janvier");
+    expect(screen.getByRole("link", { name: "Créer mon compte" }).getAttribute("href")).toBe("/public/demo/compte");
+    cleanup();
+    await show({ home: f.homeOf() });
+    expect(text()).not.toContain("Crée ton compte avant");
+  });
+});
+
 describe("Accueil : un onglet par personne", () => {
   const people = f.centerOf({
     people: LINA_ADAM,

@@ -22,7 +22,7 @@ import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
  * étapes passent sous la carte. Desktop : hero à gauche, carte à droite.
  */
 export function LicensedAccessGate({ module, description, notice }: { module: LicensedAccessModuleId; description?: string; notice?: ReactNode }) {
-  const { clubSlug, club, linkExpired, account, refresh } = usePublicIdentity();
+  const { clubSlug, club, linkExpired, linksEnded, account, refresh } = usePublicIdentity();
   const [signingIn, setSigningIn] = useState(false);
   const pendingOnly = account ? account.people.length > 0 && account.people.every((p) => p.status === "pending") : false;
   const config = licensedAccessModules[module];
@@ -50,7 +50,13 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
         </div>
 
         <div className="licensed-rise flex flex-col gap-3 [grid-area:card]" style={{ animationDelay: "60ms" }}>
-          {linkExpired ? (
+          {linksEnded ? (
+            <div role="alert">
+              <Notice tone="info" title="Les liens personnels ne servent plus">
+                On entre maintenant avec un compte. Retrouve ton nom ci-dessous : si ton email est connu du club, l&apos;accès est immédiat.
+              </Notice>
+            </div>
+          ) : linkExpired ? (
             <div role="alert">
               <Notice tone="warning" title="Ton lien a expiré">
                 Retrouve ton nom ci-dessous et connecte-toi avec ton compte, ou crée-le en une minute

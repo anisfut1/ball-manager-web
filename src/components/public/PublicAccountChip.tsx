@@ -22,11 +22,11 @@ export function PublicAccountChip() {
   const name = `${identity.licencie.firstName} ${identity.licencie.lastName}`;
   // Un compte (email + mot de passe) n'est pas un lien personnel : le libellé et l'action changent.
   const account = isAccountToken(identity.token);
-  const how = account ? "Connecté·e avec ton compte" : "Reconnu·e via ton lien personnel";
+  const how = account ? "Connecté·e avec ton compte" : "Reconnu·e via ton ancien lien personnel";
 
   return (
     <Popover
-      label={account ? "Mon compte" : "Mon lien personnel"}
+      label={account ? "Mon compte" : "Mon accès"}
       align="end"
       trigger={({ toggle, ...aria }) => (
         <button type="button" onClick={toggle} {...aria} aria-label={`Connecté·e en tant que ${name}`} className="-mr-1.5 inline-flex min-h-11 items-center gap-2 rounded-full pl-1 pr-1 sm:pr-3 hover:bg-surface-muted aria-expanded:bg-surface-muted">
@@ -51,7 +51,7 @@ export function PublicAccountChip() {
                   Coordinateur des dérogations
                 </>
               ) : identity.derogationRequests.canCreate ? (
-                account ? "Coach · connecté·e avec ton compte" : "Coach · reconnu·e via ton lien personnel"
+                account ? "Coach · connecté·e avec ton compte" : "Coach · reconnu·e via ton ancien lien personnel"
               ) : (
                 how
               )}

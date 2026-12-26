@@ -37,7 +37,7 @@ export function PwaReconnectNotice() {
           </Link>
         }
       >
-        L&apos;application installée garde sa propre connexion. Saisissez votre nom : un nouveau lien vous est envoyé par e-mail, à ouvrir ici une seule fois.
+        L&apos;application installée garde sa propre connexion. Connectez-vous ici une seule fois, avec votre compte.
       </Notice>
     </div>
   );
