@@ -97,6 +97,14 @@ describe("Accueil : rien ne disparaît", () => {
     await waitFor(() => expect(api.respond).toHaveBeenCalledWith("demo", "as:l1", "e1", "PRESENT"));
   });
 
+  it("entraînement relancé : le message du coach, qui disparaît dès la réponse", async () => {
+    api.respond.mockResolvedValue({});
+    await show({ center: f.centerOf({ actions: [f.trainingAction({ reminderMessage: "Il me faut ta réponse ce soir." })] }) });
+    expect(text()).toContain("Relance de ton coachIl me faut ta réponse ce soir.");
+    fireEvent.click(within(screen.getByRole("group", { name: "Réponse pour Lina" })).getAllByRole("button")[0]!);
+    await waitFor(() => expect(text()).not.toContain("Il me faut ta réponse ce soir."));
+  });
+
   it("disponibilité : match, date, côté, gymnase, relance, trois réponses", async () => {
     await show({ center: f.centerOf({ actions: [f.availabilityAction()] }) });
     for (const part of ["U13 (F) contre Agde", "Extérieur", "Halle d'Agde", "Le coach attend ta réponse", "Lina est disponible pour ce match ?"]) expect(text()).toContain(part);

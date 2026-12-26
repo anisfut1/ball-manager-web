@@ -21,7 +21,7 @@ export function reminderText(kind: "availability" | "convocation", match: Pick<T
  * (groupe WhatsApp de l'équipe, SMS…).
  *
  * Sans `reminders` : rendu historique, une relance en un clic. Avec `reminders` : quota
- * (« Relance X sur 3 »), historique replié, message facultatif (gardé dans l'historique),
+ * (« Relance X sur 3 »), historique replié, message facultatif (lu sur l'accueil des personnes relancées),
  * bouton désactivé avec la date ou la limite, erreurs 409 traduites à côté du bouton.
  * Le sujet est libre : soit `kind` + `match` (texte de match), soit `text` (ex. séance).
  */
@@ -115,7 +115,7 @@ export function RemindBlock({
               {tooLong ? `${MAX_REMIND_MESSAGE} caractères au plus. ` : ""}
               {message.length} / {MAX_REMIND_MESSAGE}
             </p>
-            <p className="type-meta">La notification reste générique, le message apparaît dans l&apos;historique.</p>
+            <p className="type-meta">Le message s&apos;affiche sur l&apos;accueil des personnes relancées. La notification ne le montre pas.</p>
           </div>
         </details>
       ) : null}

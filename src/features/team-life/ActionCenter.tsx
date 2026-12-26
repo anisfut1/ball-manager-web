@@ -1,5 +1,6 @@
 "use client";
 
+import { CoachReminder } from "./CoachReminder";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ClipboardCheck, Dumbbell, MapPin, UserPlus } from "lucide-react";
@@ -324,6 +325,7 @@ function TrainingResponseCard({ action, timezone, value, saving, showTeam, onRes
           </p>
         </div>
       </div>
+      <CoachReminder message={value === null ? action.reminderMessage : null} />
       <ResponseButtons value={value} onChange={onRespond} disabled={saving} label={`Réponse pour ${action.firstName}`} />
     </Wrapper>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { CoachReminder } from "./CoachReminder";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BellRing, Ban, Check, ClipboardList, Eye, MapPin, Megaphone, Shirt, Trophy, X } from "lucide-react";
@@ -65,6 +66,7 @@ export function AvailabilityCard({ action, timezone, value, saving, onRespond, c
           <p className="mt-2 text-sm font-medium text-foreground">{action.firstName} est disponible pour ce match ?</p>
         </div>
       </div>
+      <CoachReminder message={value === null ? action.reminderMessage : null} />
       <AvailabilityButtons value={value} onChange={onRespond} disabled={saving} label={`Disponibilité de ${action.firstName}`} />
     </Wrapper>
   );
@@ -124,6 +126,8 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
           </div>
         ) : null}
       </dl>
+
+      <CoachReminder message={value === "PENDING" && !action.matchClosed ? action.reminderMessage : null} />
 
       {action.matchClosed ? null : (
         <ChoiceButtons
