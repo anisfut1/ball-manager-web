@@ -37,8 +37,11 @@ export async function signInWithPassword(
 
 export async function signOut(supabase: SupabaseClient<Database>): Promise<AuthActionResult> {
   const { error } = await supabase.auth.signOut();
+  if (!error) return { error: null };
 
-  if (error) {
+  // Supabase n'a pas répondu et la session est gardée. La portée `local` l'efface de ce navigateur avant tout appel réseau.
+  const { error: localError } = await supabase.auth.signOut({ scope: "local" });
+  if (localError) {
     return { error: "La déconnexion a échoué, réessaie." };
   }
 

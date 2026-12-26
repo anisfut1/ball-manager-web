@@ -53,8 +53,8 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
           await finish(await signIn(email.trim(), password));
         } catch (err) {
           if (err instanceof ApiError && err.code === "EMAIL_NOT_CONFIRMED") {
-            await resendSignUpCode(email.trim(), clubSlug).catch(() => undefined);
             setStep("code");
+            await resendSignUpCode(email.trim(), clubSlug);
             setInfo("Ton adresse n'est pas encore vérifiée : on vient de t'envoyer un code.");
             return;
           }
@@ -78,8 +78,13 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
 
   async function resend() {
     setError(null);
-    await resendSignUpCode(email.trim(), clubSlug).catch(() => undefined);
-    setInfo("Nouveau code envoyé. Pense à regarder dans les indésirables.");
+    setInfo(null);
+    try {
+      await resendSignUpCode(email.trim(), clubSlug);
+      setInfo("Nouveau code envoyé. Pense à regarder dans les indésirables.");
+    } catch (err) {
+      setError(messageOf(err, "Le code n'a pas pu être envoyé. Réessaie dans un instant."));
+    }
   }
 
   if (step === "forgot-sent") {

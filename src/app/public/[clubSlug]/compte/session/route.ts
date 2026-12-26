@@ -11,7 +11,7 @@ import { ACCOUNT_COOKIE, ACCOUNT_MAX_AGE_SECONDS, isPlausibleJwt, openAccount, s
  *
  * - GET    : `{ accessToken, expiresAt }`, ou `{ refreshToken }` si le jeton d'accès a expiré, ou 401.
  * - POST   : `{ accessToken, refreshToken, expiresAt }` — enregistre la session.
- * - DELETE : déconnexion de ce navigateur.
+ * - DELETE : déconnexion de ce navigateur ; rend `{ refreshToken }` pour que le navigateur ferme aussi la session côté API.
  */
 const NO_STORE = { "Cache-Control": "private, no-store", Vary: "Cookie" };
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
@@ -66,7 +66,8 @@ export async function POST(request: NextRequest, context: Context): Promise<Next
 export async function DELETE(request: NextRequest, context: Context): Promise<NextResponse> {
   const ctx = await prepare(request, context);
   if (!ctx.ok) return ctx.response;
-  const response = json({ ok: true });
+  const session = openAccount(request.cookies.get(ACCOUNT_COOKIE)?.value, ctx.secret);
+  const response = json({ refreshToken: session?.refreshToken ?? null });
   clear(response);
   return response;
 }

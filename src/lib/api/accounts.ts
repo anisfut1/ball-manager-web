@@ -33,6 +33,11 @@ export function signIn(email: string, password: string): Promise<AccountSessionD
   return apiFetch("/v1/account/sign-in", { method: "POST", body: { email, password } });
 }
 
+/** Ferme la session de ce jeton côté API, et elle seule (les autres appareils restent connectés). */
+export function closeAccountSession(refreshToken: string): Promise<void> {
+  return apiFetch("/v1/account/sign-out", { method: "POST", body: { refreshToken } });
+}
+
 export function refreshAccount(refreshToken: string): Promise<AccountSessionDto> {
   return apiFetch("/v1/account/refresh", { method: "POST", body: { refreshToken } });
 }

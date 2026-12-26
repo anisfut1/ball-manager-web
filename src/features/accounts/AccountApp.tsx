@@ -13,7 +13,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { LicensedSearchCard } from "@/features/licensed-access/LicensedSearchCard";
 import { AccountAuthForm } from "./AccountAuthForm";
-import { getAccountAccessToken, signOutAccount } from "@/lib/account/client";
+import { getAccountAccessToken } from "@/lib/account/client";
 import { createInvite, deleteAccount, unlinkLicencie, type AccountInviteDto, type AccountPersonDto } from "@/lib/api/accounts";
 import { accountErrorMessage } from "./messages";
 
@@ -100,8 +100,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       return true;
     });
     if (done) {
-      await signOutAccount(clubSlug);
-      forget();
+      await forget();
       router.replace(`/public/${clubSlug}/accueil`);
     }
   }
@@ -149,7 +148,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
 
       <section aria-labelledby="session-title" className="flex flex-col gap-3">
         <SectionHeader id="session-title" title="Connexion" />
-        <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void signOutAccount(clubSlug).then(() => router.replace(`/public/${clubSlug}/connexion`))}>
+        <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void forget().then(() => router.replace(`/public/${clubSlug}/connexion`))}>
           Me déconnecter de cet appareil
         </Button>
       </section>

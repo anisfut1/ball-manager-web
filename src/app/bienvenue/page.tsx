@@ -1,16 +1,12 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { ArrowRight } from "lucide-react";
 import { PLATFORM_NAME } from "@/config/site";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 import { ButtonLink } from "@/components/ui/Button";
 import { AccountLayout } from "@/features/account/AccountLayout";
 import { WelcomeForm } from "@/features/account/WelcomeForm";
 
 const TYPES: readonly EmailOtpType[] = ["invite", "magiclink", "recovery", "email", "signup"];
-
-/** Uniquement un chemin interne (jamais `//autre-site` ni une URL absolue). */
-function safeNext(value: string | undefined): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
-}
 
 /**
  * Arrivée depuis un email Ball Manager (invitation ou mot de passe oublié,
@@ -21,7 +17,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const tokenHash = typeof params.token_hash === "string" ? params.token_hash : null;
   const type = typeof params.type === "string" && (TYPES as readonly string[]).includes(params.type) ? (params.type as EmailOtpType) : null;
-  const next = safeNext(typeof params.next === "string" ? params.next : undefined);
+  const next = safeRedirectPath(params.next);
 
   if (!tokenHash || !type) {
     return (
