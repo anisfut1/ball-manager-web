@@ -9,7 +9,7 @@ afterEach(cleanup);
 type History = NonNullable<PollResultsDto["reminders"]["history"]>;
 const entry = (over: Partial<History[number]>): History[number] => ({ id: "r1", at: "2027-01-08T17:02:00.000Z", automatic: false, by: { kind: "user", firstName: "Rida" }, count: 13, message: null, recipients: 13, answeredSince: 4, ...over });
 const quota = (history: History, used = history.length) => ({ used, max: 3, nextAllowedAt: null, history });
-const view = (history: History, over: { autoRemind?: boolean; open?: boolean } = {}) => render(<ReminderHistory reminders={quota(history)} autoRemind={over.autoRemind ?? false} open={over.open ?? true} timezone="Europe/Paris" />);
+const view = (history: History, nextAutoAt: string | null = null) => render(<ReminderHistory reminders={quota(history)} nextAutoAt={nextAutoAt} timezone="Europe/Paris" />);
 
 describe("historique des relances", () => {
   it("auteur, date, effectif, répondants depuis et message entre guillemets", () => {
@@ -31,14 +31,12 @@ describe("historique des relances", () => {
     expect(titles[0]).toContain("Zoé");
   });
 
-  it("relance automatique prévue : ouvert, autoRemind et quota non atteint seulement", () => {
-    view([], { autoRemind: true });
-    expect(screen.getByText("48 h avant la clôture · automatique")).toBeTruthy();
+  it("relance automatique prévue : à l'heure donnée par l'API ; rien si aucune ne l'est", () => {
+    view([entry({})], "2027-01-13T19:00:00.000Z");
+    expect(screen.getByText("Prévue le 13 janv., 20:00 · automatique")).toBeTruthy();
     cleanup();
-    view([], { autoRemind: true, open: false });
-    expect(screen.queryByText("48 h avant la clôture · automatique")).toBeNull();
-    cleanup();
-    render(<ReminderHistory reminders={quota([], 3)} autoRemind open timezone="Europe/Paris" />);
-    expect(screen.queryByText("48 h avant la clôture · automatique")).toBeNull();
+    view([]);
+    expect(screen.queryByText(/automatique/)).toBeNull();
+    expect(screen.getByText("Aucune relance pour l'instant.")).toBeTruthy();
   });
 });

@@ -10,6 +10,8 @@ import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { TeamDto } from "@/lib/api/clubs";
 import { isCoachWithoutTeam, rolesOf, sameRoles, type PublicRoles } from "./public-roles";
+import { PlayerTeamsField } from "./PlayerTeamsField";
+import { normalizedTeams, playerTeamIds, type PlayerTeams } from "./player-teams";
 import { RolesFields } from "./RolesFields";
 
 /** Question posée avant de donner tous les droits à quelqu'un (liste, fiche, ajout). */
@@ -20,13 +22,16 @@ export const adminConfirmation = (name: string) => ({
 });
 
 /**
- * Rôles d'une personne (plan 28) : rien n'est enregistré avant « Enregistrer »,
+ * Équipes et rôles d'une personne (plans 28 et 30) : rien n'est enregistré avant « Enregistrer »,
  * un coach a au moins une équipe, et nommer un admin demande confirmation.
  * À monter seulement quand il est ouvert : il part des rôles du moment.
  */
-export function RolesSheet({ clubId, licencieId, name, roles, teams, onClose, onSaved }: { clubId: string; licencieId: string; name: string; roles: PublicRoles; teams: TeamDto[]; onClose: () => void; onSaved: (roles: PublicRoles) => void }) {
+export function RolesSheet({ clubId, licencieId, name, roles, playing, teams, onClose, onSaved }: { clubId: string; licencieId: string; name: string; roles: PublicRoles; playing: PlayerTeams; teams: TeamDto[]; onClose: () => void; onSaved: (changes: PublicRoles & PlayerTeams) => void }) {
   const [initial] = useState(() => rolesOf(roles));
   const [value, setValue] = useState(initial);
+  const [startTeams] = useState(() => normalizedTeams(playing.teamId, playing.extraTeamIds));
+  const [played, setPlayed] = useState(startTeams);
+  const sameTeams = playerTeamIds(played).join() === playerTeamIds(startTeams).join();
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,10 +47,10 @@ export function RolesSheet({ clubId, licencieId, name, roles, teams, onClose, on
     setSaving(true);
     setError(null);
     try {
-      await browserApi.licencies.updateProfile(clubId, licencieId, value);
-      onSaved(value);
+      await browserApi.licencies.updateProfile(clubId, licencieId, { ...value, ...(sameTeams ? {} : played) });
+      onSaved({ ...value, ...played });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Modification des rôles impossible.");
+      setError(err instanceof ApiError ? err.message : "Modification impossible.");
       setSaving(false);
     }
   }
@@ -56,14 +61,14 @@ export function RolesSheet({ clubId, licencieId, name, roles, teams, onClose, on
         open
         // Échap pendant la confirmation ne ferme que la confirmation.
         onClose={() => (confirming || saving ? undefined : onClose())}
-        title={`Rôles : ${name}`}
-        description="Ce que cette personne peut faire dans l'espace public et l'app"
+        title={`Équipes et rôles : ${name}`}
+        description="Où cette personne joue, et ce qu'elle peut faire dans l'espace public et l'app"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose} disabled={saving}>
               Annuler
             </Button>
-            <Button variant="primary" icon={<Save />} loading={saving} disabled={sameRoles(value, initial) || isCoachWithoutTeam(value, teams)} onClick={() => void save()}>
+            <Button variant="primary" icon={<Save />} loading={saving} disabled={(sameRoles(value, initial) && sameTeams) || isCoachWithoutTeam(value, teams)} onClick={() => void save()}>
               Enregistrer
             </Button>
           </div>
@@ -74,6 +79,7 @@ export function RolesSheet({ clubId, licencieId, name, roles, teams, onClose, on
             {error}
           </Notice>
         ) : null}
+        <PlayerTeamsField value={played} onChange={setPlayed} teams={teams} />
         <RolesFields value={value} onChange={setValue} teams={teams} />
       </Sheet>
       {confirmDialog}

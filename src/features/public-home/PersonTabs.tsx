@@ -7,9 +7,9 @@ import { todoCount, type LocalAnswers } from "@/features/team-life/action-status
 
 type Person = ActionCenterDto["people"][number];
 
-/** « Coach », l'équipe, ou les deux pour un coach qui joue. */
-export function personRole(person: Pick<Person, "team" | "coachTeams">): string | null {
-  return [person.coachTeams.length ? "Coach" : null, person.team?.name].filter(Boolean).join(" · ") || null;
+/** « Coach », ses équipes, ou les deux pour un coach qui joue. */
+export function personRole(person: Pick<Person, "playerTeams" | "coachTeams">): string | null {
+  return [person.coachTeams.length ? "Coach" : null, ...person.playerTeams.map((t) => t.name)].filter(Boolean).join(" · ") || null;
 }
 
 /**

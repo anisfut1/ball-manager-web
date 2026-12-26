@@ -11,17 +11,15 @@ export function entryTitle(entry: Entry, timezone: string): string {
   return entry.by?.firstName ? `${when} · ${entry.by.firstName}` : when;
 }
 
-export function ReminderHistory({ reminders, autoRemind, open, timezone }: { reminders: PollResultsDto["reminders"]; autoRemind: boolean; open: boolean; timezone: string }) {
+export function ReminderHistory({ reminders, nextAutoAt, timezone }: { reminders: PollResultsDto["reminders"]; /** Heure donnée par l'API ; `null` si aucune relance automatique n'est prévue. */ nextAutoAt: string | null; timezone: string }) {
   const history = [...(reminders.history ?? [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  // Une relance automatique est prévue tant que le sondage est ouvert et que le quota n'est pas atteint.
-  const planned = autoRemind && open && reminders.used < reminders.max;
   return (
     <section className="surface-card flex flex-col gap-4 p-4 sm:p-6" aria-label="Historique des relances">
       <SectionHeader title="Historique des relances" />
-      {history.length === 0 && !planned ? <p className="type-meta">Aucune relance pour l&apos;instant.</p> : null}
+      {history.length === 0 && !nextAutoAt ? <p className="type-meta">Aucune relance pour l&apos;instant.</p> : null}
       <ul className="flex flex-col divide-y divide-border">
-        {planned ? (
-          <li className="py-3 text-sm text-muted">48 h avant la clôture · automatique</li>
+        {nextAutoAt ? (
+          <li className="py-3 text-sm text-muted">Prévue le {formatDateTime(nextAutoAt, timezone)} · automatique</li>
         ) : null}
         {history.map((entry) => (
           <li key={entry.id} className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">

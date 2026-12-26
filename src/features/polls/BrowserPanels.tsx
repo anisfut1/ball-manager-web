@@ -3,12 +3,13 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
-import type { PollResultsDto } from "@/lib/api/polls";
+import type { PollResultsDto, PollResultsVisibility } from "@/lib/api/polls";
 import { DeletePollAction } from "./DeletePollAction";
 import { DraftActions } from "./DraftActions";
 import { PollActions, type PollActionsClient } from "./PollActions";
 import { RecipientsPanel, type RecipientsClient } from "./RecipientsPanel";
 import { parseCategories } from "./results";
+import { ResultsVisibilitySwitch } from "./ResultsVisibilitySwitch";
 
 /** Câblage des composants du détail sur l'API navigateur (JWT). */
 
@@ -29,6 +30,10 @@ export function BrowserPollActions({ clubId, clubSlug, pollId, scope, open, canR
       <DeletePollAction clubSlug={clubSlug} pollId={pollId} scope={scope} answered={results.totals.answered} remove={(id) => browserApi.polls.remove(clubId, id)} />
     </div>
   );
+}
+
+export function BrowserResultsVisibility({ clubId, pollId, value }: { clubId: string; pollId: string; value: PollResultsVisibility }) {
+  return <ResultsVisibilitySwitch value={value} save={(next) => browserApi.polls.setResultsVisibility(clubId, pollId, next)} />;
 }
 
 export function BrowserRecipients({ clubId, pollId, results, timezone, open }: { clubId: string; pollId: string; results: PollResultsDto; timezone: string; open: boolean }) {

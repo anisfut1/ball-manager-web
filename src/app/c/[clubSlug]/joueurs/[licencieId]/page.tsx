@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarChart3, Mail, Phone, UserRound } from "lucide-react";
 import { DeletePersonButton } from "@/features/licencies/DeletePersonButton";
+import { playerTeamNames } from "@/features/licencies/player-teams";
 import { RolesCard } from "@/features/licencies/RolesCard";
 import { rolesOf } from "@/features/licencies/public-roles";
 import { requireClubContext } from "@/lib/tenancy/club-context";
@@ -48,7 +49,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
     admin ? api.tables.listPublicAccess(club.id) : Promise.resolve(null),
   ]);
   const publicAccessEntry = publicAccess?.find((e) => e.licencie.id === licencie.id) ?? null;
-  const currentTeamName = teams.find((t) => t.id === licencie.teamId)?.name ?? null;
+  const teamNames = playerTeamNames(licencie, teams).join(", ");
   const name = `${licencie.lastName} ${licencie.firstName}`;
 
   return (
@@ -58,7 +59,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <PersonAvatar name={name} src={licencie.photoUrl} size="xl" />
         <div className="text-reflow flex flex-col gap-2">
-          <p className="type-eyebrow">{currentTeamName ?? "Sans équipe"}</p>
+          <p className="type-eyebrow">{teamNames || "Sans équipe"}</p>
           <h1 className="type-title text-foreground">{name}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge tone="neutral">
@@ -95,7 +96,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
         </Card>
       ) : null}
 
-      {admin ? <RolesCard clubId={club.id} licencieId={licencie.id} name={`${licencie.firstName} ${licencie.lastName}`} roles={rolesOf(licencie)} teams={teams} /> : null}
+      {admin ? <RolesCard clubId={club.id} licencieId={licencie.id} name={`${licencie.firstName} ${licencie.lastName}`} roles={rolesOf(licencie)} playing={licencie} teams={teams} /> : null}
 
       {admin ? (
         <LicenciePublicAccessCard

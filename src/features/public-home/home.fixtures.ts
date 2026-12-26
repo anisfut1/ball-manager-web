@@ -84,7 +84,7 @@ export const pollAction = (over: Partial<Action<"CLUB_POLL">> = {}): Action<"CLU
   type: "CLUB_POLL",
   open: true,
   poll: { id: "p1", scope: "club", title: "Stage de février", question: "Un stage vous intéresse ?", details: null, answerType: "single", options: [], closesAt: "2099-02-01T21:00:00.000Z", teamName: null },
-  people: [{ ...PERSON, currentResponse: null, reminded: true }],
+  people: [{ ...PERSON, currentResponse: null, reminded: true, reminderMessage: null }],
   ...over,
 });
 type CoachMatch = Action<"COACH_MATCH">;
@@ -134,9 +134,9 @@ export const COACH_HOME = homeOf({
   tableDuties: [{ matchId: "m4", role: "SCORER", matchDatetime: "2099-01-20T14:00:00.000Z", teamName: "U15 (M)", opponentName: "Lunel", venueLabel: "Gymnase Clavel" }],
 });
 
-export const LINA: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Lina", lastName: "Exemple", team: U13, coachTeams: [] };
-export const ADAM: ActionCenterDto["people"][number] = { tokenIndex: 1, licencieId: "l2", firstName: "Adam", lastName: "Exemple", team: U15, coachTeams: [] };
-export const ALIX: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Alix", lastName: "Testeur", team: null, coachTeams: [U13, U15] };
+export const LINA: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Lina", lastName: "Exemple", team: U13, playerTeams: [U13], coachTeams: [] };
+export const ADAM: ActionCenterDto["people"][number] = { tokenIndex: 1, licencieId: "l2", firstName: "Adam", lastName: "Exemple", team: U15, playerTeams: [U15], coachTeams: [] };
+export const ALIX: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Alix", lastName: "Testeur", team: null, playerTeams: [], coachTeams: [U13, U15] };
 
 export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenterDto["upcoming"][number]> = {}): ActionCenterDto["upcoming"][number] => ({
   kind: "TRAINING",
@@ -153,7 +153,7 @@ export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenter
   ...over,
 });
 
-export const centerOf = (over: Partial<ActionCenterDto> = {}): ActionCenterDto => ({ people: [LINA], canAddRelative: false, invalidTokenIndexes: [], actions: [], upcoming: [trainingEvent("e1", U13)], ...over });
+export const centerOf = (over: Partial<ActionCenterDto> = {}): ActionCenterDto => ({ people: [LINA], canAddRelative: false, invalidTokenIndexes: [], actions: [], upcoming: [trainingEvent("e1", U13)], pollResults: [], ...over });
 
 export const checklistOf = (over: Partial<MyCoachChecklistDto> = {}): MyCoachChecklistDto => ({
   week: "2026-12-21",

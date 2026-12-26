@@ -5,7 +5,7 @@ import { api } from "@/lib/api/server";
 import { StatusBadge } from "@/components/ui/Badge";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { ANSWER_TYPE_LABELS, audienceLabel, displayStatus, formatDateTime, pollHeading, STATUS_LABELS, STATUS_TONES } from "@/features/polls/format";
-import { BrowserDraftActions, BrowserPollActions, BrowserRecipients } from "@/features/polls/BrowserPanels";
+import { BrowserDraftActions, BrowserPollActions, BrowserRecipients, BrowserResultsVisibility } from "@/features/polls/BrowserPanels";
 import { PollResults } from "@/features/polls/PollResults";
 import { canReopen } from "@/features/polls/reopen";
 import { ReminderHistory } from "@/features/polls/ReminderHistory";
@@ -32,7 +32,7 @@ export default async function PollDetailPage({ params, searchParams }: { params:
   const withSub = (text: string) => (sub ? <><span className="block text-foreground">{sub}</span><span className="block">{text}</span></> : text);
   const base = `/c/${clubSlug}/sondages`;
   const back = { href: base, label: "Sondages" };
-  const scopeBadge = poll.scope === "team" && poll.teams?.length ? poll.teams.map((t) => t.name).join(", ") : "Vie du club";
+  const scopeBadge = poll.scope === "team" && poll.teams?.length ? poll.teams.map((t) => t.name).join(", ") : "Club";
 
   if (poll.status === "draft") {
     return (
@@ -53,7 +53,8 @@ export default async function PollDetailPage({ params, searchParams }: { params:
           <p className="text-muted">
             Destinataires : {audienceLabel(poll.audience)}
           </p>
-          <p className="text-muted">Relance automatique 48 h avant la clôture : {poll.autoRemind ? "oui" : "non"}</p>
+          <p className="text-muted">Relance automatique : {poll.autoRemind ? "oui" : "non"}</p>
+          <p className="text-muted">Résultats montrés aux répondants : {poll.resultsVisibility === "respondents" ? "oui" : "non"}</p>
         </section>
       </PageContainer>
     );
@@ -79,9 +80,10 @@ export default async function PollDetailPage({ params, searchParams }: { params:
         description={withSub(`Clôture le ${formatDateTime(poll.closesAt, timezone)}${poll.sentAt ? ` · envoyé le ${formatDateTime(poll.sentAt, timezone)}` : ""}`)}
         actions={<BrowserPollActions clubId={club.id} clubSlug={clubSlug} pollId={pollId} scope={poll.scope === "team" ? "team" : "club"} open={poll.open} canReopen={canReopen(poll)} closesAt={poll.closesAt} canExport={isClubAdmin(club.roles)} timezone={timezone} results={results} />}
       />
+      <BrowserResultsVisibility clubId={club.id} pollId={pollId} value={poll.resultsVisibility} />
       <PollResults results={results} categoryOptions={categoryOptions} timezone={timezone} />
       <BrowserRecipients clubId={club.id} pollId={pollId} results={results} timezone={timezone} open={poll.open} />
-      <ReminderHistory reminders={results.reminders} autoRemind={poll.autoRemind} open={poll.open} timezone={timezone} />
+      <ReminderHistory reminders={results.reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />
     </PageContainer>
   );
 }

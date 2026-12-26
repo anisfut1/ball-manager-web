@@ -91,7 +91,7 @@ export function forPerson(data: ActionCenterDto, licencieId: string): ActionCent
   const person = data.people.find((p) => p.licencieId === licencieId);
   if (!person) return data;
   const coached = new Set(person.coachTeams.map((t) => t.id));
-  const teamIds = new Set([...(person.team ? [person.team.id] : []), ...coached]);
+  const teamIds = new Set([...person.playerTeams.map((t) => t.id), ...coached]);
   const actions = data.actions.flatMap((a): ActionCenterActionDto[] => {
     if (a.type === "CLUB_POLL") {
       const people = a.people.filter((p) => p.licencieId === licencieId);

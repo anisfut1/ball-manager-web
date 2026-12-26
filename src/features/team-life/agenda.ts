@@ -22,7 +22,7 @@ export function buildAgenda(home: Pick<PublicHomeDto, "upcoming">, center: Pick<
       const teamId = event.team?.id;
       const relations: HomeRelation[] = [];
       if (teamId && center.people.some((p) => p.coachTeams.some((t) => t.id === teamId))) relations.push("COACH");
-      if (teamId && center.people.some((p) => p.team?.id === teamId)) relations.push("PLAYER");
+      if (teamId && center.people.some((p) => p.playerTeams.some((t) => t.id === teamId))) relations.push("PLAYER");
       items.push({ kind: "EVENT", key: `${event.kind}-${event.id}`, at: event.startsAt, event, relations, forFirstNames: event.forFirstNames });
     }
   }

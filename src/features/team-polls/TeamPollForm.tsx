@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Switch } from "@/components/ui/Switch";
+import { autoReminderText } from "@/features/polls/auto-reminder";
 import { Plus, X } from "lucide-react";
 import type { CreateTeamPollDto, PollDto } from "@/lib/api/polls";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -63,6 +65,7 @@ export function TeamPollForm({ teams, timezone, initialTeamId, create, onSent }:
   const touch = (field: DraftField) => setTouched((t) => (t.has(field) ? t : new Set(t).add(field)));
   const closesAt = closesAtOf(draft, now, timezone);
   const closesLabel = closesAt && !errors.closesAt ? formatDateTime(closesAt, timezone) : null;
+  const reminder = autoReminderText(closesAt, now, timezone, true);
   const names = teams.filter((t) => draft.teamIds.includes(t.id)).map((t) => t.name);
 
   async function submit() {
@@ -194,8 +197,8 @@ export function TeamPollForm({ teams, timezone, initialTeamId, create, onSent }:
             </div>
           ) : null}
           {closesLabel ? <p className="type-meta">Jusqu&apos;au {closesLabel}</p> : null}
-          <Checkbox label="Relance automatique 48 h avant la fin" description="Seulement à ceux qui n'ont pas répondu. Tu pourras aussi relancer à la main." checked={draft.autoRemind} onChange={(e) => change({ autoRemind: e.target.checked })} />
-          <Checkbox label="Les joueurs voient les résultats" description="Sinon, seulement les coachs et le club." checked={draft.playersSeeResults} onChange={(e) => change({ playersSeeResults: e.target.checked })} />
+          <Switch label="Relance automatique" description={reminder.text} disabled={reminder.tooShort} checked={draft.autoRemind && !reminder.tooShort} onChange={(autoRemind) => change({ autoRemind })} />
+          <Switch label="Montrer les résultats aux joueurs" description="Les totaux seulement, jamais les noms. Désactivé : seuls les coachs et le club les voient." checked={draft.playersSeeResults} onChange={(playersSeeResults) => change({ playersSeeResults })} />
         </section>
 
         <footer className="flex flex-col gap-3 p-4 sm:p-6">

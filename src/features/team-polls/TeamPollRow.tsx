@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { TeamPollSummaryDto } from "@/lib/api/polls";
 import { StatusBadge } from "@/components/ui/Badge";
-import { formatDateTime, percent, pollHeading } from "@/features/polls/format";
+import { expectedCount, formatDateTime, pollHeading, responseRate } from "@/features/polls/format";
 import { teamPollsHref } from "./model";
 
 /** Une ligne par sondage : titre, état, question, avancement des réponses, échéance. */
@@ -21,10 +21,10 @@ export function TeamPollRow({ poll, clubSlug, timezone, showTeams }: { poll: Tea
         {sub ? <span className="text-reflow mt-0.5 block text-sm text-muted">{sub}</span> : null}
         <span className="mt-2 flex items-center gap-3">
           <span aria-hidden className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-muted">
-            <span className="block h-full rounded-full bg-accent" style={{ width: `${percent(poll.answered, poll.targeted)}%` }} />
+            <span className="block h-full rounded-full bg-accent" style={{ width: `${responseRate(poll.answered, poll.noResponse)}%` }} />
           </span>
           <span className="type-meta">
-            {poll.answered}/{poll.targeted} réponses
+            {poll.answered}/{expectedCount(poll.answered, poll.noResponse)} réponses
           </span>
         </span>
         <span className="type-meta text-reflow mt-1 block">{[showTeams ? poll.teams.map((t) => t.name).join(", ") : null, end].filter(Boolean).join(" · ")}</span>

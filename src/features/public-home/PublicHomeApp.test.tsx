@@ -235,7 +235,7 @@ describe("Accueil : un onglet par personne", () => {
   const people = f.centerOf({
     people: LINA_ADAM,
     canAddRelative: true,
-    actions: [f.trainingAction(), f.pollAction({ people: [{ licencieId: "l1", firstName: "Lina", currentResponse: null, reminded: false }, { licencieId: "l2", firstName: "Adam", currentResponse: { optionIds: ["x"], textAnswer: null, updatedAt: "2026-12-01T10:00:00.000Z" }, reminded: false }] }), f.trainingAction({ licencieId: "l2", firstName: "Adam", training: f.training("e2", f.U15) })],
+    actions: [f.trainingAction(), f.pollAction({ people: [{ licencieId: "l1", firstName: "Lina", currentResponse: null, reminded: false, reminderMessage: null }, { licencieId: "l2", firstName: "Adam", currentResponse: { optionIds: ["x"], textAnswer: null, updatedAt: "2026-12-01T10:00:00.000Z" }, reminded: false, reminderMessage: null }] }), f.trainingAction({ licencieId: "l2", firstName: "Adam", training: f.training("e2", f.U15) })],
     upcoming: [f.trainingEvent("e1", f.U13), f.trainingEvent("e2", f.U15, { forFirstNames: ["Adam"] })],
   });
 

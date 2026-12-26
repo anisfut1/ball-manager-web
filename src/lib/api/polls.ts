@@ -106,6 +106,11 @@ export function closePoll(fetcher: ApiFetcher, clubId: string, pollId: string): 
   return fetcher<PollDto>(`${base(clubId)}/${pollId}/close`, { method: "POST" });
 }
 
+/** Montre (`respondents`) ou cache (`staff`) les totaux aux répondants, même après l'envoi. */
+export function setPollResultsVisibility(fetcher: ApiFetcher, clubId: string, pollId: string, resultsVisibility: PollResultsVisibility): Promise<PollDto> {
+  return fetcher<PollDto>(`${base(clubId)}/${pollId}/results-visibility`, { method: "PATCH", body: { resultsVisibility } });
+}
+
 export function getPollResults(fetcher: ApiFetcher, clubId: string, pollId: string, categories?: readonly (string | null)[]): Promise<PollResultsDto> {
   return fetcher<PollResultsDto>(`${base(clubId)}/${pollId}/results${query({ categories: categories?.length ? categoriesParam(categories) : undefined })}`);
 }
@@ -159,6 +164,7 @@ export const publicTeamPolls = {
   recipients: (clubSlug: string, tokens: string[], pollId: string, params: { status: string; cursor?: string }) => teamPollPost<PollRecipientListDto>(clubSlug, `/${encodeURIComponent(pollId)}/recipients`, tokens, params),
   remind: (clubSlug: string, tokens: string[], pollId: string, body: PollRemindDto) => teamPollPost<PollRemindResultDto>(clubSlug, `/${encodeURIComponent(pollId)}/remind`, tokens, body),
   close: (clubSlug: string, tokens: string[], pollId: string) => teamPollPost<PollDto>(clubSlug, `/${encodeURIComponent(pollId)}/close`, tokens),
+  setResultsVisibility: (clubSlug: string, tokens: string[], pollId: string, resultsVisibility: PollResultsVisibility) => teamPollPost<PollDto>(clubSlug, `/${encodeURIComponent(pollId)}/results-visibility`, tokens, { resultsVisibility }),
   /** Sans `closesAt` : la date d'origine est gardée. */
   reopen: (clubSlug: string, tokens: string[], pollId: string, closesAt?: string) => teamPollPost<PollDto>(clubSlug, `/${encodeURIComponent(pollId)}/reopen`, tokens, closesAt ? { closesAt } : {}),
   remove: (clubSlug: string, tokens: string[], pollId: string) => teamPollPost<void>(clubSlug, `/${encodeURIComponent(pollId)}/delete`, tokens),

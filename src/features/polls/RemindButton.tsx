@@ -97,7 +97,7 @@ export function RemindButton({ client, pollId, quota, timezone, count, label, ca
               <Field label="Message" optional error={tooLong ? `${MAX_REMIND_MESSAGE} caractères au plus.` : undefined} hint={`${message.length} / ${MAX_REMIND_MESSAGE}`}>
                 {(props) => <Textarea {...props} ref={textRef} value={message} onChange={(e) => setMessage(e.target.value)} />}
               </Field>
-              <p className="type-meta">Relance {Math.min(current.used + 1, current.max)} sur {current.max}. Le message est enregistré dans l&apos;historique, la notification reste générique.</p>
+              <p className="type-meta">Relance {Math.min(current.used + 1, current.max)} sur {current.max}. Le message s&apos;affiche en haut du sondage, pour les personnes relancées. La notification ne le montre pas.</p>
               {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="secondary" onClick={() => setOpen(false)}>

@@ -16,6 +16,7 @@ import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGat
 import { LicensedSearchCard } from "@/features/licensed-access/LicensedSearchCard";
 import { usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
+import { PollResultCards } from "@/features/polls/PollResultCards";
 import { ActionCenter, useActionCenter, type ActionCenterState } from "@/features/team-life/ActionCenter";
 import { forPerson } from "@/features/team-life/action-status";
 import { buildAgenda, type AgendaItem } from "@/features/team-life/agenda";
@@ -232,6 +233,7 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
           {/* Checklist hebdomadaire des coachs (demande du club, 2026-11-30). */}
           <CoachChecklist clubSlug={clubSlug} token={identity.token} isCoach={home.roles.coach} />
           <ActionCenter clubSlug={clubSlug} timezone={club.timezone} {...center} data={mine} onAddPerson={onAddPerson} />
+          <PollResultCards results={mine?.pollResults ?? []} clubSlug={clubSlug} timezone={club.timezone} />
           {/* Un coach a forcément un compte (Rida, 2026-12-25) ; les autres peuvent encore venir par un lien personnel. */}
           {!home.roles.coach && !isAccountToken(identity.token) ? (
             <Notice tone="info" title="Crée ton compte">
