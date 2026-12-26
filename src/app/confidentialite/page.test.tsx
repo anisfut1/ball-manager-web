@@ -31,7 +31,9 @@ describe("/confidentialite", () => {
     expect(text()).not.toContain("Les autres familles voient le nom, le prénom, l'équipe et la photo.");
     expect(text()).not.toContain("prouvées par leur lien personnel");
     expect(text()).toContain("Base de données : Supabase (Union européenne – Irlande).");
-    expect(text()).toContain("Site et API : Vercel (fonctions hébergées à Dublin).");
+    expect(text()).toContain("Site : Vercel (fonctions hébergées à Dublin).");
+    expect(text()).toContain("API : Railway (Union européenne – Amsterdam).");
+    expect(text()).toContain("Mises à jour de l'app : Expo");
     expect(text()).toContain("Emails : Resend (prestataire basé aux États-Unis).");
     expect(text()).toContain("Ball Manager est édité par Rida Messaoudene.");
     expect(text()).toContain("Tu peux aussi adresser une réclamation à la CNIL (cnil.fr).");
