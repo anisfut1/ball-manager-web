@@ -34,4 +34,12 @@ describe("WelcomeForm", () => {
     await choose("/c/demo");
     expect(auth.signOut).not.toHaveBeenCalled();
   });
+
+  it("lien expiré venu de l'espace public : on revient à cet espace, pas à la page de l'espace club", async () => {
+    auth.verifyOtp.mockResolvedValue({ error: { message: "expired" } });
+    const { container } = render(<WelcomeForm tokenHash="h" type="recovery" next="/public/demo/compte" submitLabel="Valider" />);
+    for (const input of container.querySelectorAll("input")) fireEvent.change(input, { target: { value: "motdepasse1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+    expect((await screen.findByRole("link", { name: /Recevoir un nouveau lien/ })).getAttribute("href")).toBe("/public/demo/compte");
+  });
 });

@@ -16,6 +16,8 @@ export interface AccountCookiePayload {
   refreshToken: string;
   /** ISO : fin de validité du jeton d'accès. */
   expiresAt: string;
+  /** `SESSION_EPOCH` au moment de la connexion ; absente des cookies écrits avant le 26/12/2026 (époque « 1 »). */
+  epoch?: string;
 }
 
 const ALGORITHM = "aes-256-gcm";
@@ -26,14 +28,15 @@ function deriveKey(secret: string): Buffer {
   return createHash("sha256").update(`ball-manager-account:${secret}`).digest();
 }
 
-export function sealAccount(payload: AccountCookiePayload, secret: string): string {
+export function sealAccount(payload: Omit<AccountCookiePayload, "epoch">, secret: string, epoch: string): string {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv(ALGORITHM, deriveKey(secret), iv);
-  const body = Buffer.concat([cipher.update(JSON.stringify(payload), "utf8"), cipher.final()]);
+  const body = Buffer.concat([cipher.update(JSON.stringify({ ...payload, epoch }), "utf8"), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64url");
 }
 
-export function openAccount(sealed: string | undefined, secret: string): AccountCookiePayload | null {
+/** `null` aussi quand `SESSION_EPOCH` a changé depuis : la révocation globale couvre les comptes. */
+export function openAccount(sealed: string | undefined, secret: string, epoch: string): AccountCookiePayload | null {
   if (!sealed) return null;
   try {
     const raw = Buffer.from(sealed, "base64url");
@@ -43,6 +46,7 @@ export function openAccount(sealed: string | undefined, secret: string): Account
     const json = Buffer.concat([decipher.update(raw.subarray(IV_BYTES + TAG_BYTES)), decipher.final()]).toString("utf8");
     const parsed = JSON.parse(json) as Partial<AccountCookiePayload>;
     if (parsed.v !== 1 || typeof parsed.accessToken !== "string" || typeof parsed.refreshToken !== "string" || typeof parsed.expiresAt !== "string") return null;
+    if ((parsed.epoch ?? "1") !== epoch) return null;
     return parsed as AccountCookiePayload;
   } catch {
     return null;

@@ -27,7 +27,7 @@ export async function getPublicViewerProof(clubSlug: string): Promise<PublicView
 
   let accessToken = await getServerAccessToken();
   if (!accessToken && secret) {
-    const account = openAccount(jar.get(ACCOUNT_COOKIE)?.value, secret);
+    const account = openAccount(jar.get(ACCOUNT_COOKIE)?.value, secret, sessionEpoch());
     if (account && new Date(account.expiresAt).getTime() - Date.now() > EXPIRY_MARGIN_MS) accessToken = account.accessToken;
   }
 
