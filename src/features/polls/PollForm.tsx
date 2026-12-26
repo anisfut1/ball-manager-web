@@ -6,11 +6,13 @@ import { Plus, X } from "lucide-react";
 import type { PollAudiencePreviewDto, PollAudienceDto, PollCategoryDto, PollGroupDto, PollDto, CreatePollDto } from "@/lib/api/polls";
 import { Button, IconButton } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/Field";
+import { Checkbox, Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { Switch } from "@/components/ui/Switch";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { cn } from "@/components/ui/cn";
 import { zonedIso } from "@/features/derogation-requests/labels";
+import { autoReminderText } from "./auto-reminder";
 import { ChoiceSegments } from "./ChoiceSegments";
 import { audienceOf, audienceSummary, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
 import { formatDateTime, plural } from "./format";
@@ -120,7 +122,9 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
 
   const preview = previewed && previewed.key === audienceKey ? previewed.value : null;
   const reachable = preview?.reachable ?? null;
-  const closesLabel = form.closeDate && form.closeTime ? formatDateTime(zonedIso(form.closeDate, form.closeTime, timezone), timezone) : null;
+  const closesAt = form.closeDate && form.closeTime ? zonedIso(form.closeDate, form.closeTime, timezone) : null;
+  const closesLabel = closesAt ? formatDateTime(closesAt, timezone) : null;
+  const reminder = autoReminderText(closesAt, new Date(), timezone);
   const summary = audienceSummary(form, categories, groups, teams);
   const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
@@ -241,6 +245,7 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
               </div>
             </PickerDisclosure>
           ) : null}
+          {form.audienceType === "teams" ? <p className="type-meta">Les joueurs, leurs parents et tous les coachs de ces équipes reçoivent le sondage.</p> : null}
           {errors.audience ? (
             <p role="alert" className="text-[13px] font-medium text-danger">
               {errors.audience}
@@ -265,15 +270,8 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
               {(props) => <Input {...props} type="time" value={form.closeTime} onChange={(e) => change({ closeTime: e.target.value })} />}
             </Field>
           </div>
-          <Field label="Résultats visibles par">
-            {(props) => (
-              <Select {...props} value={form.resultsVisibility} onChange={(e) => change({ resultsVisibility: e.target.value as PollFormState["resultsVisibility"] })}>
-                <option value="staff">Le staff seulement</option>
-                <option value="respondents">Tous les répondants</option>
-              </Select>
-            )}
-          </Field>
-          <Checkbox label="Relance automatique 48 h avant la clôture" description="Seulement aux licenciés sans réponse. Vous pourrez aussi relancer à la main." checked={form.autoRemind} onChange={(e) => change({ autoRemind: e.target.checked })} />
+          <Switch label="Relance automatique" description={reminder.text} disabled={reminder.tooShort} checked={form.autoRemind && !reminder.tooShort} onChange={(autoRemind) => change({ autoRemind })} />
+          <Switch label="Montrer les résultats aux répondants" description="Les totaux seulement, jamais les noms. Désactivé : seuls les responsables du club les voient." checked={form.resultsVisibility === "respondents"} onChange={(on) => change({ resultsVisibility: on ? "respondents" : "staff" })} />
         </section>
 
         <footer className="flex flex-col gap-3 p-4 sm:p-6">

@@ -84,7 +84,7 @@ export const pollAction = (over: Partial<Action<"CLUB_POLL">> = {}): Action<"CLU
   type: "CLUB_POLL",
   open: true,
   poll: { id: "p1", scope: "club", title: "Stage de février", question: "Un stage vous intéresse ?", details: null, answerType: "single", options: [], closesAt: "2099-02-01T21:00:00.000Z", teamName: null },
-  people: [{ ...PERSON, currentResponse: null, reminded: true }],
+  people: [{ ...PERSON, currentResponse: null, reminded: true, reminderMessage: null }],
   ...over,
 });
 type CoachMatch = Action<"COACH_MATCH">;
@@ -153,7 +153,7 @@ export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenter
   ...over,
 });
 
-export const centerOf = (over: Partial<ActionCenterDto> = {}): ActionCenterDto => ({ people: [LINA], canAddRelative: false, invalidTokenIndexes: [], actions: [], upcoming: [trainingEvent("e1", U13)], ...over });
+export const centerOf = (over: Partial<ActionCenterDto> = {}): ActionCenterDto => ({ people: [LINA], canAddRelative: false, invalidTokenIndexes: [], actions: [], upcoming: [trainingEvent("e1", U13)], pollResults: [], ...over });
 
 export const checklistOf = (over: Partial<MyCoachChecklistDto> = {}): MyCoachChecklistDto => ({
   week: "2026-12-21",

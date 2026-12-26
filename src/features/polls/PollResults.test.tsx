@@ -33,6 +33,8 @@ function results(over: Partial<PollResultsDto> = {}): PollResultsDto {
       { category: null, label: "Sans catégorie", targeted: 18, reachable: 18, answered: 8, noResponse: 12, unreachableNoResponse: 0, options: [{ id: OUI, label: "Oui", count: 3 }, { id: NON, label: "Non", count: 5 }] },
     ],
     reminders,
+    resultsVisibility: "staff",
+    nextAutoReminderAt: null,
     ...over,
   };
 }

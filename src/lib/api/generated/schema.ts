@@ -17899,6 +17899,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clubs/{clubId}/polls/{pollId}/results-visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                    pollId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PollResultsVisibilityBodyDto"];
+                };
+            };
+            responses: {
+                /** @description Totaux montrés (`respondents`) ou cachés (`staff`) aux répondants, même après l'envoi ; brouillon : 409 POLL_NOT_SENT */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PollDto"];
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Réservé à club_admin et correspondant_club (POLL_MANAGER_REQUIRED) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Conflit métier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/v1/clubs/{clubId}/polls/{pollId}/remind": {
         parameters: {
             query?: never;
@@ -19032,6 +19120,94 @@ export interface paths {
                     };
                 };
                 /** @description POLL_ALREADY_OPEN, TOO_MANY_OPEN_TEAM_POLLS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/clubs/{clubSlug}/team-polls/{pollId}/results-visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                    pollId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TeamPollResultsVisibilityDto"];
+                };
+            };
+            responses: {
+                /** @description Totaux montrés (`respondents`) ou cachés (`staff`) aux joueurs, même après l'envoi */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PollDto"];
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Conflit métier */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -21005,6 +21181,7 @@ export interface components {
             upcoming: (components["schemas"]["PlanningEventDto"] & {
                 forFirstNames: string[];
             })[];
+            pollResults: components["schemas"]["ClubPollResult"][];
         };
         ActionCenterPersonDto: {
             /** @description Position du lien de cette personne dans `tokens` (pour répondre avec le bon lien) */
@@ -21116,6 +21293,12 @@ export interface components {
                 updatedAt: string;
             } | null;
             reminded: boolean;
+            reminderMessage: string | null;
+        };
+        ClubPollResult: {
+            poll: components["schemas"]["PollPublicDto"];
+            endedAt: string;
+            answered: number;
         };
         ActionCenterRequestDto: {
             tokens: string[];
@@ -21459,6 +21642,9 @@ export interface components {
              */
             closesAt?: string;
         };
+        PollResultsVisibilityBodyDto: {
+            resultsVisibility: components["schemas"]["PollResultsVisibility"];
+        };
         PollRemindResultDto: {
             reminded: number;
             reminders: components["schemas"]["ReminderStatusDto"];
@@ -21513,6 +21699,8 @@ export interface components {
                     answeredSince: number;
                 })[];
             };
+            resultsVisibility: components["schemas"]["PollResultsVisibility"];
+            nextAutoReminderAt: string | null;
         };
         PollRecipientListDto: {
             recipients: components["schemas"]["PollRecipientDto"][];
@@ -21629,6 +21817,10 @@ export interface components {
              * @description Nouvelle fin (ISO 8601, dans le futur). Absent : la date actuelle est gardée si elle est dans le futur, sinon 400 POLL_CLOSES_AT_REQUIRED.
              */
             closesAt?: string;
+            tokens: string[];
+        };
+        TeamPollResultsVisibilityDto: {
+            resultsVisibility: components["schemas"]["PollResultsVisibility"];
             tokens: string[];
         };
     };

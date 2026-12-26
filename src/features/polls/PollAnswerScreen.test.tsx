@@ -10,7 +10,7 @@ afterEach(cleanup);
 const O1 = "00000000-0000-4000-8000-000000000001";
 const O2 = "00000000-0000-4000-8000-000000000002";
 const answered = (optionIds: string[] | null, textAnswer: string | null = null) => ({ optionIds, textAnswer, updatedAt: "2099-01-01T10:00:00.000Z" });
-const person = (id: string, firstName: string, currentResponse: ReturnType<typeof answered> | null = null) => ({ licencieId: id, firstName, currentResponse, reminded: false });
+const person = (id: string, firstName: string, currentResponse: ReturnType<typeof answered> | null = null) => ({ licencieId: id, firstName, currentResponse, reminded: false, reminderMessage: null });
 
 function detail(over: Partial<PollPublicDetailDto> & { answerType?: "single" | "multiple" | "text"; scope?: "club" | "team" } = {}): PollPublicDetailDto {
   const { answerType = "single", scope = "club", ...rest } = over;
@@ -37,7 +37,7 @@ describe("en-tête et mentions", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Quel jour pour le repas ?" })).toBeTruthy();
     expect(screen.getByText("À la salle des fêtes")).toBeTruthy();
     expect(screen.getByText("Tu peux changer ta réponse jusqu'à la clôture.")).toBeTruthy();
-    expect(screen.getByText("Seul le staff du club voit les réponses.")).toBeTruthy();
+    expect(screen.getByText("Seuls les responsables du club voient les réponses.")).toBeTruthy();
   });
 
   it("titre en en-tête, question en dessous ; sans titre, la question seule", () => {
@@ -54,21 +54,21 @@ describe("en-tête et mentions", () => {
   it("sondage d'équipe : le nom de l'équipe ; résultats visibles : mention adaptée", () => {
     view(detail({ scope: "team", resultsVisibility: "respondents", results: { answered: 3, options: [{ id: O1, label: "Vendredi", count: 3 }, { id: O2, label: "Samedi", count: 0 }] } }));
     expect(screen.getByText("U15 (F)")).toBeTruthy();
-    expect(screen.getByText("Les résultats sont visibles par les répondants.")).toBeTruthy();
+    expect(screen.getByText("Les totaux sont visibles par ceux qui ont répondu, jamais les noms.")).toBeTruthy();
   });
 });
 
 describe("mention de visibilité des résultats", () => {
   it("staff : seul le staff voit les réponses, même si des résultats sont présents", () => {
     view(detail({ resultsVisibility: "staff", results: { answered: 1, options: [{ id: O1, label: "Vendredi", count: 1 }, { id: O2, label: "Samedi", count: 0 }] } }));
-    expect(screen.getByText("Seul le staff du club voit les réponses.")).toBeTruthy();
-    expect(screen.queryByText("Les résultats sont visibles par les répondants.")).toBeNull();
+    expect(screen.getByText("Seuls les responsables du club voient les réponses.")).toBeTruthy();
+    expect(screen.queryByText("Les totaux sont visibles par ceux qui ont répondu, jamais les noms.")).toBeNull();
   });
 
   it("répondants sans résultats (pas encore répondu) : mention « répondants », pas de barres", () => {
     view(detail({ resultsVisibility: "respondents", results: null }));
-    expect(screen.getByText("Les résultats sont visibles par les répondants.")).toBeTruthy();
-    expect(screen.queryByText("Seul le staff du club voit les réponses.")).toBeNull();
+    expect(screen.getByText("Les totaux sont visibles par ceux qui ont répondu, jamais les noms.")).toBeTruthy();
+    expect(screen.queryByText("Seuls les responsables du club voient les réponses.")).toBeNull();
     expect(document.querySelector("[data-result-bar]")).toBeNull();
   });
 });
@@ -189,5 +189,26 @@ describe("résultats", () => {
     view(detail({ answerType: "text", results: { answered: 5 } }));
     expect(within(screen.getByLabelText("Résultats")).getByText("5 réponses")).toBeTruthy();
     expect(screen.queryByText(/%/)).toBeNull();
+  });
+});
+
+describe("message de relance", () => {
+  const asked = { ...person("lina", "Lina"), reminded: true, reminderMessage: "Réponse avant mercredi.\nMerci !" };
+
+  it("en haut du sondage, signé du club ou du coach, seulement pour la personne relancée", () => {
+    view(detail({ people: [asked, person("adam", "Adam")] }));
+    expect(screen.getByText("Message du club")).toBeTruthy();
+    expect(screen.getByText(/Réponse avant mercredi/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Adam/ }));
+    expect(screen.queryByText(/Réponse avant mercredi/)).toBeNull();
+    cleanup();
+    view(detail({ scope: "team", people: [asked] }));
+    expect(screen.getByText("Message de ton coach")).toBeTruthy();
+    expect(screen.getByText("Seuls les coachs et les responsables du club voient les réponses.")).toBeTruthy();
+  });
+
+  it("sondage clos : plus de message", () => {
+    view(detail({ open: false, people: [asked] }));
+    expect(screen.queryByText("Message du club")).toBeNull();
   });
 });

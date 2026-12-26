@@ -13,9 +13,10 @@ import { BackButton, PageHeader, SectionHeader } from "@/components/ui/PageHeade
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
-import { formatDateTime, percent, plural, pollHeading } from "@/features/polls/format";
+import { expectedCount, formatDateTime, percent, plural, pollHeading } from "@/features/polls/format";
 import { canReopen } from "@/features/polls/reopen";
 import { RemindButton } from "@/features/polls/RemindButton";
+import { ResultsVisibilitySwitch } from "@/features/polls/ResultsVisibilitySwitch";
 import { ReminderHistory } from "@/features/polls/ReminderHistory";
 import { ReopenPollAction } from "@/features/polls/ReopenPollAction";
 import { ApiError } from "@/lib/api/errors";
@@ -121,7 +122,7 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
       <Actions clubSlug={clubSlug} pollId={pollId} timezone={timezone} tokens={tokens} results={results} onChanged={reload} />
 
       <dl aria-label="Réponses reçues" className="surface-card grid grid-cols-3 divide-x divide-border">
-        <Stat label="Réponses" value={`${totals.answered}/${totals.targeted}`} />
+        <Stat label="Réponses" value={`${totals.answered}/${expectedCount(totals.answered, totals.noResponse)}`} />
         <Stat label="Sans réponse" value={String(totals.noResponse)} />
         <Stat label="Non joignables" value={String(totals.unreachableNoResponse)} />
       </dl>
@@ -150,9 +151,14 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
         </section>
       ) : null}
 
+      <ResultsVisibilitySwitch
+        value={results.resultsVisibility}
+        label="Montrer les résultats aux joueurs"
+        failure="Le réglage n'a pas été enregistré. Réessaie dans un instant."
+        save={(next) => publicTeamPolls.setResultsVisibility(clubSlug, tokens, pollId, next)}
+      />
       <TeamPollRecipients results={results} load={loadRecipients} timezone={timezone} />
-      {/* L'API ne dit pas ici si la relance automatique est active : seules les relances parties sont montrées. */}
-      <ReminderHistory reminders={results.reminders} autoRemind={false} open={results.open} timezone={timezone} />
+      <ReminderHistory reminders={results.reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { LicencieDto } from "@/lib/api/licencies";
 import type { TeamDto } from "@/lib/api/clubs";
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GripVertical, Search, Shirt, Trash2, UserCog, UserX, Wand2 } from "lucide-react";
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, GripVertical, Megaphone, Search, Shirt, Trash2, UserCog, UserX, Wand2 } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { Button, IconButton } from "@/components/ui/Button";
 import { FormMessage, Input, Select } from "@/components/ui/Field";
@@ -19,6 +19,7 @@ import type { PublicRoles } from "./public-roles";
 import { RoleBadges } from "./RolesCard";
 import { NO_TEAM, rosterFilters, rosterGroups, sortedTeams } from "./roster-groups";
 import { useRosterView, type RosterFilter } from "./roster-view";
+import { TeamCoachesSheet } from "./TeamCoachesSheet";
 import { RolesSheet } from "./RolesSheet";
 import { hasHiddenLicence, licenceNumberLabel, licenceSearchPlaceholder, matchesLicencieQuery } from "./licence-number";
 
@@ -182,6 +183,7 @@ export function RosterBoard({
   // Pendant une recherche ou un filtre, les équipes concernées sont ouvertes ; celles qu'on réduit alors ne changent pas la vue habituelle.
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [rolesFor, setRolesFor] = useState<LicencieDto | null>(null);
+  const [coachesOf, setCoachesOf] = useState<{ id: string; title: string } | null>(null);
 
   function handleAutoAssign() {
     setError(null);
@@ -229,7 +231,6 @@ export function RosterBoard({
 
   /** Rôles enregistrés par le panneau : la ligne suit tout de suite, la page se relit derrière. */
   function applyRoles(licencieId: string, roles: PublicRoles) {
-    setRolesFor(null);
     setItems((current) => current.map((l) => (l.id === licencieId ? { ...l, ...roles } : l)));
     startTransition(() => router.refresh());
   }
@@ -374,24 +375,34 @@ export function RosterBoard({
               data-glow={isOver || undefined}
               className={cn("surface-card overflow-hidden", open && !narrowed && "lg:col-span-2")}
             >
-              <h2>
-                <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => toggleGroup(group.key)} className={cn("focus-ring flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface", isOver && "bg-accent-softer")}>
-                  {group.teamId ? <Shirt aria-hidden className="size-4 shrink-0 text-subtle" /> : <UserX aria-hidden className="size-4 shrink-0 text-subtle" />}
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline gap-2">
-                      <span className="type-card whitespace-nowrap text-foreground">{group.title}</span>
-                      <span className="type-numeric whitespace-nowrap text-sm font-normal text-muted">{narrowed ? `${rows.length} sur ${group.people.length}` : group.people.length}</span>
+              <div className="flex items-center">
+                <h2 className="min-w-0 flex-1">
+                  <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => toggleGroup(group.key)} className={cn("focus-ring flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface", isOver && "bg-accent-softer")}>
+                    {group.teamId ? <Shirt aria-hidden className="size-4 shrink-0 text-subtle" /> : <UserX aria-hidden className="size-4 shrink-0 text-subtle" />}
+                    {/* Téléphone étroit : le badge passe sous le nom au lieu de le recouvrir. */}
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="min-w-0 flex-1 basis-36">
+                        <span className="flex items-baseline gap-2">
+                          <span className="type-card whitespace-nowrap text-foreground">{group.title}</span>
+                          <span className="type-numeric whitespace-nowrap text-sm font-normal text-muted">{narrowed ? `${rows.length} sur ${group.people.length}` : group.people.length}</span>
+                        </span>
+                        <span className="type-meta block truncate font-normal">{group.teamId === null ? (group.people.length ? "À placer dans une équipe" : "Tout le monde a une équipe") : group.coaches.length ? `${group.coaches.length > 1 ? "Coachs" : "Coach"} : ${group.coaches.join(", ")}` : "Aucun coach"}</span>
+                      </span>
+                      {group.notConnected && !narrowed ? (
+                        <StatusBadge size="sm" tone="neutral">
+                          {group.notConnected} pas connecté{group.notConnected > 1 ? "s" : ""}
+                        </StatusBadge>
+                      ) : null}
                     </span>
-                    <span className="type-meta block truncate font-normal">{group.teamId === null ? (group.people.length ? "À placer dans une équipe" : "Tout le monde a une équipe") : group.coaches.length ? `Coach : ${group.coaches.join(", ")}` : "Aucun coach"}</span>
-                  </span>
-                  {group.notConnected && !narrowed ? (
-                    <StatusBadge size="sm" tone="neutral">
-                      {group.notConnected} pas connecté{group.notConnected > 1 ? "s" : ""}
-                    </StatusBadge>
-                  ) : null}
-                  <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-subtle transition-transform duration-150", open && "rotate-180")} />
-                </button>
-              </h2>
+                    <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-subtle transition-transform duration-150", open && "rotate-180")} />
+                  </button>
+                </h2>
+                {isAdmin && group.teamId !== null ? (
+                  <Button variant="ghost" size="sm" icon={<Megaphone />} className="mr-2 shrink-0" aria-label={`Coachs : ${group.title}`} onClick={() => setCoachesOf({ id: group.teamId!, title: group.title })}>
+                    Coachs
+                  </Button>
+                ) : null}
+              </div>
               {isAdmin && group.teamId === null && group.people.length > 0 ? (
                 <div className="border-t border-border px-4 py-2.5">
                   <Button variant="secondary" size="sm" onClick={handleAutoAssign} loading={isPending} icon={<Wand2 />}>
@@ -438,6 +449,7 @@ export function RosterBoard({
           );
         })}
       </div>
+      {coachesOf ? <TeamCoachesSheet clubId={clubId} team={coachesOf} people={items} teams={teams} onClose={() => setCoachesOf(null)} onSaved={applyRoles} /> : null}
       {rolesFor ? (
         <RolesSheet
           clubId={clubId}
@@ -446,7 +458,10 @@ export function RosterBoard({
           roles={rolesFor}
           teams={teams}
           onClose={() => setRolesFor(null)}
-          onSaved={(roles) => applyRoles(rolesFor.id, roles)}
+          onSaved={(roles) => {
+            setRolesFor(null);
+            applyRoles(rolesFor.id, roles);
+          }}
         />
       ) : null}
     </div>

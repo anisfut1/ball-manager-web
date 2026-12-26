@@ -45,7 +45,7 @@ describe("fenêtre de relance", () => {
     open();
     const dialog = screen.getByRole("dialog", { name: "Relancer les sans réponse" });
     expect(dialog.textContent).toContain("13 personnes seront relancées");
-    expect(dialog.textContent).toContain("Relance 2 sur 3. Le message est enregistré dans l'historique, la notification reste générique.");
+    expect(dialog.textContent).toContain("Relance 2 sur 3. Le message s'affiche en haut du sondage, pour les personnes relancées. La notification ne le montre pas.");
   });
 
   it("envoie catégories et message, affiche le toast et rafraîchit", async () => {

@@ -1,6 +1,6 @@
 # Plan 30 : Sondages, résultats réservés aux responsables et relances justes
 
-Dépôts : `ball-manager-back` (ea06df9), `ball-manager-web` (df1bee9), `ball-manager-app` (314f15e). Statut : **à valider par Rida, avec ses maquettes.**
+Dépôts : `ball-manager-back` (ea06df9), `ball-manager-web` (df1bee9), `ball-manager-app` (314f15e). Statut : **validé par Rida le 26/12/2026, avec ses maquettes, l'interrupteur pour les coachs et le lot 4.**
 
 Espace club, espace public et app. Constats lus dans le code.
 
@@ -30,7 +30,7 @@ L'application ne peut pas savoir qu'un sondage libre parle d'un match : son titr
 
 - Elle part 48 h avant la fin, mais jamais moins de 24 h après l'envoi ou la réouverture.
 - Sondage de moins de 36 h : pas de relance automatique, et le formulaire le dit.
-- Le formulaire et l'historique affichent la date réelle. Une relance automatique déjà partie n'est plus annoncée comme prévue.
+- L'historique affiche la date réelle ; le formulaire aussi, ou « environ 24 h après l'envoi » quand la fin est proche. Une relance automatique déjà partie n'est plus annoncée comme prévue.
 - La nuit, la pause des rappels, les 12 h entre deux relances et la limite de trois ne changent pas.
 
 ### Connecté après l'envoi
@@ -63,6 +63,20 @@ Seulement pour un sondage dont l'interrupteur est activé : il reste 14 jours su
 - « Tous », « Club » et « Équipes » restent en filtre, avec les mêmes adresses.
 - Une barre de réponses par ligne.
 - Le même calcul partout, site et app : réponses sur personnes attendues (« 9/13 »). Les non joignables restent affichés à côté.
+
+## Lot 4 : plusieurs coachs par équipe
+
+Demande de Rida : autant de coachs que nécessaire pour une équipe, un coach peut avoir plusieurs équipes. Pas de différence entre coach et assistant.
+
+**Aujourd'hui** : la base le permet déjà (`coached_team_ids`), en cochant les équipes personne par personne. Mais la fiche d'équipe oublie un coach qui n'y joue pas, et rien ne permet de partir de l'équipe.
+
+**Ensuite** :
+
+- Page Joueurs, bouton **« Coachs »** sur chaque équipe (admins) : voir les coachs, en ajouter, en retirer. Un coach garde ses autres équipes.
+- Retirer la dernière équipe d'un coach retire son rôle ; c'est annoncé avant d'enregistrer.
+- La fiche d'équipe (site et app) montre tous ses coachs.
+- Tous les coachs d'une équipe ont les mêmes droits et reçoivent les mêmes messages : déjà le cas.
+- Aucune migration.
 
 ## Rien ne disparaît
 

@@ -9,11 +9,11 @@ import { TeamPollResultsApp } from "./TeamPollResultsApp";
 import { TeamPollsApp } from "./TeamPollsApp";
 import { TeamPollsSection } from "./TeamPollsSection";
 
-const api = vi.hoisted(() => ({ home: vi.fn(), teams: vi.fn(), list: vi.fn(), create: vi.fn(), results: vi.fn(), recipients: vi.fn(), remind: vi.fn(), close: vi.fn(), reopen: vi.fn(), remove: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
+const api = vi.hoisted(() => ({ home: vi.fn(), teams: vi.fn(), list: vi.fn(), create: vi.fn(), results: vi.fn(), recipients: vi.fn(), remind: vi.fn(), close: vi.fn(), reopen: vi.fn(), remove: vi.fn(), setResultsVisibility: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: api.replace, push: vi.fn(), refresh: api.refresh }) }));
 vi.mock("@/lib/api/publicHome", () => ({ getPublicHome: api.home }));
 vi.mock("@/lib/api/publicMatches", () => ({ listPublicTeams: api.teams }));
-vi.mock("@/lib/api/polls", () => ({ publicTeamPolls: { list: api.list, create: api.create, results: api.results, recipients: api.recipients, remind: api.remind, close: api.close, reopen: api.reopen, remove: api.remove } }));
+vi.mock("@/lib/api/polls", () => ({ publicTeamPolls: { list: api.list, create: api.create, results: api.results, recipients: api.recipients, remind: api.remind, close: api.close, reopen: api.reopen, remove: api.remove, setResultsVisibility: api.setResultsVisibility } }));
 vi.mock("@/lib/publicToken", () => ({ getDeviceTokens: () => ["as:coach", "as:enfant"] }));
 vi.mock("@/features/licensed-access/LicensedAccessGate", () => ({ LicensedAccessGate: () => <p>Porte</p> }));
 const IDENTITY = { token: "as:coach" };
@@ -33,6 +33,8 @@ const results = (over: Partial<PollResultsDto> = {}): PollResultsDto => ({
   options: [{ id: "o1", label: "Oui", count: 6 }, { id: "o2", label: "Non", count: 2 }],
   byCategory: [],
   reminders: { used: 0, max: 3, nextAllowedAt: null, history: [] } as unknown as PollResultsDto["reminders"],
+  resultsVisibility: "staff",
+  nextAutoReminderAt: null,
   ...over,
 });
 const person = (firstName: string, over: Partial<PollRecipientDto> = {}): PollRecipientDto => ({ licencieId: firstName, firstName, lastName: "Exemple", category: null, team: f.U13, reachable: true, response: null, answeredAt: null, ...over });
@@ -56,7 +58,7 @@ describe("liste des sondages", () => {
     api.list.mockResolvedValue([summary("p1"), summary("p2", { open: false, status: "closed", closedAt: "2026-12-20T18:00:00.000Z", teams: [f.U13, f.U15] })]);
     render(<TeamPollsApp clubSlug="demo" timezone={TZ} deleted={false} />);
     expect(await screen.findByText("En cours · 1")).toBeTruthy();
-    for (const part of ["Titre p1", "Question p1 ?", "Ouvert", "8/12 réponses", "U13 (F) · Jusqu'au 28 déc., 19:00", "Terminés depuis moins de 30 jours", "Clos", "U13 (F), U15 (M) · Clos le 20 déc., 19:00"]) expect(text()).toContain(part);
+    for (const part of ["Titre p1", "Question p1 ?", "Ouvert", "8/11 réponses", "U13 (F) · Jusqu'au 28 déc., 19:00", "Terminés depuis moins de 30 jours", "Clos", "U13 (F), U15 (M) · Clos le 20 déc., 19:00"]) expect(text()).toContain(part);
     expect(screen.getByRole("link", { name: /Titre p1/ }).getAttribute("href")).toBe("/public/demo/sondages/p1/resultats");
     expect(api.list).toHaveBeenCalledWith("demo", TOKENS);
   });
@@ -170,7 +172,7 @@ describe("suivre les réponses", () => {
 
   it("titre, question, équipe, échéance, chiffres, barres et envoi confirmé", async () => {
     await open(true);
-    for (const part of ["Titre p1", "Question p1 ?", "U13 (F)", "Ouvert", "Jusqu'au 28 déc., 19:00", "8/12", "Envoyé à 12 personnes, dont 11 joignables.", "6 · 75 %", "2 · 25 %"]) expect(text()).toContain(part);
+    for (const part of ["Titre p1", "Question p1 ?", "U13 (F)", "Ouvert", "Jusqu'au 28 déc., 19:00", "8/11", "Envoyé à 12 personnes, dont 11 joignables.", "6 · 75 %", "2 · 25 %"]) expect(text()).toContain(part);
     expect(await screen.findByText("Lina Exemple")).toBeTruthy();
     expect(screen.getByText("Pas encore répondu")).toBeTruthy();
   });
@@ -268,5 +270,45 @@ describe("suivre les réponses", () => {
     expect(await screen.findByText("Réponses indisponibles")).toBeTruthy();
     click("Réessayer");
     expect(await screen.findByText("Qui a répondu quoi")).toBeTruthy();
+  });
+});
+
+describe("résultats montrés aux joueurs", () => {
+  const box = () => screen.getByRole("switch", { name: /Montrer les résultats aux joueurs/ });
+  const open = async () => {
+    render(<TeamPollResultsApp clubSlug="demo" timezone={TZ} pollId="p1" justSent={false} />);
+    await screen.findByText("Titre p1");
+  };
+
+  it("désactivé par défaut ; activé après l'envoi, enregistré tout de suite ; relance automatique annoncée", async () => {
+    api.results.mockResolvedValue(results({ nextAutoReminderAt: "2099-12-26T18:00:00.000Z" }));
+    api.setResultsVisibility.mockResolvedValue({});
+    await open();
+    expect(text()).toContain("Prévue le 26 déc., 19:00 · automatique");
+    expect(box().getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(box());
+    await waitFor(() => expect(api.setResultsVisibility).toHaveBeenCalledWith("demo", TOKENS, "p1", "respondents"));
+    expect(box().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("échec : l'interrupteur revient et le dit", async () => {
+    api.results.mockResolvedValue(results({ resultsVisibility: "respondents" }));
+    api.setResultsVisibility.mockRejectedValue(new Error("réseau"));
+    await open();
+    fireEvent.click(box());
+    expect(await screen.findByText(/Le réglage n'a pas été enregistré/)).toBeTruthy();
+    expect(box().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("à la création : relance datée, impossible pour un sondage de 24 h", async () => {
+    render(<NewTeamPollApp clubSlug="demo" timezone={TZ} initialTeamId="t13" />);
+    const auto = await screen.findByRole("switch", { name: /Relance automatique/ });
+    expect(auto.getAttribute("aria-checked")).toBe("true");
+    click("24 h");
+    expect(text()).toContain("Trop court pour une relance automatique. Tu pourras relancer à la main.");
+    expect((auto as HTMLButtonElement).disabled).toBe(true);
+    expect(auto.getAttribute("aria-checked")).toBe("false");
+    click("1 semaine");
+    expect(auto.getAttribute("aria-checked")).toBe("true");
   });
 });

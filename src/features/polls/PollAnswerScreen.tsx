@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, MessageCircle } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -122,72 +122,79 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
           <p className="type-meta">Le sondage est clos : il n&apos;est plus possible de répondre.</p>
         </Card>
       ) : person ? (
-        <Card className="flex flex-col gap-5">
-          {people.length > 1 ? (
-            <div className="flex flex-col gap-2">
-              <p className="text-[13px] font-medium text-foreground">Je réponds pour</p>
-              <div role="group" aria-label="Je réponds pour" className="flex flex-wrap gap-2">
-                {people.map((p) => {
-                  const on = p.licencieId === person.licencieId;
+        <>
+          {person.reminderMessage ? (
+            <Notice tone="neutral" icon={<MessageCircle />} title={team ? "Message de ton coach" : "Message du club"}>
+              <span className="whitespace-pre-line text-foreground">{person.reminderMessage}</span>
+            </Notice>
+          ) : null}
+          <Card className="flex flex-col gap-5">
+            {people.length > 1 ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-[13px] font-medium text-foreground">Je réponds pour</p>
+                <div role="group" aria-label="Je réponds pour" className="flex flex-wrap gap-2">
+                  {people.map((p) => {
+                    const on = p.licencieId === person.licencieId;
+                    return (
+                      <button
+                        key={p.licencieId}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => pick(p)}
+                        className={cn("flex min-h-11 min-w-24 flex-col items-center justify-center rounded-[var(--radius-md)] border px-4 py-1.5 text-sm font-medium transition-colors", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}
+                      >
+                        {p.firstName}
+                        {p.currentResponse ? <span className={cn("text-xs font-normal", on ? "opacity-80" : "text-muted")}>répondu</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
+            {poll.answerType === "single" ? (
+              <div role="radiogroup" aria-label={`Réponse pour ${person.firstName}`} className="flex flex-col gap-2">
+                {poll.options.map((o) => {
+                  const on = draft.optionIds[0] === o.id;
                   return (
-                    <button
-                      key={p.licencieId}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => pick(p)}
-                      className={cn("flex min-h-11 min-w-24 flex-col items-center justify-center rounded-[var(--radius-md)] border px-4 py-1.5 text-sm font-medium transition-colors", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}
-                    >
-                      {p.firstName}
-                      {p.currentResponse ? <span className={cn("text-xs font-normal", on ? "opacity-80" : "text-muted")}>répondu</span> : null}
+                    <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => change({ optionIds: [o.id] })} className={cn("flex min-h-12 items-center gap-3 rounded-[var(--radius-md)] border px-4 py-2.5 text-left text-[15px] transition-colors", on ? "border-foreground bg-surface-muted font-medium text-foreground" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}>
+                      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong")}>
+                        {on ? <Check className="size-3.5" strokeWidth={2} /> : null}
+                      </span>
+                      {o.label}
                     </button>
                   );
                 })}
               </div>
-            </div>
-          ) : null}
+            ) : poll.answerType === "multiple" ? (
+              <div role="group" aria-label={`Réponse pour ${person.firstName}`} className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border-strong bg-surface-raised px-4">
+                {poll.options.map((o) => (
+                  <Checkbox key={o.id} label={o.label} checked={draft.optionIds.includes(o.id)} onChange={(e) => change({ optionIds: e.target.checked ? [...draft.optionIds, o.id] : draft.optionIds.filter((id) => id !== o.id) })} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="poll-text" className="text-[13px] font-medium text-foreground">
+                  Ta réponse
+                </label>
+                <Textarea id="poll-text" value={draft.text} maxLength={MAX_TEXT_ANSWER} onChange={(e) => change({ text: e.target.value })} />
+                <p className="type-meta text-right">
+                  {draft.text.length} / {MAX_TEXT_ANSWER}
+                </p>
+              </div>
+            )}
 
-          {poll.answerType === "single" ? (
-            <div role="radiogroup" aria-label={`Réponse pour ${person.firstName}`} className="flex flex-col gap-2">
-              {poll.options.map((o) => {
-                const on = draft.optionIds[0] === o.id;
-                return (
-                  <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => change({ optionIds: [o.id] })} className={cn("flex min-h-12 items-center gap-3 rounded-[var(--radius-md)] border px-4 py-2.5 text-left text-[15px] transition-colors", on ? "border-foreground bg-surface-muted font-medium text-foreground" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}>
-                    <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong")}>
-                      {on ? <Check className="size-3.5" strokeWidth={2} /> : null}
-                    </span>
-                    {o.label}
-                  </button>
-                );
-              })}
+            {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
+            {saved ? <FormMessage tone="success">{saved}</FormMessage> : null}
+            <Button variant="primary" size="lg" loading={busy} onClick={() => void submit()}>
+              Envoyer la réponse pour {person.firstName}
+            </Button>
+            <div className="flex flex-col gap-0.5">
+              <p className="type-meta">Tu peux changer ta réponse jusqu&apos;à la clôture.</p>
+              <p className="type-meta">{detail.resultsVisibility === "respondents" ? "Les totaux sont visibles par ceux qui ont répondu, jamais les noms." : team ? "Seuls les coachs et les responsables du club voient les réponses." : "Seuls les responsables du club voient les réponses."}</p>
             </div>
-          ) : poll.answerType === "multiple" ? (
-            <div role="group" aria-label={`Réponse pour ${person.firstName}`} className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border-strong bg-surface-raised px-4">
-              {poll.options.map((o) => (
-                <Checkbox key={o.id} label={o.label} checked={draft.optionIds.includes(o.id)} onChange={(e) => change({ optionIds: e.target.checked ? [...draft.optionIds, o.id] : draft.optionIds.filter((id) => id !== o.id) })} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="poll-text" className="text-[13px] font-medium text-foreground">
-                Ta réponse
-              </label>
-              <Textarea id="poll-text" value={draft.text} maxLength={MAX_TEXT_ANSWER} onChange={(e) => change({ text: e.target.value })} />
-              <p className="type-meta text-right">
-                {draft.text.length} / {MAX_TEXT_ANSWER}
-              </p>
-            </div>
-          )}
-
-          {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
-          {saved ? <FormMessage tone="success">{saved}</FormMessage> : null}
-          <Button variant="primary" size="lg" loading={busy} onClick={() => void submit()}>
-            Envoyer la réponse pour {person.firstName}
-          </Button>
-          <div className="flex flex-col gap-0.5">
-            <p className="type-meta">Tu peux changer ta réponse jusqu&apos;à la clôture.</p>
-            <p className="type-meta">{detail.resultsVisibility === "respondents" ? "Les résultats sont visibles par les répondants." : "Seul le staff du club voit les réponses."}</p>
-          </div>
-        </Card>
+          </Card>
+        </>
       ) : null}
 
       {detail.results ? <ResultsBars poll={poll} results={detail.results} /> : null}
