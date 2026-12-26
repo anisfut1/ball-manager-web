@@ -98,7 +98,9 @@ JSON invalide, erreur réseau) et `src/lib/tenancy/club-context.test.ts`
 Le jeton d'accès Supabase (JWT) est lu depuis la session côté serveur ou
 navigateur (`auth.server.ts`/`auth.browser.ts`) et transmis en
 `Authorization: Bearer <token>` — jamais de mot de passe, jamais de clé
-service role, jamais de refresh token transmis à ball-manager-back. Sur un
+service role. Un refresh token n'est transmis à ball-manager-back que pour le
+**compte de l'espace public** (`POST /v1/account/refresh` et `/sign-out`), jamais
+pour l'espace club. Sur un
 401 côté navigateur, `browserClient.ts` tente UNE fois un rafraîchissement
 de session avant de rediriger vers `/login` (jamais de boucle).
 

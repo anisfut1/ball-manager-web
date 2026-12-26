@@ -88,17 +88,27 @@ export async function storeAccountSession(slug: string, session: AccountSessionD
   if (options.notify !== false) listeners.forEach((l) => l());
 }
 
-/**
- * Déconnexion du compte : le cookie est effacé, puis la session est fermée côté API, pour qu'un jeton copié avant ne
- * serve plus. API injoignable : la personne est quand même déconnectée de ce navigateur.
- */
-export async function signOutAccount(slug: string): Promise<void> {
-  cached = null;
-  // Un rafraîchissement en cours réécrirait le cookie juste après l'effacement.
-  if (inflight) await inflight.catch(() => null);
-  cached = null;
+/** Efface le cookie ; rend le jeton de rafraîchissement qu'il contenait. */
+async function clearAccountCookie(slug: string): Promise<string | null> {
   const response = await fetch(url(slug), { method: "DELETE", headers, credentials: "same-origin" }).catch(() => null);
   const body = response?.ok ? ((await response.json().catch(() => null)) as { refreshToken?: string | null } | null) : null;
-  if (body?.refreshToken) await closeAccountSession(body.refreshToken).catch(() => undefined);
+  return body?.refreshToken ?? null;
+}
+
+/**
+ * Déconnexion du compte : le cookie est effacé tout de suite, puis la session est fermée côté API, pour qu'un jeton
+ * copié avant ne serve plus. API injoignable : la personne est quand même déconnectée de ce navigateur.
+ */
+export async function signOutAccount(slug: string): Promise<void> {
+  const refreshing = inflight; // Relevé avant tout appel : il peut se terminer pendant l'effacement.
+  cached = null;
+  let refreshToken = await clearAccountCookie(slug);
+  if (refreshing) {
+    // Un rafraîchissement déjà parti réécrit le cookie en se terminant : on l'attend, puis on efface de nouveau.
+    await refreshing.catch(() => null);
+    cached = null;
+    refreshToken = (await clearAccountCookie(slug)) ?? refreshToken;
+  }
+  if (refreshToken) await closeAccountSession(refreshToken).catch(() => undefined);
   listeners.forEach((l) => l());
 }

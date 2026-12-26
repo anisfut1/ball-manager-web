@@ -208,7 +208,9 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
     setKnownCookie(clubSlug, false);
     setLinkExpired(false);
     setIdentity(null);
-    await Promise.all([signOutAccount(clubSlug), dropSessionTokens(clubSlug)]);
+    // Les liens d'abord : la fin de la déconnexion du compte relance la lecture de l'identité.
+    await dropSessionTokens(clubSlug);
+    await signOutAccount(clubSlug);
   }, [clubSlug]);
 
   const switchTo = useCallback(

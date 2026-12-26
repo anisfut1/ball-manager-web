@@ -14,7 +14,9 @@ function hasDeceptiveCharacter(value: string): boolean {
 export function safeRedirectPath(value: unknown): string {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || hasDeceptiveCharacter(value)) return "/";
   try {
-    return new URL(value, HERE).origin === HERE ? value : "/";
+    const { origin, pathname } = new URL(value, HERE);
+    // `/.//hôte` devient `//hôte` une fois le chemin simplifié.
+    return origin === HERE && !pathname.startsWith("//") ? value : "/";
   } catch {
     return "/";
   }
