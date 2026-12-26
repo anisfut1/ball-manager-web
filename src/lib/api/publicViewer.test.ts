@@ -14,7 +14,7 @@ import { getPublicViewerProof } from "./publicViewer";
 const HOUR = 3_600_000;
 const jwt = (tag: string) => `${tag}.`.padEnd(30, "x");
 function putAccount(expiresInMs: number) {
-  jar.set("bm_account", sealAccount({ v: 1, accessToken: jwt("acct"), refreshToken: jwt("refresh"), expiresAt: new Date(Date.now() + expiresInMs).toISOString() }, SECRET));
+  jar.set("bm_account", sealAccount({ v: 1, accessToken: jwt("acct"), refreshToken: jwt("refresh"), expiresAt: new Date(Date.now() + expiresInMs).toISOString() }, SECRET, "1"));
 }
 function putSession(slug: string, tokens: string[]) {
   const now = Date.now();

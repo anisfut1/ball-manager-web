@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isSameOriginRequest, isValidSlug, sessionSecret } from "@/lib/public-session/policy";
+import { isSameOriginRequest, isValidSlug, sessionEpoch, sessionSecret } from "@/lib/public-session/policy";
 import { ACCOUNT_COOKIE, ACCOUNT_MAX_AGE_SECONDS, isPlausibleJwt, openAccount, sealAccount } from "@/lib/account/seal";
 
 /**
@@ -36,7 +36,7 @@ function clear(response: NextResponse) {
 export async function GET(request: NextRequest, context: Context): Promise<NextResponse> {
   const ctx = await prepare(request, context);
   if (!ctx.ok) return ctx.response;
-  const session = openAccount(request.cookies.get(ACCOUNT_COOKIE)?.value, ctx.secret);
+  const session = openAccount(request.cookies.get(ACCOUNT_COOKIE)?.value, ctx.secret, sessionEpoch());
   if (!session) {
     const response = json({ error: "NO_ACCOUNT" }, 401);
     if (request.cookies.has(ACCOUNT_COOKIE)) clear(response);
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest, context: Context): Promise<Next
   const expiresAt = typeof body?.expiresAt === "string" ? new Date(body.expiresAt) : null;
   if (!isPlausibleJwt(body?.accessToken) || !isPlausibleJwt(body?.refreshToken) || !expiresAt || Number.isNaN(expiresAt.getTime())) return json({ error: "INVALID_SESSION" }, 400);
   const response = json({ ok: true });
-  response.cookies.set(ACCOUNT_COOKIE, sealAccount({ v: 1, accessToken: body.accessToken, refreshToken: body.refreshToken, expiresAt: expiresAt.toISOString() }, ctx.secret), {
+  response.cookies.set(ACCOUNT_COOKIE, sealAccount({ v: 1, accessToken: body.accessToken, refreshToken: body.refreshToken, expiresAt: expiresAt.toISOString() }, ctx.secret, sessionEpoch()), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest, context: Context): Promise<Next
 export async function DELETE(request: NextRequest, context: Context): Promise<NextResponse> {
   const ctx = await prepare(request, context);
   if (!ctx.ok) return ctx.response;
-  const session = openAccount(request.cookies.get(ACCOUNT_COOKIE)?.value, ctx.secret);
+  const session = openAccount(request.cookies.get(ACCOUNT_COOKIE)?.value, ctx.secret, sessionEpoch());
   const response = json({ refreshToken: session?.refreshToken ?? null });
   clear(response);
   return response;

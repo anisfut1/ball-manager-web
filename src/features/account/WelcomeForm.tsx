@@ -63,7 +63,7 @@ export function WelcomeForm({ tokenHash, type, next, submitLabel }: { tokenHash:
         <Notice tone="warning" icon={<MailWarning />} title="Ce lien n'est plus valable">
           Il a déjà été utilisé ou il a expiré. Demande un nouveau lien : il arrive en quelques secondes.
         </Notice>
-        <ButtonLink href="/mot-de-passe-oublie" variant="primary" size="lg" iconRight={<ArrowRight />} className="w-full">
+        <ButtonLink href={next.startsWith("/public/") ? next : "/mot-de-passe-oublie"} variant="primary" size="lg" iconRight={<ArrowRight />} className="w-full">
           Recevoir un nouveau lien
         </ButtonLink>
       </div>
