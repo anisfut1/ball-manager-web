@@ -16,8 +16,8 @@ const poll = (over: Partial<Poll["poll"]> = {}, people: Poll["people"] = [{ lice
 });
 const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({
   people: [
-    { tokenIndex: 0, licencieId: "lina", firstName: "Lina", lastName: "M", team: null, coachTeams: [] },
-    { tokenIndex: 1, licencieId: "adam", firstName: "Adam", lastName: "M", team: null, coachTeams: [] },
+    { tokenIndex: 0, licencieId: "lina", firstName: "Lina", lastName: "M", team: null, playerTeams: [], coachTeams: [] },
+    { tokenIndex: 1, licencieId: "adam", firstName: "Adam", lastName: "M", team: null, playerTeams: [], coachTeams: [] },
   ] as ActionCenterDto["people"],
   canAddRelative: false,
   invalidTokenIndexes: [],

@@ -12,7 +12,7 @@ vi.mock("@/lib/api/browserClient", () => ({ browserApi: { licencies: api } }));
 
 const TEAMS = [{ id: "t11", name: "U11", sexe: null, active: true }, { id: "t13", name: "U13", sexe: "F", active: true }] as unknown as TeamDto[];
 const person = (id: string, firstName: string, over: Partial<LicencieDto> = {}) =>
-  ({ id, firstName, lastName: "Exemple", licenseNumber: null, teamId: "t11", active: true, photoUrl: null, email: "a@b.test", categoryLabel: null, sexe: null, publicAdmin: false, publicCoach: false, publicCoordinator: false, coachedTeamIds: [], ...over }) as LicencieDto;
+  ({ id, firstName, lastName: "Exemple", licenseNumber: null, teamId: "t11", active: true, photoUrl: null, email: "a@b.test", categoryLabel: null, sexe: null, publicAdmin: false, publicCoach: false, publicCoordinator: false, coachedTeamIds: [], extraTeamIds: [], ...over }) as LicencieDto;
 const PEOPLE = [person("p1", "Alix", { publicCoach: true, coachedTeamIds: ["t11", "t13"] }), person("p2", "Dany", { publicCoach: true, coachedTeamIds: ["t11"] }), person("p3", "Noa"), person("p4", "Parti", { active: false })];
 
 const open = (isAdmin = true) => {

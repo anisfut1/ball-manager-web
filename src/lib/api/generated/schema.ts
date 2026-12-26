@@ -20057,6 +20057,7 @@ export interface components {
             publicCoach: boolean;
             publicCoordinator: boolean;
             coachedTeamIds: string[];
+            extraTeamIds: string[];
             sensitiveHidden?: boolean;
             reachable?: boolean;
         };
@@ -20107,6 +20108,7 @@ export interface components {
             publicAdmin?: boolean;
             publicCoach?: boolean;
             publicCoordinator?: boolean;
+            extraTeamIds?: string[];
             coachedTeamIds?: string[];
         };
         UploadLicenciePhotoDto: {
@@ -21189,10 +21191,16 @@ export interface components {
             licencieId: string;
             firstName: string;
             lastName: string;
+            /** @description Équipe principale */
             team: {
                 id: string;
                 name: string;
             } | null;
+            /** @description Toutes les équipes où la personne joue, la principale d'abord */
+            playerTeams: {
+                id: string;
+                name: string;
+            }[];
             coachTeams: {
                 id: string;
                 name: string;

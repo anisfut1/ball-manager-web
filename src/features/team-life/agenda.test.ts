@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { forPerson } from "./action-status";
 import { buildAgenda } from "./agenda";
 
 const match = (id: string, at: string) => ({ match: { id, matchDatetime: at } as never, relations: ["PLAYER" as const] });
@@ -9,7 +10,7 @@ describe("Mon agenda : matchs + entraînements", () => {
     const items = buildAgenda(
       { upcoming: [match("m1", "2026-10-11T13:00:00Z")] },
       {
-        people: [{ tokenIndex: 0, licencieId: "a", firstName: "Lina", lastName: "M", team: { id: "u15", name: "U15" }, coachTeams: [{ id: "u9", name: "U9" }] }],
+        people: [{ tokenIndex: 0, licencieId: "a", firstName: "Lina", lastName: "M", team: { id: "u15", name: "U15" }, playerTeams: [{ id: "u15", name: "U15" }], coachTeams: [{ id: "u9", name: "U9" }] }],
         upcoming: [ev("MATCH", "m1", "u15", "2026-10-11T13:00:00Z"), ev("TRAINING", "t1", "u15", "2026-10-10T17:00:00Z"), ev("TRAINING", "t2", "u9", "2026-10-12T17:00:00Z")],
       },
     );
@@ -19,4 +20,10 @@ describe("Mon agenda : matchs + entraînements", () => {
   it("sans données « À faire » : les matchs seuls, comme avant", () => {
     expect(buildAgenda({ upcoming: [match("m1", "2026-10-11T13:00:00Z")] }, null)).toHaveLength(1);
   });
+});
+
+it("joueur de deux équipes : l'entraînement de la deuxième est bien le sien", () => {
+  const event = { kind: "TRAINING", id: "t9", startsAt: "2026-10-12T17:00:00Z", team: { id: "u18", name: "U18" }, forFirstNames: ["Lina"] } as unknown as Parameters<typeof forPerson>[0]["upcoming"][number];
+  const center = { people: [{ tokenIndex: 0, licencieId: "l", firstName: "Lina", lastName: "X", team: { id: "u15", name: "U15" }, playerTeams: [{ id: "u15", name: "U15" }, { id: "u18", name: "U18" }], coachTeams: [] }], actions: [], upcoming: [event] } as unknown as Parameters<typeof forPerson>[0];
+  expect(buildAgenda({ upcoming: [] }, forPerson(center, "l"))).toMatchObject([{ kind: "EVENT", relations: ["PLAYER"] }]);
 });

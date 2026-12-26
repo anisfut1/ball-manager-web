@@ -19,6 +19,7 @@ import type { PublicRoles } from "./public-roles";
 import { RoleBadges } from "./RolesCard";
 import { NO_TEAM, rosterFilters, rosterGroups, sortedTeams } from "./roster-groups";
 import { useRosterView, type RosterFilter } from "./roster-view";
+import { movedTeams, normalizedTeams, playerTeamNames, type PlayerTeams } from "./player-teams";
 import { TeamCoachesSheet } from "./TeamCoachesSheet";
 import { RolesSheet } from "./RolesSheet";
 import { hasHiddenLicence, licenceNumberLabel, licenceSearchPlaceholder, matchesLicencieQuery } from "./licence-number";
@@ -28,6 +29,7 @@ const NONE: string[] = [];
 function LicencieCard({
   clubSlug,
   licencie,
+  groupTeamId,
   teams,
   teamOptions,
   isAdmin,
@@ -42,6 +44,8 @@ function LicencieCard({
 }: {
   clubSlug: string;
   licencie: LicencieDto;
+  /** Équipe sous laquelle la ligne est affichée : un joueur de deux équipes a une ligne dans chacune. */
+  groupTeamId: string | null;
   teams: TeamDto[];
   isAdmin: boolean;
   teamOptions: { id: string; label: string }[];
@@ -56,6 +60,7 @@ function LicencieCard({
   onCancelDelete: () => void;
 }) {
   const name = `${licencie.lastName} ${licencie.firstName}`;
+  const otherTeams = playerTeamNames(licencie, teams, groupTeamId);
   return (
     <div className="group flex flex-col gap-2 px-3 py-2.5 transition-colors duration-150 hover:bg-surface sm:flex-row sm:items-center sm:gap-3 sm:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -68,6 +73,11 @@ function LicencieCard({
               {!licencie.active ? (
                 <StatusBadge tone="neutral" size="sm">
                   Inactif·ve
+                </StatusBadge>
+              ) : null}
+              {groupTeamId !== null && otherTeams.length ? (
+                <StatusBadge size="sm" tone="neutral" icon={<Shirt />}>
+                  Aussi en {otherTeams.join(", ")}
                 </StatusBadge>
               ) : null}
               <RoleBadges roles={licencie} teams={teams} />
@@ -91,7 +101,7 @@ function LicencieCard({
         </Link>
       </div>
       {isAdmin ? (
-        <div className="flex shrink-0 items-center gap-1 pl-12 sm:pl-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-1 pl-12 sm:flex-nowrap sm:pl-0">
           {isConfirmingDelete ? (
             <span className="flex items-center gap-1.5" role="group" aria-label={`Confirmer la suppression de ${name}`}>
               <Button variant="danger" size="sm" onClick={onConfirmDelete}>
@@ -105,7 +115,7 @@ function LicencieCard({
             <>
               <span className="w-44 sm:w-36 2xl:w-44">
                 <Select
-                  aria-label={`Équipe de ${name}`}
+                  aria-label={`Équipe principale de ${name}`}
                   value={licencie.teamId ?? NO_TEAM}
                   onChange={(e) => onAssignTeam(e.target.value === NO_TEAM ? null : e.target.value)}
                   className="h-9 text-[13px] sm:h-9 sm:text-[13px]"
@@ -118,8 +128,8 @@ function LicencieCard({
                   ))}
                 </Select>
               </span>
-              <Button variant="ghost" size="sm" icon={<UserCog />} onClick={onEditRoles} aria-label={`Rôles : ${name}`}>
-                Rôles
+              <Button variant="ghost" size="sm" icon={<UserCog />} onClick={onEditRoles} aria-label={`Équipes et rôles : ${name}`}>
+                Équipes et rôles
               </Button>
               <IconButton label="Supprimer ce licencié" variant="danger-ghost" size="sm" onClick={onRequestDelete}>
                 <Trash2 />
@@ -174,7 +184,7 @@ export function RosterBoard({
     setItems(licencies);
   }
   const [isPending, startTransition] = useTransition();
-  const [dragLicencieId, setDragLicencieId] = useState<string | null>(null);
+  const [dragged, setDragged] = useState<{ licencieId: string; from: string | null } | null>(null);
   const [dragOverTeamId, setDragOverTeamId] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [autoAssignStatus, setAutoAssignStatus] = useState<string | null>(null);
@@ -213,14 +223,19 @@ export function RosterBoard({
   function assignTeam(licencieId: string, teamId: string | null) {
     const licencie = items.find((l) => l.id === licencieId);
     if (!licencie || licencie.teamId === teamId) return;
+    // Une de ses autres équipes devient la principale : on échange, l'ancienne principale n'est pas perdue.
+    const swap = teamId !== null && licencie.extraTeamIds.includes(teamId) ? normalizedTeams(teamId, [...(licencie.teamId ? [licencie.teamId] : []), ...licencie.extraTeamIds]) : null;
+    saveTeams(licencie, swap ?? normalizedTeams(teamId, licencie.extraTeamIds), swap ?? { teamId });
+  }
 
+  function saveTeams(licencie: LicencieDto, next: PlayerTeams, body: Partial<PlayerTeams>) {
     const previous = items;
     setError(null);
-    setItems(items.map((l) => (l.id === licencieId ? { ...l, teamId } : l)));
+    setItems(items.map((l) => (l.id === licencie.id ? { ...l, ...next } : l)));
 
     startTransition(async () => {
       try {
-        await browserApi.licencies.updateProfile(clubId, licencieId, { teamId });
+        await browserApi.licencies.updateProfile(clubId, licencie.id, body);
         router.refresh();
       } catch (e) {
         setItems(previous);
@@ -230,7 +245,7 @@ export function RosterBoard({
   }
 
   /** Rôles enregistrés par le panneau : la ligne suit tout de suite, la page se relit derrière. */
-  function applyRoles(licencieId: string, roles: PublicRoles) {
+  function applyRoles(licencieId: string, roles: PublicRoles & Partial<PlayerTeams>) {
     setItems((current) => current.map((l) => (l.id === licencieId ? { ...l, ...roles } : l)));
     startTransition(() => router.refresh());
   }
@@ -261,17 +276,20 @@ export function RosterBoard({
 
   function handleDrop(teamId: string | null) {
     setDragOverTeamId(undefined);
-    if (!isAdmin || !dragLicencieId) return;
-    const licencieId = dragLicencieId;
-    setDragLicencieId(null);
-    assignTeam(licencieId, teamId);
+    if (!isAdmin || !dragged) return;
+    setDragged(null);
+    const licencie = items.find((l) => l.id === dragged.licencieId);
+    const next = licencie ? movedTeams(licencie, dragged.from, teamId) : null;
+    if (!licencie || !next) return;
+    // Depuis l'équipe principale, seule celle-ci change ; depuis une autre équipe, seulement les autres.
+    saveTeams(licencie, next, next.teamId === licencie.teamId ? { extraTeamIds: next.extraTeamIds } : { teamId });
   }
 
   // Retour d'une fiche (`#joueur-…`) : sa ligne n'existe qu'une fois son équipe rouverte, le navigateur ne la trouve pas seul.
   const returned = useRef(false);
   useEffect(() => {
     if (returned.current || !window.location.hash.startsWith("#joueur-")) return;
-    const row = document.getElementById(window.location.hash.slice(1));
+    const row = document.getElementById(window.location.hash.slice(1)) ?? document.querySelector(`[data-joueur="${CSS.escape(window.location.hash.slice("#joueur-".length))}"]`);
     if (!row) return;
     returned.current = true;
     row.scrollIntoView({ block: "center" });
@@ -419,15 +437,18 @@ export function RosterBoard({
                   {rows.map((licencie) => (
                     <li
                       key={licencie.id}
-                      id={`joueur-${licencie.id}`}
+                      // Une seule ligne porte l'ancre : celle de l'équipe principale (ou la seule).
+                      id={group.teamId === licencie.teamId || group.teamId === null ? `joueur-${licencie.id}` : undefined}
+                      data-joueur={licencie.id}
                       draggable={isAdmin}
-                      onDragStart={isAdmin ? () => setDragLicencieId(licencie.id) : undefined}
-                      onDragEnd={isAdmin ? () => setDragLicencieId(null) : undefined}
+                      onDragStart={isAdmin ? () => setDragged({ licencieId: licencie.id, from: group.teamId }) : undefined}
+                      onDragEnd={isAdmin ? () => setDragged(null) : undefined}
                       className={cn("scroll-mt-32", isAdmin && "cursor-grab active:cursor-grabbing")}
                     >
                       <LicencieCard
                         clubSlug={clubSlug}
                         licencie={licencie}
+                        groupTeamId={group.teamId}
                         teams={teams}
                         teamOptions={teamOptions}
                         isAdmin={isAdmin}
@@ -456,6 +477,7 @@ export function RosterBoard({
           licencieId={rolesFor.id}
           name={`${rolesFor.firstName} ${rolesFor.lastName}`}
           roles={rolesFor}
+          playing={rolesFor}
           teams={teams}
           onClose={() => setRolesFor(null)}
           onSaved={(roles) => {

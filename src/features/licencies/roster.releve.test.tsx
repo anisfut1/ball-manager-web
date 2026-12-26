@@ -13,7 +13,7 @@ vi.mock("@/lib/api/browserClient", () => ({ browserApi: { licencies: api } }));
 const team = (id: string, name: string, sexe: "M" | "F" | null = null) => ({ id, name, sexe, active: true }) as unknown as TeamDto;
 const TEAMS = [team("t11", "U11"), team("t13", "U13", "F")];
 const person = (id: string, firstName: string, over: Partial<LicencieDto> = {}) =>
-  ({ id, firstName, lastName: "EXEMPLE", licenseNumber: `VT${id}`, teamId: "t11", active: true, photoUrl: null, email: "a@b.test", categoryLabel: "U11", sexe: "M", publicAdmin: false, publicCoach: false, publicCoordinator: false, coachedTeamIds: [], ...over }) as LicencieDto;
+  ({ id, firstName, lastName: "EXEMPLE", licenseNumber: `VT${id}`, teamId: "t11", active: true, photoUrl: null, email: "a@b.test", categoryLabel: "U11", sexe: "M", publicAdmin: false, publicCoach: false, publicCoordinator: false, coachedTeamIds: [], extraTeamIds: [], ...over }) as LicencieDto;
 const PEOPLE = [person("p1", "Lina"), person("p2", "Noa", { teamId: "t13", active: false }), person("p3", "Sacha", { teamId: null }), person("p4", "Alix", { publicCoach: true, publicAdmin: true, publicCoordinator: true, coachedTeamIds: ["t13"] })];
 
 function mount(isAdmin = true, people = PEOPLE, notInFbiIds?: string[]) {
@@ -102,9 +102,9 @@ describe("Page Joueurs : rien ne disparaît", () => {
 describe("Page Joueurs : rôles (plan 28)", () => {
   it("un seul bouton « Rôles » ; la ligne montre aussitôt le nouveau rôle", async () => {
     show();
-    fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Rôles : EXEMPLE Lina" }));
+    fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Équipes et rôles : EXEMPLE Lina" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /^Coach/ }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /^U11/ }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Équipes coachées" })).getByRole("checkbox", { name: /^U11/ }));
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await within(row("EXEMPLE Lina")).findByText("Coach U11")).toBeTruthy();
   });

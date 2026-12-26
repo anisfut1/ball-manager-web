@@ -104,7 +104,7 @@ describe("Planning : défauts corrigés (plan 24)", () => {
 });
 
 describe("Planning public : pour qui", () => {
-  const person = (firstName: string, team: typeof U13 | null, coachTeams: (typeof U13)[] = []) => ({ firstName, team, coachTeams });
+  const person = (firstName: string, team: typeof U13 | null, coachTeams: (typeof U13)[] = []) => ({ firstName, team, playerTeams: team ? [team] : [], coachTeams });
   const page = () => render(<PublicPlanningApp clubSlug="demo" club={{ name: "Club Démo", timezone: "Europe/Paris" }} />);
   const row = (id: string) => document.querySelector<HTMLElement>(`a[href="/public/demo/matchs/${id}"]`)!;
 

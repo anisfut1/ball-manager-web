@@ -134,9 +134,9 @@ export const COACH_HOME = homeOf({
   tableDuties: [{ matchId: "m4", role: "SCORER", matchDatetime: "2099-01-20T14:00:00.000Z", teamName: "U15 (M)", opponentName: "Lunel", venueLabel: "Gymnase Clavel" }],
 });
 
-export const LINA: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Lina", lastName: "Exemple", team: U13, coachTeams: [] };
-export const ADAM: ActionCenterDto["people"][number] = { tokenIndex: 1, licencieId: "l2", firstName: "Adam", lastName: "Exemple", team: U15, coachTeams: [] };
-export const ALIX: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Alix", lastName: "Testeur", team: null, coachTeams: [U13, U15] };
+export const LINA: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Lina", lastName: "Exemple", team: U13, playerTeams: [U13], coachTeams: [] };
+export const ADAM: ActionCenterDto["people"][number] = { tokenIndex: 1, licencieId: "l2", firstName: "Adam", lastName: "Exemple", team: U15, playerTeams: [U15], coachTeams: [] };
+export const ALIX: ActionCenterDto["people"][number] = { tokenIndex: 0, licencieId: "l1", firstName: "Alix", lastName: "Testeur", team: null, playerTeams: [], coachTeams: [U13, U15] };
 
 export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenterDto["upcoming"][number]> = {}): ActionCenterDto["upcoming"][number] => ({
   kind: "TRAINING",

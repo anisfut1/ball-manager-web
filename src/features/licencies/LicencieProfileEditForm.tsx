@@ -86,7 +86,7 @@ export function LicencieProfileEditForm({
             <Field label="Date de naissance" optional>
               {(props) => <Input {...props} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />}
             </Field>
-            <Field label="Équipe">
+            <Field label="Équipe principale">
               {(props) => (
                 <Select {...props} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
                   <option value="">Sans équipe</option>

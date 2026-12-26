@@ -1,6 +1,7 @@
 import { teamDisplayName } from "@/features/team-life/labels";
 import type { TeamDto } from "@/lib/api/clubs";
 import type { LicencieDto } from "@/lib/api/licencies";
+import { playerTeamIds } from "./player-teams";
 import type { RosterFilter } from "./roster-view";
 
 /** « Sans équipe » : valeur conventionnelle, jamais une chaîne vide ambiguë avec un vrai identifiant. */
@@ -28,7 +29,7 @@ const isNotConnected = (l: LicencieDto) => l.active && l.reachable === false;
 export function rosterGroups(people: readonly LicencieDto[], teams: readonly TeamDto[]): RosterGroup[] {
   const known = new Set(teams.map((t) => t.id));
   const group = (key: string, teamId: string | null, title: string): RosterGroup => {
-    const members = people.filter((l) => (teamId ? l.teamId === teamId : !l.teamId || !known.has(l.teamId)));
+    const members = people.filter((l) => (teamId ? playerTeamIds(l).includes(teamId) : !playerTeamIds(l).some((id) => known.has(id))));
     const coaches = teamId ? people.filter((l) => l.active && l.publicCoach && l.coachedTeamIds.includes(teamId)).map((l) => `${l.firstName} ${l.lastName}`) : [];
     return { key, teamId, title, people: members, coaches, notConnected: members.filter(isNotConnected).length };
   };

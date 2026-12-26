@@ -1,6 +1,6 @@
 # Plan 30 : Sondages, résultats réservés aux responsables et relances justes
 
-Dépôts : `ball-manager-back` (ea06df9), `ball-manager-web` (df1bee9), `ball-manager-app` (314f15e). Statut : **validé par Rida le 26/12/2026, avec ses maquettes, l'interrupteur pour les coachs et le lot 4.**
+Dépôts : `ball-manager-back` (ea06df9), `ball-manager-web` (df1bee9), `ball-manager-app` (314f15e). Statut : **validé par Rida le 26/12/2026, avec ses maquettes, l'interrupteur pour les coachs, le lot 4 et le lot 5 (équipes multiples, demandé le 26/12/2026).**
 
 Espace club, espace public et app. Constats lus dans le code.
 
@@ -78,6 +78,22 @@ Demande de Rida : autant de coachs que nécessaire pour une équipe, un coach pe
 - Tous les coachs d'une équipe ont les mêmes droits et reçoivent les mêmes messages : déjà le cas.
 - Aucune migration.
 
+## Lot 5 : un joueur dans plusieurs équipes
+
+**Aujourd'hui** : une fiche n'a qu'une équipe (`team_id`).
+
+**Ensuite** :
+
+- Une équipe **principale** et autant d'autres équipes que nécessaire (`extra_team_ids`). La principale garde son rôle : catégorie des sondages, répartition automatique.
+- Dans chacune de ses équipes, la personne est un joueur comme les autres : effectif, entraînements, matchs, disponibilités, convocations, maillots, sondages, rappels, planning et accueil. Elle répond séparément pour chaque séance.
+- Tables de marque : un match de n'importe laquelle de ses équipes la rend indisponible.
+- Droits : les coachs de ses autres équipes voient sa fiche et sa photo comme ceux de la principale.
+- Page Joueurs : une ligne dans chaque équipe avec « Aussi en U15 (F) » ; le bouton « Rôles » devient « Équipes et rôles ». Glisser depuis sa deuxième équipe ne change que celle-ci. Choisir une autre de ses équipes comme principale les échange.
+- Retirer la principale promeut la suivante.
+- **Migration `20261226100000_licencies_extra_teams.sql`, à appliquer avant l'API.** Sans effet sur ce qui est en ligne.
+
+Hors de ce lot : prévenir le coach qu'un joueur est déjà convoqué ailleurs à la même heure.
+
 ## Rien ne disparaît
 
 | Aujourd'hui | Ensuite |
@@ -102,7 +118,7 @@ Un test par ligne, passé d'abord sur les écrans actuels.
 - Détail public : `reminderMessage` par personne, `null` si elle a répondu.
 - Accueil : les résultats récents arrivent dans une liste à part. Les apps déjà installées ne les reçoivent pas.
 - Le passage régulier des rappels met à jour `reachable` des destinataires des sondages ouverts.
-- Aucune migration.
+- Une migration, pour le lot 5 seulement.
 
 ## Changes
 
