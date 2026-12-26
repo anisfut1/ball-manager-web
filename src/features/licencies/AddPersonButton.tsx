@@ -85,7 +85,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
         open={open}
         onClose={() => (confirming ? undefined : setOpen(false))}
         title="Ajouter une personne"
-        description="Pour quelqu'un qui n'est pas licencié dans ce club (ex. un coach). Elle apparaît dans la liste des joueurs et peut recevoir son lien personnel."
+        description="Pour quelqu'un qui n'est pas licencié dans ce club (ex. un coach). Elle apparaît dans la liste des joueurs et peut créer son compte."
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -111,7 +111,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
               {(props) => <Input {...props} value={form.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="off" />}
             </Field>
           </div>
-          <Field label="Email" optional hint="Son lien personnel y sera envoyé">
+          <Field label="Email" optional hint="Avec cette adresse, l'accès à son espace est immédiat">
             {(props) => <Input {...props} type="email" inputMode="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="off" placeholder="prenom.nom@exemple.fr" />}
           </Field>
           <Field label="Téléphone" optional>

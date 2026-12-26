@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { PasswordField } from "@/features/account/PasswordField";
+import { adoptPersonalLinks } from "./adopt-links";
 import { ApiError } from "@/lib/api/errors";
 import { requestPasswordReset, resendSignUpCode, signIn, signUp, verifySignUp } from "@/lib/api/accounts";
 import { storeAccountSession } from "@/lib/account/client";
@@ -39,6 +40,7 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
 
   async function finish(session: Awaited<ReturnType<typeof signIn>>) {
     await storeAccountSession(clubSlug, session, { notify: false });
+    await adoptPersonalLinks(clubSlug).catch(() => undefined);
     await onAuthenticated();
   }
 

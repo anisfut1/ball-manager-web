@@ -60,10 +60,10 @@ export default async function ClubSettingsPage({ params }: { params: Promise<{ c
           </Card>
         </SettingsSection>
 
-        <SettingsSection icon={<UserCog />} title="Membres et accès" description="Rôles, liens personnels, connexion FBI et espace public">
+        <SettingsSection icon={<UserCog />} title="Membres et accès" description="Rôles, comptes, connexion FBI et espace public">
           <Card padded={false} className="divide-y divide-border overflow-hidden">
             <QuickLink href={`/c/${clubSlug}/joueurs`} icon={<Users />} title="Rôles des membres" description="Coach, coordinateur ou admin de l'espace public, depuis la liste des joueurs" />
-            <QuickLink href={`/c/${clubSlug}/tables/public-access`} icon={<KeyRound />} title="Accès publics" description="Liens personnels des licenciés et demandes à valider" />
+            <QuickLink href={`/c/${clubSlug}/tables/public-access`} icon={<KeyRound />} title="Accès publics" description="Qui a un compte, qui inviter, et demandes à valider" />
             <QuickLink href={`/c/${clubSlug}/admin/integrations/fbi`} icon={<PlugZap />} title="Connexion FBI" description="Identifiant, mot de passe et test de connexion" />
             <QuickLink href={`/public/${clubSlug}/matchs`} icon={<Globe />} title="Espace public" description="Ce que voient les licenciés et les visiteurs" />
           </Card>

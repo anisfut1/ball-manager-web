@@ -11,10 +11,11 @@ vi.mock("@/lib/api/publicTables", () => ({
   sendAccessRequest: vi.fn(),
 }));
 let linkExpired = false;
+let linksEnded = false;
 let account: { id: string; email: string; people: unknown[] } | null = null;
 const refresh = vi.fn();
 vi.mock("@/features/public/PublicIdentityProvider", () => ({
-  usePublicIdentity: () => ({ clubSlug: "club-demo", club: { name: "Club Démo", logoUrl: null }, linkExpired, account, refresh }),
+  usePublicIdentity: () => ({ clubSlug: "club-demo", club: { name: "Club Démo", logoUrl: null }, linkExpired, linksEnded, account, refresh }),
 }));
 const signUp = vi.fn();
 const verify = vi.fn();
@@ -41,6 +42,7 @@ function typeAndSearch(value: string) {
 
 beforeEach(() => {
   linkExpired = false;
+  linksEnded = false;
   account = null;
   refresh.mockReset();
   signUp.mockReset();
@@ -127,6 +129,16 @@ describe("LicensedAccessGate — lien expiré", () => {
     render(<LicensedAccessGate module="home" />);
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toContain("Ton lien a expiré");
+    expect(screen.getByLabelText("Ton prénom et ton nom")).toBeTruthy();
+  });
+
+  it("liens arrêtés : explique qu'on entre avec un compte, la recherche reste en dessous", () => {
+    linkExpired = true;
+    linksEnded = true;
+    render(<LicensedAccessGate module="home" />);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain("Les liens personnels ne servent plus");
+    expect(alert.textContent).not.toContain("a expiré");
     expect(screen.getByLabelText("Ton prénom et ton nom")).toBeTruthy();
   });
 

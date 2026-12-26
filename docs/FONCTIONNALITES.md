@@ -33,7 +33,7 @@ Sommaire :
 | API (`ball-manager-back`) | Hono, TypeScript | Vercel, région `dub1` | Toute la logique métier, les droits, les intégrations |
 | Base de données | Supabase Postgres 17 | `eu-west-1` (Irlande) | 46 tables, RLS activée partout ; photos dans le stockage `licencie-photos` |
 | Worker FBI local | Node + Chromium (Playwright) | Mac du club (`ops/fbi-local-worker`) | Connexion FBI depuis une IP acceptée par la FFBB : feuilles e-Marque, dérogations, calendrier |
-| Emails | Resend | Domaine `ball-manager.fr` (SPF, DKIM, DMARC) | Liens personnels, invitations, mot de passe oublié |
+| Emails | Resend | Domaine `ball-manager.fr` (SPF, DKIM, DMARC) | Invitations, codes d'inscription, mot de passe oublié |
 | Tâches planifiées | Horloge de l'API (Railway), GitHub Actions en secours | — | Rappels, synchronisation FFBB, lecture e-Marque ; file FBI traitée par l'ordinateur du club (voir §5) |
 
 Domaine public : `https://www.ball-manager.fr` (`ball-manager.fr` redirige vers `www`).
@@ -55,6 +55,8 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
+
+> **Fin des liens personnels.** On entre avec un compte (email et mot de passe). Plus aucun lien n'est envoyé ; ceux qui existent s'arrêtent le 31 janvier 2027 (date réglée côté API). L'espace club (Tables → Accès publics, fiche joueur) invite à créer un compte. Les mentions « lien personnel » ci-dessous décrivent les accès encore ouverts d'ici là.
 
 **Espace public** (`/public/{club}/…`, sans compte) : matchs, résultats, fiches joueurs, classement des tables, en lecture libre. Avec un **lien personnel** reçu par email (jeton, pas de mot de passe) : accueil personnel, se positionner sur une table, demandes de dérogation. Ce que le lien permet dépend des drapeaux de la fiche licencié : coach, coordinateur, admin public.
 
@@ -91,7 +93,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.4 Licenciés et fiches joueurs
 - Liste des licenciés : **mise à jour automatique depuis FBI chaque jour** (licences validées, export Excel de « Gestion des licences ») avec un bouton « Mettre à jour depuis FBI », ou dépôt du fichier Excel FBI tel quel ; ajout manuel, suppression ; rattachement aux équipes (glisser-déposer + rattachement automatique par catégorie). Un import n'efface rien et ne modifie jamais nom, email, équipe ou rôles.
-- Fiche joueur (club) : identité, contact (admin ou la personne elle-même), photo, tous ses matchs et ses statistiques, lien personnel (admin).
+- Fiche joueur (club) : identité, contact (admin ou la personne elle-même), photo, tous ses matchs et ses statistiques, accès à son espace (admin).
 - **Photo** : choisie depuis un fichier (PNG, JPEG…), recadrée et compressée dans le navigateur (WebP 512 px, ~25 Ko), stockée par l'API (512 Ko maximum), l'ancienne photo est supprimée.
 - **Fiche publique** : nom, prénom, photo (membres autorisés seulement, jamais un visiteur non connecté), équipes, chiffres de la saison, meilleur match, prochain match, 10 derniers matchs, tables tenues. Jamais de date de naissance, de coordonnées ni de numéro de licence ; les matchs « à vérifier » sont exclus.
 - Écrans : `/joueurs`, `/joueurs/{id}`, `/public/{club}/joueurs/{id}`.

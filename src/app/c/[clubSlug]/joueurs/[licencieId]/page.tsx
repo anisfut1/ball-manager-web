@@ -16,7 +16,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/Table";
 import { LicencieProfileEditForm } from "@/features/licencies/LicencieProfileEditForm";
-import { LicenciePublicAccessCard } from "@/features/licencies/LicenciePublicAccessCard";
+import { LicencieAccessCard } from "@/features/licencies/LicencieAccessCard";
 import { MATCH_STATUS_LABELS, formatSecondsPlayed } from "@/features/matches/detail/labels";
 import type { LicencieMatchDto } from "@/lib/api/licencies";
 import type { TeamDto } from "@/lib/api/clubs";
@@ -43,12 +43,12 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
   const { licencie, matches, isSelf } = profile;
   const editMode: "admin" | "self" | null = isClubAdmin(club.roles) ? "admin" : isSelf ? "self" : null;
   const admin = isClubAdmin(club.roles);
-  // Lien personnel sans compte (retour du club, 2026-10-01) : même source que Tables → Accès publics, club_admin uniquement.
+  // Accès à l'espace public : même source que Tables → Accès publics, club_admin uniquement.
   const [teams, publicAccess]: [TeamDto[], Awaited<ReturnType<typeof api.tables.listPublicAccess>> | null] = await Promise.all([
     api.clubs.teams(club.id),
     admin ? api.tables.listPublicAccess(club.id) : Promise.resolve(null),
   ]);
-  const publicAccessEntry = publicAccess?.find((e) => e.licencie.id === licencie.id) ?? null;
+  const accessEntry = publicAccess?.entries.find((e) => e.licencie.id === licencie.id) ?? null;
   const teamNames = playerTeamNames(licencie, teams).join(", ");
   const name = `${licencie.lastName} ${licencie.firstName}`;
 
@@ -72,7 +72,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
       </header>
 
       {editMode ? (
-        <Card>
+        <Card id="profil" className="scroll-mt-24">
           <CardHeader icon={<UserRound />} title="Profil" description={editMode === "admin" ? "Identité, équipe et coordonnées." : "Vos coordonnées et votre photo."} />
           <CardDivider />
           <LicencieProfileEditForm clubId={club.id} licencie={licencie} mode={editMode} teams={editMode === "admin" ? teams : []} />
@@ -98,15 +98,8 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
 
       {admin ? <RolesCard clubId={club.id} licencieId={licencie.id} name={`${licencie.firstName} ${licencie.lastName}`} roles={rolesOf(licencie)} playing={licencie} teams={teams} /> : null}
 
-      {admin ? (
-        <LicenciePublicAccessCard
-          clubId={club.id}
-          clubSlug={clubSlug}
-          licencieId={licencie.id}
-          licencieName={`${licencie.firstName} ${licencie.lastName}`}
-          licencieEmail={licencie.email}
-          entry={publicAccessEntry}
-        />
+      {accessEntry ? (
+        <LicencieAccessCard clubId={club.id} clubSlug={clubSlug} name={`${licencie.firstName} ${licencie.lastName}`} entry={accessEntry} linksEndOn={publicAccess?.linksEndOn ?? null} profileId="profil" />
       ) : null}
 
       <section className="flex flex-col gap-4">

@@ -6,15 +6,13 @@ import { PublicLinkBanner } from "@/features/tables/PublicLinkBanner";
 import { ClaimRequestsPanel } from "@/features/tables/ClaimRequestsPanel";
 
 /**
- * Vue admin des accès publics sans compte (retour du club, 2026-09-29) : qui
- * a déjà revendiqué son lien personnel sur le lien commun. `club_admin`
- * uniquement — la gestion d'identité/accès est plus sensible que la simple
- * gestion des postes (voir ball-manager-back/docs/PUBLIC_TABLE_ACCESS.md).
+ * Accès à l'espace public : qui a un compte, qui reste à inviter, et les demandes à valider. `club_admin` uniquement
+ * (voir ball-manager-back/docs/PUBLIC_TABLE_ACCESS.md).
  */
 export default async function PublicAccessPage({ params }: { params: Promise<{ clubSlug: string }> }) {
   const { clubSlug } = await params;
   const club = await requireClubAdminContext(clubSlug);
-  const [entries, claimRequests] = await Promise.all([api.tables.listPublicAccess(club.id), api.tables.claimRequests(club.id)]);
+  const [access, claimRequests] = await Promise.all([api.tables.listPublicAccess(club.id), api.tables.claimRequests(club.id)]);
 
   return (
     <PageContainer width="default">
@@ -22,11 +20,11 @@ export default async function PublicAccessPage({ params }: { params: Promise<{ c
         back={{ href: `/c/${clubSlug}/tables`, label: "Tables de marque" }}
         eyebrow="Tables de marque"
         title="Accès publics"
-        description="Les licenciés entrent dans l'espace public avec un lien personnel, sans créer de compte. Si un lien est perdu, réinitialisez-le : les tables déjà attribuées ne changent pas."
+        description="Chaque licencié ou parent entre avec son compte : email et mot de passe."
       />
       <PublicLinkBanner clubSlug={clubSlug} />
       <ClaimRequestsPanel clubId={club.id} requests={claimRequests} />
-      <PublicAccessList clubId={club.id} entries={entries} />
+      <PublicAccessList clubId={club.id} clubSlug={clubSlug} entries={access.entries} linksEndOn={access.linksEndOn} />
     </PageContainer>
   );
 }

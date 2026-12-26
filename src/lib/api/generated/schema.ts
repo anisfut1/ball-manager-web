@@ -2828,7 +2828,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/clubs/{clubId}/table-assignments/public-access/{licencieId}/link": {
+    "/v1/clubs/{clubId}/table-assignments/public-access/{licencieId}/invite": {
         parameters: {
             query?: never;
             header?: never;
@@ -2837,6 +2837,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Envoie à l'adresse de la fiche une invitation à créer son compte (aucun accès dans l'email). Une par jour et par fiche. */
         post: {
             parameters: {
                 query?: never;
@@ -2850,13 +2851,167 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Lien personnel du licencié */
+                /** @description Invitation envoyée */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PersonalLinkDto"];
+                        "application/json": components["schemas"]["AccountInvitationResultDto"];
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Déjà invitée aujourd'hui (RECENTLY_INVITED) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/table-assignments/public-access/{licencieId}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @deprecated
+         * @description Retirée : plus aucun lien personnel n'est créé. Gardée pour répondre clairement au site d'avant.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                    licencieId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description PERSONAL_LINKS_DISCONTINUED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/table-assignments/public-access/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description « Inviter tout le monde » : fiches actives sans compte et avec une adresse, sauf celles invitées depuis moins de 24 h. Un seul email par adresse. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Nombre de fiches invitées */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountInvitationsResultDto"];
                     };
                 };
                 /** @description Non authentifié */
@@ -2981,7 +3136,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Lien envoyé à l'adresse demandée, enregistrée sur la fiche */
+                /** @description Adresse enregistrée sur la fiche, invitation à créer son compte envoyée */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -14467,6 +14622,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description 429 SIGNUP_LOCKED : trop de codes faux pour cette adresse, aucun code n'est envoyé pendant le blocage. */
         post: {
             parameters: {
                 query?: never;
@@ -14536,6 +14692,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description 429 SIGNUP_LOCKED : trop de codes faux pour cette adresse, aucun code n'est envoyé pendant le blocage. */
         post: {
             parameters: {
                 query?: never;
@@ -14605,6 +14762,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description 10 essais par adresse, puis 429 SIGNUP_LOCKED : 1 h, ou 24 h si l'adresse a déjà été bloquée dans la semaine. La personne est prévenue par email. */
         post: {
             parameters: {
                 query?: never;
@@ -19774,21 +19932,30 @@ export interface components {
         };
         PublicAccessListDto: {
             entries: components["schemas"]["PublicAccessEntryDto"][];
+            linksEndOn: string | null;
         };
         PublicAccessEntryDto: {
             licencie: components["schemas"]["TableLicencieRefDto"];
             claimed: boolean;
             email: string | null;
             claimedAt: string | null;
+            accounts: string[];
+            inviteEmail: string | null;
+            invitedAt: string | null;
+            legacyLink: boolean;
         };
         PublicAccessResetResultDto: {
             /** @enum {boolean} */
             reset: true;
         };
-        PersonalLinkDto: {
-            /** Format: uri */
-            link: string;
-            created: boolean;
+        AccountInvitationResultDto: {
+            invitedAt: string;
+        };
+        AccountInvitationsResultDto: {
+            sent: number;
+            /** @description Déjà invitées depuis moins de 24 h */
+            recent: number;
+            failed: number;
         };
         ClaimRequestListDto: {
             requests: components["schemas"]["ClaimRequestDto"][];
@@ -20529,6 +20696,7 @@ export interface components {
                 coordinator: boolean;
                 admin: boolean;
             };
+            personalLinkEndsOn: string | null;
             teams: {
                 /** Format: uuid */
                 id: string;

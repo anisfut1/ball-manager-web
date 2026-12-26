@@ -110,6 +110,7 @@ export const played = (id: string, team: Team, opponent: string, ours: number, t
 
 export const homeOf = (over: Partial<PublicHomeDto> = {}): PublicHomeDto => ({
   licencie: { id: "l1", firstName: "Lina", lastName: "Exemple" },
+  personalLinkEndsOn: null,
   roles: { coach: false, coordinator: false, admin: false },
   teams: [{ ...U13, relation: "PLAYER" }],
   upcoming: [
