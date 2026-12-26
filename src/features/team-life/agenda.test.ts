@@ -24,6 +24,6 @@ describe("Mon agenda : matchs + entraînements", () => {
 
 it("joueur de deux équipes : l'entraînement de la deuxième est bien le sien", () => {
   const event = { kind: "TRAINING", id: "t9", startsAt: "2026-10-12T17:00:00Z", team: { id: "u18", name: "U18" }, forFirstNames: ["Lina"] } as unknown as Parameters<typeof forPerson>[0]["upcoming"][number];
-  const center = { people: [{ tokenIndex: 0, licencieId: "l", firstName: "Lina", lastName: "X", team: { id: "u15", name: "U15" }, playerTeams: [{ id: "u15", name: "U15" }, { id: "u18", name: "U18" }], coachTeams: [] }], actions: [], upcoming: [event] } as unknown as Parameters<typeof forPerson>[0];
+  const center = { people: [{ tokenIndex: 0, licencieId: "l", firstName: "Lina", lastName: "X", team: { id: "u15", name: "U15" }, playerTeams: [{ id: "u15", name: "U15" }, { id: "u18", name: "U18" }], coachTeams: [] }], actions: [], upcoming: [event], matchConflicts: [] } as unknown as Parameters<typeof forPerson>[0];
   expect(buildAgenda({ upcoming: [] }, forPerson(center, "l"))).toMatchObject([{ kind: "EVENT", relations: ["PLAYER"] }]);
 });

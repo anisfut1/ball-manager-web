@@ -92,7 +92,13 @@ Demande de Rida : autant de coachs que nécessaire pour une équipe, un coach pe
 - Retirer la principale promeut la suivante.
 - **Migration `20261226100000_licencies_extra_teams.sql`, à appliquer avant l'API.** Sans effet sur ce qui est en ligne.
 
-Hors de ce lot : prévenir le coach qu'un joueur est déjà convoqué ailleurs à la même heure.
+### Deux matchs en même temps
+
+- Deux matchs qui commencent à moins de 2 h d'écart (durée utilisée pour les tables ; le trajet n'est pas compté).
+- La personne, joueur ou coach, est prévenue en haut de son accueil, avec un lien vers chaque match.
+- Le coach voit qui est pris ailleurs sur la page du match, et sous chaque nom en choisissant les convoqués : « Convoqué·e en U18 (F) à 16:00 ».
+- Rien n'est bloqué. L'alerte disparaît quand la personne se dit indisponible, refuse, ou n'est pas convoquée. Un coach reste signalé tant que les deux matchs se chevauchent.
+- Pas de notification dédiée. Aucune migration.
 
 ## Rien ne disparaît
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { conflictsByPerson } from "./match-conflicts";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Send } from "lucide-react";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
@@ -68,6 +69,7 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
     };
   }, [client, data.convocation, match.id]);
 
+  const elsewhere = new Map(conflictsByPerson(data.conflicts, timezone).map((c) => [c.licencieId, c]));
   const unavailableSelected = data.availability.roster.filter((r) => r.response === "UNAVAILABLE" && selected.has(r.licencie.id));
 
   async function goPreview() {
@@ -169,8 +171,11 @@ export function ConvocationSheet({ client, data, timezone, initialStep = "select
                         })
                       }
                     />
-                    <span className={cn("min-w-0 flex-1 truncate text-[15px]", checked ? "font-medium text-foreground" : "text-muted")}>
-                      {r.licencie.firstName} {r.licencie.lastName}
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block truncate text-[15px]", checked ? "font-medium text-foreground" : "text-muted")}>
+                        {r.licencie.firstName} {r.licencie.lastName}
+                      </span>
+                      {elsewhere.has(r.licencie.id) ? <span className="block text-[13px] text-warning">{elsewhere.get(r.licencie.id)!.text}</span> : null}
                     </span>
                     <StatusBadge size="sm" tone={badge.tone}>
                       {badge.label}

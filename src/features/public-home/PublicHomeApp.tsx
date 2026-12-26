@@ -1,5 +1,8 @@
 "use client";
 
+import { actionKey } from "@/features/team-life/action-status";
+import { openConflicts } from "@/features/team-life/match-conflicts";
+import { HomeMatchConflicts } from "@/features/team-life/MatchConflicts";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Dumbbell, ListChecks, UserRound, Users, Vote } from "lucide-react";
@@ -194,6 +197,7 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
   const base = `/public/${clubSlug}`;
   const cardClub = { name: club.name, logoUrl: club.logoUrl };
   const mine = center.data ? forPerson(center.data, identity.licencie.id) : null;
+  const conflicts = mine ? openConflicts(mine.matchConflicts, mine.actions, (a) => center.answers[actionKey(a)] ?? a.currentResponse) : [];
   const agenda = buildAgenda(home, mine);
   const coaches = home.teams.some((t) => t.relation === "COACH");
   const nextMatch = agenda.find((item) => item.kind === "MATCH" && item.entry.match.scoreHome === null && (item.entry.match.matchDatetime ?? "") >= new Date().toISOString());
@@ -232,6 +236,7 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
         <div className="flex min-w-0 flex-col gap-7">
           {/* Checklist hebdomadaire des coachs (demande du club, 2026-11-30). */}
           <CoachChecklist clubSlug={clubSlug} token={identity.token} isCoach={home.roles.coach} />
+          <HomeMatchConflicts conflicts={conflicts} timezone={club.timezone} base={base} named={(center.data?.people.length ?? 0) > 1} />
           <ActionCenter clubSlug={clubSlug} timezone={club.timezone} {...center} data={mine} onAddPerson={onAddPerson} />
           <PollResultCards results={mine?.pollResults ?? []} clubSlug={clubSlug} timezone={club.timezone} />
           {/* Un coach a forcément un compte (Rida, 2026-12-25) ; les autres peuvent encore venir par un lien personnel. */}
