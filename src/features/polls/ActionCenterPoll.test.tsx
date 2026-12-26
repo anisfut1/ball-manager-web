@@ -22,7 +22,7 @@ const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({
   canAddRelative: false,
   invalidTokenIndexes: [],
   actions,
-  upcoming: [], pollResults: [],
+  upcoming: [], pollResults: [], matchConflicts: [],
 });
 const view = (data: ActionCenterDto) => render(<ActionCenter clubSlug="sete" timezone="Europe/Paris" data={data} tokens={["a", "b"]} failed={false} answers={{}} setAnswer={() => undefined} reload={() => undefined} />);
 

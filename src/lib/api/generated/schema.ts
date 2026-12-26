@@ -20858,6 +20858,7 @@ export interface components {
                 }[];
             };
             laundry: components["schemas"]["LaundryDto"];
+            conflicts: components["schemas"]["MatchConflictDto"][];
             convocation: {
                 id: string;
                 revision: number;
@@ -20920,6 +20921,22 @@ export interface components {
                 seasonCount: number;
                 seenAt: string | null;
             } | null;
+        };
+        MatchConflictDto: {
+            licencieId: string;
+            firstName: string;
+            lastName: string;
+            /** @enum {string} */
+            relation: "PLAYER" | "COACH";
+            involved: boolean;
+            other: {
+                matchId: string;
+                teamName: string;
+                startsAt: string;
+                /** @enum {string} */
+                relation: "PLAYER" | "COACH";
+                convoked: boolean;
+            };
         };
         ConvocationDraftDto: {
             licencieIds: string[];
@@ -21184,6 +21201,7 @@ export interface components {
                 forFirstNames: string[];
             })[];
             pollResults: components["schemas"]["ClubPollResult"][];
+            matchConflicts: components["schemas"]["PersonMatchConflictDto"][];
         };
         ActionCenterPersonDto: {
             /** @description Position du lien de cette personne dans `tokens` (pour répondre avec le bon lien) */
@@ -21307,6 +21325,19 @@ export interface components {
             poll: components["schemas"]["PollPublicDto"];
             endedAt: string;
             answered: number;
+        };
+        PersonMatchConflictDto: {
+            licencieId: string;
+            firstName: string;
+            matches: {
+                id: string;
+                teamName: string;
+                startsAt: string;
+                isHome: boolean | null;
+                opponent: string | null;
+                /** @enum {string} */
+                relation: "PLAYER" | "COACH";
+            }[];
         };
         ActionCenterRequestDto: {
             tokens: string[];

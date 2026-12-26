@@ -1,5 +1,6 @@
 "use client";
 
+import { TeamMatchConflicts } from "./MatchConflicts";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CalendarCheck2, Megaphone, Pencil, Send, Shirt, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -98,6 +99,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, onHidden }: { cl
       <SectionHeader id="vie-equipe-title" title="Disponibilités, convocation et maillots" description="Disponible, convoqué et confirmé sont trois étapes distinctes. Rien n'est envoyé aux familles avant « Envoyer la convocation »." />
       {data.matchClosed ? <Notice tone="info">Match passé, annulé ou reporté : plus de demande ni de confirmation possible.</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
+      <TeamMatchConflicts conflicts={data.conflicts} timezone={timezone} />
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

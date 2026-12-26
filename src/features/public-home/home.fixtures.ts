@@ -153,7 +153,7 @@ export const trainingEvent = (id: string, team: Team, over: Partial<ActionCenter
   ...over,
 });
 
-export const centerOf = (over: Partial<ActionCenterDto> = {}): ActionCenterDto => ({ people: [LINA], canAddRelative: false, invalidTokenIndexes: [], actions: [], upcoming: [trainingEvent("e1", U13)], pollResults: [], ...over });
+export const centerOf = (over: Partial<ActionCenterDto> = {}): ActionCenterDto => ({ people: [LINA], canAddRelative: false, invalidTokenIndexes: [], actions: [], upcoming: [trainingEvent("e1", U13)], pollResults: [], matchConflicts: [], ...over });
 
 export const checklistOf = (over: Partial<MyCoachChecklistDto> = {}): MyCoachChecklistDto => ({
   week: "2026-12-21",

@@ -102,7 +102,8 @@ export function forPerson(data: ActionCenterDto, licencieId: string): ActionCent
     if (a.type === "COACH_TRAINING_SUMMARY") return coached.has(a.training.team.id) ? [a] : [];
     return a.licencieId === licencieId ? [a] : [];
   });
-  return { ...data, people: [person], actions, upcoming: data.upcoming.filter((e) => e.team !== null && teamIds.has(e.team.id)) };
+  const matchConflicts = data.matchConflicts.filter((c) => c.licencieId === licencieId);
+  return { ...data, people: [person], actions, matchConflicts, upcoming: data.upcoming.filter((e) => e.team !== null && teamIds.has(e.team.id)) };
 }
 
 /** Nombre de choses à faire pour une personne. */
