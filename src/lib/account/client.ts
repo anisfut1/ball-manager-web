@@ -1,4 +1,4 @@
-import { refreshAccount, type AccountSessionDto } from "@/lib/api/accounts";
+import { closeAccountSession, refreshAccount, type AccountSessionDto } from "@/lib/api/accounts";
 import { ApiError } from "@/lib/api/errors";
 
 /**
@@ -88,9 +88,17 @@ export async function storeAccountSession(slug: string, session: AccountSessionD
   if (options.notify !== false) listeners.forEach((l) => l());
 }
 
-/** Déconnexion du compte sur ce navigateur. */
+/**
+ * Déconnexion du compte : le cookie est effacé, puis la session est fermée côté API, pour qu'un jeton copié avant ne
+ * serve plus. API injoignable : la personne est quand même déconnectée de ce navigateur.
+ */
 export async function signOutAccount(slug: string): Promise<void> {
   cached = null;
-  await fetch(url(slug), { method: "DELETE", headers, credentials: "same-origin" }).catch(() => undefined);
+  // Un rafraîchissement en cours réécrirait le cookie juste après l'effacement.
+  if (inflight) await inflight.catch(() => null);
+  cached = null;
+  const response = await fetch(url(slug), { method: "DELETE", headers, credentials: "same-origin" }).catch(() => null);
+  const body = response?.ok ? ((await response.json().catch(() => null)) as { refreshToken?: string | null } | null) : null;
+  if (body?.refreshToken) await closeAccountSession(body.refreshToken).catch(() => undefined);
   listeners.forEach((l) => l());
 }

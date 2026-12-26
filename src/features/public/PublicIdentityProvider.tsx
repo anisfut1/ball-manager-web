@@ -74,7 +74,7 @@ interface PublicIdentityContextValue {
   /** `true` quand aucun lien n'est reconnu et que l'un d'eux a expiré (7 jours) : proposer d'en redemander un. */
   linkExpired: boolean;
   /** Oublie TOUS les liens mémorisés dans CE navigateur (le lien de l'email reste valable ailleurs). */
-  forget: () => void;
+  forget: () => Promise<void>;
   /**
    * Plusieurs liens sur l'appareil (un par enfant, Vie d'équipe 2026-10-09) :
    * `switchTo` fait d'un lien déjà connu l'identité courante, sans repasser par « en cours » (Tables,
@@ -200,16 +200,15 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
     };
   }, [clubSlug, resolveCount]);
 
-  const forget = useCallback(() => {
-    void signOutAccount(clubSlug);
+  const forget = useCallback(async () => {
     setAccount(null);
     clearStoredPublicToken(clubSlug);
     clearDeviceTokens(clubSlug);
     resetConsumedPublicToken();
     setKnownCookie(clubSlug, false);
-    void dropSessionTokens(clubSlug);
     setLinkExpired(false);
     setIdentity(null);
+    await Promise.all([signOutAccount(clubSlug), dropSessionTokens(clubSlug)]);
   }, [clubSlug]);
 
   const switchTo = useCallback(

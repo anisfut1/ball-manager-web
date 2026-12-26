@@ -78,4 +78,11 @@ describe("signOut", () => {
 
     expect(result.error).toBe("La déconnexion a échoué, réessaie.");
   });
+
+  it("Supabase en panne : la session est au moins effacée de ce navigateur", async () => {
+    const supabase = createMockSupabase();
+    vi.mocked(supabase.auth.signOut).mockResolvedValueOnce({ error: { message: "503" } as never });
+    expect(await signOut(supabase)).toEqual({ error: null });
+    expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: "local" });
+  });
 });

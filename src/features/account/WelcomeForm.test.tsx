@@ -1,0 +1,37 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = vi.hoisted(() => ({ verifyOtp: vi.fn(), updateUser: vi.fn(), signOut: vi.fn() }));
+vi.mock("@/lib/supabase/browser", () => ({ createBrowserSupabaseClient: () => ({ auth }) }));
+const { WelcomeForm } = await import("./WelcomeForm");
+
+const assign = vi.fn();
+beforeEach(() => {
+  vi.stubGlobal("location", { assign });
+  for (const call of Object.values(auth)) call.mockResolvedValue({ error: null });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+async function choose(next: string) {
+  const { container } = render(<WelcomeForm tokenHash="h" type="recovery" next={next} submitLabel="Valider" />);
+  for (const input of container.querySelectorAll("input")) fireEvent.change(input, { target: { value: "motdepasse1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+  await waitFor(() => expect(assign).toHaveBeenCalledWith(next));
+}
+
+describe("WelcomeForm", () => {
+  it("retour vers l'espace public : la session ouverte par l'email est fermée", async () => {
+    await choose("/public/demo/compte");
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("retour vers l'espace club : la session reste ouverte", async () => {
+    await choose("/c/demo");
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+});
