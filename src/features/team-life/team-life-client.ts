@@ -33,7 +33,7 @@ export interface TeamLifeClient {
   // Lot 2 : disponibilités et convocation d'un match.
   match(matchId: string): Promise<MatchTeamLifeDto>;
   openAvailability(matchId: string): Promise<MatchTeamLifeDto>;
-  /** Relance les sans réponse : notification générique + « attend ta réponse » sur l'accueil ; le message facultatif reste dans l'historique. */
+  /** Relance les sans réponse : notification générique + « attend ta réponse » sur l'accueil ; le message facultatif se lit sur leur accueil, jamais dans la notification. */
   remind(matchId: string, message?: string): Promise<MatchTeamLifeDto>;
   /** Relance les sans réponse d'une séance (même règles : 12 h entre deux relances, 3 au plus). */
   remindTraining(occurrenceId: string, message?: string): Promise<TrainingRemindResultDto>;

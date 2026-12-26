@@ -16,7 +16,7 @@ describe("Améliorations d'usage (retour du club, 2026-10-10)", () => {
   });
 
   it("accueil : « Le coach attend ta réponse » seulement tant que la personne n'a pas répondu", () => {
-    const action = { type: "MATCH_AVAILABILITY" as const, licencieId: "l", firstName: "Lina", match, currentResponse: null, reminded: true };
+    const action = { type: "MATCH_AVAILABILITY" as const, licencieId: "l", firstName: "Lina", match, currentResponse: null, reminded: true, reminderMessage: null };
     render(<AvailabilityCard action={action} timezone="Europe/Paris" value={null} saving={false} onRespond={() => undefined} />);
     expect(screen.getByText("Le coach attend ta réponse")).toBeTruthy();
     cleanup();

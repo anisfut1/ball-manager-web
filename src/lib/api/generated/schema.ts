@@ -21231,6 +21231,7 @@ export interface components {
             firstName: string;
             training: components["schemas"]["TrainingOccurrenceDto"];
             currentResponse: components["schemas"]["TrainingResponseValue"];
+            reminderMessage: string | null;
         } | {
             /** @enum {string} */
             type: "COACH_TRAINING_SUMMARY";
@@ -21244,6 +21245,7 @@ export interface components {
             match: components["schemas"]["TeamLifeMatchDto"];
             currentResponse: components["schemas"]["MatchAvailabilityValue"];
             reminded: boolean;
+            reminderMessage: string | null;
         } | {
             /** @enum {string} */
             type: "CONVOCATION_RESPONSE";
@@ -21261,6 +21263,7 @@ export interface components {
             currentResponse: components["schemas"]["ConvocationResponseValue"];
             matchClosed: boolean;
             reminded: boolean;
+            reminderMessage: string | null;
         } | {
             /** @enum {string} */
             type: "COACH_MATCH";

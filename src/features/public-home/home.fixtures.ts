@@ -60,8 +60,8 @@ export const training = (id: string, team: Team, startsAt = "2099-01-07T17:30:00
 
 const PERSON = { licencieId: "l1", firstName: "Lina" };
 
-export const trainingAction = (over: Partial<Action<"TRAINING_RESPONSE">> = {}): Action<"TRAINING_RESPONSE"> => ({ type: "TRAINING_RESPONSE", ...PERSON, training: training("e1", U13), currentResponse: null, ...over });
-export const availabilityAction = (over: Partial<Action<"MATCH_AVAILABILITY">> = {}): Action<"MATCH_AVAILABILITY"> => ({ type: "MATCH_AVAILABILITY", ...PERSON, match: lifeMatch("m3", U13, "Agde", { isHome: false, venueName: "Halle d'Agde" }), currentResponse: null, reminded: true, ...over });
+export const trainingAction = (over: Partial<Action<"TRAINING_RESPONSE">> = {}): Action<"TRAINING_RESPONSE"> => ({ type: "TRAINING_RESPONSE", ...PERSON, training: training("e1", U13), currentResponse: null, reminderMessage: null, ...over });
+export const availabilityAction = (over: Partial<Action<"MATCH_AVAILABILITY">> = {}): Action<"MATCH_AVAILABILITY"> => ({ type: "MATCH_AVAILABILITY", ...PERSON, match: lifeMatch("m3", U13, "Agde", { isHome: false, venueName: "Halle d'Agde" }), currentResponse: null, reminderMessage: null, reminded: true, ...over });
 export const convocationAction = (over: Partial<Action<"CONVOCATION_RESPONSE">> = {}): Action<"CONVOCATION_RESPONSE"> => ({
   type: "CONVOCATION_RESPONSE",
   ...PERSON,
@@ -77,6 +77,7 @@ export const convocationAction = (over: Partial<Action<"CONVOCATION_RESPONSE">> 
   currentResponse: "PENDING",
   matchClosed: false,
   reminded: true,
+  reminderMessage: null,
   ...over,
 });
 export const laundryAction = (over: Partial<Action<"LAUNDRY_DUTY">> = {}): Action<"LAUNDRY_DUTY"> => ({ type: "LAUNDRY_DUTY", ...PERSON, match: lifeMatch("m1", U13, "Sète"), seenAt: null, ...over });

@@ -136,7 +136,7 @@ Ordre : API, site, app. L'app attend sa prochaine version.
 
 ## Hors de ce plan
 
-- Message de relance des entraînements et des matchs : il a le même défaut, à traiter ensuite si Rida le souhaite.
+- ~~Message de relance des entraînements et des matchs~~ : fait ensuite. Lu sur la carte de l'accueil (« Relance de ton coach ») par les personnes relancées qui n'ont pas répondu ; messages écrits avant le 27/12/2026 non montrés.
 - Le graphique et l'écran des destinataires.
 
 ## Validation

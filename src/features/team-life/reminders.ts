@@ -2,7 +2,7 @@ import { ApiError } from "@/lib/api/client";
 import type { ReminderStatusDto } from "@/lib/api/teamLife";
 import { formatDateTime } from "@/features/polls/format";
 
-/** Message facultatif d'une relance (historique seulement : la notification reste générique). */
+/** Message facultatif d'une relance (lu sur l'accueil des personnes relancées ; la notification reste générique). */
 export const MAX_REMIND_MESSAGE = 300;
 
 type Quota = Pick<ReminderStatusDto, "used" | "max" | "nextAllowedAt">;

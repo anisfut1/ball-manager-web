@@ -76,7 +76,7 @@ describe("quota, historique et limites", () => {
 describe("message et erreurs", () => {
   it("le message part dans l'appel, rogné ; mention de la notification générique", async () => {
     const onRemind = view({ reminders: quota() });
-    expect(screen.getByText("La notification reste générique, le message apparaît dans l'historique.")).toBeTruthy();
+    expect(screen.getByText("Le message s'affiche sur l'accueil des personnes relancées. La notification ne le montre pas.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Message (facultatif)"), { target: { value: "  On compte sur vous  " } });
     fireEvent.click(screen.getByRole("button", { name: "Relancer (2)" }));
     await waitFor(() => expect(onRemind).toHaveBeenCalledWith("On compte sur vous"));
