@@ -97,16 +97,16 @@ export function matchResultLabel(match: Pick<MatchListItemDto, "scoreHome" | "sc
 
 /**
  * Le match a-t-il un vrai résultat ? La FFBB enregistre parfois 0 – 0 sur un
- * match qui n'a pas eu lieu : un match reporté n'en a jamais (rejoué, il repasse
- * en « joué »), un match annulé ou forfait seulement s'il a un vainqueur.
+ * match qui n'a pas eu lieu : un match reporté n'a jamais de résultat (rejoué, il
+ * repasse en « joué »), et une égalité ne compte que si le match est joué.
  */
-export function hasResult(match: Pick<MatchListItemDto, "scoreHome" | "scoreAway"> & { status?: MatchListItemDto["status"] }): boolean {
+export function hasResult(match: Pick<MatchListItemDto, "scoreHome" | "scoreAway" | "status">): boolean {
   if (match.scoreHome === null || match.scoreAway === null || match.status === "postponed") return false;
-  return (match.status !== "cancelled" && match.status !== "forfeit") || match.scoreHome !== match.scoreAway;
+  return match.scoreHome !== match.scoreAway || match.status === "played";
 }
 
 /** Issue pour le club (lecture directe des deux scores connus) — `null` si résultat ou côté inconnu. */
-export function matchOutcome(match: Pick<MatchListItemDto, "scoreHome" | "scoreAway" | "isHome"> & { status?: MatchListItemDto["status"] }): "win" | "loss" | "draw" | null {
+export function matchOutcome(match: Pick<MatchListItemDto, "scoreHome" | "scoreAway" | "isHome" | "status">): "win" | "loss" | "draw" | null {
   if (match.scoreHome === null || match.scoreAway === null || match.isHome === null || !hasResult(match)) return null;
   const ours = match.isHome ? match.scoreHome : match.scoreAway;
   const theirs = match.isHome ? match.scoreAway : match.scoreHome;
