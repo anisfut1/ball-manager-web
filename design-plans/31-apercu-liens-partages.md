@@ -12,7 +12,7 @@
 
 ## Décision
 
-Une même composition pour les quatre images : bandeau haut (contexte à gauche, marque BM et « Ball Manager » à droite), contenu, bandeau bas (date et lieu).
+Une même composition pour les quatre images : bandeau haut (contexte, centré), contenu, bandeau bas (date puis lieu sur deux lignes à gauche ; à droite la signature « Propulsé par Ball Manager » suivie de la marque BM, demande du club du 27/12). Sans date ni lieu (club, équipe), la signature est centrée.
 
 - Match : logos sur tuile blanche, noms en capitales étroites, heure ou score en grands chiffres ; trait à la couleur du club sous le score gagnant, perdant atténué.
 - Équipe : nom, bilan, cinq derniers résultats (V, D, N).
@@ -28,12 +28,12 @@ Une même composition pour les quatre images : bandeau haut (contexte à gauche,
 2. `src/features/share/share-logo.ts` : logo FFBB demandé à l'API, plus à la FFBB. Retirer l'exception de `docs/API_CLIENT.md`.
 3. `src/features/share/share-image.tsx` : composition ci-dessus, valeurs des tokens `--night*`, `--success`, `--danger`.
 4. `src/features/share/fonts/` : quatre graisses fixes d'Archivo (licence OFL jointe) ; `next/og` ne lit pas les polices variables.
-5. `src/features/share/share-text.ts` : « Score final » sous un score ; cinq derniers résultats d'une équipe.
+5. `src/features/share/share-text.ts` : date et lieu séparés ; cinq derniers résultats d'une équipe.
 
 ## Portée
 
 - Inchangé : textes, titres, pages du site, app. Aucun nom de personne.
-- À vérifier : nom long, score à trois chiffres, match annulé ou reporté, couleur de club claire ou sombre, logo large ou transparent, équipe sans match, poids sous 300 Ko.
+- À vérifier : nom long, gymnase au nom long, score à trois chiffres, match annulé ou reporté, couleur de club claire ou sombre, logo large ou transparent, équipe sans match, poids sous 300 Ko.
 
 ## Validation
 
