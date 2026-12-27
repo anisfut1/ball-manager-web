@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { ArrowRight } from "lucide-react";
 import { PLATFORM_NAME } from "@/config/site";
@@ -5,6 +6,8 @@ import { safeRedirectPath } from "@/lib/auth/redirect";
 import { ButtonLink } from "@/components/ui/Button";
 import { AccountLayout } from "@/features/account/AccountLayout";
 import { WelcomeForm } from "@/features/account/WelcomeForm";
+
+export const metadata: Metadata = { title: `Bienvenue · ${PLATFORM_NAME}`, robots: { index: false, follow: false } };
 
 const TYPES: readonly EmailOtpType[] = ["invite", "magiclink", "recovery", "email", "signup"];
 

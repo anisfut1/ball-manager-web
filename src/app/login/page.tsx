@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PLATFORM_NAME } from "@/config/site";
@@ -5,6 +6,8 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { SheetPreview } from "@/components/brand/SheetPreview";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { safeRedirectPath } from "@/lib/auth/redirect";
+
+export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: "Connexion à l'espace club de Ball Manager : matchs, équipes, convocations et tables de marque." };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();

@@ -451,6 +451,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Dérogations FBI : une carte par match, lecture complète et ménagée (détail seulement si nouveau ou modifié).
 - Worker FBI local avec session persistante ; dérogations et calendrier planifiés chaque jour.
 - e-Marque : joueurs adverses jamais rattachés à un licencié du club.
+- Google et partage de liens : un titre et une description par page de club, une image d'aperçu par match, équipe et club (`src/features/share/`, routes `…/partage`), plan du site et `robots.txt`. Les pages d'un club sont cachées à Google **par défaut** (`public/[clubSlug]/layout.tsx`) ; seuls Résultats et Matchs lèvent l'interdiction. Jamais un nom de personne dans ces textes et images. `robots.txt` ne cite pas les pages cachées : un robot refusé à l'entrée ne lirait pas leur `noindex`.
 - Migration : sécurité (en-têtes, CSP en Report-Only, jeton en fragment), filtres de matchs côté serveur, réglages via l'API.
 
 **2026-10-06 et avant**

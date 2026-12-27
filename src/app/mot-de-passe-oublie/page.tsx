@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { AccountLayout } from "@/features/account/AccountLayout";
 import { ForgotPasswordForm } from "@/features/account/ForgotPasswordForm";
+
+export const metadata: Metadata = { title: "Mot de passe oublié · Ball Manager", robots: { index: false, follow: false } };
 
 export default function ForgotPasswordPage() {
   return (

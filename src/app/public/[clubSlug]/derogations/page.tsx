@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { PublicDerogationsApp } from "@/features/public-derogations/PublicDerogationsApp";
+
+export const metadata: Metadata = { title: "Dérogations" };
 
 /**
  * Onglet Dérogations de l'espace public sans compte (retour du club,
