@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ clubSlug:
     const { title, description } = share;
     const url = `/public/${club.slug}/matchs/${match.id}`;
     // `v` change avec tout ce que l'image montre (score, date, gymnase) : les robots reviennent alors la chercher.
-    const version = createHash("sha256").update(JSON.stringify([share.context, share.center, share.footer])).digest("hex").slice(0, 8);
+    const version = createHash("sha256").update(JSON.stringify([share.context, share.center, share.day, share.venue])).digest("hex").slice(0, 8);
     return { ...NOT_INDEXED, title: { absolute: title }, ...shareMetadata({ title, description, url, image: `${url}/partage?v=${version}` }) };
   } catch {
     // Match introuvable ou API en panne : la page elle-même le dit.

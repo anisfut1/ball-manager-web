@@ -203,7 +203,8 @@ Deux circuits distincts :
 
 - Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
 - Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google), `…/partage`, `/sitemap.xml`, `/robots.txt`.
-- API : `GET /public/clubs`, puis celles des matchs et des classements.
+- Images sur le tableau d'affichage, signées « Propulsé par Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.
+- API : `GET /public/clubs`, `GET /public/logos/{id}` (logos FFBB), puis celles des matchs et des classements.
 
 ## 4. Pages du site et appels API
 
@@ -257,7 +258,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
-| `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos lus chez la FFBB ou dans notre stockage |
+| `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos : `GET /public/logos/{id}` ou notre stockage |
 | `/sitemap.xml`, `/robots.txt` | `GET /public/clubs`, puis `…/matches` et `…/standings` par club ; aucun appel pour `robots.txt` |
 | `/public/{club}/joueurs/{id}` | `…/players/{lid}` |
 | `/public/{club}/tables` | `…` puis, avec lien personnel, `…/table-assignments` |

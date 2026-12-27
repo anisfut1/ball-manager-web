@@ -110,5 +110,3 @@ de session avant de rediriger vers `/login` (jamais de boucle).
 `ApiUnreachableError` (réseau coupé, jamais confondue avec une erreur
 applicative — voir `docs/MIGRATION_TO_API.md`, "l'API ne doit jamais être
 contournée parce qu'elle est en panne").
-
-**Exception, les logos** : `src/features/share/share-logo.ts` télécharge le logo d'un club chez la FFBB (`api.ffbb.app/assets`) pour le dessiner dans l'image d'un lien partagé. C'est la même image publique que le navigateur affiche déjà, pas une donnée métier. Si la FFBB refuse, les initiales la remplacent.

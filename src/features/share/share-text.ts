@@ -1,6 +1,7 @@
 import { MATCH_STATUS_LABELS } from "@/features/matches/detail/labels";
 import type { ResultGroup } from "@/features/results/result-groups";
 import type { MatchDetailsDto } from "@/lib/api/matches";
+import { matchOutcome } from "@/features/matches/match-display";
 import { displayName } from "@/lib/ui/display-name";
 
 /**
@@ -22,10 +23,14 @@ export interface MatchShare {
   away: ShareSide;
   /** « U13 (F) · Départementale » */
   context: string;
-  /** Score, heure du match, ou « Reporté »… */
+  /** `null` : pas joué, ou score trompeur (reporté, annulé, forfait). */
+  score: { home: number; away: number } | null;
+  /** À la place du score : heure du match, ou « Reporté »… */
   center: string;
-  /** « Samedi 9 janvier · Gymnase Clavel » */
-  footer: string;
+  /** « Samedi 9 janvier » */
+  day: string;
+  /** « Gymnase Clavel » ; `null` une fois le match joué. */
+  venue: string | null;
   title: string;
   description: string;
 }
@@ -45,18 +50,21 @@ export function matchShare(match: ShareableMatch, club: { name: string; logoUrl:
   const time = at?.toLocaleTimeString("fr-FR", { timeZone: PARIS, hour: "2-digit", minute: "2-digit" }) ?? null;
   const venue = displayName(match.venueLabel) || null;
   const word = CALLED_OFF.has(match.status) ? (MATCH_STATUS_LABELS[match.status] ?? null) : null;
-  const score = !word && match.scoreHome !== null && match.scoreAway !== null ? `${match.scoreHome} – ${match.scoreAway}` : null;
+  const score = !word && match.scoreHome !== null && match.scoreAway !== null ? { home: match.scoreHome, away: match.scoreAway } : null;
   const context = [team, match.competitionName].filter(Boolean).join(" · ");
 
   if (score) {
-    return { home, away, context, center: score, footer: capitalize(day), title: `${home.name} ${score} ${away.name}`, description: capitalize([team, day].filter(Boolean).join(", ")) };
+    const center = `${score.home} – ${score.away}`;
+    return { home, away, context, score, center, day: capitalize(day), venue: null, title: `${home.name} ${center} ${away.name}`, description: capitalize([team, day].filter(Boolean).join(", ")) };
   }
   return {
     home,
     away,
     context,
+    score,
     center: word ?? time ?? "À venir",
-    footer: capitalize([day, venue].filter(Boolean).join(" · ")),
+    day: capitalize(day),
+    venue,
     title: `${team ? `${team} : ` : ""}${home.name} – ${away.name}${word ? ` (${word.toLowerCase()})` : ""}`,
     description: capitalize([word, time ? `${day} à ${time}` : day, venue].filter(Boolean).join(", ")),
   };
@@ -68,9 +76,29 @@ export function groupTeamName(group: Pick<ResultGroup, "label">, clubName: strin
   return group.label.startsWith(prefix) ? group.label.slice(prefix.length) : group.label;
 }
 
-/** « 8 victoires, 2 défaites » ; vide tant qu'aucun match n'est joué. */
-export function recordText({ won, lost, draw }: ResultGroup["record"]): string {
-  if (won + lost + draw === 0) return "";
-  const count = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
-  return [count(won, "victoire"), count(lost, "défaite"), ...(draw > 0 ? [count(draw, "nul")] : [])].join(", ");
+interface Count {
+  count: number;
+  word: string;
+}
+
+/** Bilan accordé ; vide tant qu'aucun match n'est joué. */
+function recordCounts({ won, lost, draw }: ResultGroup["record"]): Count[] {
+  if (won + lost + draw === 0) return [];
+  const of = (count: number, word: string): Count => ({ count, word: `${word}${count > 1 ? "s" : ""}` });
+  return [of(won, "victoire"), of(lost, "défaite"), ...(draw > 0 ? [of(draw, "nul")] : [])];
+}
+
+/** « 8 victoires, 2 défaites » */
+export const recordText = (record: ResultGroup["record"]): string => recordCounts(record).map(({ count, word }) => `${count} ${word}`).join(", ");
+
+export interface TeamShare {
+  name: string;
+  record: Count[];
+  /** Cinq derniers résultats, du plus ancien au plus récent (comme `FormStrip`). */
+  form: ("win" | "loss" | "draw")[];
+}
+
+export function teamShare(group: Pick<ResultGroup, "label" | "record" | "results">, clubName: string): TeamShare {
+  const form = group.results.slice(0, 5).reverse().map(matchOutcome).filter((outcome) => outcome !== null);
+  return { name: groupTeamName(group, clubName), record: recordCounts(group.record), form };
 }

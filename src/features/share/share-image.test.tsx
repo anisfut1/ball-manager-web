@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
-import { clubImage } from "./share-image";
+import { clubImage, matchImage, teamImage } from "./share-image";
 import { shareResponse } from "./share-response";
 
 const club = { name: "Club Démo", logoUrl: null, accentColor: "#1f7a3f" };
@@ -10,14 +10,22 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("image de partage", () => {
   it("PNG léger, gardé en cache", async () => {
-    const response = await shareResponse(() => clubImage(club, "Matchs, résultats et classements"));
+    const response = await shareResponse(() => clubImage(club));
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("cache-control")).toContain("s-maxage=900");
     expect(await isPng(response)).toBe(true);
   });
 
-  it("logo abîmé : les initiales à la place, l'image existe quand même", async () => {
-    expect(await isPng(await clubImage({ ...club, logoUrl: "data:image/png;base64,AAAA" }, "Résultats"))).toBe(true);
+  it("équipe avec son bilan, match à venir, joué et reporté", async () => {
+    const side = (name: string, isClub: boolean) => ({ name, isClub, logoUrl: null });
+    const match = { home: side("Club Démo", true), away: side("Mauguio", false), context: "U13 (F)", score: null, center: "14:00", day: "Samedi 9 janvier", venue: "Gymnase Clavel", title: "", description: "" };
+    expect(await isPng(await teamImage(club, { name: "U13 (F)", record: [{ count: 8, word: "victoires" }, { count: 0, word: "défaite" }], form: ["win", "loss", "draw"] }))).toBe(true);
+    expect(await isPng(await teamImage(club, { name: "U9", record: [], form: [] }))).toBe(true);
+    for (const over of [{}, { score: { home: 98, away: 102 }, venue: null }, { score: { home: 0, away: 0 } }, { center: "Reporté" }]) expect(await isPng(await matchImage(club, { ...match, ...over }))).toBe(true);
+  });
+
+  it("logo abîmé : la marque Ball Manager à la place, l'image existe quand même", async () => {
+    expect(await isPng(await clubImage({ ...club, logoUrl: "data:image/png;base64,AAAA" }))).toBe(true);
   });
 
   it("club inconnu : 404 ; API en panne : 503 sans cache, et l'erreur est journalisée", async () => {

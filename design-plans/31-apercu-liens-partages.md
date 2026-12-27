@@ -1,6 +1,6 @@
 # Plan 31 : Aperçu des liens partagés, sur le tableau d'affichage
 
-Écrit sur : `claude/seo-lot-1` (2f1e5c4). Statut : **à valider**. Dépôts : `ball-manager-web`, `ball-manager-back`.
+Écrit sur : `claude/seo-lot-1` (2f1e5c4). Statut : **validé le 27/12/2026**. Dépôts : `ball-manager-web`, `ball-manager-back`.
 
 ## Preuves
 
@@ -17,7 +17,7 @@ Une même composition pour les quatre images : bandeau haut (contexte, centré),
 - Match : logos sur tuile blanche, noms en capitales étroites, heure ou score en grands chiffres ; trait à la couleur du club sous le score gagnant, perdant atténué.
 - Équipe : nom, bilan, cinq derniers résultats (V, D, N).
 - Club : logo, nom, trait à la couleur du club.
-- Logo absent : initiales sur tuile nuit (adversaire) ou à la couleur du club (club).
+- Logo absent : marque Ball Manager pour le club (demande du 27/12), initiales sur tuile nuit pour un adversaire.
 
 ## Changements
 
