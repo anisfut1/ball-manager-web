@@ -17,7 +17,7 @@ Une personne **non connectée** voit, sur `/`, dans cet ordre :
 3. **Le tableau d'affichage** d'un match, en grand.
 4. **Familles, coachs, dirigeants** : un titre, une phrase et l'écran réel correspondant (convocation, match à préparer, tables du samedi).
 5. **Trouver mon club** : les clubs actifs, avec leur logo, vers leur page publique.
-6. **Inscrire son club** : un bouton d'email vers l'adresse d'aide déjà configurée. Sans adresse configurée, ce bloc et son bouton n'apparaissent pas.
+6. **Inscrire son club** : un bouton vers la page du plan 33. Tant qu'elle n'est pas en ligne, ce bloc et son bouton n'apparaissent pas.
 7. **Pied de page** : aide, confidentialité, suppression de compte, connexion, « service indépendant, sans lien avec la FFBB ».
 
 Une personne **connectée** ne voit aucune différence : son club, le choix du club ou l'espace plateforme.
@@ -58,7 +58,7 @@ Aucune modification de l'API, aucun script Supabase, rien dans l'app.
 
 ## Validation
 
-- Tests : sans session, `/` s'affiche et toutes les autres pages privées redirigent encore ; avec session, comportement actuel ; API en panne ; sans adresse d'aide.
+- Tests : sans session, `/` s'affiche et toutes les autres pages privées redirigent encore ; avec session, comportement actuel ; API en panne.
 - 320, 390, 768 et 1 280 px, clavier, lecteur d'écran, `next build`.
 - Compatible avec la protection des scripts (CSP).
 
