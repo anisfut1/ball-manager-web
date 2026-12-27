@@ -9,7 +9,8 @@ const MAX_BYTES = 1_000_000;
 const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 const JPEG_START = Buffer.from([0xff, 0xd8, 0xff]);
 const JPEG_END = Buffer.from([0xff, 0xd9]);
-const FFBB_ORIGIN = "https://api.ffbb.app";
+/** La synchro donne `.app` ; un logo saisi par le club vient souvent de `.com`. */
+const FFBB_ORIGINS: ReadonlySet<string> = new Set(["https://api.ffbb.app", "https://api.ffbb.com"]);
 
 /**
  * Logo dessinable en data URL. Format reconnu à ses premiers octets, jamais au
@@ -36,7 +37,7 @@ export function logoSource(logoUrl: string): string | null {
   } catch {
     return null;
   }
-  const asset = url.origin === FFBB_ORIGIN ? /^\/assets\/([0-9a-f-]{36})$/.exec(url.pathname)?.[1] : null;
+  const asset = FFBB_ORIGINS.has(url.origin) ? /^\/assets\/([0-9a-f-]{36})$/.exec(url.pathname)?.[1] : null;
   if (asset) return `${CLUB_MANAGER_API_URL.replace(/\/$/, "")}/v1/public/logos/${asset}`;
   return url.origin === new URL(publicEnv.NEXT_PUBLIC_SUPABASE_URL).origin ? url.href : null;
 }

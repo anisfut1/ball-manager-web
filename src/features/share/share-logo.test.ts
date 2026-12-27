@@ -18,10 +18,10 @@ describe("logo d'une image de partage", () => {
     expect(logoSource("https://test-project.supabase.co/storage/logo.png")).toBe("https://test-project.supabase.co/storage/logo.png");
   });
 
-  it("logo de la FFBB : demandé à notre API, jamais à la FFBB", async () => {
+  it.each(["app", "com"])("logo de la FFBB en api.ffbb.%s : demandé à notre API, jamais à la FFBB", async (tld) => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(PNG));
     vi.stubGlobal("fetch", fetchMock);
-    expect(await loadShareLogo(`https://api.ffbb.app/assets/${ID}`)).toMatch(/^data:image\/png;base64,/);
+    expect(await loadShareLogo(`https://api.ffbb.${tld}/assets/${ID}`)).toMatch(/^data:image\/png;base64,/);
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([`https://api.test.example.com/v1/public/logos/${ID}`]);
     expect(fetchMock.mock.calls[0]![1]).toMatchObject({ redirect: "error" });
   });
