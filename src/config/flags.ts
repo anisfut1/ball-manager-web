@@ -1,9 +1,10 @@
 import "server-only";
 
 /**
- * Feature flags de la migration (docs/migration/03-plan-migration.md).
+ * Réglages d'exploitation et feature flags de la migration (docs/migration/03-plan-migration.md).
  * Lus côté SERVEUR uniquement (variable sans préfixe NEXT_PUBLIC_ : un flag
- * n'est jamais exposé au navigateur) ; défaut = ancien comportement.
+ * n'est jamais exposé au navigateur). Défaut : l'ancien comportement pour une
+ * migration, le plus sûr pour une protection.
  */
 function enabled(name: string): boolean {
   return process.env[name] === "1";

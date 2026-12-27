@@ -71,7 +71,7 @@ export function buildCsp(nonce: string, options: CspOptions = {}): string {
 }
 
 /**
- * Fichiers que `proxy.ts` ne voit pas (son `matcher` exclut ces extensions) :
+ * Images, que `proxy.ts` ne voit pas (son `matcher` exclut ces extensions) :
  * sans nonce possible, aucun script n'y est permis. Couvre aussi une page
  * demandée avec une fausse extension (`/public/club/matchs/x.png`) et un SVG
  * ouvert directement.

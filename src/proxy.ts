@@ -5,6 +5,9 @@ import { cspReportOnly } from "@/config/flags";
 import { buildCsp } from "@/config/security-headers";
 import { PUBLIC_PATHS } from "@/config/site";
 
+const CSP_HEADER = "Content-Security-Policy";
+const CSP_REPORT_ONLY_HEADER = "Content-Security-Policy-Report-Only";
+
 /**
  * Protège l'application par défaut : toute route est privée sauf celles
  * listées dans `PUBLIC_PATHS`. Ce choix (liste blanche courte plutôt que
@@ -25,9 +28,9 @@ export async function proxy(request: NextRequest) {
     apiUrl: publicEnv.NEXT_PUBLIC_CLUB_MANAGER_API_URL,
     isDev: process.env.NODE_ENV === "development",
   });
-  const cspHeader = cspReportOnly() ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+  const cspHeader = cspReportOnly() ? CSP_REPORT_ONLY_HEADER : CSP_HEADER;
   // Next lit le nonce dans la REQUÊTE : ce que le visiteur aurait envoyé lui-même est d'abord effacé.
-  for (const name of CSP_HEADERS) request.headers.delete(name);
+  for (const name of [CSP_HEADER, CSP_REPORT_ONLY_HEADER]) request.headers.delete(name);
   request.headers.set(cspHeader, csp);
 
   const response = NextResponse.next({ request });
@@ -65,8 +68,6 @@ export async function proxy(request: NextRequest) {
 
   return response;
 }
-
-const CSP_HEADERS = ["Content-Security-Policy", "Content-Security-Policy-Report-Only"];
 
 const newNonce = (): string => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
 

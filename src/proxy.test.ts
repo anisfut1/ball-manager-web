@@ -7,7 +7,8 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(() => ({ auth: { getClaims, getUser } })),
 }));
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
+import { IMAGE_PATHS } from "./config/security-headers";
 import { PUBLIC_PATHS } from "./config/site";
 
 function request(path: string) {
@@ -93,6 +94,12 @@ describe("proxy (scripts étrangers bloqués)", () => {
     const forged = new NextRequest("https://app.example.test/login", { headers: { "content-security-policy": "script-src 'nonce-pirate'", "content-security-policy-report-only": "script-src 'nonce-pirate'" } });
     const response = await proxy(forged);
     expect(JSON.stringify([...response.headers])).not.toContain("pirate");
+  });
+
+  it("les images laissées de côté par le proxy sont exactement celles que next.config.ts couvre", () => {
+    const extensions = (pattern: string) => /\(([a-z|?:]*svg[a-z|]*)\)/.exec(pattern)?.[1]?.replace("?:", "");
+    expect(extensions(config.matcher[0]!)).toBe("svg|png|jpg|jpeg|gif|webp");
+    expect(extensions(IMAGE_PATHS)).toBe(extensions(config.matcher[0]!));
   });
 
   it("CSP_REPORT_ONLY=1 : simple observation, toujours avec le nonce", async () => {
