@@ -1,21 +1,19 @@
 /**
- * En-têtes de sécurité HTTP (LOT-14, partie CSP). Module PUR : aucune lecture
- * d'environnement ici, importable depuis `next.config.ts` comme depuis les tests.
+ * En-têtes de sécurité HTTP (LOT-14). Module PUR : aucune lecture
+ * d'environnement ici, importable depuis `next.config.ts`, `proxy.ts` et les tests.
  *
- * La CSP est volontairement publiée en **`Content-Security-Policy-Report-Only`
- * uniquement** : elle ne bloque rien, elle permet de mesurer ce qu'un blocage
- * casserait avant toute application. Passage en mode bloquant = décision
- * séparée (docs/migration/12-csp-report-only.md).
+ * - `buildCsp` : politique BLOQUANTE des pages, posée par `proxy.ts` avec un
+ *   nonce par requête (docs Next, app/guides/content-security-policy.md). Next
+ *   lit ce nonce dans l'en-tête de la requête et le met sur ses propres
+ *   scripts ; tout autre script est refusé. Cela impose le rendu à la requête
+ *   de toutes les pages (`connection()` dans app/layout.tsx).
+ * - `securityHeaders` : le reste, fixe, posé par `next.config.ts`.
  *
- * Choix « sans nonce » (docs Next, node_modules/next/dist/docs/01-app/02-guides/
- * content-security-policy.md, § « Without Nonces ») : `'unsafe-inline'` pour les
- * scripts et styles, car Next injecte des scripts inline d'hydratation et que
- * l'application utilise des attributs `style` (VenuePlanning.tsx:91-152,
- * app/page.tsx:68). Un nonce par requête (proxy.ts) serait nécessaire pour une
- * CSP bloquante stricte ; il impose le rendu dynamique, déjà le cas ici.
+ * Retour à la simple observation : `CSP_REPORT_ONLY=1` (config/flags.ts).
+ * Histoire et décisions : docs/migration/12-csp-report-only.md.
  */
 
-export interface SecurityHeadersOptions {
+export interface CspOptions {
   /** `NEXT_PUBLIC_SUPABASE_URL` : authentification navigateur (src/lib/supabase/browser.ts:11) et photos signées du stockage (`img-src`). */
   supabaseUrl?: string;
   /** `NEXT_PUBLIC_CLUB_MANAGER_API_URL` (client HTTP, src/lib/api/client.ts:47). */
@@ -42,24 +40,26 @@ export function originOf(url: string | undefined): string | null {
   }
 }
 
-export function buildCspReportOnly(options: SecurityHeadersOptions = {}): string {
+export function buildCsp(nonce: string, options: CspOptions = {}): string {
   const supabase = originOf(options.supabaseUrl);
   const connect = ["'self'", ...[supabase, originOf(options.apiUrl), ...(options.extraConnectOrigins ?? []).map(originOf)].filter((o): o is string => o !== null)];
   const unique = (list: string[]) => [...new Set(list)];
 
   const directives: Array<[string, string[]]> = [
     ["default-src", ["'self'"]],
-    ["script-src", ["'self'", "'unsafe-inline'", ...(options.isDev ? ["'unsafe-eval'"] : [])]],
+    // `'strict-dynamic'` : un script du site peut en charger d'autres (morceaux de Next). `'self'` ne sert qu'aux
+    // navigateurs qui l'ignorent.
+    ["script-src", ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(options.isDev ? ["'unsafe-eval'"] : [])]],
+    // Attributs `style` partout (planning, couleur du club) : un style n'exécute pas de code.
     ["style-src", ["'self'", "'unsafe-inline'"]],
-    // Images : `data:` (logo de club téléversé converti en data URL, ClubAppearanceForm.tsx:19,50), `blob:` et
-    // l'origine Supabase (URL signées des photos de licenciés, PhotoWithFallback.tsx).
-    // Logos DISTANTS (<img src> d'hôtes hétérogènes : Logo.tsx:56-57) volontairement NON autorisés
-    // ici : en Report-Only, chaque hôte réel apparaît dans la console du navigateur comme une violation, ce qui
-    // permet d'établir la liste exacte avant d'en décider (docs/migration/12-csp-report-only.md, décision 1).
-    ["img-src", ["'self'", "data:", "blob:", ...(supabase ? [supabase] : [])]],
+    // `https:` : l'adresse du logo d'un club est libre, et les logos adverses viennent de la FFBB. Une image
+    // n'exécute pas de code. `data:` : logo téléversé (ClubAppearanceForm.tsx) ; Supabase cité pour le `http` local.
+    ["img-src", unique(["'self'", "data:", "blob:", "https:", ...(supabase?.startsWith("http:") ? [supabase] : [])])],
     // next/font/google télécharge les polices au build et les sert depuis 'self' (src/app/layout.tsx:3-26).
     ["font-src", ["'self'"]],
-    ["connect-src", unique(connect)],
+    ["connect-src", unique([...connect, ...(options.isDev ? ["ws:"] : [])])],
+    ["worker-src", ["'self'"]],
+    ["manifest-src", ["'self'"]],
     ["frame-src", ["'none'"]],
     ["object-src", ["'none'"]],
     ["base-uri", ["'self'"]],
@@ -71,27 +71,24 @@ export function buildCspReportOnly(options: SecurityHeadersOptions = {}): string
 }
 
 /**
- * Anti-clickjacking APPLIQUÉ (Q-021 décision 2, 2026-10-07). Une directive
- * `frame-ancestors` placée dans un en-tête `Report-Only` n'est pas garantie
- * d'être évaluée : elle est donc posée dans un en-tête `Content-Security-Policy`
- * séparé qui ne contient QUE cette directive (il ne bloque rien d'autre ; le
- * reste de la politique reste en Report-Only). `X-Frame-Options` couvre les
- * navigateurs qui ignoreraient la CSP.
+ * Fichiers que `proxy.ts` ne voit pas (son `matcher` exclut ces extensions) :
+ * sans nonce possible, aucun script n'y est permis. Couvre aussi une page
+ * demandée avec une fausse extension (`/public/club/matchs/x.png`) et un SVG
+ * ouvert directement.
  */
-export const FRAME_ANCESTORS_ENFORCED = "frame-ancestors 'none'";
+export const IMAGE_PATHS = "/:path*\\.(svg|png|jpg|jpeg|gif|webp)";
+export const IMAGE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'";
 
 /**
- * En-têtes posés sur toutes les réponses. La CSP complète est en `Report-Only` ;
- * seul `frame-ancestors 'none'` est appliqué (voir ci-dessus).
- * Volontairement ABSENTS (décisions du propriétaire, docs/migration/12-csp-report-only.md) :
+ * En-têtes fixes, posés sur toutes les réponses. `X-Frame-Options` double
+ * `frame-ancestors 'none'` de la CSP (anti-clickjacking, Q-021 décision 2).
+ * Volontairement ABSENTS (docs/migration/12-csp-report-only.md) :
  * `Strict-Transport-Security` (laissé à Vercel, Q-021 décision 3), COOP/COEP,
  * et tout `report-uri`/`report-to` (aucun collecteur ; un rapport contiendrait
- * l'URL du document, donc un éventuel `?token=` — R-014).
+ * l'URL du document, donc un éventuel `?token=` : R-014).
  */
-export function securityHeaders(options: SecurityHeadersOptions = {}): HeaderEntry[] {
+export function securityHeaders(): HeaderEntry[] {
   return [
-    { key: "Content-Security-Policy-Report-Only", value: buildCspReportOnly(options) },
-    { key: "Content-Security-Policy", value: FRAME_ANCESTORS_ENFORCED },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     // Explicite : limite l'URL envoyée en `Referer` entre origines (R-014). C'est déjà le défaut des navigateurs récents.

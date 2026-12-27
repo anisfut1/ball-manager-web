@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/config/env.public";
+import { cspReportOnly } from "@/config/flags";
+import { buildCsp } from "@/config/security-headers";
 import { PUBLIC_PATHS } from "@/config/site";
 
 /**
@@ -12,11 +14,24 @@ import { PUBLIC_PATHS } from "@/config/site";
  * Rafraîchit aussi le cookie de session Supabase sur chaque requête, comme
  * recommandé par @supabase/ssr pour Next.js App Router.
  *
+ * Pose la CSP avec un nonce neuf à chaque requête (voir security-headers.ts).
+ *
  * Note : ce fichier suit la convention `proxy.ts` (anciennement
  * `middleware.ts`, renommée à partir de Next.js 16).
  */
 export async function proxy(request: NextRequest) {
+  const csp = buildCsp(newNonce(), {
+    supabaseUrl: publicEnv.NEXT_PUBLIC_SUPABASE_URL,
+    apiUrl: publicEnv.NEXT_PUBLIC_CLUB_MANAGER_API_URL,
+    isDev: process.env.NODE_ENV === "development",
+  });
+  const cspHeader = cspReportOnly() ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+  // Next lit le nonce dans la REQUÊTE : ce que le visiteur aurait envoyé lui-même est d'abord effacé.
+  for (const name of CSP_HEADERS) request.headers.delete(name);
+  request.headers.set(cspHeader, csp);
+
   const response = NextResponse.next({ request });
+  response.headers.set(cspHeader, csp);
 
   const supabase = createServerClient(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     cookies: {
@@ -50,6 +65,10 @@ export async function proxy(request: NextRequest) {
 
   return response;
 }
+
+const CSP_HEADERS = ["Content-Security-Policy", "Content-Security-Policy-Report-Only"];
+
+const newNonce = (): string => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
 
 export const config = {
   matcher: [

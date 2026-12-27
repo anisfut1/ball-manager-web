@@ -9,6 +9,11 @@ function enabled(name: string): boolean {
   return process.env[name] === "1";
 }
 
+/** Marche arrière de la CSP : « 1 » = les scripts étrangers sont signalés dans la console, plus bloqués. */
+export function cspReportOnly(): boolean {
+  return enabled("CSP_REPORT_ONLY");
+}
+
 /** LOT-06 : filtres de la liste des matchs (équipe, domicile/extérieur, période) appliqués par l'API. */
 export function matchesServerFiltersEnabled(): boolean {
   return enabled("FF_MATCHES_SERVER_FILTERS");
