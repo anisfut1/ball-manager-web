@@ -6,7 +6,7 @@ import type { MatchDetailsDto } from "@/lib/api/matches";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { displayName } from "@/lib/ui/display-name";
 import { OutcomeBox } from "../MatchCard";
-import { formatMatchLongDate, journeeLabel, matchDateParts, matchOutcome, matchStatusBadge, sideBadge } from "../match-display";
+import { formatMatchLongDate, journeeLabel, matchDateParts, hasResult, matchOutcome, matchStatusBadge, sideBadge } from "../match-display";
 
 export interface ScoreboardTeam {
   name: string;
@@ -60,7 +60,7 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
         <p className="board-muted min-w-0 truncate text-[13px]">{[match.competitionName, journee, match.numero ? `Rencontre n° ${match.numero}` : null].filter(Boolean).join(" · ") || "Rencontre"}</p>
         <div className="board-muted flex items-center gap-3 text-[13px]">
           {side ? <span>{side.label}</span> : null}
-          {status && !played ? <span>{status.label}</span> : null}
+          {status ? <span>{status.label}</span> : null}
           {played && outcome ? <OutcomeBox outcome={outcome} /> : null}
         </div>
       </div>
@@ -77,7 +77,7 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
           ) : (
             <p className="type-numeric text-5xl leading-none text-white sm:text-8xl">{parts?.time ?? "--:--"}</p>
           )}
-          <p className="board-muted text-[13px]">{played ? "Score final" : parts ? "Heure du match" : "Horaire à confirmer"}</p>
+          <p className="board-muted text-[13px]">{played ? (hasResult(match) ? "Score final" : "Sans résultat") : parts ? "Heure du match" : "Horaire à confirmer"}</p>
         </div>
         <TeamColumn team={away} align="end" sideLabel="Extérieur" dim={homeWon} />
       </div>

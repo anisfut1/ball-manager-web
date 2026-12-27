@@ -109,6 +109,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.6 Résultats et classements
 - Résultats groupés par équipe/journée, classements FFBB des poules du club (copiés à chaque synchro).
+- Bilan, forme et derniers résultats : un match reporté ne compte jamais ; une égalité ne compte que si le match est joué (la FFBB enregistre parfois 0 – 0). Même règle dans l'API et l'app (`hasResult`).
 - Écrans : `/resultats` (club et public).
 - API : `GET /clubs/{id}/standings`, `GET /public/clubs/{slug}/standings`.
 

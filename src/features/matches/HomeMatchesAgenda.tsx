@@ -85,7 +85,7 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
             <span className="type-numeric text-lg text-foreground">
               {ours}–{theirs}
             </span>
-            <OutcomeBox outcome={outcome ?? "draw"} />
+            {outcome ? <OutcomeBox outcome={outcome} /> : null}
           </>
         ) : (
           <ChevronRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 text-subtle" />
