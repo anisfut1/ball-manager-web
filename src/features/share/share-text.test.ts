@@ -28,6 +28,7 @@ describe("matchShare", () => {
   it("annulé ou forfait : le mot, jamais un score trompeur", () => {
     expect(matchShare(match({ status: "forfeit", scoreHome: 20, scoreAway: 0 }), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio (forfait)", center: "Forfait", score: null });
     expect(matchShare(match({ status: "cancelled", scoreHome: 0, scoreAway: 0 }), club).center).toBe("Annulé");
+    expect(matchShare(match({ scoreHome: 0, scoreAway: 0 }), club)).toMatchObject({ score: null, center: "14:00" });
   });
 
   it("aucun nom de personne, même si la fiche en contient", () => {
@@ -45,7 +46,7 @@ it("équipe : sans répéter le nom du club ; bilan accordé, vide sans match", 
 });
 
 it("cinq derniers résultats d'une équipe, le plus récent à la fin ; score inconnu ignoré", () => {
-  const played = (home: number | null, away: number | null) => ({ scoreHome: home, scoreAway: away, isHome: true }) as never;
+  const played = (home: number | null, away: number | null) => ({ scoreHome: home, scoreAway: away, isHome: true, status: "played" }) as never;
   const results = [played(50, 60), played(70, 60), played(null, null), played(60, 60), played(80, 10), played(90, 10)];
   expect(teamShare({ label: "Club Démo · U9", record: { won: 3, lost: 1, draw: 1 }, results }, "Club Démo")).toEqual({
     name: "U9",

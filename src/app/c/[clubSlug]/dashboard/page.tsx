@@ -30,6 +30,7 @@ import {
 import { listDerogationsToAnswer, listIssuesToHandle } from "@/features/admin/suivi";
 import { QuickLink } from "@/features/dashboard/QuickLink";
 import { DashboardRequestsCard } from "@/features/derogation-requests/DashboardRequestsCard";
+import { hasResult } from "@/features/matches/match-display";
 
 function greetingDate(): string {
   return new Date().toLocaleDateString("fr-FR", {
@@ -90,9 +91,7 @@ export default async function ClubDashboardPage({
   const results = dated
     .filter(
       (m) =>
-        new Date(m.matchDatetime!) < now &&
-        m.scoreHome !== null &&
-        m.scoreAway !== null,
+        new Date(m.matchDatetime!) < now && hasResult(m),
     )
     .sort(
       (a, b) =>

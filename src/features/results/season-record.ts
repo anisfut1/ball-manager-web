@@ -1,5 +1,5 @@
 import type { MatchListItemDto } from "@/lib/api/matches";
-import { matchOutcome, type MatchOutcome } from "@/features/matches/match-display";
+import { hasResult, matchOutcome, type MatchOutcome } from "@/features/matches/match-display";
 
 export interface SeasonRecord {
   /** Matchs joués avec score, du plus récent au plus ancien. */
@@ -14,10 +14,10 @@ export interface SeasonRecord {
   best: { match: MatchListItemDto; gap: number } | null;
 }
 
-/** Matchs joués avec score, du plus récent au plus ancien (un match futur ou sans date n'en fait pas partie). */
+/** Matchs joués avec score, du plus récent au plus ancien (un match futur, sans date ou qui n'a pas eu lieu n'en fait pas partie). */
 export function playedResults(matches: readonly MatchListItemDto[], now: Date = new Date()): MatchListItemDto[] {
   return matches
-    .filter((m) => m.scoreHome !== null && m.scoreAway !== null && m.matchDatetime !== null && new Date(m.matchDatetime) <= now)
+    .filter((m) => hasResult(m) && m.matchDatetime !== null && new Date(m.matchDatetime) <= now)
     .sort((a, b) => new Date(b.matchDatetime!).getTime() - new Date(a.matchDatetime!).getTime());
 }
 

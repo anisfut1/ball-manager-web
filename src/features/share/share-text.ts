@@ -1,7 +1,7 @@
 import { MATCH_STATUS_LABELS } from "@/features/matches/detail/labels";
 import type { ResultGroup } from "@/features/results/result-groups";
 import type { MatchDetailsDto } from "@/lib/api/matches";
-import { matchOutcome, type MatchOutcome } from "@/features/matches/match-display";
+import { hasResult, matchOutcome, type MatchOutcome } from "@/features/matches/match-display";
 import { displayName } from "@/lib/ui/display-name";
 
 /**
@@ -50,7 +50,7 @@ export function matchShare(match: ShareableMatch, club: { name: string; logoUrl:
   const time = at?.toLocaleTimeString("fr-FR", { timeZone: PARIS, hour: "2-digit", minute: "2-digit" }) ?? null;
   const venue = displayName(match.venueLabel) || null;
   const word = CALLED_OFF.has(match.status) ? (MATCH_STATUS_LABELS[match.status] ?? null) : null;
-  const score = !word && match.scoreHome !== null && match.scoreAway !== null ? { home: match.scoreHome, away: match.scoreAway } : null;
+  const score = !word && match.scoreHome !== null && match.scoreAway !== null && hasResult(match) ? { home: match.scoreHome, away: match.scoreAway } : null;
   const context = [team, match.competitionName].filter(Boolean).join(" · ");
 
   if (score) {
