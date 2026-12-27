@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listMatch, played, U13 } from "@/features/public-home/home.fixtures";
+import { matchOutcome } from "@/features/matches/match-display";
 import { playedResults, seasonRecord } from "./season-record";
 
 describe("bilan d'une saison", () => {
@@ -18,6 +19,16 @@ describe("bilan d'une saison", () => {
     const record = seasonRecord([away, played("w", U13, "Sète", 41, 35), played("l", U13, "Lattes", 30, 90), played("d", U13, "Pérols", 40, 40)]);
     expect(record).toMatchObject({ won: 2, lost: 1, draw: 1, played: 4, pct: 50 });
     expect(record.best).toMatchObject({ gap: 20, match: { id: "away" } });
+  });
+
+  it("match reporté, ou annulé et forfait sans vainqueur : ni nul, ni résultat ; un forfait gagné compte", () => {
+    const zero = (id: string, status: "postponed" | "cancelled" | "forfeit") => ({ ...played(id, U13, "A", 0, 0, "2026-10-01"), status });
+    const won = { ...played("won", U13, "B", 20, 0, "2026-10-02"), status: "forfeit" as const };
+    const lost = { ...played("lost", U13, "C", 30, 45, "2026-10-03"), status: "cancelled" as const };
+    const results = playedResults([zero("r", "postponed"), zero("a", "cancelled"), zero("f", "forfeit"), won, lost], now);
+    expect(results.map((m) => m.id)).toEqual(["lost", "won"]);
+    expect(seasonRecord(results)).toMatchObject({ won: 1, lost: 1, draw: 0, played: 2 });
+    expect(matchOutcome(zero("r", "postponed"))).toBeNull();
   });
 
   it("aucun match : tout à zéro, pas de division", () => {
