@@ -7,7 +7,7 @@ import { SheetPreview } from "@/components/brand/SheetPreview";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 
-export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: "Connexion à l'espace club de Ball Manager : matchs, équipes, convocations et tables de marque." };
+export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: `Connexion à l'espace club de ${PLATFORM_NAME} : matchs, équipes, convocations et tables de marque.` };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();

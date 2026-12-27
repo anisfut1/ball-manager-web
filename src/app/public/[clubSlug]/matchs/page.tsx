@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadPublicClub } from "@/lib/api/publicPages";
-import { shareMetadata } from "@/features/share/share-metadata";
+import { metadataWithoutData, shareMetadata } from "@/features/share/share-metadata";
 import { listPublicMatches, listPublicTeams } from "@/lib/api/publicMatches";
 import { ApiError } from "@/lib/api/client";
 import { currentSeasonStart } from "@/lib/season";
@@ -14,9 +14,12 @@ import { matchesServerFiltersEnabled } from "@/config/flags";
 
 /** Les filtres (équipe, période) ne changent pas l'adresse officielle : sinon Google verrait des dizaines de doublons. */
 export async function generateMetadata({ params }: { params: Promise<{ clubSlug: string }> }): Promise<Metadata> {
-  // Club inconnu ou API en panne : la page elle-même le dit, et reste hors de Google (layout.tsx).
-  const club = await loadPublicClub((await params).clubSlug).catch(() => null);
-  if (!club) return {};
+  let club;
+  try {
+    club = await loadPublicClub((await params).clubSlug);
+  } catch (error) {
+    return metadataWithoutData(error);
+  }
   const url = `/public/${club.slug}/matchs`;
   const title = "Matchs de la saison";
   return {

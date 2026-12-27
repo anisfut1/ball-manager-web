@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const load = vi.hoisted(() => ({ loadPublicClub: vi.fn(), loadPublicMatch: vi.fn(), loadResultGroups: vi.fn() }));
 vi.mock("@/lib/api/publicPages", () => load);
 
+import { ApiError } from "@/lib/api/errors";
 import robots from "../robots";
 import * as home from "./[clubSlug]/accueil/page";
 import * as player from "./[clubSlug]/joueurs/[licencieId]/page";
@@ -34,7 +35,7 @@ describe("cachées à Google", () => {
 
   it("détail de match : caché mais partageable (score, jamais un nom de personne), même si l'API échoue", async () => {
     const metadata = await matchMetadata({ params });
-    expect(metadata).toMatchObject({ robots: HIDDEN, title: { absolute: "Club Démo 72 – 58 Mauguio" }, openGraph: { images: [{ url: "/public/demo/matchs/m1/partage?v=72%E2%80%9358", width: 1200, height: 630 }] } });
+    expect(metadata).toMatchObject({ robots: HIDDEN, title: { absolute: "Club Démo 72 – 58 Mauguio" }, openGraph: { images: [{ url: expect.stringMatching(/^\/public\/demo\/matchs\/m1\/partage\?v=[0-9a-f]{8}$/), width: 1200, height: 630 }] } });
     expect(JSON.stringify(metadata)).not.toMatch(/Sentinelle|Lina/);
     load.loadPublicMatch.mockRejectedValueOnce(new Error("panne"));
     expect(await matchMetadata({ params })).toEqual({ robots: HIDDEN });
@@ -62,8 +63,11 @@ describe("montrées à Google", () => {
     expect(await matchesMetadata({ params })).toMatchObject({ title: "Matchs de la saison", robots: SHOWN, alternates: { canonical: "/public/demo/matchs" } });
   });
 
-  it("club inconnu ou API en panne : rien de plus que le noindex du layout", async () => {
-    load.loadPublicClub.mockRejectedValue(new Error("404"));
+  it("API en panne : la page n'est pas retirée de Google pour autant ; club inconnu : cachée", async () => {
+    load.loadPublicClub.mockRejectedValue(new ApiError(503, "DOWN", "panne"));
+    expect(await results()).toEqual({ robots: SHOWN });
+    expect(await matchesMetadata({ params })).toEqual({ robots: SHOWN });
+    load.loadPublicClub.mockRejectedValue(new ApiError(404, "NOT_FOUND", "inconnu"));
     expect(await results()).toEqual({});
     expect(await matchesMetadata({ params })).toEqual({});
     expect((await layoutMetadata({ params })).robots).toEqual(HIDDEN);

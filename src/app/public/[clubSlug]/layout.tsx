@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { PublicShell } from "@/components/public/PublicShell";
 import { isKnownVisitor } from "@/features/public/known-visitor";
 import { appStoreId } from "@/config/ios-app";
+import { SITE_URL } from "@/config/site";
 
 /**
  * Titre « … · Club » de toutes les pages du club, et manifeste PWA : l'application installée s'ouvre sur l'accueil de CE club.
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ clubSlug:
       : {}),
     robots: { index: false, follow: false },
     manifest: `/public/${encodeURIComponent(clubSlug)}/manifest.webmanifest`,
-    ...(appId ? { itunes: { appId, appArgument: `https://www.ball-manager.fr/public/${encodeURIComponent(clubSlug)}/accueil` } } : {}),
+    ...(appId ? { itunes: { appId, appArgument: `${SITE_URL}/public/${encodeURIComponent(clubSlug)}/accueil` } } : {}),
   };
 }
 

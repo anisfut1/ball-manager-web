@@ -199,6 +199,12 @@ Deux circuits distincts :
 
 ---
 
+### 3.16 Google et partage de liens
+
+- Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
+- Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google), `…/partage`, `/sitemap.xml`, `/robots.txt`.
+- API : `GET /public/clubs`, puis celles des matchs et des classements.
+
 ## 4. Pages du site et appels API
 
 Appels faits **au chargement** de la page (côté serveur). Les actions (boutons, formulaires) sont listées en dessous.
@@ -251,6 +257,8 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
+| `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos lus chez la FFBB ou dans notre stockage |
+| `/sitemap.xml`, `/robots.txt` | `GET /public/clubs`, puis `…/matches` et `…/standings` par club ; aucun appel pour `robots.txt` |
 | `/public/{club}/joueurs/{id}` | `…/players/{lid}` |
 | `/public/{club}/tables` | `…` puis, avec lien personnel, `…/table-assignments` |
 | `/public/{club}/tables/classement` | `…/table-leaderboard` |
@@ -370,6 +378,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
+**2026-12-27**
+- Google et partage de liens : un titre et une description par page de club, une image d'aperçu par match, équipe et club (`src/features/share/`, routes `…/partage`), plan du site et `robots.txt`. Les pages d'un club sont cachées à Google **par défaut** (`public/[clubSlug]/layout.tsx`) ; seuls Résultats et Matchs lèvent l'interdiction. Jamais un nom de personne dans ces textes et images. `robots.txt` ne cite pas les pages cachées : un robot refusé à l'entrée ne lirait pas leur `noindex`.
+
 **2026-12-25**
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).
 - Réglages, Équipes et Gymnases : listes d'abord, formulaires dans un panneau ; équipes sans catégorie signalées, doublons refusés, équipe vide supprimable.
@@ -451,7 +462,6 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Dérogations FBI : une carte par match, lecture complète et ménagée (détail seulement si nouveau ou modifié).
 - Worker FBI local avec session persistante ; dérogations et calendrier planifiés chaque jour.
 - e-Marque : joueurs adverses jamais rattachés à un licencié du club.
-- Google et partage de liens : un titre et une description par page de club, une image d'aperçu par match, équipe et club (`src/features/share/`, routes `…/partage`), plan du site et `robots.txt`. Les pages d'un club sont cachées à Google **par défaut** (`public/[clubSlug]/layout.tsx`) ; seuls Résultats et Matchs lèvent l'interdiction. Jamais un nom de personne dans ces textes et images. `robots.txt` ne cite pas les pages cachées : un robot refusé à l'entrée ne lirait pas leur `noindex`.
 - Migration : sécurité (en-têtes, CSP en Report-Only, jeton en fragment), filtres de matchs côté serveur, réglages via l'API.
 
 **2026-10-06 et avant**

@@ -1,3 +1,4 @@
+import { MATCH_STATUS_LABELS } from "@/features/matches/detail/labels";
 import type { ResultGroup } from "@/features/results/result-groups";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { displayName } from "@/lib/ui/display-name";
@@ -12,6 +13,8 @@ export type ShareableMatch = Pick<MatchDetailsDto, "id" | "matchDatetime" | "isH
 export interface ShareSide {
   name: string;
   logoUrl: string | null;
+  /** Notre club : ses initiales prennent sa couleur. */
+  isClub: boolean;
 }
 
 export interface MatchShare {
@@ -29,23 +32,24 @@ export interface MatchShare {
 
 const PARIS = "Europe/Paris";
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const STATUS_WORDS: Partial<Record<ShareableMatch["status"], string>> = { postponed: "Reporté", cancelled: "Annulé", forfeit: "Forfait" };
+/** Match qui ne s'est pas joué normalement : son score (0 – 0, 20 – 0) tromperait, on écrit le mot. */
+const CALLED_OFF: ReadonlySet<ShareableMatch["status"]> = new Set(["postponed", "cancelled", "forfeit"]);
 
 export function matchShare(match: ShareableMatch, club: { name: string; logoUrl: string | null }): MatchShare {
-  const ours: ShareSide = { name: club.name, logoUrl: club.logoUrl };
-  const theirs: ShareSide = { name: displayName(match.opponentName) || "Adversaire à confirmer", logoUrl: match.opponentLogoUrl };
+  const ours: ShareSide = { name: club.name, logoUrl: club.logoUrl, isClub: true };
+  const theirs: ShareSide = { name: displayName(match.opponentName) || "Adversaire à confirmer", logoUrl: match.opponentLogoUrl, isClub: false };
   const [home, away] = match.isHome === false ? [theirs, ours] : [ours, theirs];
   const team = match.teamName ?? match.categoryLabel;
   const at = match.matchDatetime ? new Date(match.matchDatetime) : null;
   const day = at ? at.toLocaleDateString("fr-FR", { timeZone: PARIS, weekday: "long", day: "numeric", month: "long" }) : "date à confirmer";
   const time = at?.toLocaleTimeString("fr-FR", { timeZone: PARIS, hour: "2-digit", minute: "2-digit" }) ?? null;
   const venue = displayName(match.venueLabel) || null;
-  const score = match.scoreHome !== null && match.scoreAway !== null ? `${match.scoreHome} – ${match.scoreAway}` : null;
-  const word = STATUS_WORDS[match.status] ?? null;
+  const word = CALLED_OFF.has(match.status) ? (MATCH_STATUS_LABELS[match.status] ?? null) : null;
+  const score = !word && match.scoreHome !== null && match.scoreAway !== null ? `${match.scoreHome} – ${match.scoreAway}` : null;
   const context = [team, match.competitionName].filter(Boolean).join(" · ");
 
   if (score) {
-    return { home, away, context, center: score, footer: capitalize(day), title: `${home.name} ${score} ${away.name}`, description: capitalize([team, word, day].filter(Boolean).join(", ")) };
+    return { home, away, context, center: score, footer: capitalize(day), title: `${home.name} ${score} ${away.name}`, description: capitalize([team, day].filter(Boolean).join(", ")) };
   }
   return {
     home,
@@ -53,7 +57,7 @@ export function matchShare(match: ShareableMatch, club: { name: string; logoUrl:
     context,
     center: word ?? time ?? "À venir",
     footer: capitalize([day, venue].filter(Boolean).join(" · ")),
-    title: `${team ? `${team} : ` : ""}${home.name} – ${away.name}`,
+    title: `${team ? `${team} : ` : ""}${home.name} – ${away.name}${word ? ` (${word.toLowerCase()})` : ""}`,
     description: capitalize([word, time ? `${day} à ${time}` : day, venue].filter(Boolean).join(", ")),
   };
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { loadPublicClub, loadResultGroups } from "@/lib/api/publicPages";
-import { shareMetadata } from "@/features/share/share-metadata";
+import { metadataWithoutData, shareMetadata } from "@/features/share/share-metadata";
 import { groupTeamName, recordText } from "@/features/share/share-text";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
@@ -15,10 +15,12 @@ interface PageInput {
 export async function generateMetadata({ params, searchParams }: PageInput): Promise<Metadata> {
   const { clubSlug } = await params;
   const equipe = (await searchParams).equipe;
-  // Club inconnu ou API en panne : la page elle-même le dit, et reste hors de Google (layout.tsx).
-  const loaded = await Promise.all([loadPublicClub(clubSlug), loadResultGroups(clubSlug)]).catch(() => null);
-  if (!loaded) return {};
-  const [club, groups] = loaded;
+  let club, groups;
+  try {
+    [club, groups] = await Promise.all([loadPublicClub(clubSlug), loadResultGroups(clubSlug)]);
+  } catch (error) {
+    return metadataWithoutData(error);
+  }
   const group = groups.find((g) => g.key === equipe);
   const base = `/public/${club.slug}`;
   const query = group ? `?equipe=${group.key}` : "";

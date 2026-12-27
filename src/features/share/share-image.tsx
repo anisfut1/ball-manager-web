@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 import { PLATFORM_NAME } from "@/config/site";
 import type { PublicClubDto } from "@/lib/api/publicTables";
 import { deriveClubAccent, monogram } from "@/lib/ui/accent";
+import { SHARE_CACHE } from "./share-response";
 import { loadShareLogo } from "./share-logo";
 import { SHARE_IMAGE_SIZE } from "./share-metadata";
 import type { MatchShare, ShareSide } from "./share-text";
@@ -46,16 +47,16 @@ function Logo({ src, name, size, background, ink }: { src: string | null; name: 
  * Dessine l'image en entier avant de répondre. Un logo abîmé fait échouer tout
  * le dessin : on recommence alors avec les initiales.
  */
-async function draw(element: (logos: (string | null)[]) => React.ReactElement, logos: (string | null)[], headers: Record<string, string>): Promise<Response> {
+async function draw(element: (logos: (string | null)[]) => React.ReactElement, logos: (string | null)[]): Promise<Response> {
   const png = (used: (string | null)[]) => new ImageResponse(element(used), SHARE_IMAGE_SIZE).arrayBuffer();
   const body = await png(logos).catch((error: unknown) => {
     if (logos.every((logo) => logo === null)) throw error;
     return png(logos.map(() => null));
   });
-  return new Response(body, { headers: { ...headers, "Content-Type": "image/png" } });
+  return new Response(body, { headers: { "Content-Type": "image/png", ...SHARE_CACHE } });
 }
 
-export async function clubImage(club: Club, line: string, headers: Record<string, string>): Promise<Response> {
+export async function clubImage(club: Club, line: string): Promise<Response> {
   const { accent, ink } = deriveClubAccent(club.accentColor);
   return draw(
     ([logo = null]) => (
@@ -66,21 +67,17 @@ export async function clubImage(club: Club, line: string, headers: Record<string
       </Frame>
     ),
     [await loadShareLogo(club.logoUrl)],
-    headers,
   );
 }
 
-export async function matchImage(club: Club, share: MatchShare, headers: Record<string, string>): Promise<Response> {
+export async function matchImage(club: Club, share: MatchShare): Promise<Response> {
   const { accent, ink } = deriveClubAccent(club.accentColor);
-  const side = (team: ShareSide, logo: string | null) => {
-    const ours = team.name === club.name;
-    return (
+  const side = (team: ShareSide, logo: string | null) => (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 350 }}>
-        <Logo src={logo} name={team.name} size={160} background={ours ? accent : THEIRS} ink={ours ? ink : "#FFFFFF"} />
+        <Logo src={logo} name={team.name} size={160} background={team.isClub ? accent : THEIRS} ink={team.isClub ? ink : "#FFFFFF"} />
         <div style={{ display: "flex", justifyContent: "center", textAlign: "center", marginTop: 18, height: 92, fontSize: team.name.length > 34 ? 28 : 36, lineHeight: 1.2, overflow: "hidden" }}>{team.name}</div>
       </div>
-    );
-  };
+  );
   return draw(
     ([home = null, away = null]) => (
       <Frame accent={accent}>
@@ -94,6 +91,5 @@ export async function matchImage(club: Club, share: MatchShare, headers: Record<
       </Frame>
     ),
     await Promise.all([loadShareLogo(share.home.logoUrl), loadShareLogo(share.away.logoUrl)]),
-    headers,
   );
 }

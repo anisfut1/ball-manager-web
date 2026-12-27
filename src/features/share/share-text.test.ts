@@ -19,10 +19,15 @@ describe("matchShare", () => {
   });
 
   it("reporté, sans date, adversaire ou équipe inconnus : jamais « null »", () => {
-    expect(matchShare(match({ status: "postponed" }), club)).toMatchObject({ center: "Reporté", description: "Reporté, samedi 9 janvier à 14:00, Gymnase Clavel" });
+    expect(matchShare(match({ status: "postponed" }), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio (reporté)", center: "Reporté", description: "Reporté, samedi 9 janvier à 14:00, Gymnase Clavel" });
     const bare = matchShare(match({ matchDatetime: null, teamName: null, categoryLabel: null, competitionName: null, opponentName: null, venueLabel: null, isHome: null }), club);
     expect(bare).toMatchObject({ title: "Club Démo – Adversaire à confirmer", center: "À venir", description: "Date à confirmer", context: "" });
     expect(JSON.stringify(bare)).not.toMatch(/undefined|"null/);
+  });
+
+  it("annulé ou forfait : le mot, jamais un score trompeur", () => {
+    expect(matchShare(match({ status: "forfeit", scoreHome: 20, scoreAway: 0 }), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio (forfait)", center: "Forfait" });
+    expect(matchShare(match({ status: "cancelled", scoreHome: 0, scoreAway: 0 }), club).center).toBe("Annulé");
   });
 
   it("aucun nom de personne, même si la fiche en contient", () => {

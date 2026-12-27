@@ -1,5 +1,6 @@
 import "server-only";
 import { publicEnv } from "@/config/env.public";
+import { logInfo } from "@/lib/logger";
 
 const TIMEOUT_MS = 2_000;
 const MAX_BYTES = 1_000_000;
@@ -37,16 +38,21 @@ export function logoCandidates(logoUrl: string): string[] {
 export async function loadShareLogo(logoUrl: string | null): Promise<string | null> {
   if (!logoUrl) return null;
   if (logoUrl.startsWith("data:")) return /^data:image\/(png|jpeg);base64,/.test(logoUrl) && logoUrl.length < MAX_BYTES * 1.4 ? logoUrl : null;
-  for (const candidate of logoCandidates(logoUrl)) {
+  let refusal = "format inconnu";
+  const candidates = logoCandidates(logoUrl);
+  for (const candidate of candidates) {
     try {
       const response = await fetch(candidate, { redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS), next: { revalidate: 86_400 } });
+      if (!response.ok) refusal = `HTTP ${response.status}`;
       if (!response.ok || Number(response.headers.get("content-length") ?? 0) > MAX_BYTES) continue;
       const bytes = new Uint8Array(await response.arrayBuffer());
       const type = imageType(bytes);
       if (type && bytes.length <= MAX_BYTES) return `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
     } catch {
-      // Logo injoignable ou trop lent : on essaie le suivant, puis les initiales.
+      refusal = "injoignable";
     }
   }
+  // Les initiales prennent la place. À savoir : la FFBB a déjà refusé les adresses de Vercel (HTTP 403).
+  if (candidates.length > 0) logInfo("Logo de partage indisponible", { host: new URL(candidates[0]!).host, refusal });
   return null;
 }
