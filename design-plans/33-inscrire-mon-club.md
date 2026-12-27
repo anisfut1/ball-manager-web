@@ -1,6 +1,6 @@
 # 33. « Inscrire mon club » : recueillir les demandes des licenciés
 
-Statut : **à valider**. Demande du 27/12 : une page qui incite les licenciés à faire venir leur club. Le service deviendra payant ; pour l'instant on rassemble les contacts. Au minimum : l'email de la personne et celui du club.
+Statut : **en attente** (27/12, autre sujet à régler avant). À valider avant de coder. Demande du 27/12 : une page qui incite les licenciés à faire venir leur club. Le service deviendra payant ; pour l'instant on rassemble les contacts. Au minimum : l'email de la personne et celui du club.
 
 ## La page publique `/inscrire-mon-club`
 

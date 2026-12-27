@@ -1,6 +1,6 @@
 # 32. Une page d'accueil publique pour www.ball-manager.fr
 
-Statut : **à valider**. Écrit sur : `claude/seo-lot-1`.
+Statut : **en attente** (27/12, autre sujet à régler avant). À valider avant de coder. Écrit sur : `claude/seo-lot-1`.
 
 ## Constat
 
