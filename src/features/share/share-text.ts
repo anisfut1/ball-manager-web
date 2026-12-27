@@ -1,7 +1,7 @@
 import { MATCH_STATUS_LABELS } from "@/features/matches/detail/labels";
 import type { ResultGroup } from "@/features/results/result-groups";
 import type { MatchDetailsDto } from "@/lib/api/matches";
-import { matchOutcome } from "@/features/matches/match-display";
+import { matchOutcome, type MatchOutcome } from "@/features/matches/match-display";
 import { displayName } from "@/lib/ui/display-name";
 
 /**
@@ -14,7 +14,7 @@ export type ShareableMatch = Pick<MatchDetailsDto, "id" | "matchDatetime" | "isH
 export interface ShareSide {
   name: string;
   logoUrl: string | null;
-  /** Notre club : ses initiales prennent sa couleur. */
+  /** Notre club : sans logo, la marque Ball Manager ; un adversaire garde ses initiales. */
   isClub: boolean;
 }
 
@@ -95,7 +95,7 @@ export interface TeamShare {
   name: string;
   record: Count[];
   /** Cinq derniers résultats, du plus ancien au plus récent (comme `FormStrip`). */
-  form: ("win" | "loss" | "draw")[];
+  form: MatchOutcome[];
 }
 
 export function teamShare(group: Pick<ResultGroup, "label" | "record" | "results">, clubName: string): TeamShare {

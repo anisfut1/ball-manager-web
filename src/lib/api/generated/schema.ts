@@ -6961,6 +6961,119 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/app-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description L'app installée doit-elle proposer (`available`) ou imposer (`required`) une mise à jour ? Réglé par APP_LATEST_VERSION_* et APP_MINIMUM_VERSION_*. */
+        get: {
+            parameters: {
+                query: {
+                    platform: "ios" | "android";
+                    version: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Mise à jour à afficher */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AppVersionDto"];
+                    };
+                };
+                /** @description Paramètres invalides */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/logos/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Logo FFBB d'un club ou d'un adversaire déjà connu, en PNG (300 px au plus). Gardé un jour ; après un refus de la FFBB, plus aucune demande pendant plusieurs heures. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    assetId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Image PNG */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                    };
+                };
+                /** @description Logo inconnu de nos clubs et de nos matchs */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Trop de demandes */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description La FFBB ne donne pas ce logo pour l'instant (LOGO_UNAVAILABLE) */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -18766,7 +18879,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/public/clubs/{clubSlug}/team-polls/list": {
+    "/v1/public/clubs/{clubSlug}/team-polls/club": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateClubPollDto"];
+                };
+            };
+            responses: {
+                /** @description Sondage du club créé ET envoyé (admin ou coordinateur) : tout le club ou des équipes, mêmes règles que l'espace club */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PollDto"];
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description L'appelant n'est ni admin ni coordinateur du club (CLUB_POLL_FORBIDDEN) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description POLL_EMPTY_AUDIENCE (aucun joignable) : rien n'est enregistré */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/clubs/{clubSlug}/team-polls/club/options": {
         parameters: {
             query?: never;
             header?: never;
@@ -18791,7 +18991,181 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Sondages d'équipe gérés : ouverts d'abord, puis clos depuis moins de 30 jours */
+                /** @description Effectifs de tout le club et de chaque équipe proposable (admin ou coordinateur) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClubPollOptionsDto"];
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description L'appelant n'est ni admin ni coordinateur du club (CLUB_POLL_FORBIDDEN) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Conflit métier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/clubs/{clubSlug}/team-polls/club/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ClubPollPreviewRequestDto"];
+                };
+            };
+            responses: {
+                /** @description Effectifs d'une audience, sans doublon (admin ou coordinateur) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PollAudiencePreviewDto"];
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description L'appelant n'est ni admin ni coordinateur du club (CLUB_POLL_FORBIDDEN) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Conflit métier */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/clubs/{clubSlug}/team-polls/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TeamPollListRequestDto"];
+                };
+            };
+            responses: {
+                /** @description Sondages d'équipe gérés (et du club avec `includeClub`) : ouverts d'abord, puis clos depuis moins de 30 jours */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -18915,7 +19289,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -19003,7 +19377,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -19082,7 +19456,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Accès refusé */
+                /** @description Sondage du club que ce coordinateur n'a pas créé : lisible, pas modifiable (POLL_READ_ONLY) */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -19091,7 +19465,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -19170,7 +19544,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Accès refusé */
+                /** @description Sondage du club que ce coordinateur n'a pas créé : lisible, pas modifiable (POLL_READ_ONLY) */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -19179,7 +19553,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -19214,7 +19588,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Rouvre aux réponses un sondage d'équipe clos ou échu que l'appelant gère (toutes ses équipes). Mêmes règles que l'admin : `closesAt` facultatif (POLL_CLOSES_AT_REQUIRED si la date actuelle est passée), POLL_NOT_SENT, POLL_ALREADY_OPEN, TOO_MANY_OPEN_TEAM_POLLS (5 ouverts par équipe). Un sondage du club ou d'équipes non gérées : 404 POLL_NOT_FOUND. */
+        /** @description Rouvre aux réponses un sondage d'équipe clos ou échu que l'appelant gère (toutes ses équipes). Mêmes règles que l'admin : `closesAt` facultatif (POLL_CLOSES_AT_REQUIRED si la date actuelle est passée), POLL_NOT_SENT, POLL_ALREADY_OPEN, TOO_MANY_OPEN_TEAM_POLLS (5 ouverts par équipe). Équipes non gérées, ou sondage du club sans être admin ni coordinateur : 404 POLL_NOT_FOUND ; sondage du club créé par une autre personne, pour un coordinateur : 403 POLL_READ_ONLY. */
         post: {
             parameters: {
                 query?: never;
@@ -19259,7 +19633,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Accès refusé */
+                /** @description Sondage du club que ce coordinateur n'a pas créé : lisible, pas modifiable (POLL_READ_ONLY) */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -19268,7 +19642,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -19347,7 +19721,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Accès refusé */
+                /** @description Sondage du club que ce coordinateur n'a pas créé : lisible, pas modifiable (POLL_READ_ONLY) */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -19356,7 +19730,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -19433,7 +19807,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Accès refusé */
+                /** @description Sondage du club que ce coordinateur n'a pas créé : lisible, pas modifiable (POLL_READ_ONLY) */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -19442,7 +19816,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorEnvelope"];
                     };
                 };
-                /** @description Sondage introuvable, d'un autre club, du club entier ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
+                /** @description Sondage introuvable, d'un autre club, du club entier (sauf admin ou coordinateur) ou d'équipes que l'appelant ne gère pas toutes (POLL_NOT_FOUND, même réponse dans tous les cas) */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -20473,6 +20847,10 @@ export interface components {
             matchesExamined: number;
             matchesRetried: number;
             matchesSkippedNoFile: number;
+        };
+        AppVersionDto: {
+            /** @enum {string} */
+            update: "none" | "available" | "required";
         };
         DerogationContextDto: {
             requesterDisplayName: string;
@@ -21910,6 +22288,7 @@ export interface components {
                 })[];
             };
             resultsVisibility: components["schemas"]["PollResultsVisibility"];
+            canManage?: boolean;
             nextAutoReminderAt: string | null;
         };
         PollRecipientListDto: {
@@ -21976,12 +22355,44 @@ export interface components {
             /** @description Équipes visées ; l'appelant doit toutes les gérer (NOT_TEAM_COACH sinon). */
             teamIds: string[];
         };
+        CreateClubPollDto: {
+            title: string;
+            question: string;
+            details?: string | null;
+            answerType: components["schemas"]["PollAnswerType"];
+            options?: string[];
+            /** Format: date-time */
+            closesAt: string;
+            audience: components["schemas"]["PollAudienceDto"];
+            resultsVisibility?: components["schemas"]["PollResultsVisibility"];
+            autoRemind?: boolean;
+            tokens: string[];
+        };
+        ClubPollOptionsDto: {
+            club: components["schemas"]["PollAudiencePreviewDto"];
+            teams: components["schemas"]["PollTeamOptionDto"][];
+        };
+        TeamPollRequestDto: {
+            tokens: string[];
+        };
+        ClubPollPreviewRequestDto: {
+            audience: components["schemas"]["PollAudienceDto"];
+            tokens: string[];
+        };
         TeamPollListDto: {
             polls: components["schemas"]["TeamPollSummaryDto"][];
         };
         TeamPollSummaryDto: {
             /** Format: uuid */
             id: string;
+            /** @enum {string} */
+            scope: "club" | "team";
+            audience: {
+                type: components["schemas"]["PollAudienceType"];
+                categories: (string | null)[];
+                teamIds: string[];
+                groups: components["schemas"]["PollAudienceGroup"][];
+            };
             title: string | null;
             question: string;
             answerType: components["schemas"]["PollAnswerType"];
@@ -21996,8 +22407,10 @@ export interface components {
             answered: number;
             noResponse: number;
         };
-        TeamPollRequestDto: {
+        TeamPollListRequestDto: {
             tokens: string[];
+            /** @description Ajoute les sondages du club, pour un admin ou un coordinateur ; sans effet pour les autres. */
+            includeClub?: boolean;
         };
         TeamPollResultsRequestDto: {
             tokens: string[];

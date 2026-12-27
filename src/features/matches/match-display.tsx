@@ -95,8 +95,10 @@ export function matchResultLabel(match: Pick<MatchListItemDto, "scoreHome" | "sc
   }
 }
 
+export type MatchOutcome = "win" | "loss" | "draw";
+
 /** Issue pour le club (lecture directe des deux scores connus) — `null` si score ou côté inconnu. */
-export function matchOutcome(match: Pick<MatchListItemDto, "scoreHome" | "scoreAway" | "isHome">): "win" | "loss" | "draw" | null {
+export function matchOutcome(match: Pick<MatchListItemDto, "scoreHome" | "scoreAway" | "isHome">): MatchOutcome | null {
   if (match.scoreHome === null || match.scoreAway === null || match.isHome === null) return null;
   const ours = match.isHome ? match.scoreHome : match.scoreAway;
   const theirs = match.isHome ? match.scoreAway : match.scoreHome;

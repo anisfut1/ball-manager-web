@@ -24,8 +24,19 @@ describe("image de partage", () => {
     for (const over of [{}, { score: { home: 98, away: 102 }, venue: null }, { score: { home: 0, away: 0 } }, { center: "Reporté" }]) expect(await isPng(await matchImage(club, { ...match, ...over }))).toBe(true);
   });
 
-  it("logo abîmé : la marque Ball Manager à la place, l'image existe quand même", async () => {
-    expect(await isPng(await clubImage({ ...club, logoUrl: "data:image/png;base64,AAAA" }))).toBe(true);
+  it("logo prévu mais abîmé : l'image existe quand même, redessinée au bout d'une minute", async () => {
+    const response = await clubImage({ ...club, logoUrl: "data:image/png;base64,AAAA" });
+    expect(response.headers.get("cache-control")).toBe("public, max-age=60, s-maxage=60");
+    expect(await isPng(response)).toBe(true);
+  });
+
+  it("noms démesurés, emoji et alphabets inconnus : aucun service extérieur appelé", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const name = "Villeneuvelesmaguelonnaises 🏀 Баскет ★ Association sportive de Montpellier Métropole";
+    const side = (isClub: boolean) => ({ name, isClub, logoUrl: null });
+    const match = { home: side(true), away: side(false), context: name, score: null, center: "14:00", day: "Samedi 9 janvier", venue: name, title: "", description: "" };
+    for (const response of [await clubImage({ ...club, name }), await teamImage({ ...club, name }, { name, record: [], form: [] }), await matchImage(club, match)]) expect(await isPng(response)).toBe(true);
+    expect(fetchMock.mock.calls.filter(([url]) => /^https?:/.test(String(url)))).toEqual([]);
   });
 
   it("club inconnu : 404 ; API en panne : 503 sans cache, et l'erreur est journalisée", async () => {

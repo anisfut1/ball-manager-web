@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadShareLogo, logoSource } from "./share-logo";
 
 const ID = "55bb35db-0000-4000-8000-000000000001";
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]);
+const PNG = new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2]), Buffer.from("IEND....")]));
+const dataUrl = (type: string, bytes: Uint8Array) => `data:image/${type};base64,${Buffer.from(bytes).toString("base64")}`;
 afterEach(() => vi.unstubAllGlobals());
 
 describe("logo d'une image de partage", () => {
@@ -31,7 +32,15 @@ describe("logo d'une image de partage", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(PNG, { headers: { "content-length": "9000000" } })));
     expect(await loadShareLogo(`https://api.ffbb.app/assets/${ID}`)).toBeNull();
     expect(await loadShareLogo(null)).toBeNull();
-    expect(await loadShareLogo("data:image/png;base64,AAAA")).toBe("data:image/png;base64,AAAA");
+    expect(await loadShareLogo(dataUrl("png", PNG))).toBe(dataUrl("png", PNG));
     expect(await loadShareLogo("data:image/svg+xml;base64,AAAA")).toBeNull();
+  });
+
+  it("fichier coupé en route : refusé, il se dessinerait vide", async () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3, 4, 0xff, 0xd9]);
+    expect(await loadShareLogo(dataUrl("jpeg", jpeg))).toBe(dataUrl("jpeg", jpeg));
+    for (const cut of [PNG.subarray(0, 8), jpeg.subarray(0, 6)]) expect(await loadShareLogo(dataUrl("png", cut))).toBeNull();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(PNG.slice(0, 8))));
+    expect(await loadShareLogo(`https://api.ffbb.app/assets/${ID}`)).toBeNull();
   });
 });
