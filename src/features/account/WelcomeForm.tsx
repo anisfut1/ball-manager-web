@@ -50,7 +50,10 @@ export function WelcomeForm({ tokenHash, type, next, submitLabel }: { tokenHash:
       setError(updateError.message.toLowerCase().includes("different") ? "Choisis un mot de passe différent de l'ancien." : "Ce mot de passe n'a pas pu être enregistré. Essaie-en un autre.");
       return;
     }
-    // La session ouverte par le lien de l'email sert à tout le site, espace licencié compris (plan 34). Rechargement complet : les pages serveur relisent la nouvelle session.
+    // Licencié : sa session doit vivre dans `bm_account` (HttpOnly), pas dans celle ouverte par le lien de l'email, lisible
+    // par la page. On ferme celle-ci ; il se connecte ensuite avec son nouveau mot de passe.
+    if (next.startsWith("/public/")) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    // Rechargement complet : les pages serveur relisent la nouvelle session.
     window.location.assign(next);
   }
 

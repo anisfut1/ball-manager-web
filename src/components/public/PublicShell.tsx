@@ -20,7 +20,7 @@ import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
  */
 export function PublicShell({ clubSlug, known, viewer, club, children }: { clubSlug: string; /** Déjà reconnu sur ce navigateur (marqueur, pas une preuve). */ known: boolean; /** État de connexion lu par le serveur ; `null` : inconnu. */ viewer: PublicViewer | null; club: { name: string; logoUrl: string | null; accentColor: string | null }; children: ReactNode }) {
   return (
-    <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }} viewer={viewer}>
+    <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }} viewer={viewer} known={known}>
       <PublicSessionSync />
       <div style={clubAccentStyle(club.accentColor)} className="accent-scope flex min-h-full flex-1 flex-col">
         <a

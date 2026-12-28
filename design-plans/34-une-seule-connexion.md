@@ -26,6 +26,7 @@ Un compte (email et mot de passe) est le même partout, mais le site garde deux 
 - « Se déconnecter », où qu'il soit : déconnecté de **tout** le site sur ce navigateur (espace club, espace licencié, ancien lien personnel).
 - Pages aux noms abrégés : « Noms abrégés et sans photo pour les visiteurs ».
 - Une seule connexion, dans les deux sens : la session de l'espace club sert à l'espace licencié ; « Espace club » déplace la session du compte (jamais deux copies d'une même session).
+- Ancien lien personnel encore présent sur l'appareil : « L'ajouter à mon compte », jamais d'office (ordinateur partagé du club).
 - Accueil public d'un compte sans fiche rattachée : « Il ne manque que ta fiche », sans redemander de se connecter. API en panne : « Réessayer », pas « Se connecter ».
 
 ## Lot 2 : se connecter une seule fois
@@ -34,7 +35,7 @@ Un compte (email et mot de passe) est le même partout, mais le site garde deux 
 - Déconnecter tous les appareils (téléphone perdu).
 - `/login` avec un compte de licencié : arrivée dans son espace licencié. Avec les deux : espace club, comme aujourd'hui.
 - Les personnes déjà connectées le restent : leur session est reprise à la visite suivante.
-- La session reste hors de portée du code de la page (cookie `HttpOnly`), comme celle des licenciés aujourd'hui.
+- Session de l'espace club en cookie `HttpOnly`, comme celle des licenciés. D'ici là, elle reste lisible par le code de la page, comme aujourd'hui ; celle d'un simple licencié ne l'est jamais.
 
 ## Rien ne disparaît
 

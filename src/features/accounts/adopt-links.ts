@@ -1,5 +1,6 @@
 import { getAccountAccessToken, isAccountToken } from "@/lib/account/client";
 import { linkLicencie } from "@/lib/api/accounts";
+import { ApiError } from "@/lib/api/errors";
 import { getPublicMe } from "@/lib/api/publicTables";
 import { dropSessionTokens, fetchSessionTokens } from "@/lib/public-session/client";
 import { getDeviceTokens, removeDeviceTokens } from "@/lib/publicToken";
@@ -21,8 +22,9 @@ export async function adoptPersonalLinks(clubSlug: string): Promise<void> {
       const { licencie } = await getPublicMe(clubSlug, token);
       const { status } = await linkLicencie(clubSlug, accessToken, { licencieId: licencie.id, personalLinkToken: token });
       if (status === "active") adopted.push(token);
-    } catch {
-      // Lien révoqué ou expiré, réseau coupé : les autres sont quand même repris.
+    } catch (error) {
+      // Réseau coupé : le lien reste, les autres sont quand même repris. Lien révoqué ou expiré : il ne sert plus à rien.
+      if (error instanceof ApiError && error.isUnauthorized) adopted.push(token);
     }
   }
   if (adopted.length === 0) return;

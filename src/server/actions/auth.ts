@@ -54,6 +54,8 @@ export async function openClubSpaceAction(clubSlug: string): Promise<void> {
   const account = secret ? openAccount(jar.get(ACCOUNT_COOKIE)?.value, secret, sessionEpoch()) : null;
   if (account) {
     const supabase = await createServerSupabaseClient();
+    // Une session club d'un autre compte serait écrasée sans être fermée.
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     const { error } = await supabase.auth.setSession({ access_token: account.accessToken, refresh_token: account.refreshToken });
     if (error) redirect(`/login?redirectTo=${encodeURIComponent(target)}`);
     jar.set(ACCOUNT_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/public", maxAge: 0 });

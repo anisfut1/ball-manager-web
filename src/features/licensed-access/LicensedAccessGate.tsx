@@ -1,13 +1,14 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { LogIn, Lock, RotateCw, Search } from "lucide-react";
+import { LogIn, Lock, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ClubLogo } from "@/components/ui/Logo";
 import { Notice } from "@/components/ui/Notice";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { LicensedAccessSteps } from "./LicensedAccessSteps";
 import { LicensedSearchCard } from "./LicensedSearchCard";
+import { AccountUnreachable } from "@/features/accounts/AccountUnreachable";
 import { AccountAuthForm } from "@/features/accounts/AccountAuthForm";
 import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
 
@@ -75,14 +76,7 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             </Notice>
           ) : null}
           {accountUnreachable ? (
-            <div role="alert">
-              <Notice tone="warning" title="Ton espace ne répond pas pour le moment">
-                Tu es toujours connecté·e. Vérifie ta connexion internet, puis réessaie.
-              </Notice>
-              <Button className="mt-3" variant="secondary" icon={<RotateCw />} onClick={refresh}>
-                Réessayer
-              </Button>
-            </div>
+            <AccountUnreachable onRetry={refresh} />
           ) : signingIn && !account ? (
             <div className="relative w-full rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-1 sm:p-6">
               <AccountAuthForm clubSlug={clubSlug} initialMode="sign-in" onAuthenticated={refresh} />

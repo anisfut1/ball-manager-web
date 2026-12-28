@@ -26,7 +26,7 @@ async function showClub(roles: ClubRole[] = ["club_admin"], searchParams: Record
   openMatches();
 }
 async function showPublic(canManage: boolean) {
-  render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={canManage} onLogout={api.refresh} />);
+  render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={canManage} onTokenRefused={vi.fn()} onSignOut={api.refresh} />);
   await waitFor(() => expect(text()).toContain("Mauguio"));
   openMatches();
 }
@@ -134,11 +134,11 @@ describe("Tables, espace public : rien ne disparaît", () => {
   it("lien expiré : on ressort ; panne : on le dit", async () => {
     const { ApiError } = await import("@/lib/api/client");
     api.publicList.mockRejectedValueOnce(new ApiError(500, "INTERNAL", "Panne momentanée"));
-    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "E" }} canManage={false} onLogout={api.refresh} />);
+    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "E" }} canManage={false} onSignOut={vi.fn()} onTokenRefused={api.refresh} />);
     expect(await screen.findByText("Panne momentanée")).toBeTruthy();
     cleanup();
     api.publicList.mockRejectedValueOnce(new ApiError(401, "UNAUTHORIZED", "x"));
-    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "E" }} canManage={false} onLogout={api.refresh} />);
+    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "E" }} canManage={false} onTokenRefused={api.refresh} onSignOut={vi.fn()} />);
     await waitFor(() => expect(api.refresh).toHaveBeenCalled());
   });
 });
@@ -209,7 +209,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
 
   it("joueur : « Mes tables » à venir, sans les reportées ; ni conflits ; il se positionne nulle part sur un match reporté", async () => {
     api.publicList.mockResolvedValue({ me: { id: "alix" }, matches: [...WEEKEND, OFF, tableMatch("hier", "2026-12-08T18:00:00Z", { posts: { referee: slot("alix", "Alix") } })] });
-    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onLogout={api.refresh} />);
+    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onTokenRefused={vi.fn()} onSignOut={api.refresh} />);
     const mine = await screen.findByRole("region", { name: "Mes tables" });
     expect(within(mine).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Marqueur, samedi 12 décembre à 14:00U13 (F) contre Agde · Gymnase Démo"]);
     expect(screen.queryByRole("button", { name: /^Conflits/ })).toBeNull();
@@ -222,7 +222,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     api.publicList.mockResolvedValue({ me: { id: "alix" }, matches: [...WEEKEND, LATER] });
-    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onLogout={api.refresh} focusMatchId="plus-tard" />);
+    render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onTokenRefused={vi.fn()} onSignOut={api.refresh} focusMatchId="plus-tard" />);
     await screen.findByRole("region", { name: "Week-end du 9 au 10 janvier" });
     const item = document.getElementById("table-plus-tard")!;
     fireEvent.click(within(item).getAllByRole("button", { name: "Se positionner" })[0]!);

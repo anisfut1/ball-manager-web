@@ -61,16 +61,31 @@ describe("signOutAccount", () => {
 describe("session de l'espace club reprise dans l'espace licencié (plan 34)", () => {
   const CLUB = { accessToken: "jeton-club", expiresAt: "2099-01-01T00:00:00Z", source: "club" };
 
-  it("« Ce n'est pas moi » ou jeton refusé : elle n'est pas reprise aussitôt ; une vraie connexion l'est", async () => {
-    const { storeAccountSession, forgetCachedAccount } = await import("./client");
+  it("jeton refusé par l'API : elle n'est pas reprise aussitôt ; après une vraie connexion ou déconnexion, elle l'est", async () => {
+    const { setIgnoreClubSession, forgetCachedAccount } = await import("./client");
     fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => Response.json(init?.method ? { refreshToken: null } : CLUB));
-    await storeAccountSession("demo", { accessToken: "x", refreshToken: "y", expiresAt: "2099-01-01T00:00:00Z" } as never);
     forgetCachedAccount();
-    expect(await getAccountAccessToken("demo")).toBe("jeton-club");
-    await signOutAccount("demo");
+    setIgnoreClubSession(true);
     expect(await getAccountAccessToken("demo")).toBeNull();
-    await storeAccountSession("demo", { accessToken: "neuf", refreshToken: "y", expiresAt: "2099-01-01T00:00:00Z" } as never);
-    expect(await getAccountAccessToken("demo")).toBe("neuf");
+    setIgnoreClubSession(false);
+    expect(await getAccountAccessToken("demo")).toBe("jeton-club");
+    // Se déconnecter puis se reconnecter SANS recharger la page : rien ne doit rester bloqué.
+    await signOutAccount("demo");
+    expect(await getAccountAccessToken("demo")).toBe("jeton-club");
+    forgetCachedAccount();
+  });
+
+  it("panne ou absence de session : on sait faire la différence", async () => {
+    const { accountSessionFailure, forgetCachedAccount } = await import("./client");
+    const { ApiError } = await import("@/lib/api/errors");
+    forgetCachedAccount();
+    fetchMock.mockResolvedValueOnce(Response.json({}, { status: 401 }));
+    expect([await getAccountAccessToken("demo"), accountSessionFailure()]).toEqual([null, null]);
+    fetchMock.mockRejectedValueOnce(new Error("hors ligne"));
+    expect([await getAccountAccessToken("demo"), accountSessionFailure()]).toEqual([null, "unknown"]);
+    fetchMock.mockResolvedValueOnce(Response.json({ refreshToken: "r" }));
+    refresh.mockRejectedValueOnce(new ApiError(503, "X", "panne"));
+    expect([await getAccountAccessToken("demo"), accountSessionFailure()]).toEqual([null, "session"]);
   });
 
   it("compte licencié refusé par l'API : la session du club prend le relais, une seule fois", async () => {

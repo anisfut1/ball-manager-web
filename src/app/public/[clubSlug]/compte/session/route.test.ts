@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCOUNT_COOKIE, openAccount, sealAccount } from "@/lib/account/seal";
 const club = vi.hoisted(() => ({ auth: null as { accessToken: string; exp: number } | null }));
 vi.mock("@/lib/api/auth.server", () => ({ getServerAuth: async () => club.auth }));
-const { DELETE, GET } = await import("./route");
+const { DELETE, GET, POST } = await import("./route");
 
 const SECRET = "s".repeat(40);
 const sealed = (epoch = "1") => sealAccount({ v: 1, accessToken: "a.b.c", refreshToken: "jeton-refresh", expiresAt: "2099-01-01T00:00:00.000Z" }, SECRET, epoch);
@@ -53,6 +53,23 @@ describe("GET /public/{slug}/compte/session : une seule connexion (plan 34)", ()
   it("compte licencié ouvert : il garde la priorité", async () => {
     club.auth = { accessToken: "jeton-club", exp: 4_070_908_800 };
     expect(await (await read(sealed())).json()).toMatchObject({ accessToken: "a.b.c" });
+  });
+
+  it("version d'essai sans SESSION_SECRET : la session du club sert quand même", async () => {
+    vi.stubEnv("SESSION_SECRET", "");
+    club.auth = { accessToken: "jeton-club", exp: 4_070_908_800 };
+    expect(await (await read(null)).json()).toMatchObject({ accessToken: "jeton-club", source: "club" });
+    club.auth = null;
+    expect((await read(null)).status).toBe(401);
+  });
+
+  it("renouvellement arrivé après une déconnexion ou l'ouverture de l'espace club : aucune copie recréée", async () => {
+    const jwt = "x".repeat(30);
+    const save = (cookie: string | null) =>
+      POST(new NextRequest("https://www.ball-manager.fr/public/sete/compte/session", { method: "POST", headers: { "x-bm-csrf": "1", ...(cookie ? { cookie: `${ACCOUNT_COOKIE}=${cookie}` } : {}) }, body: JSON.stringify({ accessToken: jwt, refreshToken: jwt, expiresAt: "2099-01-01T00:00:00Z", renewal: true }) }), { params: Promise.resolve({ clubSlug: "sete" }) });
+    const late = await save(null);
+    expect([late.status, late.headers.getSetCookie()]).toEqual([409, []]);
+    expect((await save(sealed())).status).toBe(200);
   });
 
   it("personne : 401 ; requête d'un autre site : refusée, sans jeton", async () => {

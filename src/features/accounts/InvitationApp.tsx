@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
+import { AccountUnreachable } from "./AccountUnreachable";
 import { AccountAuthForm } from "./AccountAuthForm";
 import { getAccountAccessToken } from "@/lib/account/client";
 import { acceptInvite } from "@/lib/api/accounts";
@@ -32,7 +33,7 @@ function readHashCode(): string {
  * Le code reste dans le fragment de l'URL : jamais envoyé au serveur web.
  */
 export function InvitationApp({ clubSlug }: { clubSlug: string }) {
-  const { account, refresh } = usePublicIdentity();
+  const { account, refresh, accountUnreachable } = usePublicIdentity();
   const router = useRouter();
   // Code lu dans le fragment côté navigateur seulement (`null` au rendu serveur, `""` s'il est invalide).
   const code = useSyncExternalStore(subscribeHash, readHashCode, () => null);
@@ -90,7 +91,7 @@ export function InvitationApp({ clubSlug }: { clubSlug: string }) {
           </>
         ) : account === null ? (
           <>
-            <AccountAuthForm clubSlug={clubSlug} intro="Crée ton compte (ou connecte-toi) pour accepter l'invitation." onAuthenticated={accept} />
+            {accountUnreachable ? <AccountUnreachable onRetry={refresh} /> : <AccountAuthForm clubSlug={clubSlug} intro="Crée ton compte (ou connecte-toi) pour accepter l'invitation." onAuthenticated={accept} />}
             {error ? (
               <Notice tone="danger" live>
                 {error}

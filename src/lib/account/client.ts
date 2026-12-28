@@ -12,10 +12,20 @@ const url = (clubSlug: string) => `/public/${encodeURIComponent(clubSlug)}/compt
 let cached: { slug: string; accessToken: string; expiresAt: number } | null = null;
 let inflight: Promise<string | null> | null = null;
 /**
- * La session de l'espace club sert aussi ici, sauf après « Ce n'est pas moi » ou un jeton refusé par l'API : la
- * reprendre aussitôt ramènerait la même personne, ou tournerait en boucle. Oublié au rechargement de la page.
+ * La session de l'espace club sert aussi ici, sauf juste après `forget` (jeton refusé par l'API) : la reprendre
+ * aussitôt tournerait en boucle. Levé par toute vraie connexion ou déconnexion, et au rechargement de la page.
  */
 let ignoreClubSession = false;
+export function setIgnoreClubSession(ignore: boolean): void {
+  ignoreClubSession = ignore;
+}
+
+/**
+ * Dernière lecture ratée : `"session"` = une session existe mais n'a pas pu être renouvelée ; `"unknown"` = le site
+ * n'a pas répondu, on ne sait pas. À ne pas prendre pour une déconnexion.
+ */
+let failure: "session" | "unknown" | null = null;
+export const accountSessionFailure = (): "session" | "unknown" | null => failure;
 const listeners = new Set<() => void>();
 
 /** Préfixe des « jetons » de compte dans la liste des personnes de l'appareil : `as:<licencieId>`. */
@@ -46,9 +56,13 @@ export function setAccountClubSlug(slug: string): void {
 }
 
 async function load(slug: string, retried = false): Promise<string | null> {
+  failure = null;
   try {
     const res = await fetch(url(slug), { headers: { "x-bm-csrf": "1" }, credentials: "same-origin", cache: "no-store" });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (res.status >= 500) failure = "unknown";
+      return null;
+    }
     const data = (await res.json()) as { accessToken?: string; expiresAt?: string; refreshToken?: string; source?: "club" };
     if (data.source === "club" && ignoreClubSession) return null;
     if (data.accessToken && data.expiresAt) {
@@ -68,13 +82,15 @@ async function load(slug: string, retried = false): Promise<string | null> {
           // Le cookie est parti : la session de l'espace club, si elle est ouverte, prend le relais. Une seule fois.
           return retried ? null : load(slug, true);
         }
+        failure = "session";
         return null;
       }
-      await storeAccountSession(slug, session, { notify: false });
+      await storeAccountSession(slug, session, { notify: false, renewal: true });
       return session.accessToken;
     }
     return null;
   } catch {
+    failure = "unknown";
     return null;
   }
 }
@@ -90,10 +106,10 @@ export async function getAccountAccessToken(slug: string | null = currentSlug): 
 }
 
 /** Après connexion ou création de compte : garde la session sur ce navigateur. */
-export async function storeAccountSession(slug: string, session: AccountSessionDto, options: { notify?: boolean } = {}): Promise<void> {
+export async function storeAccountSession(slug: string, session: AccountSessionDto, options: { notify?: boolean; /** Renouvellement : refusé si la session a été fermée ou déplacée entre-temps. */ renewal?: boolean } = {}): Promise<void> {
   ignoreClubSession = false;
   cached = { slug, accessToken: session.accessToken, expiresAt: new Date(session.expiresAt).getTime() };
-  await fetch(url(slug), { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ accessToken: session.accessToken, refreshToken: session.refreshToken, expiresAt: session.expiresAt }) }).catch(() => undefined);
+  await fetch(url(slug), { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ accessToken: session.accessToken, refreshToken: session.refreshToken, expiresAt: session.expiresAt, renewal: options.renewal }) }).catch(() => undefined);
   if (options.notify !== false) listeners.forEach((l) => l());
 }
 
@@ -116,7 +132,6 @@ async function clearAccountCookie(slug: string): Promise<string | null> {
 export async function signOutAccount(slug: string): Promise<void> {
   const refreshing = inflight; // Relevé avant tout appel : il peut se terminer pendant l'effacement.
   cached = null;
-  ignoreClubSession = true;
   let refreshToken = await clearAccountCookie(slug);
   if (refreshing) {
     // Un rafraîchissement déjà parti réécrit le cookie en se terminant : on l'attend, puis on efface de nouveau.

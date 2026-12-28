@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCOUNT_COOKIE, sealAccount } from "@/lib/account/seal";
 
 const SECRET = "s".repeat(40);
-const ctx = vi.hoisted(() => ({ cookie: undefined as string | undefined, set: vi.fn(), setSession: vi.fn() }));
+const ctx = vi.hoisted(() => ({ cookie: undefined as string | undefined, set: vi.fn(), setSession: vi.fn(), signOut: vi.fn(async () => ({ error: null })) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (ctx.cookie ? { value: ctx.cookie } : undefined), set: ctx.set }) }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`vers ${to}`);
   },
 }));
-vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: async () => ({ auth: { setSession: ctx.setSession } }) }));
+vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: async () => ({ auth: { setSession: ctx.setSession, signOut: ctx.signOut } }) }));
 const { openClubSpaceAction } = await import("./auth");
 
 beforeEach(() => {

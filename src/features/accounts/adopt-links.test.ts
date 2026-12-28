@@ -40,6 +40,15 @@ describe("créer son compte sur un appareil à liens personnels", () => {
     expect(api.drop).toHaveBeenCalledWith("demo", ["noah"]);
   });
 
+  it("lien révoqué ou expiré : oublié, il ne sera jamais repris", async () => {
+    const { ApiError } = await import("@/lib/api/errors");
+    api.session.mockResolvedValue(["perime"]);
+    api.me.mockRejectedValue(new ApiError(401, "INVALID_TOKEN", "x"));
+    await adoptPersonalLinks("demo");
+    expect(api.link).not.toHaveBeenCalled();
+    expect(api.drop).toHaveBeenCalledWith("demo", ["perime"]);
+  });
+
   it("aucun lien, ou pas de compte ouvert : rien n'est appelé", async () => {
     await adoptPersonalLinks("demo");
     api.session.mockResolvedValue(["lina"]);
