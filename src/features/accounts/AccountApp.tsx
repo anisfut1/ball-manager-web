@@ -23,7 +23,7 @@ import { accountErrorMessage } from "./messages";
  * (exigence App Store, même écran que l'app iOS).
  */
 export function AccountApp({ clubSlug }: { clubSlug: string }) {
-  const { account, club, refresh, forget } = usePublicIdentity();
+  const { account, club, refresh, signOut } = usePublicIdentity();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [invite, setInvite] = useState<{ person: AccountPersonDto; invite: AccountInviteDto } | null>(null);
@@ -100,7 +100,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       return true;
     });
     if (done) {
-      await forget();
+      await signOut();
       router.replace(`/public/${clubSlug}/accueil`);
     }
   }
@@ -148,7 +148,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
 
       <section aria-labelledby="session-title" className="flex flex-col gap-3">
         <SectionHeader id="session-title" title="Connexion" />
-        <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void forget().then(() => router.replace(`/public/${clubSlug}/connexion`))}>
+        <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void signOut().then(() => router.replace(`/public/${clubSlug}/connexion`))}>
           Me déconnecter de cet appareil
         </Button>
       </section>

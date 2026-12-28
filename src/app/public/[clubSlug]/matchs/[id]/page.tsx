@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { getPublicMatch, listPublicMatchDocuments } from "@/lib/api/publicMatches";
-import { getPublicViewer, getPublicViewerProof } from "@/lib/api/publicViewer";
+import { getPublicVisit } from "@/lib/api/publicViewer";
 import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { MatchDetailView } from "@/features/matches/detail/MatchDetailView";
-import { ReducedNamesNote } from "@/features/public/ReducedNamesNote";
+import { PageViewer } from "@/features/public/PageViewer";
 import { parseMatchTab } from "@/features/matches/detail/labels";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { PublicMatchRequestBlock } from "@/features/public-derogations/PublicMatchRequestBlock";
@@ -34,7 +34,7 @@ export default async function PublicMatchDetailPage({
   const { clubSlug, id } = await params;
   const tab = parseMatchTab((await searchParams).tab);
 
-  const [proof, viewer] = await Promise.all([getPublicViewerProof(clubSlug), getPublicViewer(clubSlug)]);
+  const { proof, viewer } = await getPublicVisit(clubSlug);
   let club;
   let match: MatchDetailsDto;
   try {
@@ -50,7 +50,7 @@ export default async function PublicMatchDetailPage({
   return (
     <PageContainer width="wide" className="gap-6">
       <BackButton href={`/public/${clubSlug}/matchs`} label="Retour aux matchs" />
-      {tab === "composition" || tab === "statistiques" ? <ReducedNamesNote viewer={viewer} /> : null}
+      <PageViewer viewer={viewer} showNote={tab === "composition" || tab === "statistiques"} />
       <MatchDetailView
         match={match}
         derogation={null}

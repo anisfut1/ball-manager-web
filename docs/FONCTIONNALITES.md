@@ -1,6 +1,6 @@
 # Ball Manager — Référentiel des fonctionnalités
 
-**Dernière mise à jour : 2026-12-25** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
+**Dernière mise à jour : 2026-12-28** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
 
 Ce document est la **référence fonctionnelle** : ce que fait l'application, pour qui, avec quels écrans, quels appels API, quelles données et quelles tâches automatiques. Il complète, sans les remplacer :
 
@@ -251,6 +251,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 | `/platform/clubs` | `GET /platform/clubs` |
 | `/platform/clubs/{id}` | `GET /platform/clubs/{id}/members` |
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie` | aucun (Supabase Auth / `POST /account/password-reset` à l'envoi) |
+| Toute page `/public/{club}/…` | `GET /public/clubs/{slug}/viewer`, seulement si le navigateur a une session (en-tête) |
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
@@ -372,6 +373,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 ## 10. Journal des évolutions
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
+
+**2026-12-28**
+- **Une seule connexion, lot 1** (plan 34) : l'en-tête public montre toujours si on est connecté ; « Se déconnecter » ferme tout le site sur ce navigateur ; les pages aux noms abrégés disent pourquoi.
 
 **2026-12-25**
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).

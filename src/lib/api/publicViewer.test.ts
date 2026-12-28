@@ -9,7 +9,10 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (ja
 const mockServerToken = vi.fn();
 vi.mock("./auth.server", () => ({ getServerAccessToken: () => mockServerToken() }));
 
-import { getPublicViewerProof } from "./publicViewer";
+vi.mock("./client", () => ({ apiFetch: async () => ({ isMember: true, account: null, isPending: false, clubAccess: false, isClubAdmin: false }) }));
+import { getPublicVisit } from "./publicViewer";
+
+const getPublicViewerProof = async (slug: string) => (await getPublicVisit(slug)).proof;
 
 const HOUR = 3_600_000;
 const jwt = (tag: string) => `${tag}.`.padEnd(30, "x");
@@ -29,7 +32,7 @@ beforeEach(() => {
   vi.stubEnv("SESSION_EPOCH", "1");
 });
 
-describe("getPublicViewerProof — preuve du visiteur pour les pages publiques", () => {
+describe("getPublicVisit — preuve du visiteur pour les pages publiques", () => {
   it("sans aucune preuve : anonyme, aucun en-tête", async () => {
     expect(await getPublicViewerProof("sete")).toEqual({ accessToken: null, headers: {}, present: false });
   });

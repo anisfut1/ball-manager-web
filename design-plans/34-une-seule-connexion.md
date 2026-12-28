@@ -49,14 +49,14 @@ Un compte (email et mot de passe) est le même partout, mais le site garde deux 
 ## Changes
 
 1. Site, lot 1 : `PublicShell`, `PublicAccountChip`, `UserMenu`, `MobileChrome`, déconnexion commune, lecture de l'état dans `src/lib/api/publicViewer.ts`, tests.
-2. API, lot 1 : `GET /v1/public/clubs/{slug}/viewer` (nom, email, rôle, fiches suivies), même décision que `isClubViewer`. Ainsi l'en-tête ne peut pas contredire la page.
+2. API, lot 1 : `GET /v1/public/clubs/{slug}/viewer` (nom, email, membre ou non, demande en attente, accès à l'espace club), même décision que `isClubViewer`. Ainsi l'en-tête ne peut pas contredire la page.
 3. Site, lot 2 : une session commune, reprise de l'ancienne, `/login`, accueil public.
 4. App : rien, elle n'a qu'une connexion. Aucun script Supabase.
 
 ## Validation
 
 - Visiteur, licencié, parent de deux enfants, coach, administrateur sans fiche, administrateur avec fiche, plateforme, ancien lien personnel, compte en attente de validation, session expirée.
-- Deux onglets : se déconnecter dans l'un se voit dans l'autre à la page suivante.
+- Deux onglets : se déconnecter dans l'un se voit aussitôt dans l'autre ; s'y connecter, à la page suivante. Une saisie en cours dans un onglet de visiteur n'est pas perdue.
 - Safari, raccourci installé, téléphone, clavier, lecteur d'écran.
 - Compatible avec la protection des scripts.
 

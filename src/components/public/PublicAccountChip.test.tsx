@@ -2,20 +2,24 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicIdentity, PublicIdentityState } from "@/features/public/PublicIdentityProvider";
+import { PageViewer } from "@/features/public/PageViewer";
 import { PublicSessionSync } from "@/features/public/PublicSessionSync";
+import { resetRefreshOnce } from "@/features/public/refresh-once";
 import { VISITOR, type PublicViewer } from "@/lib/api/publicViewerState";
 import { PublicAccountChip } from "./PublicAccountChip";
 
-const ctx = vi.hoisted(() => ({ path: "/public/demo/tables/classement", identity: null as PublicIdentityState, account: null as { email: string } | null, viewer: null as PublicViewer | null, forget: vi.fn(async () => undefined), refresh: vi.fn() }));
+const ctx = vi.hoisted(() => ({ path: "/public/demo/tables/classement", identity: null as PublicIdentityState, account: null as { email: string; people: { status: string }[] } | null | undefined, viewer: null as PublicViewer | null, signOuts: 0, forget: vi.fn(async () => undefined), signOut: vi.fn(async () => undefined), signedOutElsewhere: vi.fn(), renew: vi.fn(async () => "jwt"), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => ctx.path, useRouter: () => ({ refresh: ctx.refresh }) }));
 vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: () => ({ ...ctx, clubSlug: "demo" }) }));
+vi.mock("@/lib/account/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/account/client")>()), getAccountAccessToken: ctx.renew }));
 vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(), closeClubSessionAction: vi.fn() }));
 
 const who = (over: Partial<PublicIdentity> = {}): PublicIdentity => ({ token: "as:l1", licencie: { id: "l1", firstName: "Camille", lastName: "Exemple" }, isClubAdmin: false, derogationRequests: { canCreate: false, canManage: false }, tables: { canManage: false }, ...over });
-const ADMIN: PublicViewer = { isMember: true, account: { name: "Camille Exemple", email: "camille@exemple.test" }, clubAccess: true, isClubAdmin: true };
+const ADMIN: PublicViewer = { isMember: true, account: { name: "Camille Exemple", email: "camille@exemple.test" }, isPending: false, clubAccess: true, isClubAdmin: true };
 
 beforeEach(() => {
-  Object.assign(ctx, { path: "/public/demo/tables/classement", identity: null, account: null, viewer: VISITOR });
+  Object.assign(ctx, { path: "/public/demo/tables/classement", identity: null, account: null, viewer: VISITOR, signOuts: 0 });
+  resetRefreshOnce();
   vi.clearAllMocks();
 });
 afterEach(cleanup);
@@ -42,7 +46,7 @@ describe("état de connexion dans l'en-tête public (plan 34)", () => {
   });
 
   it("licencié : sa fiche d'abord, « Mon compte », et l'espace club seulement s'il y a droit", () => {
-    Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test" }, viewer: { ...ADMIN, clubAccess: false, isClubAdmin: false } });
+    Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test", people: [] }, viewer: { ...ADMIN, clubAccess: false, isClubAdmin: false } });
     render(<PublicAccountChip known />);
     open();
     expect(items()).toEqual([["Mon compte", "/public/demo/compte"], ["Se déconnecter", null]]);
@@ -55,9 +59,23 @@ describe("état de connexion dans l'en-tête public (plan 34)", () => {
     expect(items().map(([label]) => label)).toEqual(["Créer mon compte", "Oublier ce navigateur"]);
   });
 
-  it("compte pas encore validé : connecté, et on le dit", () => {
-    ctx.viewer = { ...VISITOR, account: { name: null, email: "nouveau@exemple.test" } };
+  it("compte sans fiche ici : connecté quand même, en attente ou non rattaché", () => {
+    const account = { name: null, email: "nouveau@exemple.test" };
+    ctx.viewer = { ...VISITOR, account, isPending: true };
     render(<PublicAccountChip known={false} />);
+    open();
+    expect(screen.getByText("Compte en attente de validation par le club")).toBeTruthy();
+    cleanup();
+    ctx.viewer = { ...VISITOR, account };
+    render(<PublicAccountChip known={false} />);
+    open();
+    expect(screen.getByText("Compte non rattaché à ce club")).toBeTruthy();
+  });
+
+  it("compte que seul le navigateur connaît encore (il vient de se connecter) : jamais « Se connecter »", () => {
+    ctx.account = { email: "nouveau@exemple.test", people: [{ status: "pending" }] };
+    render(<PublicAccountChip known={false} />);
+    expect(screen.queryByText("Se connecter")).toBeNull();
     open();
     expect(screen.getByText("Compte en attente de validation par le club")).toBeTruthy();
   });
@@ -71,37 +89,72 @@ describe("état de connexion dans l'en-tête public (plan 34)", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("« Se déconnecter » ferme tout puis redemande la page", async () => {
+  it("« Se déconnecter » ferme tout le site ; « Oublier ce navigateur » seulement le lien personnel", () => {
     ctx.viewer = ADMIN;
     render(<PublicAccountChip known={false} />);
     open();
     fireEvent.click(screen.getByRole("menuitem", { name: "Se déconnecter" }));
-    await waitFor(() => expect(ctx.refresh).toHaveBeenCalledTimes(1));
-    expect(ctx.forget).toHaveBeenCalledTimes(1);
+    expect([ctx.signOut.mock.calls.length, ctx.forget.mock.calls.length]).toEqual([1, 0]);
+    cleanup();
+    Object.assign(ctx, { identity: who({ token: "jeton-personnel-01" }) });
+    render(<PublicAccountChip known />);
+    open();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Oublier ce navigateur" }));
+    expect([ctx.signOut.mock.calls.length, ctx.forget.mock.calls.length]).toEqual([1, 1]);
   });
 });
 
 describe("la page suit l'en-tête", () => {
-  it("rendue pour un visiteur, puis personne reconnue : redemandée une fois ; déconnexion : redemandée", () => {
-    ctx.identity = undefined;
+  const MEMBER: PublicViewer = { ...VISITOR, isMember: true, account: { name: null, email: "c@exemple.test" } };
+
+  it("personne ou compte reconnu après le rendu : page redemandée, une seule fois même si rien ne change", () => {
+    Object.assign(ctx, { identity: undefined, account: undefined });
     const { rerender } = render(<PublicSessionSync />);
     expect(ctx.refresh).not.toHaveBeenCalled();
+    Object.assign(ctx, { identity: null, account: { email: "c@exemple.test", people: [] } });
+    rerender(<PublicSessionSync />);
     ctx.identity = who();
     rerender(<PublicSessionSync />);
-    expect(ctx.refresh).toHaveBeenCalledTimes(1);
-    ctx.viewer = { ...VISITOR, isMember: true };
     rerender(<PublicSessionSync />);
     expect(ctx.refresh).toHaveBeenCalledTimes(1);
-    ctx.identity = null;
-    rerender(<PublicSessionSync />);
-    expect(ctx.refresh).toHaveBeenCalledTimes(2);
   });
 
-  it("visiteur, ou page déjà rendue pour un membre : aucun rechargement", () => {
-    render(<PublicSessionSync />);
-    cleanup();
-    Object.assign(ctx, { identity: who(), viewer: { ...VISITOR, isMember: true } });
-    render(<PublicSessionSync />);
+  it("déconnexion : redemandée quand les sessions sont vraiment fermées, jamais avant", () => {
+    Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test", people: [] }, viewer: MEMBER });
+    const { rerender } = render(<PublicSessionSync />);
+    Object.assign(ctx, { identity: null, account: null });
+    rerender(<PublicSessionSync />);
     expect(ctx.refresh).not.toHaveBeenCalled();
+    ctx.signOuts = 1;
+    rerender(<PublicSessionSync />);
+    expect(ctx.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("visiteur, ou page déjà rendue pour cette personne : aucun rechargement", () => {
+    render(<PublicSessionSync />);
+    render(<PageViewer viewer={VISITOR} />);
+    cleanup();
+    Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test", people: [] }, viewer: MEMBER });
+    render(<PublicSessionSync />);
+    render(<PageViewer viewer={MEMBER} />);
+    expect(ctx.refresh).not.toHaveBeenCalled();
+  });
+
+  it("connexion ou déconnexion dans un autre onglet, puis changement de page : l'en-tête gardé par Next est corrigé", async () => {
+    render(<PageViewer viewer={ADMIN} />);
+    await waitFor(() => expect(ctx.refresh).toHaveBeenCalledTimes(1));
+    cleanup();
+    resetRefreshOnce();
+    ctx.viewer = ADMIN;
+    render(<PageViewer viewer={VISITOR} />);
+    await waitFor(() => expect(ctx.refresh).toHaveBeenCalledTimes(2));
+  });
+
+  it("jeton d'une heure expiré : renouvelé d'abord, puis page redemandée ; pas de mention « visiteurs » entre-temps", async () => {
+    Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test", people: [] }, viewer: MEMBER });
+    render(<PageViewer viewer={VISITOR} />);
+    expect(screen.queryByText(/Noms abrégés/)).toBeNull();
+    await waitFor(() => expect(ctx.refresh).toHaveBeenCalledTimes(1));
+    expect(ctx.renew).toHaveBeenCalledWith("demo");
   });
 });

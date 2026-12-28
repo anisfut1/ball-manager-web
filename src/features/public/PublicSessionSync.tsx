@@ -1,29 +1,39 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { onSignOutElsewhere } from "@/features/session/sign-out-channel";
 import { usePublicIdentity } from "./PublicIdentityProvider";
+import { refreshOnce } from "./refresh-once";
 
 /**
- * Remet la page d'accord avec l'en-tête. Le serveur a rendu la page pour
- * `viewer` ; le navigateur peut en savoir plus ensuite :
- *  - session du compte expirée, renouvelée par le navigateur : la page a été
- *    rendue pour un visiteur, on la redemande une fois ;
- *  - déconnexion : les noms complets doivent disparaître de l'écran.
+ * Remet la page d'accord avec ce que le navigateur vient d'apprendre :
+ *  - compte reconnu ou renouvelé après le rendu : on redemande la page ;
+ *  - état inconnu du serveur et personne ici : on redemande, pour afficher « Se connecter » ;
+ *  - déconnexion, ici (`signOuts`, compté une fois les sessions VRAIMENT fermées) ou dans un autre onglet.
  */
 export function PublicSessionSync() {
-  const { identity, viewer } = usePublicIdentity();
+  const { identity, account, viewer, signOuts, signedOutElsewhere } = usePublicIdentity();
   const router = useRouter();
-  const signedIn = Boolean(identity);
-  const wasSignedIn = useRef(false);
-  const renderedForMember = viewer?.isMember ?? true;
+  const checked = identity !== undefined && account !== undefined;
+  const missingOnServer = checked && (viewer === null || (Boolean(identity) && !viewer.isMember) || (Boolean(account) && !viewer.account));
 
   useEffect(() => {
-    const signedOut = wasSignedIn.current && identity === null;
-    const justSignedIn = !wasSignedIn.current && signedIn;
-    if (identity !== undefined) wasSignedIn.current = signedIn;
-    if (signedOut || (justSignedIn && !renderedForMember)) router.refresh();
-  }, [identity, signedIn, renderedForMember, router]);
+    if (missingOnServer) refreshOnce(() => router.refresh());
+  }, [missingOnServer, router]);
+
+  useEffect(() => {
+    if (signOuts > 0) router.refresh();
+  }, [signOuts, router]);
+
+  useEffect(
+    () =>
+      onSignOutElsewhere(() => {
+        signedOutElsewhere();
+        router.refresh();
+      }),
+    [signedOutElsewhere, router],
+  );
 
   return null;
 }

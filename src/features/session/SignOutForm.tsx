@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { signOutAction } from "@/server/actions/auth";
-import { closeLicenseeSessions } from "./sign-out";
+import { closeClubSession, closeLicenseeSessions } from "./sign-out";
 import { announceSignOut } from "./sign-out-channel";
 
 /**
@@ -14,6 +14,8 @@ export function SignOutForm({ clubSlugs, children }: { clubSlugs: readonly strin
     <form
       action={async () => {
         await closeLicenseeSessions(clubSlugs).catch(() => undefined);
+        // Fermée avant de prévenir : un onglet rechargé trop tôt se croirait encore connecté.
+        await closeClubSession();
         announceSignOut();
         await signOutAction();
       }}

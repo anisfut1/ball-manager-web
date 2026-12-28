@@ -5,7 +5,7 @@ import { SignOutForm } from "./SignOutForm";
 import { onSignOutElsewhere } from "./sign-out-channel";
 
 const calls = vi.hoisted(() => ({ order: [] as string[], fail: false }));
-vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(async () => void calls.order.push("club")), closeClubSessionAction: vi.fn() }));
+vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(async () => void calls.order.push("page de connexion")), closeClubSessionAction: vi.fn(async () => void calls.order.push("session club")) }));
 vi.mock("@/lib/account/client", () => ({
   signOutAccount: vi.fn(async (slug: string) => {
     if (calls.fail) throw new Error("réseau");
@@ -27,15 +27,15 @@ const submit = (slugs: string[]) => {
 
 it("espace club : ferme le compte licencié, les liens de chaque club, puis la session du club", async () => {
   submit(["demo", "autre"]);
-  await waitFor(() => expect(calls.order).toContain("club"));
-  expect(calls.order.at(-1)).toBe("club");
-  expect([...calls.order].sort()).toEqual(["club", "compte:demo", "liens:autre", "liens:demo"]);
+  await waitFor(() => expect(calls.order).toContain("page de connexion"));
+  expect(calls.order.slice(-2)).toEqual(["session club", "page de connexion"]);
+  expect(calls.order.slice(0, -2).sort()).toEqual(["compte:demo", "liens:autre", "liens:demo"]);
 });
 
 it("espace licencié injoignable : l'espace club est quand même fermé", async () => {
   calls.fail = true;
   submit([]);
-  await waitFor(() => expect(calls.order).toEqual(["club"]));
+  await waitFor(() => expect(calls.order).toEqual(["session club", "page de connexion"]));
 });
 
 it("les AUTRES onglets sont prévenus, pas celui-ci", async () => {
@@ -44,6 +44,8 @@ it("les AUTRES onglets sont prévenus, pas celui-ci", async () => {
   const stop = onSignOutElsewhere(here);
   submit(["demo"]);
   await other;
+  // Les autres onglets se rechargent : la session doit déjà être fermée.
+  expect(calls.order).toContain("session club");
   expect(here).not.toHaveBeenCalled();
   new BroadcastChannel("bm-sign-out").postMessage("un-autre-onglet");
   await waitFor(() => expect(here).toHaveBeenCalledTimes(1));

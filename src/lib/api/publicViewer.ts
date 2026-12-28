@@ -5,7 +5,6 @@ import { openAccount, ACCOUNT_COOKIE } from "@/lib/account/seal";
 import { isSessionLive, SESSION_COOKIE, sessionEpoch, sessionSecret } from "@/lib/public-session/policy";
 import { openSession } from "@/lib/public-session/seal";
 import { getServerAccessToken } from "./auth.server";
-import type { components } from "./generated/schema";
 import { PUBLIC_TOKEN_HEADER } from "./publicTokenTransport";
 import { apiFetch } from "./client";
 import { VISITOR, type PublicViewer } from "./publicViewerState";
@@ -13,6 +12,18 @@ import { viewerInit, type PublicViewerProof } from "./publicViewerProof";
 
 /** Marge identique à `compte/session/route.ts` : un jeton qui expire dans la minute est considéré expiré. */
 const EXPIRY_MARGIN_MS = 60_000;
+
+const proofOf = (accessToken: string | null, headers: Record<string, string>): PublicViewerProof => ({ accessToken, headers, present: Boolean(accessToken) || Object.keys(headers).length > 0 });
+
+interface Credentials {
+  /** Session de l'espace club. */
+  clubToken: string | null;
+  /** Compte de l'espace licencié, encore valide. */
+  accountToken: string | null;
+  /** Compte présent mais jeton périmé : seul le navigateur peut le renouveler. */
+  accountExpired: boolean;
+  headers: Record<string, string>;
+}
 
 /**
  * Preuves du visiteur lisibles côté serveur, pour les pages publiques qui
@@ -25,15 +36,11 @@ const EXPIRY_MARGIN_MS = 60_000;
  *    appartient à CE club (jamais d'envoi à un autre club).
  * Sans preuve, l'appel reste anonyme. Jamais de `X-BM-As`.
  */
-export async function getPublicViewerProof(clubSlug: string): Promise<PublicViewerProof> {
+const readCredentials = cache(async (clubSlug: string): Promise<Credentials> => {
   const secret = sessionSecret();
-  const jar = await cookies();
-
-  let accessToken = await getServerAccessToken();
-  if (!accessToken && secret) {
-    const account = openAccount(jar.get(ACCOUNT_COOKIE)?.value, secret, sessionEpoch());
-    if (account && new Date(account.expiresAt).getTime() - Date.now() > EXPIRY_MARGIN_MS) accessToken = account.accessToken;
-  }
+  const [jar, clubToken] = await Promise.all([cookies(), getServerAccessToken()]);
+  const account = secret ? openAccount(jar.get(ACCOUNT_COOKIE)?.value, secret, sessionEpoch()) : null;
+  const accountLive = account !== null && new Date(account.expiresAt).getTime() - Date.now() > EXPIRY_MARGIN_MS;
 
   const headers: Record<string, string> = {};
   if (secret) {
@@ -41,19 +48,36 @@ export async function getPublicViewerProof(clubSlug: string): Promise<PublicView
     const token = session && isSessionLive(session, clubSlug, sessionEpoch(), Date.now()) ? session.tokens[0] : undefined;
     if (token) headers[PUBLIC_TOKEN_HEADER] = token;
   }
+  return { clubToken: clubToken ?? null, accountToken: accountLive ? account.accessToken : null, accountExpired: account !== null && !accountLive, headers };
+});
 
-  return { accessToken: accessToken ?? null, headers, present: Boolean(accessToken) || Object.keys(headers).length > 0 };
+export interface PublicVisit {
+  /** Preuve à envoyer pour lire les données de la page. */
+  proof: PublicViewerProof;
+  /** État de connexion décidé par l'API avec CETTE preuve ; `null` : inconnu (API en panne, ou compte à renouveler par le navigateur). */
+  viewer: PublicViewer | null;
 }
 
 /**
  * Qui regarde, pour l'en-tête ET les pages : la décision est celle de l'API
  * (`isMember`), jamais déduite ici, pour que l'en-tête ne contredise pas ce que
- * la page montre. Une lecture par requête. API en panne : `null` (inconnu), on
- * n'affirme alors ni « connecté » ni « visiteur ».
+ * la page montre. Une lecture par requête.
+ *
+ * Deux comptes différents ouverts (espace club et espace licencié) : celui qui
+ * est membre de CE club l'emporte.
  */
-export const getPublicViewer = cache(async (clubSlug: string): Promise<PublicViewer | null> => {
-  const [proof, clubSession] = await Promise.all([getPublicViewerProof(clubSlug), getServerAccessToken()]);
-  if (!proof.present) return VISITOR;
-  const dto = await apiFetch<components["schemas"]["PublicViewer"]>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/viewer`, viewerInit(proof)).catch(() => null);
-  return dto && { ...dto, clubAccess: dto.clubAccess && clubSession !== null };
+export const getPublicVisit = cache(async (clubSlug: string): Promise<PublicVisit> => {
+  const { clubToken, accountToken, accountExpired, headers } = await readCredentials(clubSlug);
+  const read = async (accessToken: string | null): Promise<PublicVisit> => {
+    const proof = proofOf(accessToken, headers);
+    if (!proof.present) return { proof, viewer: accountExpired ? null : VISITOR };
+    const viewer = await apiFetch<PublicViewer>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/viewer`, viewerInit(proof)).catch(() => null);
+    // L'espace club ne s'ouvre qu'avec SA session.
+    return { proof, viewer: viewer && { ...viewer, clubAccess: viewer.clubAccess && accessToken === clubToken } };
+  };
+
+  const visit = await read(clubToken ?? accountToken);
+  if (!clubToken || !accountToken || visit.viewer?.isMember) return visit;
+  const other = await read(accountToken);
+  return other.viewer?.isMember ? other : visit;
 });

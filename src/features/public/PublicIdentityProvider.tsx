@@ -7,7 +7,7 @@ import { clearDeviceTokens, clearStoredPublicToken, consumePublicTokenFromUrl, g
 import { dropSessionTokens, fetchSessionTokens, saveSessionTokens } from "@/lib/public-session/client";
 import { KNOWN_COOKIE } from "./known-cookie";
 import { isPersonalLinksEnded } from "@/lib/links-end";
-import { accountToken, getAccountAccessToken, isAccountToken, licencieIdOfAccountToken, onAccountChange, setAccountClubSlug, signOutAccount } from "@/lib/account/client";
+import { accountToken, forgetCachedAccount, getAccountAccessToken, isAccountToken, licencieIdOfAccountToken, onAccountChange, setAccountClubSlug, signOutAccount } from "@/lib/account/client";
 import { getAccount, type AccountDto } from "@/lib/api/accounts";
 import type { PublicViewer } from "@/lib/api/publicViewerState";
 import { announceSignOut } from "@/features/session/sign-out-channel";
@@ -79,8 +79,14 @@ interface PublicIdentityContextValue {
   linkExpired: boolean;
   /** Les liens personnels sont arrêtés (date passée) : on entre avec un compte. */
   linksEnded: boolean;
-  /** Déconnecte CE navigateur de tout le site : compte, anciens liens personnels, espace club. */
+  /** Oublie la personne dans CE navigateur : compte et liens de ce club (le lien de l'email reste valable ailleurs). L'espace club reste ouvert. */
   forget: () => Promise<void>;
+  /** « Se déconnecter » : `forget`, plus l'espace club ; les autres onglets sont prévenus. */
+  signOut: () => Promise<void>;
+  /** Déconnexions terminées depuis l'ouverture de la page. */
+  signOuts: number;
+  /** Un autre onglet vient de se déconnecter : oublie ce que celui-ci garde en mémoire. */
+  signedOutElsewhere: () => void;
   /**
    * Plusieurs liens sur l'appareil (un par enfant, Vie d'équipe 2026-10-09) :
    * `switchTo` fait d'un lien déjà connu l'identité courante, sans repasser par « en cours » (Tables,
@@ -111,6 +117,7 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, children
   const [linksEnded, setLinksEnded] = useState(false);
   const [resolveCount, setResolveCount] = useState(0);
   const [account, setAccount] = useState<AccountDto | null | undefined>(undefined);
+  const [signOuts, setSignOuts] = useState(0);
 
   useEffect(() => {
     setAccountClubSlug(clubSlug);
@@ -223,9 +230,23 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, children
     // Les liens d'abord : la fin de la déconnexion du compte relance la lecture de l'identité.
     await dropSessionTokens(clubSlug);
     await signOutAccount(clubSlug);
-    await closeClubSession();
-    announceSignOut();
+    setSignOuts((n) => n + 1);
   }, [clubSlug]);
+
+  const signOut = useCallback(async () => {
+    await closeClubSession();
+    await forget();
+    announceSignOut();
+  }, [forget]);
+
+  const signedOutElsewhere = useCallback(() => {
+    if (!identity && !account) return;
+    forgetCachedAccount();
+    clearDeviceTokens(clubSlug);
+    resetConsumedPublicToken();
+    setIdentity(undefined);
+    setResolveCount((n) => n + 1);
+  }, [clubSlug, identity, account]);
 
   const switchTo = useCallback(
     (token: string) => {
@@ -273,8 +294,8 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, children
 
   const { name: clubName, logoUrl: clubLogoUrl } = club;
   const value = useMemo(
-    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, viewer, refresh }),
-    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, viewer, refresh],
+    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, viewer, refresh }),
+    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, viewer, refresh],
   );
   return <PublicIdentityContext.Provider value={value}>{children}</PublicIdentityContext.Provider>;
 }

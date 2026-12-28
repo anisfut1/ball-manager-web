@@ -1,36 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { LogIn, LogOut, Settings2, ShieldCheck, UserRound } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Popover, menuItemClass } from "@/components/ui/Popover";
 import { UserAvatar } from "@/components/shell/UserMenu";
 import { usePublicIdentity, type PublicIdentityState } from "@/features/public/PublicIdentityProvider";
+import type { PublicViewer } from "@/lib/api/publicViewerState";
 import { isAccountToken } from "@/lib/account/client";
+
+const ADMIN = { label: "Administrateur du club", admin: true };
 
 /** Qualité de la personne reconnue, du droit le plus large au plus simple. */
 function roleOf(identity: NonNullable<PublicIdentityState>): { label: string; admin: boolean } {
   const account = isAccountToken(identity.token);
-  if (identity.isClubAdmin) return { label: "Administrateur du club", admin: true };
+  if (identity.isClubAdmin) return ADMIN;
   if (identity.derogationRequests.canManage) return { label: "Coordinateur des dérogations", admin: true };
   if (identity.derogationRequests.canCreate) return { label: account ? "Coach · connecté·e avec ton compte" : "Coach · reconnu·e via ton ancien lien personnel", admin: false };
   return { label: account ? "Connecté·e avec ton compte" : "Reconnu·e via ton ancien lien personnel", admin: false };
 }
 
+/** Même chose pour un compte sans fiche de licencié ici. */
+function roleOfAccount(viewer: PublicViewer | null, pending: boolean): { label: string; admin: boolean } {
+  if (viewer?.isClubAdmin) return ADMIN;
+  if (viewer?.isMember) return { label: "Membre du club", admin: false };
+  return { label: pending ? "Compte en attente de validation par le club" : "Compte non rattaché à ce club", admin: false };
+}
+
 /**
- * État de connexion, à droite de l'en-tête public : TOUJOURS affiché. La
- * personne reconnue par le navigateur (fiche de licencié) d'abord ; sinon le
- * compte reconnu par le serveur (espace club) ; sinon « Se connecter ».
+ * État de connexion, à droite de l'en-tête public. La personne reconnue par le
+ * navigateur (fiche de licencié) d'abord ; sinon le compte, lu par le serveur
+ * ou par le navigateur ; sinon « Se connecter ». Vide seulement si on ne sait
+ * pas (API en panne) et sur la page de connexion.
  */
 export function PublicAccountChip({ known }: { known: boolean }) {
-  const { identity, account, viewer, forget, clubSlug } = usePublicIdentity();
+  const { identity, account, viewer, forget, signOut, clubSlug } = usePublicIdentity();
   const pathname = usePathname();
-  const router = useRouter();
 
-  if (!identity && !viewer?.account) {
+  const signedAccount = viewer?.account ?? (account ? { name: null, email: account.email } : null);
+
+  if (!identity && !signedAccount) {
     // Vérification en cours pour quelqu'un de déjà reconnu ici : ni nom ni « Se connecter », qui changerait sous le doigt.
-    if (identity === undefined && (known || viewer?.isMember)) return <span aria-hidden className="size-8 rounded-full bg-surface-muted" />;
+    if (identity === undefined && (known || viewer === null || viewer.isMember)) return <span aria-hidden className="size-8 rounded-full bg-surface-muted" />;
     // API en panne : on n'affirme rien.
     if (viewer === null || pathname.startsWith(`/public/${clubSlug}/connexion`)) return null;
     return (
@@ -40,13 +52,9 @@ export function PublicAccountChip({ known }: { known: boolean }) {
     );
   }
 
-  const name = identity ? `${identity.licencie.firstName} ${identity.licencie.lastName}` : (viewer?.account?.name ?? viewer?.account?.email ?? "Mon compte");
+  const name = identity ? `${identity.licencie.firstName} ${identity.licencie.lastName}` : (signedAccount?.name ?? signedAccount?.email ?? "Mon compte");
   const email = account?.email ?? viewer?.account?.email ?? null;
-  const role = identity
-    ? roleOf(identity)
-    : viewer?.isClubAdmin
-      ? { label: "Administrateur du club", admin: true }
-      : { label: viewer?.isMember ? "Membre du club" : "Compte en attente de validation par le club", admin: false };
+  const role = identity ? roleOf(identity) : roleOfAccount(viewer, viewer?.isPending || (account?.people.some((p) => p.status === "pending") ?? false));
   // Un compte (email + mot de passe) n'est pas un lien personnel : le libellé et l'action changent.
   const withAccount = identity ? isAccountToken(identity.token) : true;
 
@@ -89,7 +97,7 @@ export function PublicAccountChip({ known }: { known: boolean }) {
             role="menuitem"
             onClick={() => {
               close();
-              void forget().then(() => router.refresh());
+              void (withAccount ? signOut() : forget());
             }}
             className={menuItemClass}
           >

@@ -7,7 +7,6 @@ import { PublicIdentityProvider } from "@/features/public/PublicIdentityProvider
 import { InstallAppButton } from "@/features/pwa/InstallAppButton";
 import { PwaReconnectNotice } from "@/features/pwa/PwaReconnectNotice";
 import { PublicSessionSync } from "@/features/public/PublicSessionSync";
-import { SignOutListener } from "@/features/session/SignOutListener";
 import type { PublicViewer } from "@/lib/api/publicViewerState";
 import { PublicAccountChip } from "./PublicAccountChip";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -23,7 +22,6 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
   return (
     <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }} viewer={viewer}>
       <PublicSessionSync />
-      <SignOutListener />
       <div style={clubAccentStyle(club.accentColor)} className="accent-scope flex min-h-full flex-1 flex-col">
         <a
           href="#main"
@@ -39,7 +37,7 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
             </div>
             <PublicTopTabs clubSlug={clubSlug} known={known} />
             <div className="flex items-center gap-2 lg:ml-auto">
-              <InstallAppButton />
+              <InstallAppButton iconOnPhone={!viewer?.isMember && !viewer?.account} />
               <PublicAccountChip known={known} />
             </div>
           </div>

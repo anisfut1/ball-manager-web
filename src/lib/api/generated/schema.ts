@@ -20527,6 +20527,7 @@ export interface components {
                 name: string | null;
                 email: string | null;
             } | null;
+            isPending: boolean;
             clubAccess: boolean;
             isClubAdmin: boolean;
         };

@@ -88,6 +88,11 @@ export async function storeAccountSession(slug: string, session: AccountSessionD
   if (options.notify !== false) listeners.forEach((l) => l());
 }
 
+/** Oublie le jeton gardé en mémoire de la page : la session a été fermée dans un autre onglet. */
+export function forgetCachedAccount(): void {
+  cached = null;
+}
+
 /** Efface le cookie ; rend le jeton de rafraîchissement qu'il contenait. */
 async function clearAccountCookie(slug: string): Promise<string | null> {
   const response = await fetch(url(slug), { method: "DELETE", headers, credentials: "same-origin" }).catch(() => null);

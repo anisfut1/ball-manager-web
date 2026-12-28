@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_NOT_FOUND");
   }),
 }));
-vi.mock("@/lib/api/publicViewer", () => ({ getPublicViewerProof: async () => ({ accessToken: null, headers: {}, present: false }) }));
+vi.mock("@/lib/api/publicViewer", () => ({ getPublicVisit: async () => ({ viewer: null, proof: { accessToken: null, headers: {}, present: false } }) }));
 const mockPlayer = vi.fn();
 vi.mock("@/lib/api/publicMatches", () => ({ getPublicPlayer: (...a: unknown[]) => mockPlayer(...a) }));
 vi.mock("@/lib/api/publicTables", () => ({ getPublicClub: async () => ({ name: "Club" }) }));

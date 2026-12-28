@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublicClub, type PublicClubDto } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
 import { PublicShell } from "@/components/public/PublicShell";
-import { getPublicViewer } from "@/lib/api/publicViewer";
+import { getPublicVisit } from "@/lib/api/publicViewer";
 import { isKnownVisitor } from "@/features/public/known-visitor";
 import { appStoreId } from "@/config/ios-app";
 
@@ -35,7 +35,7 @@ export default async function PublicClubLayout({ children, params }: { children:
     throw error;
   }
 
-  const [known, viewer] = await Promise.all([isKnownVisitor(), getPublicViewer(clubSlug)]);
+  const [known, { viewer }] = await Promise.all([isKnownVisitor(), getPublicVisit(clubSlug)]);
   return (
     <PublicShell clubSlug={clubSlug} known={known} viewer={viewer} club={{ name: club.name, logoUrl: club.logoUrl, accentColor: club.accentColor }}>
       {children}
