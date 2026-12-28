@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { LogIn, Lock, Search } from "lucide-react";
+import { LogIn, Lock, RotateCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ClubLogo } from "@/components/ui/Logo";
 import { Notice } from "@/components/ui/Notice";
@@ -22,7 +22,7 @@ import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
  * étapes passent sous la carte. Desktop : hero à gauche, carte à droite.
  */
 export function LicensedAccessGate({ module, description, notice }: { module: LicensedAccessModuleId; description?: string; notice?: ReactNode }) {
-  const { clubSlug, club, linkExpired, linksEnded, account, viewer, refresh } = usePublicIdentity();
+  const { clubSlug, club, linkExpired, linksEnded, account, accountUnreachable, refresh } = usePublicIdentity();
   const [signingIn, setSigningIn] = useState(false);
   const pendingOnly = account ? account.people.length > 0 && account.people.every((p) => p.status === "pending") : false;
   const config = licensedAccessModules[module];
@@ -64,9 +64,9 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             </div>
           ) : null}
           {notice}
-          {viewer?.account && !account ? (
-            <Notice tone="info" title="Tu es connecté·e à l'espace club">
-              Avec {viewer.account.email ?? viewer.account.name}. Pour ton espace licencié, connecte-toi aussi ici, avec le même compte.
+          {account && account.people.length === 0 ? (
+            <Notice tone="info" title="Il ne manque que ta fiche">
+              Tu es connecté·e avec {account.email}. Retrouve ton nom, ou celui de ton enfant, pour ouvrir ton espace licencié.
             </Notice>
           ) : null}
           {account && pendingOnly ? (
@@ -74,14 +74,23 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
               Ton compte ({account.email}) attend la validation du club. Tu y auras accès dès qu&apos;un administrateur accepte.
             </Notice>
           ) : null}
-          {signingIn && !account ? (
+          {accountUnreachable ? (
+            <div role="alert">
+              <Notice tone="warning" title="Ton espace ne répond pas pour le moment">
+                Tu es toujours connecté·e. Vérifie ta connexion internet, puis réessaie.
+              </Notice>
+              <Button className="mt-3" variant="secondary" icon={<RotateCw />} onClick={refresh}>
+                Réessayer
+              </Button>
+            </div>
+          ) : signingIn && !account ? (
             <div className="relative w-full rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-1 sm:p-6">
               <AccountAuthForm clubSlug={clubSlug} initialMode="sign-in" onAuthenticated={refresh} />
             </div>
           ) : (
             <LicensedSearchCard clubSlug={clubSlug} clubName={club.name} returnTo={config.returnTo} />
           )}
-          {!account ? (
+          {!account && !accountUnreachable ? (
             <div className="flex w-full items-center justify-between gap-3 px-1 py-1">
               <span className="text-sm text-muted">{signingIn ? "Pas encore de compte" : "Tu as déjà un compte"}</span>
               <Button size="sm" variant="secondary" icon={signingIn ? <Search /> : <LogIn />} onClick={() => setSigningIn((v) => !v)}>
@@ -92,8 +101,13 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
         </div>
 
         <div className="flex flex-col gap-4 [grid-area:steps]">
-          <LicensedAccessSteps />
-          <p className="max-w-[44ch] text-[13px] text-muted">Un compte par personne, chaque parent peut avoir le sien. La connexion reste mémorisée sur cet appareil.</p>
+          {/* « Crée ton compte » n'a pas de sens pour quelqu'un de connecté. */}
+          {account || accountUnreachable ? null : (
+            <>
+              <LicensedAccessSteps />
+              <p className="max-w-[44ch] text-[13px] text-muted">Un compte par personne, chaque parent peut avoir le sien. La connexion reste mémorisée sur cet appareil.</p>
+            </>
+          )}
         </div>
       </div>
     </section>

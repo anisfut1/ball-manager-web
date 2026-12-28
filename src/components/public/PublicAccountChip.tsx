@@ -8,6 +8,7 @@ import { Popover, menuItemClass } from "@/components/ui/Popover";
 import { UserAvatar } from "@/components/shell/UserMenu";
 import { usePublicIdentity, type PublicIdentityState } from "@/features/public/PublicIdentityProvider";
 import type { PublicViewer } from "@/lib/api/publicViewerState";
+import { openClubSpaceAction } from "@/server/actions/auth";
 import { isAccountToken } from "@/lib/account/client";
 
 const ADMIN = { label: "Administrateur du club", admin: true };
@@ -80,11 +81,18 @@ export function PublicAccountChip({ known }: { known: boolean }) {
               {role.label}
             </p>
           </div>
-          {viewer?.clubAccess ? (
+          {viewer?.clubAccess && viewer.clubSession ? (
             <Link href={`/c/${clubSlug}/dashboard`} role="menuitem" onClick={close} className={menuItemClass}>
               <Settings2 aria-hidden className="size-4" />
               Espace club
             </Link>
+          ) : viewer?.clubAccess ? (
+            <form action={openClubSpaceAction.bind(null, clubSlug)}>
+              <button type="submit" role="menuitem" className={menuItemClass}>
+                <Settings2 aria-hidden className="size-4" />
+                Espace club
+              </button>
+            </form>
           ) : null}
           {identity ? (
             <Link href={`/public/${clubSlug}/compte`} role="menuitem" onClick={close} className={menuItemClass}>

@@ -96,6 +96,8 @@ interface PublicIdentityContextValue {
   forgetToken: (token: string) => void;
   /** Compte connecté sur ce navigateur (`undefined` = en cours, `null` = aucun). */
   account: AccountDto | null | undefined;
+  /** Une session existe, mais le compte n'a pas pu être lu (réseau, API en panne) : ne pas proposer de se connecter. */
+  accountUnreachable: boolean;
   /** État de connexion lu par le serveur au rendu de la page ; `null` : inconnu (API en panne). */
   viewer: PublicViewer | null;
   /** Recharge le compte et l'identité (après un rattachement, une invitation…). */
@@ -117,6 +119,7 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, children
   const [linksEnded, setLinksEnded] = useState(false);
   const [resolveCount, setResolveCount] = useState(0);
   const [account, setAccount] = useState<AccountDto | null | undefined>(undefined);
+  const [accountUnreachable, setAccountUnreachable] = useState(false);
   const [signOuts, setSignOuts] = useState(0);
 
   useEffect(() => {
@@ -140,8 +143,16 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, children
       // Compte d'abord (docs/ACCOUNTS.md du back) : ses licenciés ACTIFS remplacent les liens personnels.
       const accessToken = await getAccountAccessToken(clubSlug);
       if (cancelled) return;
-      const currentAccount = accessToken ? await getAccount(clubSlug, accessToken).catch(() => null) : null;
+      let unreachable = false;
+      const currentAccount = accessToken
+        ? await getAccount(clubSlug, accessToken).catch((error: unknown) => {
+            // Session refusée : personne n'est connecté. Tout le reste est une panne, à ne pas prendre pour une déconnexion.
+            unreachable = !(error instanceof ApiError && (error.isUnauthorized || error.isForbidden));
+            return null;
+          })
+        : null;
       if (cancelled) return;
+      setAccountUnreachable(unreachable);
       setAccount(currentAccount);
       const activePeople = currentAccount?.people.filter((p) => p.status === "active") ?? [];
       if (activePeople.length > 0) {
@@ -294,8 +305,8 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, children
 
   const { name: clubName, logoUrl: clubLogoUrl } = club;
   const value = useMemo(
-    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, viewer, refresh }),
-    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, viewer, refresh],
+    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, accountUnreachable, viewer, refresh }),
+    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, accountUnreachable, viewer, refresh],
   );
   return <PublicIdentityContext.Provider value={value}>{children}</PublicIdentityContext.Provider>;
 }

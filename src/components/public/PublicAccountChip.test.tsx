@@ -8,14 +8,14 @@ import { resetRefreshOnce } from "@/features/public/refresh-once";
 import { VISITOR, type PublicViewer } from "@/lib/api/publicViewerState";
 import { PublicAccountChip } from "./PublicAccountChip";
 
-const ctx = vi.hoisted(() => ({ path: "/public/demo/tables/classement", identity: null as PublicIdentityState, account: null as { email: string; people: { status: string }[] } | null | undefined, viewer: null as PublicViewer | null, signOuts: 0, forget: vi.fn(async () => undefined), signOut: vi.fn(async () => undefined), signedOutElsewhere: vi.fn(), renew: vi.fn(async () => "jwt"), refresh: vi.fn() }));
+const ctx = vi.hoisted(() => ({ path: "/public/demo/tables/classement", identity: null as PublicIdentityState, account: null as { email: string; people: { status: string }[] } | null | undefined, viewer: null as PublicViewer | null, signOuts: 0, forget: vi.fn(async () => undefined), signOut: vi.fn(async () => undefined), signedOutElsewhere: vi.fn(), openClub: vi.fn<(slug: string) => Promise<void>>(async () => undefined), renew: vi.fn(async () => "jwt"), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => ctx.path, useRouter: () => ({ refresh: ctx.refresh }) }));
 vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: () => ({ ...ctx, clubSlug: "demo" }) }));
 vi.mock("@/lib/account/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/account/client")>()), getAccountAccessToken: ctx.renew }));
-vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(), closeClubSessionAction: vi.fn() }));
+vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(), closeClubSessionAction: vi.fn(), openClubSpaceAction: ctx.openClub }));
 
 const who = (over: Partial<PublicIdentity> = {}): PublicIdentity => ({ token: "as:l1", licencie: { id: "l1", firstName: "Camille", lastName: "Exemple" }, isClubAdmin: false, derogationRequests: { canCreate: false, canManage: false }, tables: { canManage: false }, ...over });
-const ADMIN: PublicViewer = { isMember: true, account: { name: "Camille Exemple", email: "camille@exemple.test" }, isPending: false, clubAccess: true, isClubAdmin: true };
+const ADMIN: PublicViewer = { isMember: true, account: { name: "Camille Exemple", email: "camille@exemple.test" }, isPending: false, clubAccess: true, isClubAdmin: true, clubSession: true };
 
 beforeEach(() => {
   Object.assign(ctx, { path: "/public/demo/tables/classement", identity: null, account: null, viewer: VISITOR, signOuts: 0 });
@@ -50,6 +50,16 @@ describe("état de connexion dans l'en-tête public (plan 34)", () => {
     render(<PublicAccountChip known />);
     open();
     expect(items()).toEqual([["Mon compte", "/public/demo/compte"], ["Se déconnecter", null]]);
+  });
+
+  it("licencié qui a aussi l'espace club : il s'ouvre sans se reconnecter", async () => {
+    Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test", people: [] }, viewer: { ...ADMIN, clubSession: false } });
+    render(<PublicAccountChip known />);
+    open();
+    const item = screen.getByRole("menuitem", { name: "Espace club" });
+    expect(item.getAttribute("href")).toBeNull();
+    fireEvent.click(item);
+    await waitFor(() => expect(ctx.openClub.mock.calls[0]?.[0]).toBe("demo"));
   });
 
   it("ancien lien personnel : « Créer mon compte » et « Oublier ce navigateur »", () => {

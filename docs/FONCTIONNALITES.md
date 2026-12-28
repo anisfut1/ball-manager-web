@@ -68,6 +68,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.1 Compte et connexion
 - **État de connexion toujours affiché** (plan 34) : en-tête public avec le nom et un menu, ou « Se connecter ». L'en-tête et les pages lisent la même décision, `GET /public/clubs/{slug}/viewer`. Pages aux noms abrégés : la raison est écrite.
+- **Une seule connexion** : la session de l'espace club sert à l'espace licencié, et « Espace club » s'ouvre depuis l'espace licencié sans se reconnecter.
 - « Se déconnecter » ferme tout le site sur ce navigateur (espace club, compte licencié, ancien lien personnel) et prévient les autres onglets. L'app du téléphone reste connectée.
 - Connexion email + mot de passe (Supabase Auth, côté serveur Next).
 - **Invitation** : un admin (club ou plateforme) saisit un email. Si le compte n'existe pas, l'API le crée avec `generateLink` (aucun email Supabase) et envoie l'email Ball Manager « Créer mon mot de passe ». Si le compte existe déjà, la personne reçoit « Nouvel accès ». Une invitation jamais utilisée est renvoyée comme une nouvelle invitation.

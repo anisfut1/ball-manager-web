@@ -5,6 +5,8 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 /** Identité minimale d'une requête authentifiée (tirée des claims JWT vérifiés). */
 export interface ServerAuth {
   accessToken: string;
+  /** Fin de validité du jeton (`exp` du JWT, en secondes). */
+  exp: number;
   userId: string;
   email: string | null;
 }
@@ -34,7 +36,7 @@ export const getServerAuth = cache(async (): Promise<ServerAuth | null> => {
   if (error || !data) return null;
 
   const email = data.claims.email;
-  return { accessToken: session.access_token, userId: data.claims.sub, email: typeof email === "string" ? email : null };
+  return { accessToken: session.access_token, exp: data.claims.exp, userId: data.claims.sub, email: typeof email === "string" ? email : null };
 });
 
 /** Jeton d'accès Supabase pour un appel ball-manager-back depuis un Server Component / Server Action (§8 de la demande). */

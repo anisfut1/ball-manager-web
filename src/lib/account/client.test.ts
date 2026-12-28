@@ -57,3 +57,35 @@ describe("signOutAccount", () => {
     expect(close.mock.calls).toEqual([["nouveau"]]);
   });
 });
+
+describe("session de l'espace club reprise dans l'espace licencié (plan 34)", () => {
+  const CLUB = { accessToken: "jeton-club", expiresAt: "2099-01-01T00:00:00Z", source: "club" };
+
+  it("« Ce n'est pas moi » ou jeton refusé : elle n'est pas reprise aussitôt ; une vraie connexion l'est", async () => {
+    const { storeAccountSession, forgetCachedAccount } = await import("./client");
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => Response.json(init?.method ? { refreshToken: null } : CLUB));
+    await storeAccountSession("demo", { accessToken: "x", refreshToken: "y", expiresAt: "2099-01-01T00:00:00Z" } as never);
+    forgetCachedAccount();
+    expect(await getAccountAccessToken("demo")).toBe("jeton-club");
+    await signOutAccount("demo");
+    expect(await getAccountAccessToken("demo")).toBeNull();
+    await storeAccountSession("demo", { accessToken: "neuf", refreshToken: "y", expiresAt: "2099-01-01T00:00:00Z" } as never);
+    expect(await getAccountAccessToken("demo")).toBe("neuf");
+  });
+
+  it("compte licencié refusé par l'API : la session du club prend le relais, une seule fois", async () => {
+    const { ApiError } = await import("@/lib/api/errors");
+    const { storeAccountSession, forgetCachedAccount } = await import("./client");
+    fetchMock.mockResolvedValue(Response.json({ ok: true }));
+    await storeAccountSession("demo", { accessToken: "x", refreshToken: "y", expiresAt: "2099-01-01T00:00:00Z" } as never);
+    forgetCachedAccount();
+    let cookie = true;
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
+      if (init?.method === "DELETE") cookie = false;
+      return Response.json(cookie ? { refreshToken: "perime" } : CLUB);
+    });
+    refresh.mockRejectedValue(new ApiError(401, "SESSION_EXPIRED", "expirée"));
+    expect(await getAccountAccessToken("demo")).toBe("jeton-club");
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});

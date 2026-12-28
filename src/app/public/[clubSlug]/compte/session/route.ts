@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOriginRequest, isValidSlug, sessionEpoch, sessionSecret } from "@/lib/public-session/policy";
+import { getServerAuth } from "@/lib/api/auth.server";
 import { ACCOUNT_COOKIE, ACCOUNT_MAX_AGE_SECONDS, isPlausibleJwt, openAccount, sealAccount } from "@/lib/account/seal";
 
 /**
@@ -10,6 +11,9 @@ import { ACCOUNT_COOKIE, ACCOUNT_MAX_AGE_SECONDS, isPlausibleJwt, openAccount, s
  * vrai visiteur) ; cette route ne fait que garder les jetons.
  *
  * - GET    : `{ accessToken, expiresAt }`, ou `{ refreshToken }` si le jeton d'accès a expiré, ou 401.
+ *            Sans `bm_account`, la session de l'espace club sert ici aussi (`source: "club"`) : on ne se
+ *            connecte qu'une fois (plan 34). Son jeton de rafraîchissement n'est JAMAIS rendu : c'est
+ *            `src/proxy.ts` qui la renouvelle, et deux copies d'une même session se feraient fermer.
  * - POST   : `{ accessToken, refreshToken, expiresAt }` — enregistre la session.
  * - DELETE : déconnexion de ce navigateur ; rend `{ refreshToken }` pour que le navigateur ferme aussi la session côté API.
  */
@@ -38,7 +42,8 @@ export async function GET(request: NextRequest, context: Context): Promise<NextR
   if (!ctx.ok) return ctx.response;
   const session = openAccount(request.cookies.get(ACCOUNT_COOKIE)?.value, ctx.secret, sessionEpoch());
   if (!session) {
-    const response = json({ error: "NO_ACCOUNT" }, 401);
+    const club = await getServerAuth();
+    const response = club ? json({ accessToken: club.accessToken, expiresAt: new Date(club.exp * 1000).toISOString(), source: "club" }) : json({ error: "NO_ACCOUNT" }, 401);
     if (request.cookies.has(ACCOUNT_COOKIE)) clear(response);
     return response;
   }

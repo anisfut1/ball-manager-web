@@ -71,9 +71,8 @@ export const getPublicVisit = cache(async (clubSlug: string): Promise<PublicVisi
   const read = async (accessToken: string | null): Promise<PublicVisit> => {
     const proof = proofOf(accessToken, headers);
     if (!proof.present) return { proof, viewer: accountExpired ? null : VISITOR };
-    const viewer = await apiFetch<PublicViewer>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/viewer`, viewerInit(proof)).catch(() => null);
-    // L'espace club ne s'ouvre qu'avec SA session.
-    return { proof, viewer: viewer && { ...viewer, clubAccess: viewer.clubAccess && accessToken === clubToken } };
+    const viewer = await apiFetch<Omit<PublicViewer, "clubSession">>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/viewer`, viewerInit(proof)).catch(() => null);
+    return { proof, viewer: viewer && { ...viewer, clubSession: clubToken !== null && accessToken === clubToken } };
   };
 
   const visit = await read(clubToken ?? accountToken);

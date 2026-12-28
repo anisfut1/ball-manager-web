@@ -32,15 +32,15 @@ describe("getPublicVisit", () => {
     ctx.clubToken = "jwt";
     ctx.fetch.mockResolvedValue(viewer({ isMember: true, clubAccess: true }));
     const visit = await getPublicVisit("demo");
-    expect(visit.viewer).toMatchObject({ isMember: true, clubAccess: true });
+    expect(visit.viewer).toMatchObject({ isMember: true, clubAccess: true, clubSession: true });
     expect(visit.proof.accessToken).toBe("jwt");
     expect(ctx.fetch).toHaveBeenCalledWith("/v1/public/clubs/demo/viewer", { accessToken: "jwt", headers: {} });
   });
 
-  it("compte licencié seul : l'espace club n'est pas proposé, il redemanderait de se connecter", async () => {
+  it("compte licencié seul : l'espace club est à ouvrir, il ne l'est pas encore", async () => {
     licensee(3_600_000);
     ctx.fetch.mockResolvedValue(viewer({ isMember: true, clubAccess: true }));
-    expect((await getPublicVisit("demo")).viewer).toMatchObject({ isMember: true, clubAccess: false });
+    expect((await getPublicVisit("demo")).viewer).toMatchObject({ isMember: true, clubAccess: true, clubSession: false });
   });
 
   it("deux comptes ouverts : celui qui est membre de ce club l'emporte, pour l'en-tête et pour les données", async () => {

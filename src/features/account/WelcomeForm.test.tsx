@@ -25,13 +25,8 @@ async function choose(next: string) {
 }
 
 describe("WelcomeForm", () => {
-  it("retour vers l'espace public : la session ouverte par l'email est fermée", async () => {
-    await choose("/public/demo/compte");
-    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
-  });
-
-  it("retour vers l'espace club : la session reste ouverte", async () => {
-    await choose("/c/demo");
+  it.each(["/public/demo/compte", "/c/demo"])("retour vers %s : la session reste ouverte, pas de seconde connexion", async (next) => {
+    await choose(next);
     expect(auth.signOut).not.toHaveBeenCalled();
   });
 
