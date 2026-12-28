@@ -63,7 +63,7 @@ describe("PublicIdentityProvider — double montage StrictMode (jsdom)", () => {
 
   it("jeton invalide : URL nettoyée quand même, jeton non conservé, identité absente", async () => {
     window.history.replaceState(null, "", `${PATH}?token=${T}`);
-    getPublicMe.mockRejectedValue(new Error("401"));
+    getPublicMe.mockRejectedValue(new ApiError(401, "INVALID_TOKEN", "x"));
 
     mount();
 
@@ -123,7 +123,7 @@ describe("PublicIdentityProvider — session persistante (cookie HttpOnly côté
 
   it("jeton de session révoqué : identité absente et jeton retiré de la session (DELETE)", async () => {
     sessionTokens = [T];
-    getPublicMe.mockRejectedValue(new Error("401"));
+    getPublicMe.mockRejectedValue(new ApiError(401, "INVALID_TOKEN", "x"));
     mount();
     await waitFor(() => expect(screen.getByTestId("state").textContent).toBe("none"));
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.body?.includes(T))).toBe(true));

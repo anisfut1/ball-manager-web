@@ -18,9 +18,12 @@ export function PublicSessionSync() {
   const checked = identity !== undefined && account !== undefined;
   const missingOnServer = checked && (viewer === null || (Boolean(identity) && !viewer.isMember) || (Boolean(account) && !viewer.account));
 
+  // Le serveur voyait un compte que le navigateur n'a plus (session fermée ailleurs, révoquée) : on lui redemande.
+  const missingHere = checked && !account && Boolean(viewer?.account);
+
   useEffect(() => {
-    if (missingOnServer) refreshOnce(() => router.refresh());
-  }, [missingOnServer, router]);
+    if (missingOnServer || missingHere) refreshOnce(() => router.refresh());
+  }, [missingOnServer, missingHere, router]);
 
   useEffect(() => {
     if (signOuts > 0) router.refresh();

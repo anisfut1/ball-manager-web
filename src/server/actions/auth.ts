@@ -41,6 +41,15 @@ export async function closeClubSessionAction(): Promise<void> {
   await signOut(await createServerSupabaseClient());
 }
 
+/** `session_id` du JWT, seulement pour comparer deux sessions déjà reconnues. */
+function sessionIdOf(jwt: string): unknown {
+  try {
+    return (JSON.parse(Buffer.from(jwt.split(".")[1] ?? "", "base64url").toString()) as { session_id?: unknown }).session_id;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * « Espace club » depuis l'espace licencié : la session du compte DEVIENT celle
  * de l'espace club (elle est déplacée, pas copiée : deux copies se feraient
@@ -54,11 +63,13 @@ export async function openClubSpaceAction(clubSlug: string): Promise<void> {
   const account = secret ? openAccount(jar.get(ACCOUNT_COOKIE)?.value, secret, sessionEpoch()) : null;
   if (account) {
     const supabase = await createServerSupabaseClient();
-    // Une session club d'un autre compte serait écrasée sans être fermée.
-    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    const { data: previous } = await supabase.auth.getSession();
     const { error } = await supabase.auth.setSession({ access_token: account.accessToken, refresh_token: account.refreshToken });
     if (error) redirect(`/login?redirectTo=${encodeURIComponent(target)}`);
     jar.set(ACCOUNT_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/public", maxAge: 0 });
+    // Une autre session club était ouverte : elle vient d'être remplacée, on la ferme aussi côté serveur, une fois la nouvelle en place.
+    const replaced = previous.session?.access_token;
+    if (replaced && sessionIdOf(replaced) !== sessionIdOf(account.accessToken)) await supabase.auth.admin.signOut(replaced, "local").catch(() => undefined);
   }
   redirect(target);
 }

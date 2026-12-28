@@ -16,6 +16,7 @@ import { adoptPersonalLinks } from "./adopt-links";
 export function AdoptLinksNotice() {
   const { clubSlug, hasLinksToAdopt, refresh } = usePublicIdentity();
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   if (!hasLinksToAdopt) return null;
   return (
     <Notice tone="info" title="Une fiche n'est pas encore dans ton compte">
@@ -28,14 +29,23 @@ export function AdoptLinksNotice() {
         loading={busy}
         onClick={() => {
           setBusy(true);
-          void adoptPersonalLinks(clubSlug).finally(() => {
-            setBusy(false);
-            refresh();
-          });
+          setFailed(false);
+          void adoptPersonalLinks(clubSlug)
+            .catch(() => ({ adopted: 0, left: 1 }))
+            .then(({ adopted, left }) => {
+              setBusy(false);
+              if (adopted === 0 && left > 0) setFailed(true);
+              else refresh();
+            });
         }}
       >
         L&apos;ajouter à mon compte
       </Button>
+      {failed ? (
+        <p role="alert" className="mt-2 text-danger">
+          L&apos;ajout n&apos;a pas marché. Réessaie dans un moment, rien n&apos;est perdu.
+        </p>
+      ) : null}
     </Notice>
   );
 }

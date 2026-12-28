@@ -132,7 +132,7 @@ describe("la page suit l'en-tête", () => {
   it("déconnexion : redemandée quand les sessions sont vraiment fermées, jamais avant", () => {
     Object.assign(ctx, { identity: who(), account: { email: "c@exemple.test", people: [] }, viewer: MEMBER });
     const { rerender } = render(<PublicSessionSync />);
-    Object.assign(ctx, { identity: null, account: null });
+    Object.assign(ctx, { identity: null, account: undefined });
     rerender(<PublicSessionSync />);
     expect(ctx.refresh).not.toHaveBeenCalled();
     ctx.signOuts = 1;

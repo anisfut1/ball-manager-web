@@ -106,6 +106,11 @@ interface PublicIdentityContextValue {
   refresh: () => void;
 }
 
+/** L'API a répondu non. Réseau coupé, 429 ou 5xx : on ne sait pas, rien ne doit être oublié. */
+function isRefusal(error: unknown): boolean {
+  return error instanceof ApiError && error.status < 500 && error.status !== 429;
+}
+
 const PublicIdentityContext = createContext<PublicIdentityContextValue | null>(null);
 
 /**
@@ -124,6 +129,8 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
   const [readFailed, setReadFailed] = useState(false);
   const [hasLinksToAdopt, setHasLinksToAdopt] = useState(false);
   const [signOuts, setSignOuts] = useState(0);
+  /** En-tête d'avant la déconnexion, pas encore relu : il ne prouve plus rien. */
+  const [closedViewer, setClosedViewer] = useState<PublicViewer | null>(null);
   const expected = useRef(known);
   useEffect(() => {
     expected.current = known || Boolean(viewer?.account) || Boolean(viewer?.isMember);
@@ -145,6 +152,7 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
     const fromUrl = consumePublicTokenFromUrl();
     let sawExpired = false;
     let sawEnded = false;
+    let linkUnread = false;
 
     void (async () => {
       // Compte d'abord (docs/ACCOUNTS.md du back) : ses licenciés ACTIFS remplacent les liens personnels.
@@ -183,7 +191,7 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
         } catch (error) {
           if (cancelled) return;
           // Compte momentanément injoignable : on retombe sur les liens personnels de l'appareil.
-          if (!(error instanceof ApiError && error.status < 500)) setReadFailed(true);
+          if (!isRefusal(error)) setReadFailed(true);
         }
       }
 
@@ -224,6 +232,11 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
           return;
         } catch (error) {
           if (cancelled) return;
+          // API en panne : le lien est peut-être bon, il est gardé pour « Réessayer ».
+          if (!isAccountToken(candidate) && !isRefusal(error)) {
+            linkUnread = true;
+            continue;
+          }
           if (error instanceof ApiError && error.code === "PERSONAL_LINK_EXPIRED") sawExpired = true;
           if (isPersonalLinksEnded(error)) sawEnded = true;
           if (candidate === fromUrl) resetConsumedPublicToken();
@@ -233,7 +246,8 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
         }
       }
       if (cancelled) return;
-      setKnownCookie(clubSlug, false);
+      if (linkUnread) setReadFailed(true);
+      else setKnownCookie(clubSlug, false);
       setLinkExpired(sawExpired);
       setLinksEnded(sawEnded);
       setIdentity(null);
@@ -245,26 +259,29 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
   }, [clubSlug, resolveCount]);
 
   const forget = useCallback(async () => {
-    setAccount(null);
+    // Inconnu tant que les sessions se ferment : la fermeture relance la lecture.
+    setAccount(undefined);
     clearStoredPublicToken(clubSlug);
     clearDeviceTokens(clubSlug);
     resetConsumedPublicToken();
     setKnownCookie(clubSlug, false);
     setLinkExpired(false);
     setIdentity(null);
-    setIgnoreClubSession(true);
+    // Seul un accès du COMPTE refusé écarte la session de l'espace club ; oublier un ancien lien la laisse servir.
+    setIgnoreClubSession(identity ? isAccountToken(identity.token) : false);
     // Les liens d'abord : la fin de la déconnexion du compte relance la lecture de l'identité.
     await dropSessionTokens(clubSlug);
     await signOutAccount(clubSlug);
     setSignOuts((n) => n + 1);
-  }, [clubSlug]);
+  }, [clubSlug, identity]);
 
   const signOut = useCallback(async () => {
+    setClosedViewer(viewer);
     await closeClubSession();
     await forget();
     setIgnoreClubSession(false);
     announceSignOut();
-  }, [forget]);
+  }, [forget, viewer]);
 
   const signedOutElsewhere = useCallback(() => {
     if (!identity && !account) return;
@@ -299,6 +316,7 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
   );
 
   const refresh = useCallback(() => {
+    setIgnoreClubSession(false);
     setIdentity(undefined);
     setResolveCount((n) => n + 1);
   }, []);
@@ -321,9 +339,9 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
 
   const { name: clubName, logoUrl: clubLogoUrl } = club;
   // Le serveur voit un compte que le navigateur n'a pas pu lire : une panne, jamais « Se connecter » sous un en-tête connecté.
-  const accountUnreachable = readFailed || (account === null && Boolean(viewer?.account));
+  const accountUnreachable = readFailed || (account === null && Boolean(viewer?.account) && viewer !== closedViewer);
   const value = useMemo(
-    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, accountUnreachable, hasLinksToAdopt, viewer, refresh }),
+    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, accountUnreachable, hasLinksToAdopt: Boolean(account) && hasLinksToAdopt, viewer, refresh }),
     [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, signOut, signOuts, signedOutElsewhere, switchTo, forgetToken, account, accountUnreachable, hasLinksToAdopt, viewer, refresh],
   );
   return <PublicIdentityContext.Provider value={value}>{children}</PublicIdentityContext.Provider>;

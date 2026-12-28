@@ -16,7 +16,7 @@ import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
  * nouveau lien) sans jamais promettre un partage permanent des sessions.
  */
 export function PwaReconnectNotice() {
-  const { identity, account, viewer, clubSlug } = usePublicIdentity();
+  const { identity, account, accountUnreachable, viewer, clubSlug } = usePublicIdentity();
   const [standalone, setStandalone] = useState(false);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function PwaReconnectNotice() {
   }, []);
 
   // Connecté, même sans fiche de licencié : rien à « reconnaître ».
-  if (!standalone || identity !== null || account !== null || viewer?.account) return null;
+  if (!standalone || identity !== null || account !== null || accountUnreachable || viewer?.account) return null;
   return (
     <div className="mx-auto w-full max-w-[var(--content-wide)] px-4 pt-3 sm:px-6 lg:px-10">
       <Notice

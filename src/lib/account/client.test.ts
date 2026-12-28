@@ -103,4 +103,31 @@ describe("session de l'espace club reprise dans l'espace licencié (plan 34)", (
     expect(await getAccountAccessToken("demo")).toBe("jeton-club");
     expect(refresh).toHaveBeenCalledTimes(1);
   });
+
+  it("session fermée ailleurs pendant le renouvellement (409) : le jeton neuf n'est pas gardé", async () => {
+    const { forgetCachedAccount } = await import("./client");
+    forgetCachedAccount();
+    let open = true;
+    refresh.mockResolvedValue({ accessToken: "neuf", refreshToken: "r2", expiresAt: "2099-01-01T00:00:00Z" });
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return open ? Response.json({ refreshToken: "r1" }) : Response.json({}, { status: 401 });
+      open = false;
+      return Response.json({ error: "SESSION_CLOSED" }, { status: 409 });
+    });
+    expect(await getAccountAccessToken("demo")).toBeNull();
+    expect(await getAccountAccessToken("demo")).toBeNull();
+  });
+
+  it("panne au renouvellement : erreur de service, jamais un faux 401 qui déconnecterait", async () => {
+    const { forgetCachedAccount, setAccountClubSlug } = await import("./client");
+    const { accountAccessFor } = await import("@/lib/api/publicTokenTransport");
+    const { ApiError, ApiUnreachableError } = await import("@/lib/api/errors");
+    forgetCachedAccount();
+    setAccountClubSlug("demo");
+    fetchMock.mockImplementation(async () => Response.json({ refreshToken: "r" }));
+    refresh.mockRejectedValueOnce(new ApiError(503, "X", "panne"));
+    await expect(accountAccessFor(["as:l1"])).rejects.toBeInstanceOf(ApiUnreachableError);
+    fetchMock.mockImplementation(async () => Response.json({}, { status: 401 }));
+    await expect(accountAccessFor(["as:l1"])).rejects.toMatchObject({ status: 401 });
+  });
 });

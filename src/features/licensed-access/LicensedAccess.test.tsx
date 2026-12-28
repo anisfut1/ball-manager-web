@@ -6,6 +6,8 @@ import { LicensedSearchCard } from "./LicensedSearchCard";
 import { LicensedAccessGate } from "./LicensedAccessGate";
 
 const search = vi.fn();
+const routerRefresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: routerRefresh }) }));
 vi.mock("@/lib/api/publicTables", () => ({
   searchPublicLicencies: (...args: unknown[]) => search(...args),
   sendAccessRequest: vi.fn(),
@@ -173,5 +175,6 @@ describe("LicensedAccessGate : jamais de seconde connexion (plan 34)", () => {
     expect(signInButton()).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(refresh).toHaveBeenCalledTimes(1);
+    expect(routerRefresh).toHaveBeenCalledTimes(1);
   });
 });

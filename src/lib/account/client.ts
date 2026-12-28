@@ -85,8 +85,10 @@ async function load(slug: string, retried = false): Promise<string | null> {
         failure = "session";
         return null;
       }
-      await storeAccountSession(slug, session, { notify: false, renewal: true });
-      return session.accessToken;
+      if (await saveSession(slug, session, true)) return session.accessToken;
+      // Fermée ou déplacée par un autre onglet pendant le renouvellement : on relit ce qui est ouvert maintenant.
+      cached = null;
+      return retried ? null : load(slug, true);
     }
     return null;
   } catch {
@@ -105,11 +107,17 @@ export async function getAccountAccessToken(slug: string | null = currentSlug): 
   return inflight;
 }
 
-/** Après connexion ou création de compte : garde la session sur ce navigateur. */
-export async function storeAccountSession(slug: string, session: AccountSessionDto, options: { notify?: boolean; /** Renouvellement : refusé si la session a été fermée ou déplacée entre-temps. */ renewal?: boolean } = {}): Promise<void> {
-  ignoreClubSession = false;
+/** Écrit le cookie. `false` : renouvellement refusé, la session n'existe plus sur ce navigateur. */
+async function saveSession(slug: string, session: AccountSessionDto, renewal: boolean): Promise<boolean> {
   cached = { slug, accessToken: session.accessToken, expiresAt: new Date(session.expiresAt).getTime() };
-  await fetch(url(slug), { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ accessToken: session.accessToken, refreshToken: session.refreshToken, expiresAt: session.expiresAt, renewal: options.renewal }) }).catch(() => undefined);
+  const response = await fetch(url(slug), { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ accessToken: session.accessToken, refreshToken: session.refreshToken, expiresAt: session.expiresAt, renewal }) }).catch(() => null);
+  return response?.status !== 409;
+}
+
+/** Après connexion ou création de compte : garde la session sur ce navigateur. */
+export async function storeAccountSession(slug: string, session: AccountSessionDto, options: { notify?: boolean } = {}): Promise<void> {
+  ignoreClubSession = false;
+  await saveSession(slug, session, false);
   if (options.notify !== false) listeners.forEach((l) => l());
 }
 
