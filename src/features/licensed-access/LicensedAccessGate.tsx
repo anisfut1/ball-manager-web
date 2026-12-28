@@ -22,7 +22,7 @@ import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
  * étapes passent sous la carte. Desktop : hero à gauche, carte à droite.
  */
 export function LicensedAccessGate({ module, description, notice }: { module: LicensedAccessModuleId; description?: string; notice?: ReactNode }) {
-  const { clubSlug, club, linkExpired, linksEnded, account, refresh } = usePublicIdentity();
+  const { clubSlug, club, linkExpired, linksEnded, account, viewer, refresh } = usePublicIdentity();
   const [signingIn, setSigningIn] = useState(false);
   const pendingOnly = account ? account.people.length > 0 && account.people.every((p) => p.status === "pending") : false;
   const config = licensedAccessModules[module];
@@ -64,6 +64,11 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             </div>
           ) : null}
           {notice}
+          {viewer?.account && !account ? (
+            <Notice tone="info" title="Tu es connecté·e à l'espace club">
+              Avec {viewer.account.email ?? viewer.account.name}. Pour ton espace licencié, connecte-toi aussi ici, avec le même compte.
+            </Notice>
+          ) : null}
           {account && pendingOnly ? (
             <Notice tone="info" title="Demande en cours de validation">
               Ton compte ({account.email}) attend la validation du club. Tu y auras accès dès qu&apos;un administrateur accepte.

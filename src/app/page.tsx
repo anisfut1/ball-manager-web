@@ -9,7 +9,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { ClubLogo } from "@/components/ui/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
-import { signOutAction } from "@/server/actions/auth";
+import { SignOutForm } from "@/features/session/SignOutForm";
 import { clubAccentStyle } from "@/lib/ui/accent";
 
 /**
@@ -39,11 +39,11 @@ export default async function HomePage() {
           <BrandMark />
           <span className="text-sm font-medium">{PLATFORM_NAME}</span>
         </span>
-        <form action={signOutAction}>
+        <SignOutForm clubSlugs={clubs.map((club) => club.slug)}>
           <button type="submit" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground">
             Se déconnecter
           </button>
-        </form>
+        </SignOutForm>
       </header>
 
       <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-8 px-4 py-10">

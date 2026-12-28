@@ -1,11 +1,15 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { openAccount, ACCOUNT_COOKIE } from "@/lib/account/seal";
 import { isSessionLive, SESSION_COOKIE, sessionEpoch, sessionSecret } from "@/lib/public-session/policy";
 import { openSession } from "@/lib/public-session/seal";
 import { getServerAccessToken } from "./auth.server";
+import type { components } from "./generated/schema";
 import { PUBLIC_TOKEN_HEADER } from "./publicTokenTransport";
-import type { PublicViewerProof } from "./publicViewerProof";
+import { apiFetch } from "./client";
+import { VISITOR, type PublicViewer } from "./publicViewerState";
+import { viewerInit, type PublicViewerProof } from "./publicViewerProof";
 
 /** Marge identique à `compte/session/route.ts` : un jeton qui expire dans la minute est considéré expiré. */
 const EXPIRY_MARGIN_MS = 60_000;
@@ -40,3 +44,16 @@ export async function getPublicViewerProof(clubSlug: string): Promise<PublicView
 
   return { accessToken: accessToken ?? null, headers, present: Boolean(accessToken) || Object.keys(headers).length > 0 };
 }
+
+/**
+ * Qui regarde, pour l'en-tête ET les pages : la décision est celle de l'API
+ * (`isMember`), jamais déduite ici, pour que l'en-tête ne contredise pas ce que
+ * la page montre. Une lecture par requête. API en panne : `null` (inconnu), on
+ * n'affirme alors ni « connecté » ni « visiteur ».
+ */
+export const getPublicViewer = cache(async (clubSlug: string): Promise<PublicViewer | null> => {
+  const [proof, clubSession] = await Promise.all([getPublicViewerProof(clubSlug), getServerAccessToken()]);
+  if (!proof.present) return VISITOR;
+  const dto = await apiFetch<components["schemas"]["PublicViewer"]>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/viewer`, viewerInit(proof)).catch(() => null);
+  return dto && { ...dto, clubAccess: dto.clubAccess && clubSession !== null };
+});

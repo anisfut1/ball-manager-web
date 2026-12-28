@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { clubAccentStyle } from "@/lib/ui/accent";
 import { PLATFORM_NAME } from "@/config/site";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { SignOutListener } from "@/features/session/SignOutListener";
 import { MobileChrome } from "./MobileChrome";
 import { buildMobilePrimary, type NavSection } from "./nav";
 import { Sidebar } from "./Sidebar";
@@ -61,6 +62,7 @@ export function AppShell({
           <PageTransition>{children}</PageTransition>
         </main>
       </div>
+      <SignOutListener />
       <div id="overlay-root" />
     </div>
   );

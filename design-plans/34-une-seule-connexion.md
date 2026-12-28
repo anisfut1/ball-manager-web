@@ -1,6 +1,6 @@
 # 34. Une seule connexion sur tout le site
 
-Statut : **à valider**. Retour du club (28/12) : « si je suis connecté, je dois le savoir ».
+Statut : **lot 1 validé le 28/12/2026 et codé**, lot 2 à faire. Retour du club (28/12) : « si je suis connecté, je dois le savoir ».
 
 ## Constat
 
@@ -25,11 +25,12 @@ Un compte (email et mot de passe) est le même partout, mais le site garde deux 
 - En-tête public, non connecté : « Se connecter ».
 - « Se déconnecter », où qu'il soit : déconnecté de **tout** le site sur ce navigateur (espace club, espace licencié, ancien lien personnel).
 - Pages aux noms abrégés : « Noms abrégés et sans photo pour les visiteurs ».
-- Espace club, menu du compte : « Mon espace licencié » si le compte suit une fiche.
+- Accueil public, connecté à l'espace club seulement : la page le dit, et demande de se connecter aussi ici (jusqu'au lot 2).
 
 ## Lot 2 : se connecter une seule fois
 
 - Se connecter d'un côté ouvre les deux. Une seule session, au lieu de deux copies.
+- Espace club, menu du compte : « Mon espace licencié » si le compte suit une fiche (sans intérêt avant : il faudrait se reconnecter).
 - Accueil public d'un compte sans fiche rattachée : plus de demande de connexion, mais « Retrouver ma fiche ».
 - `/login` avec un compte de licencié : arrivée dans son espace licencié. Avec les deux : espace club, comme aujourd'hui.
 - Les personnes déjà connectées le restent : leur session est reprise à la visite suivante.

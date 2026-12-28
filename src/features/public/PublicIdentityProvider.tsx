@@ -9,6 +9,9 @@ import { KNOWN_COOKIE } from "./known-cookie";
 import { isPersonalLinksEnded } from "@/lib/links-end";
 import { accountToken, getAccountAccessToken, isAccountToken, licencieIdOfAccountToken, onAccountChange, setAccountClubSlug, signOutAccount } from "@/lib/account/client";
 import { getAccount, type AccountDto } from "@/lib/api/accounts";
+import type { PublicViewer } from "@/lib/api/publicViewerState";
+import { announceSignOut } from "@/features/session/sign-out-channel";
+import { closeClubSession } from "@/features/session/sign-out";
 
 /** Personne active d'un compte (pas un secret) : retenue par club sur ce navigateur. */
 const activeKey = (clubSlug: string) => `bm_account_active:${clubSlug}`;
@@ -76,7 +79,7 @@ interface PublicIdentityContextValue {
   linkExpired: boolean;
   /** Les liens personnels sont arrêtés (date passée) : on entre avec un compte. */
   linksEnded: boolean;
-  /** Oublie TOUS les liens mémorisés dans CE navigateur (le lien de l'email reste valable ailleurs). */
+  /** Déconnecte CE navigateur de tout le site : compte, anciens liens personnels, espace club. */
   forget: () => Promise<void>;
   /**
    * Plusieurs liens sur l'appareil (un par enfant, Vie d'équipe 2026-10-09) :
@@ -87,6 +90,8 @@ interface PublicIdentityContextValue {
   forgetToken: (token: string) => void;
   /** Compte connecté sur ce navigateur (`undefined` = en cours, `null` = aucun). */
   account: AccountDto | null | undefined;
+  /** État de connexion lu par le serveur au rendu de la page ; `null` : inconnu (API en panne). */
+  viewer: PublicViewer | null;
   /** Recharge le compte et l'identité (après un rattachement, une invitation…). */
   refresh: () => void;
 }
@@ -100,7 +105,7 @@ const PublicIdentityContext = createContext<PublicIdentityContextValue | null>(n
  * toujours revalidé par `GET /v1/public/clubs/:slug/me` — jamais une
  * identité supposée côté client.
  */
-export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug: string; club: PublicClubInfo; children: ReactNode }) {
+export function PublicIdentityProvider({ clubSlug, club, viewer = null, children }: { clubSlug: string; club: PublicClubInfo; viewer?: PublicViewer | null; children: ReactNode }) {
   const [identity, setIdentity] = useState<PublicIdentityState>(undefined);
   const [linkExpired, setLinkExpired] = useState(false);
   const [linksEnded, setLinksEnded] = useState(false);
@@ -218,6 +223,8 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
     // Les liens d'abord : la fin de la déconnexion du compte relance la lecture de l'identité.
     await dropSessionTokens(clubSlug);
     await signOutAccount(clubSlug);
+    await closeClubSession();
+    announceSignOut();
   }, [clubSlug]);
 
   const switchTo = useCallback(
@@ -266,8 +273,8 @@ export function PublicIdentityProvider({ clubSlug, club, children }: { clubSlug:
 
   const { name: clubName, logoUrl: clubLogoUrl } = club;
   const value = useMemo(
-    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, refresh }),
-    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, refresh],
+    () => ({ clubSlug, club: { name: clubName, logoUrl: clubLogoUrl }, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, viewer, refresh }),
+    [clubSlug, clubName, clubLogoUrl, identity, linkExpired, linksEnded, forget, switchTo, forgetToken, account, viewer, refresh],
   );
   return <PublicIdentityContext.Provider value={value}>{children}</PublicIdentityContext.Provider>;
 }

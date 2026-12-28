@@ -32,3 +32,8 @@ export async function signOutAction(): Promise<void> {
   await signOut(supabase);
   redirect("/login");
 }
+
+/** Ferme la session de l'espace club sans changer de page : déconnexion depuis une page publique. */
+export async function closeClubSessionAction(): Promise<void> {
+  await signOut(await createServerSupabaseClient());
+}

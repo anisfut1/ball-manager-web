@@ -35,15 +35,12 @@ export async function signInWithPassword(
   return { error: null };
 }
 
+/**
+ * Portée `local` : ce navigateur seulement. La portée par défaut fermerait
+ * aussi l'app du téléphone. La session est effacée d'ici avant tout appel
+ * réseau ; Supabase en panne ne la garde donc pas.
+ */
 export async function signOut(supabase: SupabaseClient<Database>): Promise<AuthActionResult> {
-  const { error } = await supabase.auth.signOut();
-  if (!error) return { error: null };
-
-  // Supabase n'a pas répondu et la session est gardée. La portée `local` l'efface de ce navigateur avant tout appel réseau.
-  const { error: localError } = await supabase.auth.signOut({ scope: "local" });
-  if (localError) {
-    return { error: "La déconnexion a échoué, réessaie." };
-  }
-
-  return { error: null };
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  return { error: error ? "La déconnexion a échoué, réessaie." : null };
 }
