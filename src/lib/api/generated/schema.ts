@@ -1581,6 +1581,7 @@ export interface paths {
                                 matchId: string;
                                 season: string | null;
                                 division: string | null;
+                                divisionCode: string | null;
                                 matchDatetime: string | null;
                                 homeTeam: string | null;
                                 awayTeam: string | null;

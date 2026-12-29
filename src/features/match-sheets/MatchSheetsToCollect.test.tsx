@@ -12,10 +12,10 @@ import { MatchSheetsToCollect } from "./MatchSheetsToCollect";
 import { FBI_SEARCH_URL } from "./match-sheets";
 
 const match = (n: number, over: Partial<MatchSheetToCollectDto> = {}): MatchSheetToCollectDto => ({
-  matchId: `m${n}`, season: "2026-2027", division: "Départementale U15", matchDatetime: "2026-12-19T19:00:00.000Z", homeTeam: `Équipe ${n}`, awayTeam: "Visiteurs", numero: String(1000 + n), ...over,
+  matchId: `m${n}`, season: "2026-2027", division: "Départementale U15", divisionCode: "DMU15", matchDatetime: "2026-12-19T19:00:00.000Z", homeTeam: `Équipe ${n}`, awayTeam: "Visiteurs", numero: String(1000 + n), ...over,
 });
 const show = (matches: MatchSheetToCollectDto[]) => render(<MatchSheetsToCollect clubId="club-1" clubSlug="club-a" matches={matches} />);
-const row = (n: number) => within(screen.getByRole("list", { name: "Feuilles à récupérer" })).getByRole("listitem", { name: `Équipe ${n} – Visiteurs` });
+const row = (n: number) => screen.getByRole("listitem", { name: `Équipe ${n} – Visiteurs` });
 const missingRow = (n: number) => screen.queryByRole("listitem", { name: `Équipe ${n} – Visiteurs` });
 const receivedList = () => within(screen.getByRole("list", { name: "Feuilles reçues" }));
 const sheet = (name = "feuille.pdf") => new File(["%PDF"], name);
@@ -41,16 +41,16 @@ describe("US-01 — liste des feuilles à récupérer", () => {
   it("CA-04 : saison, division, date, équipes et numéro de rencontre sur la ligne", () => {
     show([match(1)]);
     const text = row(1).textContent;
-    for (const value of ["Équipe 1 – Visiteurs", "2026-2027", "Départementale U15", "19 déc. 2026", "20:00", "1001"]) expect(text).toContain(value);
+    for (const value of ["Équipe 1 – Visiteurs", "2026-2027", "DMU15 · Départementale U15", "19 déc. 2026", "20:00", "1001"]) expect(text).toContain(value);
   });
 
   it("CA-05 : les 15 matchs du week-end sont affichés", () => {
     show(Array.from({ length: 15 }, (_, i) => match(i + 1)));
-    expect(within(screen.getByRole("list", { name: "Feuilles à récupérer" })).getAllByRole("listitem")).toHaveLength(15);
+    expect(within(screen.getByRole("list", { name: /^Feuilles à récupérer/ })).getAllByRole("listitem")).toHaveLength(15);
   });
 
   it("dit ce qui manque plutôt que d'afficher un vide, et n'offre rien à copier sans numéro", () => {
-    show([match(1, { season: null, division: null, matchDatetime: null, numero: null })]);
+    show([match(1, { season: null, division: null, divisionCode: null, matchDatetime: null, numero: null })]);
     expect(row(1).textContent).toContain("Date inconnue");
     expect(screen.queryByRole("button", { name: /^Copier/ })).toBeNull();
   });
@@ -86,28 +86,12 @@ describe("US-03 — ouvrir FBI", () => {
     expect(link.getAttribute("rel")).toContain("noopener");
   });
 
-  it("CA-11 : le lien général ne porte aucun critère ni action, et Ball Manager ne garde aucune prise sur l'onglet", () => {
+  it("CA-11 : le lien ne porte aucun critère ni action, et Ball Manager ne garde aucune prise sur l'onglet", () => {
     show([match(1)]);
     const url = new URL(FBI_SEARCH_URL);
     expect([url.search, url.hash]).toEqual(["", ""]);
     fireEvent.click(screen.getByRole("link", { name: /Ouvrir FBI/ }));
     expect(openSpy).not.toHaveBeenCalled();
-  });
-
-  it("chaque match a son lien de recherche, avec sa saison et son numéro, et le numéro est copié", async () => {
-    show([match(1), match(2, { season: "2019-2020" }), match(3, { numero: null })]);
-    const links = screen.getAllByRole("link", { name: /^Chercher dans FBI/ });
-    expect(links).toHaveLength(2);
-    const field = "rechercheRencontreSaisieResultatForm.rechercherRencontreSaisieResultatBean.";
-    const [first, second] = links.map((link) => new URL(link.getAttribute("href")!));
-    expect(first!.origin + first!.pathname).toBe(FBI_SEARCH_URL);
-    expect(Object.fromEntries(first!.searchParams)).toEqual({ [`${field}idSaison`]: "1037", [`${field}numeroRencontre`]: "1001" });
-    expect(Object.fromEntries(second!.searchParams)).toEqual({ [`${field}numeroRencontre`]: "1002" });
-    expect(links[0]!.getAttribute("target")).toBe("_blank");
-    expect(links[0]!.getAttribute("href")).not.toMatch(/telecharger|action=/);
-
-    fireEvent.click(links[1]!);
-    expect((await screen.findByRole("status")).textContent).toBe("Numéro 1002 copié");
   });
 
   it("CA-12, CA-19 : ni l'écran, ni le lien, ni un dépôt n'envoient de requête ou ne chargent quoi que ce soit de FBI", async () => {
@@ -205,5 +189,40 @@ describe("US-04 — déposer une feuille", () => {
     show([match(1)]);
     expect(fireEvent.drop(document.body, { dataTransfer: { files: [sheet()] } })).toBe(false);
     expect(deposit).not.toHaveBeenCalled();
+  });
+});
+
+describe("dépôt de plusieurs feuilles", () => {
+  const zone = () => screen.getByRole("region", { name: "Déposer plusieurs feuilles" });
+  const dropAll = (...files: File[]) => fireEvent.drop(zone(), { dataTransfer: { files } });
+  const report = async () => (await within(zone()).findByRole("status")).textContent;
+
+  it("chaque ZIP part vers son match d'après son nom ; une feuille déjà reçue ou inconnue n'est pas envoyée", async () => {
+    show([match(1), match(2), match(3)]);
+    const [first, second, old] = [sheet("0034_DMU15_A_1001_X_Y.zip"), sheet("0034_DMU15_A_1002_X_Y (1).zip"), sheet("0034_DMU15_A_900_X_Y.zip")];
+    dropAll(second, old, first, sheet("photo.jpg"));
+    expect(await report()).toContain("2 feuilles reçues");
+    expect(deposit.mock.calls).toEqual([["club-1", "m2", second], ["club-1", "m1", first]]);
+    expect(within(zone()).getByRole("list", { name: "Fichiers ignorés", hidden: true }).textContent).toBe("0034_DMU15_A_900_X_Y.zipphoto.jpg");
+    expect(missingRow(1)).toBeNull();
+    expect(missingRow(3)).toBeTruthy();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("un échec n'arrête pas les suivants, et rien n'est jamais remplacé", async () => {
+    deposit.mockRejectedValueOnce(new ApiUnreachableError(new Error("réseau"))).mockRejectedValueOnce(alreadyReceived());
+    show([match(1), match(2), match(3)]);
+    dropAll(...[1001, 1002, 1003].map((n) => sheet(`0034_DMU15_A_${n}_X_Y.zip`)));
+    expect(await report()).toContain("1 feuille reçue");
+    expect(within(zone()).getByRole("list", { name: "Envois échoués" }).textContent).toContain("0034_DMU15_A_1001_X_Y.zip : Connexion");
+    expect(deposit.mock.calls.every((call) => call.length === 3)).toBe(true);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("le même fichier deux fois n'est envoyé qu'une fois", async () => {
+    show([match(1), match(2)]);
+    dropAll(sheet("0034_DMU15_A_1001_X_Y.zip"), sheet("0034_DMU15_A_1001_X_Y (1).zip"));
+    await report();
+    expect(deposit).toHaveBeenCalledTimes(1);
   });
 });

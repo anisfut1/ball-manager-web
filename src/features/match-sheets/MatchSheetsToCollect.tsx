@@ -9,7 +9,8 @@ import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
 import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
 import { MatchSheetRow } from "./MatchSheetRow";
-import { FBI_SEARCH_URL, sheetDate, sheetTitle } from "./match-sheets";
+import { BulkSheetDeposit } from "./BulkSheetDeposit";
+import { FBI_SEARCH_URL, groupByWeek, sheetDate, sheetTitle } from "./match-sheets";
 
 const TOAST_MS = 3000;
 
@@ -62,6 +63,8 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Reste affiché liste vide : le bilan du dernier dépôt doit rester lisible. */}
+      {matches.length > 0 || received.length > 0 ? <BulkSheetDeposit clubId={clubId} missing={missing} onReceived={(match) => setReceived((current) => [match, ...current])} onDone={() => router.refresh()} /> : null}
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="type-section flex items-center gap-2 text-foreground">
@@ -77,11 +80,23 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
         {missing.length === 0 ? (
           <EmptyState icon={<ShieldCheck />} title="Aucune feuille à récupérer" description="Un match apparaît ici dès que la FFBB l'indique comme joué" />
         ) : (
-          <ul aria-label="Feuilles à récupérer" className="surface-card divide-y divide-border overflow-hidden">
-            {missing.map((match) => (
-              <MatchSheetRow key={match.matchId} clubId={clubId} match={match} onCopy={(numero) => void copy(numero)} onReceived={markReceived} />
-            ))}
-          </ul>
+          groupByWeek(missing).map((week) => (
+            <section key={week.key} className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-sm font-medium text-foreground">{week.label}</h3>
+                {week.from ? (
+                  <p className="type-meta">
+                    Dates dans FBI : {week.from} au {week.to}
+                  </p>
+                ) : null}
+              </div>
+              <ul aria-label={`Feuilles à récupérer, ${week.label}`} className="surface-card divide-y divide-border overflow-hidden">
+                {week.matches.map((match) => (
+                  <MatchSheetRow key={match.matchId} clubId={clubId} match={match} onCopy={(numero) => void copy(numero)} onReceived={markReceived} />
+                ))}
+              </ul>
+            </section>
+          ))
         )}
       </section>
 
