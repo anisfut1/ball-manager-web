@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UserRoundCheck } from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
@@ -17,6 +18,8 @@ import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
  */
 export function PwaReconnectNotice() {
   const { identity, clubSlug } = usePublicIdentity();
+  const loginPath = `/public/${clubSlug}/connexion`;
+  const pathname = usePathname();
   const [standalone, setStandalone] = useState(false);
 
   useEffect(() => {
@@ -24,7 +27,8 @@ export function PwaReconnectNotice() {
     setStandalone(readInstallEnvironment().standalone);
   }, []);
 
-  if (!standalone || identity !== null) return null;
+  // Déjà sur la page de connexion : le bouton y ramènerait, sans rien changer à l'écran.
+  if (!standalone || identity !== null || pathname === loginPath) return null;
   return (
     <div className="mx-auto w-full max-w-[var(--content-wide)] px-4 pt-3 sm:px-6 lg:px-10">
       <Notice
@@ -32,7 +36,7 @@ export function PwaReconnectNotice() {
         icon={<UserRoundCheck />}
         title="Reconnaissez-vous dans l'application"
         action={
-          <Link href={`/public/${clubSlug}/connexion`} className={buttonClasses({ variant: "primary", size: "sm" })}>
+          <Link href={loginPath} className={buttonClasses({ variant: "primary", size: "sm" })}>
             Me reconnaître
           </Link>
         }
