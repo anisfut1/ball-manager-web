@@ -16,7 +16,7 @@ const match = {
   isHome: true,
   teamName: "U15",
   opponentName: "Visiteurs",
-  emarque: { status: "received", source: "MANUAL", lastRetrievedAt: "2026-12-20T10:00:00.000Z", qualityWarningCount: null, parserVersion: null, discoveredAt: null, importedAt: null, qualityWarnings: [], lastError: null },
+  emarque: { status: "received", source: "MANUAL", lastRetrievedAt: "2026-12-20T10:00:00.000Z", qualityWarningCount: null, parserVersion: null, discoveredAt: null, importedAt: null, qualityWarnings: [], lastError: null, sheetScore: null },
 } as unknown as MatchDetailsDto;
 const doc = (downloadUrl: string | null): MatchDocumentDto => ({ id: "d1", type: "match_sheet", filename: "feuille.pdf", mimeType: "application/pdf", status: "downloaded", discoveredAt: "", downloadedAt: "", downloadUrl, purged: false });
 
@@ -42,6 +42,36 @@ describe("US-04 — feuille reçue sur la fiche du match", () => {
     fireEvent.click(screen.getByRole("button", { name: "Télécharger feuille.pdf" }));
     await vi.waitFor(() => expect(clicked).toEqual(["https://stockage.example/frais"]));
     expect(documents).toHaveBeenCalledWith("club-1", "m1");
+  });
+
+  describe("US-05 — scores de la feuille", () => {
+    const withScore = (sheetScore: MatchDetailsDto["emarque"]["sheetScore"]) => render(<EmarquePanel match={{ ...match, emarque: { ...match.emarque, sheetScore } }} documents={[]} mode="club" isAdmin clubId="club-1" />);
+    const rows = () => screen.getAllByRole("row").map((row) => [...row.children].map((cell) => cell.textContent));
+
+    it("CA-21, CA-22 : score final et score de chaque période, dans l'ordre", () => {
+      withScore({ home: 69, away: 74, periods: [{ period: 1, home: 18, away: 10 }, { period: 2, home: 23, away: 18 }, { period: 3, home: 10, away: 23 }, { period: 4, home: 10, away: 20 }, { period: 5, home: 8, away: 3 }] });
+      expect(rows()).toEqual([
+        ["Période", "U15", "Visiteurs"],
+        ["Période 1", "18", "10"],
+        ["Période 2", "23", "18"],
+        ["Période 3", "10", "23"],
+        ["Période 4", "10", "20"],
+        ["Prolongations", "8", "3"],
+        ["Score final", "69", "74"],
+      ]);
+      expect(screen.queryByText(/pas pu être lus/)).toBeNull();
+    });
+
+    it("CA-23 : dit précisément quels scores n'ont pas pu être lus", () => {
+      withScore({ home: 61, away: null, periods: [{ period: 1, home: null, away: 10 }] });
+      expect(screen.getByText("Certains scores n'ont pas pu être lus")).toBeTruthy();
+      expect(screen.getByText(/Score final \(Visiteurs\), Période 1 \(U15\)\./)).toBeTruthy();
+    });
+
+    it("feuille pas encore lue : aucun tableau vide", () => {
+      withScore(null);
+      expect(screen.queryByRole("table")).toBeNull();
+    });
   });
 
   it("fichier devenu indisponible : le dit", async () => {

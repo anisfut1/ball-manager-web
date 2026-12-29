@@ -59,7 +59,7 @@ export function MatchSheetManager({ clubId, matchId, title, hasSheet, previousSh
         <Button loading={sending} icon={<Upload aria-hidden />} onClick={() => input.current?.click()}>
           {sending ? "Envoi en cours" : hasSheet ? "Déposer une autre feuille" : "Déposer la feuille"}
         </Button>
-        <input ref={input} type="file" hidden aria-label="Fichier de la feuille" onChange={(event) => void deposit(event.target.files)} />
+        <input ref={input} type="file" accept=".zip,application/zip" hidden aria-label="Fichier de la feuille" onChange={(event) => void deposit(event.target.files)} />
         {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
         {confirmDialog}
       </div>

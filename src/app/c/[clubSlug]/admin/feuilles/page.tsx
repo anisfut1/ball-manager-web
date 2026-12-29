@@ -18,7 +18,7 @@ export default async function MatchSheetsPage({ params }: { params: Promise<{ cl
         section="suivi"
         active="feuilles"
         counts={suiviTabCounts(club.id)}
-        description="Téléchargez chaque feuille e-Marque dans FBI, puis déposez le fichier sur la ligne de son match."
+        description="Dans FBI, téléchargez chaque feuille avec l'icône EM, puis déposez le fichier ZIP tel quel sur la ligne de son match."
       />
       <MatchSheetsToCollect clubId={club.id} clubSlug={clubSlug} matches={matches} />
     </PageContainer>
