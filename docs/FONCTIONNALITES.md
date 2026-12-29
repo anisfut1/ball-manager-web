@@ -52,7 +52,7 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Feuilles à récupérer, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
@@ -137,6 +137,7 @@ Deux circuits distincts :
 ### 3.9 Intégrations FFBB, FBI, e-Marque
 - **FFBB** : calendrier, scores, équipes, poules et classements ; synchro manuelle ou planifiée ; historique des passages.
 - **FBI** : identifiants chiffrés en base (jamais réaffichés), test de connexion, file de jobs (`fbi_jobs`), rapprochement du calendrier officiel, interrupteur de pause global (`platform_settings.fbi_paused_until`).
+- **Feuilles e-Marque à récupérer** (Suivi, admin du club) : matchs joués sans feuille avec saison, division, date, équipes et numéro à copier ; lien vers la recherche FBI ; dépôt de la feuille sur la ligne du match. La personne télécharge elle-même dans FBI, le site n'envoie aucune requête à FBI. La feuille est conservée ; depuis la fiche du match, un admin peut en déposer une autre, et reprendre une feuille remplacée pendant 30 jours. Ses données ne sont pas encore extraites.
 - **e-Marque** : téléchargement de la feuille de match, lecture (texte + OCR), compositions, officiels, stats ; contrôle qualité (somme des points = score, maillots en double) ; document purgé après lecture ; suivi match par match et relance.
 - **Anomalies** : planning (gymnase fermé, matchs en même temps, équipe qui joue deux fois), feuilles de match, différences avec FBI. Une anomalie de planning ou FBI se retire et se remet ; une feuille se publie (confirmation) ou se relance.
 - **Compteurs de Suivi** (admin) : pastille du menu (anomalies à traiter + dérogations FBI à répondre) et chiffre sur les onglets Anomalies et Dérogations FBI. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
@@ -230,6 +231,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/integrations/fbi` | admin | `integrations.get` |
 | `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
 | `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
+| `/admin/feuilles` | admin | `matchSheets.toCollect`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
@@ -240,7 +242,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 
 **Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les onglets de « Matchs » ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
-Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
+Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feuilles` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 
 ### Plateforme, compte, public
 | Page | Appels au chargement |
@@ -263,6 +265,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 ### Actions (côté navigateur)
 | Domaine | Actions et routes |
 |---|---|
+| Feuilles e-Marque | déposer ou remplacer (`POST …/match-sheets/{mid}`), reprendre une ancienne (`POST …/match-sheets/{mid}/restore/{did}`) |
 | État des services | `services.status` (`GET /clubs/{id}/services-status`) |
 | Pause des rappels | `reminderPause.get/set/end` (`GET\|PUT\|DELETE /clubs/{id}/reminders-pause`) |
 | Réglages, équipes, gymnases | `clubs.update` (`PATCH /clubs/{id}`), `clubs.createTeam/updateTeam`, `members.updateVenue` |
@@ -307,7 +310,7 @@ Types de jobs FBI (`src/jobs/`) : découverte/téléchargement e-Marque, vérifi
 | Synchronisation | `sync_runs`, `sync_locks` |
 | Diagnostic | `debug_image_captures`, `emarque_debug_cells` |
 
-Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Les feuilles e-Marque ne sont pas conservées après lecture.
+Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Bucket `emarque` (privé) : feuilles du worker gardées 30 jours, feuille active déposée à la main conservée, feuille remplacée supprimée après 30 jours.
 
 ---
 

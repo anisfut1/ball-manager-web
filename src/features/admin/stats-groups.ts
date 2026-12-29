@@ -44,6 +44,7 @@ export function readingInfo(m: EmarqueTrackingMatchDto): string | null {
 }
 
 export function nextCheck(m: EmarqueTrackingMatchDto): string {
+  if (m.sheetReceived) return "Feuille reçue, statistiques pas encore lues";
   if (m.state === "processing") return "Lecture en cours";
   return m.nextCheckAt ? `Prochain essai ${formatMoment(m.nextCheckAt)}` : "Essai au prochain passage";
 }

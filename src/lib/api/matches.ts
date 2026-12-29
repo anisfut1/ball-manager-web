@@ -12,6 +12,12 @@ import type { components } from "./generated/schema";
 export type MatchListItemDto = components["schemas"]["MatchListItemDto"] & { opponentLogoUrl: string | null };
 export type MatchDetailsDto = components["schemas"]["MatchDetailsDto"] & { opponentLogoUrl: string | null };
 export type MatchDocumentDto = components["schemas"]["MatchDocumentDto"];
+export type PreviousMatchSheetDto = components["schemas"]["PreviousMatchSheetDto"];
+/** `previousSheets` : feuilles remplacées, gardées 30 jours (vide hors admin). */
+export interface MatchDocumentsDto {
+  documents: MatchDocumentDto[];
+  previousSheets: PreviousMatchSheetDto[];
+}
 export type DerogationStatusDto = components["schemas"]["DerogationStatusDto"];
 export type CreateDerogationDto = components["schemas"]["CreateDerogationDto"];
 export type CreateDerogationResultDto = components["schemas"]["CreateDerogationResultDto"];
@@ -93,9 +99,8 @@ export async function getMatch(fetcher: ApiFetcher, clubId: string, matchId: str
 }
 
 /** GET /v1/clubs/:clubId/matches/:matchId/documents — §25 de la demande : `downloadUrl` (signée, courte durée) uniquement pour un club_admin. */
-export async function listMatchDocuments(fetcher: ApiFetcher, clubId: string, matchId: string): Promise<MatchDocumentDto[]> {
-  const { documents } = await fetcher<{ documents: MatchDocumentDto[] }>(`/v1/clubs/${clubId}/matches/${matchId}/documents`);
-  return documents;
+export async function listMatchDocuments(fetcher: ApiFetcher, clubId: string, matchId: string): Promise<MatchDocumentsDto> {
+  return fetcher<MatchDocumentsDto>(`/v1/clubs/${clubId}/matches/${matchId}/documents`);
 }
 
 /**

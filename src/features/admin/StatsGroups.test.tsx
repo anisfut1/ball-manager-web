@@ -8,7 +8,7 @@ vi.mock("./RelaunchEmarqueButton", () => ({ RelaunchEmarqueButton: ({ matchId }:
 import { StatsGroups } from "./StatsGroups";
 
 const match = (matchId: string, state: EmarqueTrackingMatchDto["state"], over: Partial<EmarqueTrackingMatchDto> = {}): EmarqueTrackingMatchDto => ({
-  matchId, numero: "1480", matchDatetime: "2026-12-20T15:00:00Z", teamName: "U15 (F)", opponentName: `Adversaire ${matchId}`, isHome: true, scoreHome: 62, scoreAway: 55, state,
+  matchId, numero: "1480", matchDatetime: "2026-12-20T15:00:00Z", teamName: "U15 (F)", opponentName: `Adversaire ${matchId}`, isHome: true, scoreHome: 62, scoreAway: 55, state, sheetReceived: false,
   nextCheckAt: null, lastCheckAt: null, lastCheckResult: null, importedAt: null, problems: [], clubPlayersLinked: 0, clubPlayersTotal: 0, ...over,
 });
 const show = (matches: EmarqueTrackingMatchDto[]) => render(<StatsGroups matches={matches} clubId="club-1" clubSlug="club-a" />);
@@ -63,4 +63,10 @@ describe("StatsGroups", () => {
     expect(screen.getAllByText("Lu le dim. 20 déc., 19:10 · Joueurs du club rattachés : 8/10")).toHaveLength(2);
     expect(screen.getAllByRole("link", { name: /^Ouvrir le match/ }).map((l) => l.getAttribute("href"))).toEqual(["w", "n", "p"].map((id) => `/c/club-a/matchs/${id}?tab=emarque`));
   });
+});
+
+it("US-04 : une feuille déposée est annoncée comme reçue, sans relance vers FBI", () => {
+  show([match("m1", "processing", { sheetReceived: true })]);
+  expect(screen.getByText("Feuille reçue, statistiques pas encore lues")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Relancer m1" })).toBeNull();
 });

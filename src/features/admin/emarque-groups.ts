@@ -5,7 +5,7 @@
  */
 export const EMARQUE_GROUPS = [
   { key: "imported", label: "Stats importées", dot: "bg-success", statuses: ["imported"] },
-  { key: "waiting", label: "En attente", dot: "bg-info", statuses: ["pending", "waiting_for_emarque", "discovered", "downloading", "downloaded", "parsing"] },
+  { key: "waiting", label: "En attente", dot: "bg-info", statuses: ["pending", "waiting_for_emarque", "discovered", "downloading", "downloaded", "parsing", "received"] },
   { key: "toCheck", label: "À vérifier", dot: "bg-warning", statuses: ["error", "needs_review"] },
   { key: "missing", label: "Sans feuille", dot: "bg-subtle", statuses: ["not_available"] },
 ] as const;
