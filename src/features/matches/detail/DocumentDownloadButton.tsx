@@ -15,8 +15,8 @@ export function DocumentDownloadButton({ clubId, matchId, documentId, name }: { 
     setLoading(true);
     setFailed(false);
     try {
-      const documents = await browserApi.matches.documents(clubId, matchId);
-      const url = documents.find((doc) => doc.id === documentId)?.downloadUrl;
+      const { documents, previousSheets } = await browserApi.matches.documents(clubId, matchId);
+      const url = [...documents, ...previousSheets].find((doc) => doc.id === documentId)?.downloadUrl;
       if (!url) throw new Error("Document indisponible");
       const link = document.createElement("a");
       link.href = url;

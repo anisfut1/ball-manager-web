@@ -1126,6 +1126,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             documents: components["schemas"]["MatchDocumentDto"][];
+                            previousSheets: components["schemas"]["PreviousMatchSheetDto"][];
                         };
                     };
                 };
@@ -1706,6 +1707,76 @@ export interface paths {
                 };
                 /** @description Une feuille est déjà rattachée (MATCH_SHEET_ALREADY_RECEIVED) : renvoyer avec `replace=true` */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/match-sheets/{matchId}/restore/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                    matchId: string;
+                    documentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ancienne feuille remise en service */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matchId: string;
+                            documentId: string;
+                        };
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -20303,6 +20374,10 @@ export interface components {
             downloadedAt: string | null;
             downloadUrl: string | null;
             purged: boolean;
+        };
+        PreviousMatchSheetDto: components["schemas"]["MatchDocumentDto"] & {
+            replacedAt: string;
+            deletedAt: string;
         };
         DerogationStatusDto: {
             /** Format: uuid */

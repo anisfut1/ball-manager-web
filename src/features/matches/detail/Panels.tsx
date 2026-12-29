@@ -8,9 +8,10 @@ import { EmptyState } from "@/components/ui/States";
 import { Notice } from "@/components/ui/Notice";
 import { TeamLogo } from "@/components/ui/Logo";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/Table";
-import type { MatchDetailsDto, MatchDocumentDto } from "@/lib/api/matches";
+import type { MatchDetailsDto, MatchDocumentDto, PreviousMatchSheetDto } from "@/lib/api/matches";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { DOCUMENT_TYPE_LABELS, EMARQUE_STATUS, MATCH_STATUS_LABELS, REFEREE_ROLE_LABELS, TABLE_OFFICIAL_ROLE_LABELS, formatSecondsPlayed, personName } from "./labels";
+import { MatchSheetManager } from "@/features/match-sheets/MatchSheetManager";
 import { DocumentDownloadButton } from "./DocumentDownloadButton";
 import type { ScoreboardTeam } from "./Scoreboard";
 import { PlayerStatCards } from "./PlayerStatCards";
@@ -239,7 +240,7 @@ export function OfficialsPanel({ match }: { match: MatchDetailsDto }) {
  * club_admin ET si l'API a fourni une URL signée (`downloadUrl`) — la vue
  * publique ne reçoit jamais d'action.
  */
-export function EmarquePanel({ match, documents, mode, isAdmin, clubId }: { match: MatchDetailsDto; documents: MatchDocumentDto[]; mode: "club" | "public"; isAdmin: boolean; clubId: string }) {
+export function EmarquePanel({ match, documents, previousSheets = [], mode, isAdmin, clubId }: { match: MatchDetailsDto; documents: MatchDocumentDto[]; previousSheets?: PreviousMatchSheetDto[]; mode: "club" | "public"; isAdmin: boolean; clubId: string }) {
   const status = EMARQUE_STATUS[match.emarque.status] ?? { label: match.emarque.status, tone: "neutral" as const };
   const warnings = match.emarque.qualityWarningCount;
 
@@ -295,6 +296,15 @@ export function EmarquePanel({ match, documents, mode, isAdmin, clubId }: { matc
           </p>
         )}
       </div>
+      {mode === "club" && isAdmin && match.status === "played" ? (
+        <MatchSheetManager
+          clubId={clubId}
+          matchId={match.id}
+          title={match.isHome === false ? `${match.opponentName ?? "?"} – ${match.teamName ?? "Équipe"}` : `${match.teamName ?? "Équipe"} – ${match.opponentName ?? "?"}`}
+          hasSheet={documents.length > 0}
+          previousSheets={previousSheets}
+        />
+      ) : null}
     </Card>
   );
 }

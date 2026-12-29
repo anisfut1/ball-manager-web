@@ -1,15 +1,13 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
+import { useState, type DragEvent, type ReactNode } from "react";
 import { Copy, Upload } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
-import { useConfirm } from "@/components/ui/Dialog";
 import { FormMessage } from "@/components/ui/Field";
-import { browserApi } from "@/lib/api/browserClient";
-import { ApiError } from "@/lib/api/client";
-import { MATCH_SHEET_ALREADY_RECEIVED, type MatchSheetToCollectDto } from "@/lib/api/matchSheets";
+import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
 import { sheetDate, sheetTitle } from "./match-sheets";
+import { useSheetDeposit } from "./useSheetDeposit";
 
 interface MatchSheetRowProps {
   clubId: string;
@@ -18,7 +16,7 @@ interface MatchSheetRowProps {
   onReceived: (match: MatchSheetToCollectDto) => void;
 }
 
-function Criterion({ label, value, action }: { label: string; value: string; action?: React.ReactNode }) {
+function Criterion({ label, value, action }: { label: string; value: string; action?: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="type-meta">{label}</dt>
@@ -32,55 +30,10 @@ function Criterion({ label, value, action }: { label: string; value: string; act
 
 /** Un match à récupérer : de quoi le retrouver dans FBI, et la zone où déposer sa feuille. */
 export function MatchSheetRow({ clubId, match, onCopy, onReceived }: MatchSheetRowProps) {
-  const [sending, setSending] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [confirm, confirmDialog] = useConfirm();
-  const input = useRef<HTMLInputElement>(null);
   const title = sheetTitle(match);
+  const { deposit, sending, error, input, confirmDialog } = useSheetDeposit({ clubId, matchId: match.matchId, title, onReceived: () => onReceived(match) });
   const { numero } = match;
-
-  async function send(file: File) {
-    try {
-      await browserApi.matchSheets.deposit(clubId, match.matchId, file);
-      return true;
-    } catch (err) {
-      if (!(err instanceof ApiError) || err.code !== MATCH_SHEET_ALREADY_RECEIVED) throw err;
-    }
-    const replace = await confirm({
-      title: "Remplacer la feuille déjà reçue ?",
-      description: `Le match ${title} a déjà une feuille. Si vous la remplacez, l'ancien fichier sera supprimé.`,
-      confirmLabel: "Remplacer la feuille",
-      destructive: true,
-    });
-    if (!replace) return false;
-    await browserApi.matchSheets.deposit(clubId, match.matchId, file, { replace: true });
-    return true;
-  }
-
-  async function deposit(files: FileList | null) {
-    const file = files?.[0];
-    if (!file || sending) return;
-    if (files.length > 1) {
-      setError("Déposez une seule feuille par match.");
-      return;
-    }
-    setError(null);
-    setSending(true);
-    try {
-      if (await send(file)) {
-        onReceived(match);
-        return;
-      }
-      setError("Envoi annulé : la feuille déjà reçue est gardée.");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "L'envoi a échoué, la connexion à Ball Manager est perdue. Déposez de nouveau le fichier.");
-    } finally {
-      setSending(false);
-      // Sans cela, rechoisir le même fichier ne déclencherait aucun envoi.
-      if (input.current) input.current.value = "";
-    }
-  }
 
   function onDrop(event: DragEvent) {
     event.preventDefault();

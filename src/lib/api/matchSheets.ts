@@ -5,6 +5,11 @@ type MatchSheetsToCollectDto = paths["/v1/clubs/{clubId}/match-sheets/to-collect
 export type MatchSheetToCollectDto = MatchSheetsToCollectDto["matches"][number];
 export type MatchSheetDepositDto = paths["/v1/clubs/{clubId}/match-sheets/{matchId}"]["post"]["responses"][201]["content"]["application/json"];
 
+/** POST …/match-sheets/:matchId/restore/:documentId — remet en service une feuille remplacée depuis moins de 30 jours. */
+export async function restoreMatchSheet(fetcher: ApiFetcher, clubId: string, matchId: string, documentId: string): Promise<MatchSheetDepositDto> {
+  return fetcher<MatchSheetDepositDto>(`/v1/clubs/${clubId}/match-sheets/${matchId}/restore/${documentId}`, { method: "POST" });
+}
+
 /** Code de l'erreur 409 : une feuille est déjà rattachée, le remplacement doit être confirmé. */
 export const MATCH_SHEET_ALREADY_RECEIVED = "MATCH_SHEET_ALREADY_RECEIVED";
 

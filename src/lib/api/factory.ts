@@ -180,6 +180,7 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
     matchSheets: {
       toCollect: (clubId: string) => matchSheets.listMatchSheetsToCollect(fetcher, clubId),
       deposit: (clubId: string, matchId: string, file: File, options?: { replace?: boolean }) => matchSheets.depositMatchSheet(fetcher, clubId, matchId, file, options),
+      restore: (clubId: string, matchId: string, documentId: string) => matchSheets.restoreMatchSheet(fetcher, clubId, matchId, documentId),
     },
     jobs: {
       get: (jobId: string) => jobs.getJob(fetcher, jobId),

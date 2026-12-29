@@ -2,7 +2,7 @@ import { displayName } from "@/lib/ui/display-name";
 import type { ReactNode } from "react";
 import { BarChart3, FileText, Info, Scale, Users } from "lucide-react";
 import { TabsNav } from "@/components/ui/Tabs";
-import type { DerogationStatusDto, MatchDetailsDto, MatchDocumentDto } from "@/lib/api/matches";
+import type { DerogationStatusDto, MatchDetailsDto, MatchDocumentDto, PreviousMatchSheetDto } from "@/lib/api/matches";
 import { DerogationCard } from "../DerogationCard";
 import { clubSideLabel } from "../match-display";
 import { MATCH_TABS, type MatchTab } from "./labels";
@@ -26,6 +26,7 @@ export function MatchDetailView({
   match,
   derogation,
   documents,
+  previousSheets = [],
   tab,
   basePath,
   club,
@@ -39,6 +40,7 @@ export function MatchDetailView({
   match: MatchDetailsDto;
   derogation: DerogationStatusDto | null;
   documents: MatchDocumentDto[] | null;
+  previousSheets?: PreviousMatchSheetDto[];
   tab: MatchTab;
   basePath: string;
   club: { name: string; logoUrl: string | null };
@@ -88,7 +90,7 @@ export function MatchDetailView({
         {tab === "composition" ? <CompositionPanel match={match} home={home} away={away} /> : null}
         {tab === "statistiques" ? <StatsPanel match={match} home={home} away={away} playerBasePath={playerBasePath} /> : null}
         {tab === "officiels" ? <OfficialsPanel match={match} /> : null}
-        {tab === "emarque" ? <EmarquePanel match={match} documents={documents ?? []} mode={mode} isAdmin={admin} clubId={derogationClubId} /> : null}
+        {tab === "emarque" ? <EmarquePanel match={match} documents={documents ?? []} previousSheets={previousSheets} mode={mode} isAdmin={admin} clubId={derogationClubId} /> : null}
       </div>
     </div>
   );
