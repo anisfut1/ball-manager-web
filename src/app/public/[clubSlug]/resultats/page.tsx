@@ -4,6 +4,7 @@ import { currentSeasonStart } from "@/lib/season";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
 import { ResultsView } from "@/features/results/ResultsView";
+import { buildCupGroups } from "@/features/results/cup-groups";
 import { buildResultGroups } from "@/features/results/result-groups";
 
 /**
@@ -33,10 +34,11 @@ export default async function PublicResultsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe" />
+      <PageHeader title="Résultats" description="Scores de la saison, coupes et classements FFBB" />
       <PublicMatchTabs clubSlug={clubSlug} active="resultats" />
       <ResultsView
         groups={groups}
+        cups={buildCupGroups(matches, now)}
         selectedKey={typeof equipe === "string" ? equipe : null}
         basePath={`/public/${clubSlug}/resultats`}
         matchBasePath={`/public/${clubSlug}/matchs`}

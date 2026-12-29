@@ -47,7 +47,7 @@ export function buildResultGroups(matches: MatchListItemDto[], standings: PoolSt
   const played = playedResults(matches, now);
 
   for (const match of played) {
-    const group = ensure(clubSideLabel(match, clubName), match.competitionName ?? null);
+    const group = ensure(clubSideLabel(match, clubName), match.competitionType === "cup" ? null : match.competitionName);
     group.results.push(match);
     const outcome = matchOutcome(match);
     if (outcome === "win") group.record.won += 1;

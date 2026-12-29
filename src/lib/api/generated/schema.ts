@@ -20249,6 +20249,8 @@ export interface components {
             isHome: boolean | null;
             teamName: string | null;
             competitionName: string | null;
+            /** @enum {string|null} */
+            competitionType: "league" | "cup" | "three_x_three" | "gathering" | null;
             categoryLabel: string | null;
             opponentName: string | null;
             opponentLogoUrl: string | null;

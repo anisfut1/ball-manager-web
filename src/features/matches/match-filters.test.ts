@@ -10,7 +10,7 @@ function match(overrides: Partial<MatchListItemDto>): MatchListItemDto {
     matchDatetime: null,
     isHome: true,
     teamName: "U15",
-    competitionName: null,
+    competitionName: null, competitionType: "league",
     categoryLabel: null,
     opponentName: "Agde",
     opponentLogoUrl: null,

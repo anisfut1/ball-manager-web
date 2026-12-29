@@ -86,12 +86,28 @@ describe("US-03 — ouvrir FBI", () => {
     expect(link.getAttribute("rel")).toContain("noopener");
   });
 
-  it("CA-11 : l'adresse ne porte aucun critère ni action, et Ball Manager ne garde aucune prise sur l'onglet", () => {
+  it("CA-11 : le lien général ne porte aucun critère ni action, et Ball Manager ne garde aucune prise sur l'onglet", () => {
     show([match(1)]);
     const url = new URL(FBI_SEARCH_URL);
     expect([url.search, url.hash]).toEqual(["", ""]);
     fireEvent.click(screen.getByRole("link", { name: /Ouvrir FBI/ }));
     expect(openSpy).not.toHaveBeenCalled();
+  });
+
+  it("chaque match a son lien de recherche, avec sa saison et son numéro, et le numéro est copié", async () => {
+    show([match(1), match(2, { season: "2019-2020" }), match(3, { numero: null })]);
+    const links = screen.getAllByRole("link", { name: /^Chercher dans FBI/ });
+    expect(links).toHaveLength(2);
+    const field = "rechercheRencontreSaisieResultatForm.rechercherRencontreSaisieResultatBean.";
+    const [first, second] = links.map((link) => new URL(link.getAttribute("href")!));
+    expect(first!.origin + first!.pathname).toBe(FBI_SEARCH_URL);
+    expect(Object.fromEntries(first!.searchParams)).toEqual({ [`${field}idSaison`]: "1037", [`${field}numeroRencontre`]: "1001" });
+    expect(Object.fromEntries(second!.searchParams)).toEqual({ [`${field}numeroRencontre`]: "1002" });
+    expect(links[0]!.getAttribute("target")).toBe("_blank");
+    expect(links[0]!.getAttribute("href")).not.toMatch(/telecharger|action=/);
+
+    fireEvent.click(links[1]!);
+    expect((await screen.findByRole("status")).textContent).toBe("Numéro 1002 copié");
   });
 
   it("CA-12, CA-19 : ni l'écran, ni le lien, ni un dépôt n'envoient de requête ou ne chargent quoi que ce soit de FBI", async () => {
