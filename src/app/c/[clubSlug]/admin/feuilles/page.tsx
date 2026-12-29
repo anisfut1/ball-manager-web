@@ -18,7 +18,7 @@ export default async function MatchSheetsPage({ params }: { params: Promise<{ cl
         section="suivi"
         active="feuilles"
         counts={suiviTabCounts(club.id)}
-        description="Dans FBI, cherchez par dates sans choisir de division, téléchargez seulement les feuilles listées ici, puis déposez tous les ZIP d'un coup."
+        description="Dans FBI, collez un numéro pour un seul match, ou les deux dates pour toute une semaine. Prenez seulement les feuilles listées ici, puis déposez tous les ZIP d'un coup."
       />
       <MatchSheetsToCollect clubId={club.id} clubSlug={clubSlug} matches={matches} />
     </PageContainer>

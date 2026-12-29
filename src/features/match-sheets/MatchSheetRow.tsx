@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type DragEvent, type ReactNode } from "react";
-import { Copy, Upload } from "lucide-react";
-import { Button, IconButton } from "@/components/ui/Button";
+import { Copy, ExternalLink, Upload } from "lucide-react";
+import { Button, buttonClasses, IconButton } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { FormMessage } from "@/components/ui/Field";
 import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
-import { sheetDate, sheetTitle } from "./match-sheets";
+import { FBI_SEARCH_URL, sheetDate, sheetTitle } from "./match-sheets";
 import { useSheetDeposit } from "./useSheetDeposit";
 
 interface MatchSheetRowProps {
@@ -74,6 +74,12 @@ export function MatchSheetRow({ clubId, match, onCopy, onReceived }: MatchSheetR
         </dl>
       </div>
       <div className="flex flex-col items-start gap-1.5 lg:w-60 lg:items-stretch">
+        {numero ? (
+          <a href={FBI_SEARCH_URL} target="_blank" rel="noopener noreferrer" onClick={() => onCopy(numero)} className={buttonClasses()} aria-label={`Copier le n° ${numero} et ouvrir FBI (nouvel onglet)`}>
+            <ExternalLink aria-hidden />
+            Copier le n° et ouvrir FBI
+          </a>
+        ) : null}
         <Button
           loading={sending}
           icon={<Upload aria-hidden />}

@@ -3,7 +3,8 @@ import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
 /**
  * Écran de recherche des rencontres dans FBI (EX-04). Simple lien, ouvert par
  * la personne : Ball Manager n'envoie aucune requête à cette adresse et ne vise
- * jamais le téléchargement d'une feuille (EX-05, EX-06).
+ * jamais le téléchargement d'une feuille (EX-05, EX-06). FBI ignore tout critère
+ * passé dans l'adresse (numéro et dates essayés par le club le 2026-12-29).
  */
 export const FBI_SEARCH_URL = "https://extranet.ffbb.com/fbi/rechercherRencontreSaisieResultat.fbi";
 

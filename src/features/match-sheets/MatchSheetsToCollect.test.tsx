@@ -78,9 +78,27 @@ describe("US-02 — copier le numéro de rencontre", () => {
 });
 
 describe("US-03 — ouvrir FBI", () => {
+  it("bouton par match : copie son numéro et ouvre FBI, sans critère dans l'adresse ; absent sans numéro", async () => {
+    show([match(1), match(2, { numero: null })]);
+    const link = screen.getByRole("link", { name: /^Copier le n°/ });
+    expect(link.getAttribute("href")).toBe(FBI_SEARCH_URL);
+    expect(link.getAttribute("target")).toBe("_blank");
+    fireEvent.click(link);
+    expect((await screen.findByRole("status")).textContent).toBe("Numéro 1001 copié");
+    expect(writeText.mock.calls).toEqual([["1001"]]);
+  });
+
+  it("dates de la semaine : chacune se copie au format de FBI", async () => {
+    show([match(1), match(2, { matchDatetime: "2026-12-20T14:00:00.000Z" })]);
+    fireEvent.click(screen.getByRole("button", { name: "Copier la date de début, 19/12/2026" }));
+    expect((await screen.findByRole("status")).textContent).toBe("Date 19/12/2026 copiée");
+    fireEvent.click(screen.getByRole("button", { name: "Copier la date de fin, 20/12/2026" }));
+    await waitFor(() => expect(writeText.mock.calls).toEqual([["19/12/2026"], ["20/12/2026"]]));
+  });
+
   it("CA-10 : un lien normal vers l'écran de recherche, dans un nouvel onglet", () => {
     show([match(1)]);
-    const link = screen.getByRole("link", { name: /Ouvrir FBI/ });
+    const link = screen.getByRole("link", { name: /^Ouvrir FBI/ });
     expect(link.getAttribute("href")).toBe("https://extranet.ffbb.com/fbi/rechercherRencontreSaisieResultat.fbi");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
@@ -90,13 +108,13 @@ describe("US-03 — ouvrir FBI", () => {
     show([match(1)]);
     const url = new URL(FBI_SEARCH_URL);
     expect([url.search, url.hash]).toEqual(["", ""]);
-    fireEvent.click(screen.getByRole("link", { name: /Ouvrir FBI/ }));
+    fireEvent.click(screen.getByRole("link", { name: /^Ouvrir FBI/ }));
     expect(openSpy).not.toHaveBeenCalled();
   });
 
   it("CA-12, CA-19 : ni l'écran, ni le lien, ni un dépôt n'envoient de requête ou ne chargent quoi que ce soit de FBI", async () => {
     show([match(1)]);
-    fireEvent.click(screen.getByRole("link", { name: /Ouvrir FBI/ }));
+    fireEvent.click(screen.getByRole("link", { name: /^Ouvrir FBI/ }));
     drop(1, sheet());
     await screen.findByRole("list", { name: "Feuilles reçues" });
     expect(fetchSpy).not.toHaveBeenCalled();
