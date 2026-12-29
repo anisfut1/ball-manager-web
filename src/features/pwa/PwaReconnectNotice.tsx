@@ -9,6 +9,9 @@ import { Notice } from "@/components/ui/Notice";
 import { readInstallEnvironment } from "@/lib/pwa/platform";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 
+/** Sections de `/public/{slug}/…` ouvertes à tous : les autres affichent déjà la connexion, le bouton n'y changerait rien. */
+const SECTIONS_WITHOUT_LOGIN = new Set(["matchs", "resultats", "joueurs"]);
+
 /**
  * Reconnexion simplifiée dans l'application installée. Sur iOS, les cookies ne
  * sont copiés de Safari vers la PWA qu'à l'AJOUT à l'écran d'accueil (≥ 17.2) et
@@ -18,8 +21,7 @@ import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
  */
 export function PwaReconnectNotice() {
   const { identity, clubSlug } = usePublicIdentity();
-  const loginPath = `/public/${clubSlug}/connexion`;
-  const pathname = usePathname();
+  const section = usePathname().split("/").filter(Boolean)[2];
   const [standalone, setStandalone] = useState(false);
 
   useEffect(() => {
@@ -27,8 +29,7 @@ export function PwaReconnectNotice() {
     setStandalone(readInstallEnvironment().standalone);
   }, []);
 
-  // Déjà sur la page de connexion : le bouton y ramènerait, sans rien changer à l'écran.
-  if (!standalone || identity !== null || pathname === loginPath) return null;
+  if (!standalone || identity !== null || !section || !SECTIONS_WITHOUT_LOGIN.has(section)) return null;
   return (
     <div className="mx-auto w-full max-w-[var(--content-wide)] px-4 pt-3 sm:px-6 lg:px-10">
       <Notice
@@ -36,7 +37,7 @@ export function PwaReconnectNotice() {
         icon={<UserRoundCheck />}
         title="Reconnaissez-vous dans l'application"
         action={
-          <Link href={loginPath} className={buttonClasses({ variant: "primary", size: "sm" })}>
+          <Link href={`/public/${clubSlug}/connexion`} className={buttonClasses({ variant: "primary", size: "sm" })}>
             Me reconnaître
           </Link>
         }

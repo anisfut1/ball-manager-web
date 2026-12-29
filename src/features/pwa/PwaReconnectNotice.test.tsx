@@ -11,13 +11,16 @@ import { PwaReconnectNotice } from "./PwaReconnectNotice";
 
 afterEach(cleanup);
 
-it("application installée, personne reconnu : propose la connexion, sauf sur la page de connexion elle-même", () => {
-  path.current = "/public/club-a/matchs";
-  render(<PwaReconnectNotice />);
-  expect(screen.getByRole("link", { name: "Me reconnaître" }).getAttribute("href")).toBe("/public/club-a/connexion");
-  cleanup();
+const link = () => screen.queryByRole("link", { name: "Me reconnaître" });
 
-  path.current = "/public/club-a/connexion";
+it.each(["matchs", "matchs/m1", "resultats", "joueurs/l1"])("page ouverte à tous (%s), personne reconnu : propose la connexion", (page) => {
+  path.current = `/public/club-a/${page}`;
   render(<PwaReconnectNotice />);
-  expect(screen.queryByRole("link", { name: "Me reconnaître" })).toBeNull();
+  expect(link()?.getAttribute("href")).toBe("/public/club-a/connexion");
+});
+
+it.each(["connexion", "connexion/code/abc", "auth/app", "accueil", "planning", "tables", "equipes/t1"])("la page (%s) affiche déjà la connexion : pas de bouton sans effet", (page) => {
+  path.current = `/public/club-a/${page}`;
+  render(<PwaReconnectNotice />);
+  expect(link()).toBeNull();
 });
