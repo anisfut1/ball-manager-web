@@ -78,7 +78,7 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
           </a>
         </div>
         {missing.length === 0 ? (
-          <EmptyState icon={<ShieldCheck />} title="Aucune feuille à récupérer" description="Un match apparaît ici dès que la FFBB l'indique comme joué" />
+          <EmptyState icon={<ShieldCheck />} title="Aucune feuille à récupérer" description="Un match de championnat ou de coupe apparaît ici dès que la FFBB l'indique comme joué" />
         ) : (
           groupByWeek(missing).map((week) => (
             <section key={week.key} className="flex flex-col gap-2">
