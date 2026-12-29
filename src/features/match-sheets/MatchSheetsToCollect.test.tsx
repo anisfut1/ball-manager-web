@@ -139,11 +139,12 @@ describe("US-04 — déposer une feuille", () => {
     expect(deposit).toHaveBeenCalledTimes(2);
   });
 
-  it("affiche le motif d'un refus du serveur", async () => {
-    deposit.mockRejectedValue(new ApiError(400, "FILE_EMPTY", "Le fichier est vide."));
+  it("CA-24 : le motif du refus d'un mauvais fichier est affiché, et le match reste dans la liste", async () => {
+    deposit.mockRejectedValue(new ApiError(400, "NOT_A_MATCH_SHEET", "Ce fichier n'est pas une feuille e-Marque."));
     show([match(1)]);
     drop(1, sheet());
-    expect((await screen.findByRole("alert")).textContent).toBe("Le fichier est vide.");
+    expect((await screen.findByRole("alert")).textContent).toBe("Ce fichier n'est pas une feuille e-Marque.");
+    expect(missingRow(1)).toBeTruthy();
   });
 
   it("CA-16 : une feuille existe déjà, rien n'est remplacé si la personne annule", async () => {

@@ -23,7 +23,7 @@ const match = (over: Partial<MatchDetailsDto>): MatchDetailsDto => ({
   scoreHome: null,
   scoreAway: null,
   status: "scheduled",
-  emarque: { status: "none", source: null, lastRetrievedAt: null, qualityWarningCount: null, parserVersion: null, discoveredAt: null, importedAt: null, qualityWarnings: [], lastError: null },
+  emarque: { status: "none", source: null, lastRetrievedAt: null, qualityWarningCount: null, parserVersion: null, discoveredAt: null, importedAt: null, qualityWarnings: [], lastError: null, sheetScore: null },
   participants: [],
   coaches: [],
   officials: [],

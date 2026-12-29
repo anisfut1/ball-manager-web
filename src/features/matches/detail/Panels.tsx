@@ -11,6 +11,7 @@ import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/Table";
 import type { MatchDetailsDto, MatchDocumentDto, PreviousMatchSheetDto } from "@/lib/api/matches";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { DOCUMENT_TYPE_LABELS, EMARQUE_STATUS, MATCH_STATUS_LABELS, REFEREE_ROLE_LABELS, TABLE_OFFICIAL_ROLE_LABELS, formatSecondsPlayed, personName } from "./labels";
+import { SheetScores } from "@/features/match-sheets/SheetScores";
 import { MatchSheetManager } from "@/features/match-sheets/MatchSheetManager";
 import { DocumentDownloadButton } from "./DocumentDownloadButton";
 import type { ScoreboardTeam } from "./Scoreboard";
@@ -243,6 +244,7 @@ export function OfficialsPanel({ match }: { match: MatchDetailsDto }) {
 export function EmarquePanel({ match, documents, previousSheets = [], mode, isAdmin, clubId }: { match: MatchDetailsDto; documents: MatchDocumentDto[]; previousSheets?: PreviousMatchSheetDto[]; mode: "club" | "public"; isAdmin: boolean; clubId: string }) {
   const status = EMARQUE_STATUS[match.emarque.status] ?? { label: match.emarque.status, tone: "neutral" as const };
   const warnings = match.emarque.qualityWarningCount;
+  const [homeName, awayName] = match.isHome === false ? [match.opponentName ?? "?", match.teamName ?? "Équipe"] : [match.teamName ?? "Équipe", match.opponentName ?? "?"];
 
   return (
     <Card>
@@ -264,6 +266,8 @@ export function EmarquePanel({ match, documents, previousSheets = [], mode, isAd
             : "Certaines informations de ce match sont en cours de vérification par un administrateur."}
         </Notice>
       ) : null}
+
+      {match.emarque.sheetScore ? <SheetScores score={match.emarque.sheetScore} home={homeName} away={awayName} /> : null}
 
       <div className="mt-6 flex flex-col gap-3">
         <p className="type-eyebrow">Documents</p>
@@ -300,7 +304,7 @@ export function EmarquePanel({ match, documents, previousSheets = [], mode, isAd
         <MatchSheetManager
           clubId={clubId}
           matchId={match.id}
-          title={match.isHome === false ? `${match.opponentName ?? "?"} – ${match.teamName ?? "Équipe"}` : `${match.teamName ?? "Équipe"} – ${match.opponentName ?? "?"}`}
+          title={`${homeName} – ${awayName}`}
           hasSheet={documents.length > 0}
           previousSheets={previousSheets}
         />

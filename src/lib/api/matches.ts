@@ -12,6 +12,7 @@ import type { components } from "./generated/schema";
 export type MatchListItemDto = components["schemas"]["MatchListItemDto"] & { opponentLogoUrl: string | null };
 export type MatchDetailsDto = components["schemas"]["MatchDetailsDto"] & { opponentLogoUrl: string | null };
 export type MatchDocumentDto = components["schemas"]["MatchDocumentDto"];
+export type SheetScoreDto = NonNullable<MatchDetailsDto["emarque"]["sheetScore"]>;
 export type PreviousMatchSheetDto = components["schemas"]["PreviousMatchSheetDto"];
 /** `previousSheets` : feuilles remplacées, gardées 30 jours (vide hors admin). */
 export interface MatchDocumentsDto {

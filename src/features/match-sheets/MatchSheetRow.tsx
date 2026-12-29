@@ -83,7 +83,7 @@ export function MatchSheetRow({ clubId, match, onCopy, onReceived }: MatchSheetR
         >
           {sending ? "Envoi en cours" : "Déposer la feuille"}
         </Button>
-        <input ref={input} type="file" hidden aria-label={`Fichier de la feuille du match ${title}`} onChange={(event) => void deposit(event.target.files)} />
+        <input ref={input} type="file" accept=".zip,application/zip" hidden aria-label={`Fichier de la feuille du match ${title}`} onChange={(event) => void deposit(event.target.files)} />
         {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       </div>
       {confirmDialog}

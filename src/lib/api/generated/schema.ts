@@ -20301,6 +20301,7 @@ export interface components {
             importedAt: string | null;
             qualityWarnings: components["schemas"]["QualityWarningDto"][];
             lastError: components["schemas"]["SanitizedErrorDto"];
+            sheetScore: components["schemas"]["SheetScoreDto"];
         };
         QualityWarningDto: {
             code: string;
@@ -20311,6 +20312,15 @@ export interface components {
         SanitizedErrorDto: {
             code: string;
             message: string;
+        } | null;
+        SheetScoreDto: {
+            home: number | null;
+            away: number | null;
+            periods: {
+                period: number;
+                home: number | null;
+                away: number | null;
+            }[];
         } | null;
         MatchParticipantDto: {
             /** Format: uuid */
