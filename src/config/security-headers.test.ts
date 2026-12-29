@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
-import { buildCspReportOnly, originOf, securityHeaders } from "./security-headers";
+import { buildCsp, IMAGE_CSP, IMAGE_PATHS, originOf, securityHeaders } from "./security-headers";
 
 const options = { supabaseUrl: "https://abcd1234.supabase.co/", apiUrl: "https://api.exemple.test:8443/v1", isDev: false };
 
@@ -18,90 +18,63 @@ describe("originOf", () => {
   });
 });
 
-describe("buildCspReportOnly", () => {
-  const csp = buildCspReportOnly(options);
+describe("buildCsp", () => {
+  const csp = buildCsp("abc123", options);
+
+  it("scripts : seulement ceux qui portent le nonce, jamais 'unsafe-inline' ni 'unsafe-eval'", () => {
+    expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic';");
+    expect(csp).not.toContain("unsafe-eval");
+    expect(buildCsp("n", { ...options, isDev: true })).toContain("script-src 'self' 'nonce-n' 'strict-dynamic' 'unsafe-eval';");
+  });
 
   it("autorise Supabase et l'API uniquement en connect-src (origines exactes, sans chemin)", () => {
     expect(csp).toContain("connect-src 'self' https://abcd1234.supabase.co https://api.exemple.test:8443;");
   });
 
   it("verrouille les vecteurs inutilisés", () => {
-    for (const d of ["frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "default-src 'self'", "font-src 'self'"]) expect(csp).toContain(d);
+    for (const d of ["frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "default-src 'self'", "font-src 'self'", "worker-src 'self'"]) expect(csp).toContain(d);
   });
 
-  it("autorise en img-src l'origine Supabase (photos signées) et aucune autre origine distante", () => {
-    expect(csp).toContain("img-src 'self' data: blob: https://abcd1234.supabase.co;");
-  });
-
-  it("sans URL Supabase : img-src limité à 'self', data: et blob:", () => {
-    expect(buildCspReportOnly({ apiUrl: options.apiUrl })).toContain("img-src 'self' data: blob:;");
+  it("images : toute adresse https (logos), et le http seulement pour un Supabase local", () => {
+    expect(csp).toContain("img-src 'self' data: blob: https:;");
+    expect(buildCsp("n", { supabaseUrl: "http://127.0.0.1:54321" })).toContain("img-src 'self' data: blob: https: http://127.0.0.1:54321;");
   });
 
   it("n'a ni report-uri ni report-to (aucun collecteur : un rapport contiendrait l'URL, donc un éventuel jeton)", () => {
     expect(csp).not.toMatch(/report-(uri|to)/);
   });
 
-  it("n'ajoute 'unsafe-eval' qu'en développement", () => {
-    expect(csp).not.toContain("unsafe-eval");
-    expect(buildCspReportOnly({ ...options, isDev: true })).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
-  });
-
-  it("sans variables d'environnement : policy valide limitée à 'self'", () => {
-    expect(buildCspReportOnly({})).toContain("connect-src 'self';");
+  it("sans adresses : policy valide limitée à 'self'", () => {
+    expect(buildCsp("n")).toContain("connect-src 'self';");
   });
 
   it("dédoublonne les origines et accepte des origines supplémentaires", () => {
-    const withDup = buildCspReportOnly({ supabaseUrl: "https://a.test", apiUrl: "https://a.test/x", extraConnectOrigins: ["https://nouveau-back.test"] });
+    const withDup = buildCsp("n", { supabaseUrl: "https://a.test", apiUrl: "https://a.test/x", extraConnectOrigins: ["https://nouveau-back.test"] });
     expect(withDup).toContain("connect-src 'self' https://a.test https://nouveau-back.test;");
   });
 });
 
-describe("securityHeaders", () => {
-  it("la politique complète est en Report-Only ; le seul en-tête CSP appliqué ne contient que frame-ancestors 'none'", () => {
-    const headers = securityHeaders(options);
-    const enforced = headers.filter((h) => h.key.toLowerCase() === "content-security-policy");
-
-    expect(headers.map((h) => h.key.toLowerCase())).toContain("content-security-policy-report-only");
-    expect(enforced).toEqual([{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }]);
-  });
-
-  it("pose X-Frame-Options: DENY (appliqué), cohérent avec frame-ancestors 'none'", () => {
-    const map = Object.fromEntries(securityHeaders(options).map((h) => [h.key, h.value]));
-
+describe("en-têtes fixes (next.config.ts)", () => {
+  it("anti-clickjacking et compléments, sans HSTS (laissé à Vercel)", () => {
+    const map = Object.fromEntries(securityHeaders().map((h) => [h.key, h.value]));
     expect(map["X-Frame-Options"]).toBe("DENY");
-    expect(map["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
-  });
-
-  it("pose les en-têtes complémentaires attendus, sans HSTS (laissé à Vercel)", () => {
-    const map = Object.fromEntries(securityHeaders(options).map((h) => [h.key, h.value]));
-
     expect(map["X-Content-Type-Options"]).toBe("nosniff");
     expect(map["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(map["Permissions-Policy"]).toContain("camera=()");
     expect(map).not.toHaveProperty("Strict-Transport-Security");
   });
-});
 
-describe("next.config.ts : headers() réellement exposés par Next", () => {
-  it("applique les en-têtes à toutes les routes ; la CSP appliquée se limite à frame-ancestors", async () => {
+  it("une seule règle globale, sans CSP : deux CSP sur une page se cumuleraient et bloqueraient tout", async () => {
     const all = await nextConfig.headers!();
-    // Hors règles PWA (/sw.js, /offline.html : cache), il reste UNE règle globale.
     const rules = all.filter((r) => r.source === "/(.*)");
-
     expect(rules).toHaveLength(1);
-    expect(all.map((r) => r.source)).toEqual(expect.arrayContaining(["/sw.js", "/offline.html"]));
-    const keys = rules[0]!.headers.map((h) => h.key.toLowerCase());
-    expect(keys).toContain("content-security-policy-report-only");
-    expect(keys).toContain("x-frame-options");
-    const enforced = rules[0]!.headers.filter((h) => h.key.toLowerCase() === "content-security-policy");
-    expect(enforced.map((h) => h.value)).toEqual(["frame-ancestors 'none'"]);
+    expect(rules[0]!.headers.map((h) => h.key.toLowerCase()).filter((k) => k.startsWith("content-security-policy"))).toEqual([]);
   });
 
-  it("les origines de connect-src viennent des variables NEXT_PUBLIC_* (valeurs factices de vitest.setup.ts)", async () => {
-    const rules = (await nextConfig.headers!()).filter((r) => r.source === "/(.*)");
-    const csp = rules[0]!.headers.find((h) => h.key === "Content-Security-Policy-Report-Only")!.value;
-
-    expect(csp).toContain("https://test-project.supabase.co");
-    expect(csp).toContain("https://api.test.example.com");
+  it("chemins d'image, invisibles pour proxy.ts : aucun script permis", async () => {
+    const rule = (await nextConfig.headers!()).find((r) => r.source === IMAGE_PATHS);
+    expect(rule!.headers).toEqual([{ key: "Content-Security-Policy", value: IMAGE_CSP }]);
+    expect(IMAGE_CSP).toContain("default-src 'none'");
+    expect(IMAGE_CSP).not.toContain("script-src");
   });
 });

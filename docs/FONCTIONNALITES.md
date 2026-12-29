@@ -464,7 +464,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Dérogations FBI : une carte par match, lecture complète et ménagée (détail seulement si nouveau ou modifié).
 - Worker FBI local avec session persistante ; dérogations et calendrier planifiés chaque jour.
 - e-Marque : joueurs adverses jamais rattachés à un licencié du club.
-- Migration : sécurité (en-têtes, CSP en Report-Only, jeton en fragment), filtres de matchs côté serveur, réglages via l'API.
+- Migration : sécurité (en-têtes, scripts étrangers bloqués par une CSP à nonce, jeton en fragment), filtres de matchs côté serveur, réglages via l'API.
 
 **2026-10-06 et avant**
 - FBI : file de jobs, pause globale, proxy configurable, diagnostics de connexion.

@@ -1,4 +1,15 @@
-# 12 — LOT-14 (partie CSP) : en-têtes de sécurité et Content-Security-Policy en **Report-Only**
+# 12 — LOT-14 (partie CSP) : en-têtes de sécurité et Content-Security-Policy (**bloquante** depuis le 2026-12-27)
+
+> **Depuis le 2026-12-27, la politique est BLOQUANTE** (plan validé par le propriétaire). Ce qui suit, à partir du §1, est l'historique.
+>
+> - **Où** : `src/proxy.ts` pose `Content-Security-Policy` avec un nonce par requête (`buildCsp`, `src/config/security-headers.ts`). `next.config.ts` garde les en-têtes fixes, et une politique sans aucun script pour les chemins d'image, que le proxy ne voit pas.
+> - **Scripts** : `'self' 'nonce-…' 'strict-dynamic'`, plus d'`'unsafe-inline'`.
+> - **Rendu** : `await connection()` dans `src/app/layout.tsx`. Une page fabriquée au build n'a pas de nonce : ses scripts seraient bloqués. Ne pas retirer cette ligne, et n'ajouter ni page statique ni PPR.
+> - **Images** : `https:` accepté (décision 1, option b). L'adresse du logo d'un club est libre, et une image n'exécute pas de code.
+> - **Pas de semaine d'observation** (écart au §6.2) : sans collecteur, personne n'aurait lu les alertes. Ni le relevé des logos (images `https:` acceptées) ni les 7 jours en Report-Only n'ont donc été faits. Remplacés par l'essai de toutes les pages dans Chromium, avec des données fictives.
+> - **Un script ou un service externe à ajouter** : compléter `buildCsp` et ses tests, sinon il sera bloqué.
+> - **Marche arrière** : `CSP_REPORT_ONLY=1` dans les variables Vercel puis redéployer, ou promouvoir le déploiement précédent.
+
 _2026-10-07. Implémenté : `src/config/security-headers.ts` (module pur), `next.config.ts` (`headers()`), `src/config/security-headers.test.ts` (13 tests). **La politique complète ne bloque rien** (seul `frame-ancestors 'none'` est appliqué depuis Q-021). Vérifié : build puis `next start` local, en-têtes présents sur `/login` et `/public/*` (`curl -I`). Non fait : R-008 (jeton public en `localStorage`), collecteur de rapports, passage en mode bloquant._
 
 ## 1. Ce qui est posé (toutes les routes)
