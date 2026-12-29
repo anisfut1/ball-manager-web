@@ -5,6 +5,7 @@ import * as matches from "./matches";
 import * as integrations from "./integrations";
 import * as issues from "./issues";
 import * as emarqueTracking from "./emarqueTracking";
+import * as matchSheets from "./matchSheets";
 import * as jobs from "./jobs";
 import * as licencies from "./licencies";
 import * as platform from "./platform";
@@ -174,6 +175,11 @@ export function createApi(fetcher: ApiFetcher, blobFetcher?: ApiBlobFetcher) {
     emarqueTracking: {
       list: (clubId: string) => emarqueTracking.listEmarqueTracking(fetcher, clubId),
       relaunch: (clubId: string, matchId: string) => emarqueTracking.relaunchEmarqueTracking(fetcher, clubId, matchId),
+    },
+    /** Feuilles e-Marque à récupérer dans FBI et à déposer (club_admin). `deposit` : client navigateur seulement. */
+    matchSheets: {
+      toCollect: (clubId: string) => matchSheets.listMatchSheetsToCollect(fetcher, clubId),
+      deposit: (clubId: string, matchId: string, file: File, options?: { replace?: boolean }) => matchSheets.depositMatchSheet(fetcher, clubId, matchId, file, options),
     },
     jobs: {
       get: (jobId: string) => jobs.getJob(fetcher, jobId),

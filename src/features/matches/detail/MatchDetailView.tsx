@@ -88,7 +88,7 @@ export function MatchDetailView({
         {tab === "composition" ? <CompositionPanel match={match} home={home} away={away} /> : null}
         {tab === "statistiques" ? <StatsPanel match={match} home={home} away={away} playerBasePath={playerBasePath} /> : null}
         {tab === "officiels" ? <OfficialsPanel match={match} /> : null}
-        {tab === "emarque" ? <EmarquePanel match={match} documents={documents ?? []} mode={mode} isAdmin={admin} /> : null}
+        {tab === "emarque" ? <EmarquePanel match={match} documents={documents ?? []} mode={mode} isAdmin={admin} clubId={derogationClubId} /> : null}
       </div>
     </div>
   );
