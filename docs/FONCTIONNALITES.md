@@ -52,7 +52,7 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Feuilles à récupérer, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
@@ -231,6 +231,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/integrations/fbi` | admin | `integrations.get` |
 | `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
 | `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
+| `/admin/feuilles` | admin | `matchSheets.toCollect`, `matchSheets.deposit`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
@@ -241,7 +242,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 
 **Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les onglets de « Matchs » ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
-Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
+Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feuilles` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 
 ### Plateforme, compte, public
 | Page | Appels au chargement |
