@@ -385,7 +385,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Page Équipe : bilan de la saison, dernier match et rang ; fiche d'un joueur en touchant son nom ; dans l'Effectif, « Joignable » ou « Pas connecté » (accès ouvert, même règle que les sondages) à la place de « Lien actif » ; toutes les équipes pour un admin.
 - Menus plus courts : Résultats et Dérogations dans Matchs ; Joueurs, Entraînements et Planning dans Équipes. Dérogations n'apparaît que pour qui y a droit.
 - Espace public et app : un coach ne voit que les demandes de dérogation de ses équipes, et les siennes.
-- Suivi, onglet Stats : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
+- Suivi, onglet Stats (sans plateaux, brassages ni 3x3) : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
 - Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque), avec un compteur sur l'onglet et dans le menu quand un service est à vérifier. Feuilles e-Marque en 4 cases au lieu de 11.
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
 
