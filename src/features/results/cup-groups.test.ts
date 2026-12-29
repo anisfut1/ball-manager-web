@@ -34,12 +34,13 @@ describe("résultats de coupe", () => {
     expect(splitCupName("COUPE DE FRANCE")).toEqual({ name: "COUPE DE FRANCE", round: null });
     expect(splitCupName("COUPE U15 1/3")).toEqual({ name: "COUPE U15 1/3", round: null });
     expect(splitCupName("COUPE DEPARTEMENTALE U18F 1/2")).toEqual({ name: "COUPE DEPARTEMENTALE U18F", round: "Demi-finale" });
+    expect(splitCupName("COUPE DEPARTEMENTALE SM FINALE")).toEqual({ name: "COUPE DEPARTEMENTALE SM", round: "Finale" });
   });
 
   it("le match reste compté dans son équipe, sans remplacer le nom de son championnat", () => {
     const league = cup("championnat", "Départementale masculine seniors - Division 2", "2026-10-04T12:00:00Z", { competitionType: "league" });
-    const [team] = buildResultGroups([cup("coupe", "COUPE DEPARTEMENTALE SM 1/4", "2026-12-13T12:00:00Z"), league], [], "Club", NOW);
+    const [team] = buildResultGroups([cup("coupe", "COUPE DEPARTEMENTALE SM 1/4", "2026-12-13T12:00:00Z"), cup("3x3", "Départementale 3x3", "2026-12-20T12:00:00Z", { competitionType: "three_x_three" }), league], [], "Club", NOW);
     expect(team!.competitionName).toBe("Départementale masculine seniors - Division 2");
-    expect(team!.results).toHaveLength(2);
+    expect(team!.results).toHaveLength(3);
   });
 });

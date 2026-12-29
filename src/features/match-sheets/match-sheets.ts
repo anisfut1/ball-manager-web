@@ -12,7 +12,8 @@ const FBI_FIELD = "rechercheRencontreSaisieResultatForm.rechercherRencontreSaisi
 const FBI_SEASON_IDS: Record<string, string> = { "2025-2026": "1036", "2026-2027": "1037" };
 
 /**
- * Recherche d'UN match, saison et numéro dans l'adresse (demande du club,
+ * Recherche d'UN match, saison et numéro dans l'adresse ; préremplissage par FBI pas encore
+ * confirmé, d'où le numéro copié au clic (demande du club,
  * 2026-12-29, qui remplace CA-11 sur ce point). FBI lance la recherche et le
  * téléchargement sur un clic de la personne, jamais à l'ouverture du lien.
  */

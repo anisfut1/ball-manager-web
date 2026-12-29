@@ -19,8 +19,8 @@ const ROUNDS: Record<string, string> = { "1": "Finale", "2": "Demi-finale", "4":
 
 /** La FFBB crée une compétition par tour (« COUPE DEPARTEMENTALE SM 1/8 ») : sépare la coupe du tour. */
 export function splitCupName(competitionName: string): { name: string; round: string | null } {
-  const match = competitionName.match(/^(.+?)[\s-]+1\/(\d+)$/);
-  const round = match ? ROUNDS[match[2]!] : undefined;
+  const match = competitionName.match(/^(.+?)[\s-]+(?:1\/(\d+)|finale)$/i);
+  const round = match ? ROUNDS[match[2] ?? "1"] : undefined;
   return match && round ? { name: match[1]!, round } : { name: competitionName, round: null };
 }
 
