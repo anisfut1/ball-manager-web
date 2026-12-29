@@ -231,7 +231,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/integrations/fbi` | admin | `integrations.get` |
 | `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
 | `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
-| `/admin/feuilles` | admin | `matchSheets.toCollect`, `matchSheets.deposit`, compteurs |
+| `/admin/feuilles` | admin | `matchSheets.toCollect`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
@@ -265,6 +265,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feui
 ### Actions (côté navigateur)
 | Domaine | Actions et routes |
 |---|---|
+| Feuilles e-Marque | déposer ou remplacer (`POST …/match-sheets/{mid}`), reprendre une ancienne (`POST …/match-sheets/{mid}/restore/{did}`) |
 | État des services | `services.status` (`GET /clubs/{id}/services-status`) |
 | Pause des rappels | `reminderPause.get/set/end` (`GET\|PUT\|DELETE /clubs/{id}/reminders-pause`) |
 | Réglages, équipes, gymnases | `clubs.update` (`PATCH /clubs/{id}`), `clubs.createTeam/updateTeam`, `members.updateVenue` |
@@ -309,7 +310,7 @@ Types de jobs FBI (`src/jobs/`) : découverte/téléchargement e-Marque, vérifi
 | Synchronisation | `sync_runs`, `sync_locks` |
 | Diagnostic | `debug_image_captures`, `emarque_debug_cells` |
 
-Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Les feuilles e-Marque ne sont pas conservées après lecture.
+Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Bucket `emarque` (privé) : feuilles du worker gardées 30 jours, feuille active déposée à la main conservée, feuille remplacée supprimée après 30 jours.
 
 ---
 
