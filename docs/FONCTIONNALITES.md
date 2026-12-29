@@ -108,6 +108,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - API : `GET /clubs/{id}/matches`, `GET …/matches/{mid}`, `GET …/documents`, équivalents `/public/clubs/{slug}/…`.
 
 ### 3.6 Résultats et classements
+- Filtre « Coupes » : un groupe par coupe, tous tours réunis (type de compétition FFBB).
 - Résultats groupés par équipe/journée, classements FFBB des poules du club (copiés à chaque synchro).
 - Bilan, forme et derniers résultats : un match reporté ne compte jamais ; une égalité ne compte que si le match est joué (la FFBB enregistre parfois 0 – 0). Même règle dans l'API et l'app (`hasResult`).
 - Écrans : `/resultats` (club et public).
@@ -137,7 +138,7 @@ Deux circuits distincts :
 ### 3.9 Intégrations FFBB, FBI, e-Marque
 - **FFBB** : calendrier, scores, équipes, poules et classements ; synchro manuelle ou planifiée ; historique des passages.
 - **FBI** : identifiants chiffrés en base (jamais réaffichés), test de connexion, file de jobs (`fbi_jobs`), rapprochement du calendrier officiel, interrupteur de pause global (`platform_settings.fbi_paused_until`).
-- **Feuilles e-Marque à récupérer** (Suivi, admin du club) : matchs joués sans feuille avec saison, division, date, équipes et numéro à copier ; lien vers la recherche FBI ; dépôt de la feuille sur la ligne du match. La personne télécharge elle-même dans FBI, le site n'envoie aucune requête à FBI. La feuille est conservée ; depuis la fiche du match, un admin peut en déposer une autre, et reprendre une feuille remplacée pendant 30 jours. Elle est lue dès le dépôt : score final et score de chaque période (admins), compositions et statistiques. Un fichier qui n'est pas une feuille e-Marque est refusé.
+- **Feuilles e-Marque à récupérer** (Suivi, admin du club) : matchs joués sans feuille avec saison, division, date, équipes et numéro à copier ; bouton par match qui ouvre la recherche FBI avec sa saison et son numéro dans l'adresse (préremplissage à confirmer), numéro copié ; dépôt de la feuille sur la ligne du match. La personne télécharge elle-même dans FBI, le site n'envoie aucune requête à FBI. La feuille est conservée ; depuis la fiche du match, un admin peut en déposer une autre, et reprendre une feuille remplacée pendant 30 jours. Elle est lue dès le dépôt : score final et score de chaque période (admins), compositions et statistiques. Un fichier qui n'est pas une feuille e-Marque est refusé.
 - **e-Marque** : téléchargement de la feuille de match, lecture (texte + OCR), compositions, officiels, stats ; contrôle qualité (somme des points = score, maillots en double) ; document purgé après lecture ; suivi match par match et relance.
 - **Anomalies** : planning (gymnase fermé, matchs en même temps, équipe qui joue deux fois), feuilles de match, différences avec FBI. Une anomalie de planning ou FBI se retire et se remet ; une feuille se publie (confirmation) ou se relance.
 - **Compteurs de Suivi** (admin) : pastille du menu (anomalies à traiter + dérogations FBI à répondre) et chiffre sur les onglets Anomalies et Dérogations FBI. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
