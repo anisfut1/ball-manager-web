@@ -3,30 +3,45 @@ import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
 import { findMatchForFile, groupByWeek, parseSheetFilename } from "./match-sheets";
 
 const match = (matchId: string, over: Partial<MatchSheetToCollectDto>): MatchSheetToCollectDto => ({
-  matchId, season: "2026-2027", division: null, divisionCode: "DMU11", matchDatetime: "2026-12-13T11:00:00.000Z", homeTeam: "U11 (M)", awayTeam: "Agde Basket - 1", numero: "5011", ...over,
+  matchId, season: "2026-2027", division: null, divisionCode: "DMU11", matchDatetime: "2026-12-13T11:00:00.000Z", homeTeam: "U11 (M)", awayTeam: "Agde Basket - 1", opponent: "Agde Basket - 1", numero: "5011", ...over,
 });
-const found = (filename: string, ...matches: MatchSheetToCollectDto[]) => findMatchForFile(filename, matches)?.matchId ?? null;
+const found = (filename: string, ...matches: MatchSheetToCollectDto[]) => {
+  const result = findMatchForFile(filename, matches);
+  return result.kind === "match" ? result.match.matchId : result.kind;
+};
 
 describe("nom des ZIP de FBI", () => {
-  it("donne la division et le numéro", () => {
-    expect(parseSheetFilename("0034_CDSM_A_123_IE-CLUB_EXEMPLE-2_ST_GELY_BASKETBALL-3.zip")).toEqual({ division: "CDSM", numero: "123" });
+  it("donne la division et le numéro, à leur place même si la poule est un nombre", () => {
+    expect(parseSheetFilename("0034_CDSM_A_123_IE-CLUB_EXEMPLE-2_ST_GELY_BASKETBALL-3.zip")).toEqual({ division: "CDSM", numero: 123 });
+    expect(parseSheetFilename("0034_DMU15_1_1001_A_B.zip")).toEqual({ division: "DMU15", numero: 1001 });
     expect(parseSheetFilename("feuille.zip")).toBeNull();
     expect(parseSheetFilename("vacances_2026_photos.zip")).toBeNull();
   });
 
-  it("même numéro dans deux divisions : la division décide", () => {
-    expect(found("0034_DM3_A_5011_A_B.zip", match("u11", {}), match("dm3", { divisionCode: "DM3" }))).toBe("dm3");
-    expect(found("0034_PRF_A_5011_A_B.zip", match("u11", {}))).toBeNull();
+  it("division, numéro et adversaire concordent : le match est trouvé, même numéro ailleurs compris", () => {
+    expect(found("0034_DM3_A_5011_CLUB-3_AGDE_BASKET-1.zip", match("u11", {}), match("dm3", { divisionCode: "DM3" }))).toBe("dm3");
+    expect(found("0034_DMU11_A_5011_AGDE_BASKET-1_CLUB-1 (1).zip", match("u11", {}))).toBe("u11");
   });
 
-  it("division abrégée par FBI : acceptée seulement si l'adversaire est le bon", () => {
-    const cup = match("coupe", { divisionCode: "CDSM-8", numero: "123", awayTeam: "St Gély Basketball - 3" });
+  it("vieux ZIP avec la même division et le même numéro, autre adversaire : jamais rangé seul", () => {
+    expect(found("0034_DMU11_A_5011_CLUB-1_MAUGUIO_BASKET-1.zip", match("u11", {}))).toBe("unsure");
+  });
+
+  it("l'équipe du club ne confirme rien, ni un mot commun à plusieurs clubs", () => {
+    expect(found("0034_DMU11_MED-B_5011_CLUB-1_MAUGUIO_BASKET-1.zip", match("u11", { divisionCode: "DMU11-2" }))).toBe("unsure");
+    expect(found("0034_DMU11_A_5011_CLUB-1_ASPTT_MONTPELLIER-1.zip", match("u11", { opponent: "OUEST MONTPELLIER METROPOLE - 1" }))).toBe("unsure");
+    expect(found("0034_DMU11_A_5011_CLUB-1_BASKET_CLUB-1.zip", match("u11", { opponent: "BASKET CLUB" }))).toBe("unsure");
+  });
+
+  it("division abrégée par FBI", () => {
+    const cup = match("coupe", { divisionCode: "CDSM-8", numero: "123", opponent: "St Gély Basketball - 3" });
     expect(found("0034_CDSM_A_123_IE-CLUB_EXEMPLE-2_ST_GELY_BASKETBALL-3.zip", cup)).toBe("coupe");
-    expect(found("0034_CDSM_A_123_IE-CLUB_EXEMPLE-2_MAUGUIO_BASKET-3.zip", cup)).toBeNull();
   });
 
-  it("aucun choix au hasard entre deux matchs possibles", () => {
-    expect(found("0034_DMU11_A_5011_A_B.zip", match("a", {}), match("b", {}))).toBeNull();
+  it("sans feuille attendue : pas attendu ; division inconnue ou deux matchs possibles : incertain", () => {
+    expect(found("0034_PRF_A_5011_CLUB-1_AGDE_BASKET-1.zip", match("u11", {}))).toBe("not_expected");
+    expect(found("0034_DMU11_A_5011_CLUB-1_AGDE_BASKET-1.zip", match("u11", { divisionCode: null }))).toBe("unsure");
+    expect(found("0034_DMU11_A_5011_CLUB-1_AGDE_BASKET-1.zip", match("a", {}), match("b", {}))).toBe("unsure");
   });
 });
 

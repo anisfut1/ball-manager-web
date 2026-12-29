@@ -18,38 +18,52 @@ export function sheetDate(match: MatchSheetToCollectDto): string {
   return new Date(match.matchDatetime).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-/** Lettres et chiffres seulement, sans accent : « St Gély Basketball - 3 » et « ST_GELY_BASKETBALL-3 » se valent. */
-const compact = (text: string) =>
+/** Mots d'un nom d'équipe ou de fichier, sans accent : « St Gély Basketball - 3 » donne ST, GELY, BASKETBALL, 3. */
+const words = (text: string) =>
   text
     .normalize("NFD")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .toUpperCase();
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/);
 
-/** Division et numéro d'après le nom donné par FBI : « 0034_CDSM_A_123_EQUIPE-2_ADVERSAIRE-3.zip ». */
-export function parseSheetFilename(filename: string): { division: string; numero: string } | null {
-  const [, division, ...rest] = filename.split("_");
-  const numero = rest.find((part) => /^\d+$/.test(part));
-  return division && numero ? { division: division.toUpperCase(), numero: String(Number(numero)) } : null;
+/** Trop courants dans les noms de clubs pour en reconnaître un. */
+const COMMON_WORDS = new Set(["BASKET", "BASKETBALL", "BALL", "CLUB", "SPORT", "SPORTS", "SPORTIF", "SPORTIVE", "ASSOCIATION", "UNION", "ENTENTE", "ETOILE", "AVENIR", "SAINT", "SAINTE", "LES", "DES", "SUR"]);
+
+/** L'adversaire est dans le nom du fichier : plus de la moitié de ses mots distinctifs s'y trouvent. */
+function namesOpponent(filename: string, opponent: string | null): boolean {
+  const distinctive = words(opponent ?? "").filter((word) => /^[A-Z]{3,}$/.test(word) && !COMMON_WORDS.has(word));
+  const inFile = new Set(words(filename));
+  return distinctive.filter((word) => inFile.has(word)).length * 2 > distinctive.length;
 }
 
+/** Division et numéro d'après le nom donné par FBI : « 0034_CDSM_A_123_EQUIPE-2_ADVERSAIRE-3.zip » (comité, division, poule, numéro, équipes). */
+export function parseSheetFilename(filename: string): { division: string; numero: number } | null {
+  const [, division, , numero] = filename.split("_");
+  return division && numero && /^\d+$/.test(numero) ? { division: division.toUpperCase(), numero: Number(numero) } : null;
+}
+
+export type FileMatch =
+  | { kind: "match"; match: MatchSheetToCollectDto }
+  /** Nom bien lu, mais aucune feuille attendue pour ce match : déjà reçue le plus souvent. */
+  | { kind: "not_expected" }
+  /** Nom illisible, ou qui ne concorde pas entièrement : à la personne de choisir le match. */
+  | { kind: "unsure" };
+
 /**
- * Le match de ce fichier parmi ceux qui attendent une feuille, sinon `null` :
- * jamais de choix au hasard. Un numéro n'est pas unique au club, il faut donc
- * aussi la division ; quand FBI l'abrège (« CDSM » pour « CDSM-8 ») ou qu'elle
- * est inconnue ici, le nom de l'adversaire doit confirmer.
+ * Le match de ce fichier parmi ceux qui attendent une feuille, jamais au
+ * hasard : division, numéro ET adversaire doivent concorder. Le numéro n'est
+ * pas unique au club, et le nom ne dit pas la saison : un vieux ZIP peut porter
+ * la même division et le même numéro. FBI abrège parfois la division (« CDSM »
+ * pour « CDSM-8 »).
  */
-export function findMatchForFile(filename: string, missing: readonly MatchSheetToCollectDto[]): MatchSheetToCollectDto | null {
+export function findMatchForFile(filename: string, missing: readonly MatchSheetToCollectDto[]): FileMatch {
   const file = parseSheetFilename(filename);
-  if (!file) return null;
-  const name = compact(filename);
-  const namesTeam = (team: string | null) => team !== null && compact(team).length >= 4 && name.includes(compact(team));
-  const candidates = missing.filter((match) => {
-    if (!match.numero || String(Number(match.numero)) !== file.numero) return false;
-    const code = match.divisionCode?.toUpperCase() ?? null;
-    if (code === file.division) return true;
-    return (code === null || code.startsWith(file.division)) && (namesTeam(match.homeTeam) || namesTeam(match.awayTeam));
-  });
-  return candidates.length === 1 ? candidates[0]! : null;
+  if (!file) return { kind: "unsure" };
+  const sameNumber = missing.filter((match) => match.numero !== null && Number(match.numero) === file.numero);
+  const candidates = sameNumber.filter((match) => !match.divisionCode || match.divisionCode.toUpperCase().startsWith(file.division));
+  if (candidates.length === 0) return { kind: "not_expected" };
+  const confirmed = candidates.filter((match) => match.divisionCode && namesOpponent(filename, match.opponent));
+  return confirmed.length === 1 ? { kind: "match", match: confirmed[0]! } : { kind: "unsure" };
 }
 
 export interface SheetWeek {

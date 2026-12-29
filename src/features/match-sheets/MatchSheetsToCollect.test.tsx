@@ -12,7 +12,7 @@ import { MatchSheetsToCollect } from "./MatchSheetsToCollect";
 import { FBI_SEARCH_URL } from "./match-sheets";
 
 const match = (n: number, over: Partial<MatchSheetToCollectDto> = {}): MatchSheetToCollectDto => ({
-  matchId: `m${n}`, season: "2026-2027", division: "Départementale U15", divisionCode: "DMU15", matchDatetime: "2026-12-19T19:00:00.000Z", homeTeam: `Équipe ${n}`, awayTeam: "Visiteurs", numero: String(1000 + n), ...over,
+  matchId: `m${n}`, season: "2026-2027", division: "Départementale U15", divisionCode: "DMU15", matchDatetime: "2026-12-19T19:00:00.000Z", homeTeam: `Équipe ${n}`, awayTeam: "Visiteurs", opponent: "Visiteurs", numero: String(1000 + n), ...over,
 });
 const show = (matches: MatchSheetToCollectDto[]) => render(<MatchSheetsToCollect clubId="club-1" clubSlug="club-a" matches={matches} />);
 const row = (n: number) => screen.getByRole("listitem", { name: `Équipe ${n} – Visiteurs` });
@@ -65,7 +65,7 @@ describe("US-02 — copier le numéro de rencontre", () => {
   it("CA-08, CA-09 : copie exactement le numéro de la ligne cliquée et le confirme", async () => {
     show([match(1), match(2)]);
     fireEvent.click(screen.getByRole("button", { name: "Copier le numéro 1002" }));
-    expect((await screen.findByRole("status")).textContent).toBe("Numéro 1002 copié");
+    expect(await screen.findByText("Numéro 1002 copié")).toBeTruthy();
     expect(writeText.mock.calls).toEqual([["1002"]]);
   });
 
@@ -84,14 +84,14 @@ describe("US-03 — ouvrir FBI", () => {
     expect(link.getAttribute("href")).toBe(FBI_SEARCH_URL);
     expect(link.getAttribute("target")).toBe("_blank");
     fireEvent.click(link);
-    expect((await screen.findByRole("status")).textContent).toBe("Numéro 1001 copié");
+    expect(await screen.findByText("Numéro 1001 copié")).toBeTruthy();
     expect(writeText.mock.calls).toEqual([["1001"]]);
   });
 
   it("dates de la semaine : chacune se copie au format de FBI", async () => {
     show([match(1), match(2, { matchDatetime: "2026-12-20T14:00:00.000Z" })]);
     fireEvent.click(screen.getByRole("button", { name: "Copier la date de début, 19/12/2026" }));
-    expect((await screen.findByRole("status")).textContent).toBe("Date 19/12/2026 copiée");
+    expect(await screen.findByText("Date 19/12/2026 copiée")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Copier la date de fin, 20/12/2026" }));
     await waitFor(() => expect(writeText.mock.calls).toEqual([["19/12/2026"], ["20/12/2026"]]));
   });
@@ -213,15 +213,19 @@ describe("US-04 — déposer une feuille", () => {
 describe("dépôt de plusieurs feuilles", () => {
   const zone = () => screen.getByRole("region", { name: "Déposer plusieurs feuilles" });
   const dropAll = (...files: File[]) => fireEvent.drop(zone(), { dataTransfer: { files } });
-  const report = async () => (await within(zone()).findByRole("status")).textContent;
+  const report = async () => {
+    await within(zone()).findByText(/feuilles? reçues?$|^Aucune nouvelle/);
+    return within(zone()).getByRole("status").textContent;
+  };
 
   it("chaque ZIP part vers son match d'après son nom ; une feuille déjà reçue ou inconnue n'est pas envoyée", async () => {
     show([match(1), match(2), match(3)]);
-    const [first, second, old] = [sheet("0034_DMU15_A_1001_X_Y.zip"), sheet("0034_DMU15_A_1002_X_Y (1).zip"), sheet("0034_DMU15_A_900_X_Y.zip")];
+    const [first, second, old] = [sheet("0034_DMU15_A_1001_CLUB_VISITEURS-1.zip"), sheet("0034_DMU15_A_1002_CLUB_VISITEURS-1 (1).zip"), sheet("0034_DMU15_A_900_CLUB_VISITEURS-1.zip")];
     dropAll(second, old, first, sheet("photo.jpg"));
     expect(await report()).toContain("2 feuilles reçues");
     expect(deposit.mock.calls).toEqual([["club-1", "m2", second], ["club-1", "m1", first]]);
-    expect(within(zone()).getByRole("list", { name: "Fichiers ignorés", hidden: true }).textContent).toBe("0034_DMU15_A_900_X_Y.zipphoto.jpg");
+    expect(within(zone()).getByRole("list", { name: "Fichiers ignorés", hidden: true }).textContent).toBe("0034_DMU15_A_900_CLUB_VISITEURS-1.zip");
+    expect(within(zone()).getByRole("list", { name: "Fichiers à déposer à la main" }).textContent).toBe("photo.jpg");
     expect(missingRow(1)).toBeNull();
     expect(missingRow(3)).toBeTruthy();
     expect(refresh).toHaveBeenCalledTimes(1);
@@ -230,16 +234,16 @@ describe("dépôt de plusieurs feuilles", () => {
   it("un échec n'arrête pas les suivants, et rien n'est jamais remplacé", async () => {
     deposit.mockRejectedValueOnce(new ApiUnreachableError(new Error("réseau"))).mockRejectedValueOnce(alreadyReceived());
     show([match(1), match(2), match(3)]);
-    dropAll(...[1001, 1002, 1003].map((n) => sheet(`0034_DMU15_A_${n}_X_Y.zip`)));
+    dropAll(...[1001, 1002, 1003].map((n) => sheet(`0034_DMU15_A_${n}_CLUB_VISITEURS-1.zip`)));
     expect(await report()).toContain("1 feuille reçue");
-    expect(within(zone()).getByRole("list", { name: "Envois échoués" }).textContent).toContain("0034_DMU15_A_1001_X_Y.zip : Connexion");
+    expect(within(zone()).getByRole("list", { name: "Envois échoués" }).textContent).toContain("0034_DMU15_A_1001_CLUB_VISITEURS-1.zip : Connexion");
     expect(deposit.mock.calls.every((call) => call.length === 3)).toBe(true);
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it("le même fichier deux fois n'est envoyé qu'une fois", async () => {
     show([match(1), match(2)]);
-    dropAll(sheet("0034_DMU15_A_1001_X_Y.zip"), sheet("0034_DMU15_A_1001_X_Y (1).zip"));
+    dropAll(sheet("0034_DMU15_A_1001_CLUB_VISITEURS-1.zip"), sheet("0034_DMU15_A_1001_CLUB_VISITEURS-1 (1).zip"));
     await report();
     expect(deposit).toHaveBeenCalledTimes(1);
   });

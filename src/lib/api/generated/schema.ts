@@ -1585,6 +1585,7 @@ export interface paths {
                                 matchDatetime: string | null;
                                 homeTeam: string | null;
                                 awayTeam: string | null;
+                                opponent: string | null;
                                 numero: string | null;
                             }[];
                         };

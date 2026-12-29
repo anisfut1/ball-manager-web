@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent } from "react";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { plural } from "@/features/polls/format";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import { MATCH_SHEET_ALREADY_RECEIVED, type MatchSheetToCollectDto } from "@/lib/api/matchSheets";
@@ -11,16 +12,16 @@ import { findMatchForFile } from "./match-sheets";
 
 interface Report {
   received: number;
-  /** Fichiers sans match en attente : déjà reçus, ou non reconnus. */
+  /** Déjà reçus, ou matchs sans feuille attendue. */
   skipped: string[];
+  /** Match incertain : à déposer à la main sur sa ligne. */
+  unsure: string[];
   failed: { filename: string; reason: string }[];
 }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
-
 /**
  * Plusieurs ZIP d'un coup : chacun part vers son match d'après son nom. Un
- * fichier déjà reçu ou non reconnu n'est jamais envoyé, et rien n'est remplacé.
+ * fichier déjà reçu ou au match incertain n'est jamais envoyé, et rien n'est remplacé.
  */
 export function BulkSheetDeposit({ clubId, missing, onReceived, onDone }: { clubId: string; missing: readonly MatchSheetToCollectDto[]; onReceived: (match: MatchSheetToCollectDto) => void; onDone: () => void }) {
   const [dragging, setDragging] = useState(false);
@@ -33,15 +34,16 @@ export function BulkSheetDeposit({ clubId, missing, onReceived, onDone }: { club
     if (input.current) input.current.value = "";
     if (files.length === 0 || progress) return;
     setReport(null);
-    const result: Report = { received: 0, skipped: [], failed: [] };
+    const result: Report = { received: 0, skipped: [], unsure: [], failed: [] };
     let waiting = [...missing];
     for (const [index, file] of files.entries()) {
       setProgress({ done: index + 1, total: files.length });
-      const match = findMatchForFile(file.name, waiting);
-      if (!match) {
-        result.skipped.push(file.name);
+      const found = findMatchForFile(file.name, waiting);
+      if (found.kind !== "match") {
+        (found.kind === "unsure" ? result.unsure : result.skipped).push(file.name);
         continue;
       }
+      const { match } = found;
       try {
         await browserApi.matchSheets.deposit(clubId, match.matchId, file);
         waiting = waiting.filter((other) => other !== match);
@@ -87,30 +89,44 @@ export function BulkSheetDeposit({ clubId, missing, onReceived, onDone }: { club
         </Button>
         <input ref={input} type="file" accept=".zip,application/zip" multiple hidden aria-label="Fichiers des feuilles" onChange={(event) => void deposit(event.target.files)} />
       </div>
-      {report ? (
-        <div role="status" className="text-reflow flex flex-col gap-2 text-sm text-foreground">
-          <p className="font-medium">{report.received === 0 ? "Aucune nouvelle feuille" : plural(report.received, "feuille reçue", "feuilles reçues")}</p>
-          {report.failed.length > 0 ? (
-            <ul aria-label="Envois échoués" className="flex flex-col gap-1 text-danger">
-              {report.failed.map(({ filename, reason }, index) => (
-                <li key={index}>
-                  {filename} : {reason}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {report.skipped.length > 0 ? (
-            <details>
-              <summary className="cursor-pointer text-muted">{plural(report.skipped.length, "fichier ignoré, déjà reçu ou sans match reconnu", "fichiers ignorés, déjà reçus ou sans match reconnu")}</summary>
-              <ul aria-label="Fichiers ignorés" className="type-meta mt-2 flex flex-col gap-1">
-                {report.skipped.map((filename, index) => (
-                  <li key={index}>{filename}</li>
+      {/* Toujours présent : un lecteur d'écran n'annonce que ce qui change dans une zone déjà là. */}
+      <div role="status" className="text-reflow flex flex-col gap-2 text-sm text-foreground empty:hidden">
+        {progress ? <span className="sr-only">{`Envoi du fichier ${progress.done} sur ${progress.total}`}</span> : null}
+        {report ? (
+          <>
+            <p className="font-medium">{report.received === 0 ? "Aucune nouvelle feuille" : plural(report.received, "feuille reçue", "feuilles reçues")}</p>
+            {report.failed.length > 0 ? (
+              <ul aria-label="Envois échoués" className="flex flex-col gap-1 text-danger">
+                {report.failed.map(({ filename, reason }, index) => (
+                  <li key={index}>
+                    {filename} : {reason}
+                  </li>
                 ))}
               </ul>
-            </details>
-          ) : null}
-        </div>
-      ) : null}
+            ) : null}
+            {report.unsure.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <p>Match non reconnu avec certitude. Déposez ces fichiers sur la ligne de leur match.</p>
+                <ul aria-label="Fichiers à déposer à la main" className="type-meta flex flex-col gap-1">
+                  {report.unsure.map((filename, index) => (
+                    <li key={index}>{filename}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {report.skipped.length > 0 ? (
+              <details>
+                <summary className="cursor-pointer text-muted">{plural(report.skipped.length, "fichier ignoré, déjà reçu ou pas attendu", "fichiers ignorés, déjà reçus ou pas attendus")}</summary>
+                <ul aria-label="Fichiers ignorés" className="type-meta mt-2 flex flex-col gap-1">
+                  {report.skipped.map((filename, index) => (
+                    <li key={index}>{filename}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </section>
   );
 }
