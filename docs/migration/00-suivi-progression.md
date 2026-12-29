@@ -28,7 +28,7 @@
 | LOT-09 | TRT-010 Import licenciés serveur | ImportLicenciesPanel.tsx | `POST …/licencies/import {text}` (à confirmer) | P2 | ⛔ nouveau back | ⬜ | |
 | LOT-10 | TRT-004 Opérations longues → jobs | lib/api/integrations.ts, … | `202 + jobId` (à confirmer) | P1→P2 | ⛔ nouveau back | ⬜ | |
 | LOT-11 | CI minimale | (nouveau workflow) | — | P2 | ✅ (workflow validé, 1ᵉʳ run réel après push) | ✅ actionlint + gitleaks local | voir `git log` |
-| LOT-14 | En-têtes de sécurité : CSP **Report-Only** ✅ ; anti-framing appliqué ✅ ; **jeton en fragment + transport isolé (front) ✅** ; R-008 (localStorage) ⬜ ; mode bloquant ⬜ (plan `12` §6) | next.config.ts, security-headers.ts, publicToken.ts, api/publicTokenTransport.ts | — | P2 | 🟡 partiel | ✅ 14 tests CSP + 51 tests jeton | `78ed617`, `4570207`, `f2841a7` |
+| LOT-14 | En-têtes de sécurité : CSP **Report-Only** ✅ ; anti-framing appliqué ✅ ; **jeton en fragment + transport isolé (front) ✅** ; R-008 (plus aucun jeton écrit en localStorage) ✅ ; mode bloquant avec nonce ✅ 2026-12-27 (`12`) | next.config.ts, security-headers.ts, publicToken.ts, api/publicTokenTransport.ts | — | P2 | 🟡 partiel | ✅ 14 tests CSP + 51 tests jeton | `78ed617`, `4570207`, `f2841a7` |
 | R-015 | Pagination de la vue publique des matchs | publicMatches.ts | — (existant) | P2 | ✅ | ✅ 8 tests | `1595e53` |
 | LOT-12 | TRT-012 à 015 petites listes | divers | divers | P3 | ⛔ | ⬜ | |
 | LOT-13 | Nettoyage worker/ + config morte | worker/, next.config.ts | — | P3 | ✅ 2026-11-25 (`spikes/` aussi retiré, docs historiques dans `docs/archive/`) | ✅ lint, typecheck, tests, build | branche `chore/menage-socle` |

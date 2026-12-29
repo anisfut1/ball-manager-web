@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const getClaims = vi.fn();
@@ -7,7 +7,8 @@ vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(() => ({ auth: { getClaims, getUser } })),
 }));
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
+import { IMAGE_PATHS } from "./config/security-headers";
 import { PUBLIC_PATHS } from "./config/site";
 
 function request(path: string) {
@@ -71,5 +72,41 @@ describe("proxy (garde d'authentification)", () => {
 
   it("PUBLIC_PATHS : une seule entrée de plus, /suppression-compte", () => {
     expect(PUBLIC_PATHS).toEqual(["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/confidentialite", "/support", "/suppression-compte"]);
+  });
+});
+
+describe("proxy (scripts étrangers bloqués)", () => {
+  const nonceOf = (value: string | null) => /'nonce-([^']+)'/.exec(value ?? "")?.[1];
+  beforeEach(() => getClaims.mockResolvedValue({ data: null, error: null }));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("un nonce neuf par requête, transmis à Next et au navigateur, avec les adresses du site", async () => {
+    const first = await proxy(request("/login"));
+    const second = await proxy(request("/login"));
+    const csp = first.headers.get("content-security-policy");
+    expect(nonceOf(csp)).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+    expect(first.headers.get("x-middleware-request-content-security-policy")).toBe(csp);
+    expect(nonceOf(second.headers.get("content-security-policy"))).not.toBe(nonceOf(csp));
+    expect(csp).toContain("connect-src 'self' https://test-project.supabase.co https://api.test.example.com;");
+  });
+
+  it("ignore une politique envoyée par le visiteur", async () => {
+    const forged = new NextRequest("https://app.example.test/login", { headers: { "content-security-policy": "script-src 'nonce-pirate'", "content-security-policy-report-only": "script-src 'nonce-pirate'" } });
+    const response = await proxy(forged);
+    expect(JSON.stringify([...response.headers])).not.toContain("pirate");
+  });
+
+  it("les images laissées de côté par le proxy sont exactement celles que next.config.ts couvre", () => {
+    const extensions = (pattern: string) => /\(([a-z|?:]*svg[a-z|]*)\)/.exec(pattern)?.[1]?.replace("?:", "");
+    expect(extensions(config.matcher[0]!)).toBe("svg|png|jpg|jpeg|gif|webp");
+    expect(extensions(IMAGE_PATHS)).toBe(extensions(config.matcher[0]!));
+  });
+
+  it("CSP_REPORT_ONLY=1 : simple observation, toujours avec le nonce", async () => {
+    vi.stubEnv("CSP_REPORT_ONLY", "1");
+    const response = await proxy(request("/login"));
+    expect(response.headers.get("content-security-policy")).toBeNull();
+    expect(nonceOf(response.headers.get("content-security-policy-report-only"))).toBeTruthy();
+    expect(response.headers.get("x-middleware-request-content-security-policy-report-only")).toBeTruthy();
   });
 });
