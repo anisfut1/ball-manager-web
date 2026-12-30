@@ -10,7 +10,7 @@ function match(over: Partial<MatchListItemDto>): MatchListItemDto {
     matchDatetime: "2026-11-07T10:00:00.000Z",
     isHome: true,
     teamName: "U11-2",
-    competitionName: null,
+    competitionName: null, competitionType: "league",
     categoryLabel: null,
     opponentName: "Agde",
     opponentLogoUrl: null,

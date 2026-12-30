@@ -8,6 +8,7 @@ import { matchOutcome } from "@/features/matches/match-display";
 import { StandingsTable } from "./StandingsTable";
 import { FormStrip, SeasonBoard } from "./SeasonBoard";
 import { displayName } from "@/lib/ui/display-name";
+import { CUPS_KEY, type CupGroup } from "./cup-groups";
 import { ordinal, clubStandingRow, type ResultGroup } from "./result-groups";
 
 function recordLabel(record: ResultGroup["record"]): string {
@@ -21,19 +22,25 @@ function recordLabel(record: ResultGroup["record"]): string {
  * résultats déjà connus par équipe/catégorie + classement FFBB. Rendu
  * serveur, filtres par lien (`?equipe=`) — partageable, sans état client.
  */
-export function ResultsView({ groups, selectedKey, basePath, matchBasePath, club }: { groups: ResultGroup[]; selectedKey: string | null; basePath: string; matchBasePath: string; club: MatchCardClub }) {
+export function ResultsView({ groups, cups, selectedKey, basePath, matchBasePath, club }: { groups: ResultGroup[]; cups: CupGroup[]; selectedKey: string | null; basePath: string; matchBasePath: string; club: MatchCardClub }) {
   if (groups.length === 0) {
     return <EmptyState icon={<Trophy />} title="Aucun résultat pour l'instant" description="Les scores et classements apparaissent ici dès qu'ils sont publiés par la FFBB" />;
   }
 
+  const showCups = selectedKey === CUPS_KEY && cups.length > 0;
   const selected = selectedKey ? (groups.find((g) => g.key === selectedKey) ?? null) : null;
 
   return (
     <div className="flex flex-col gap-6">
       <nav aria-label="Équipes" className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        <Chip href={basePath} active={selected === null}>
+        <Chip href={basePath} active={selected === null && !showCups}>
           Toutes
         </Chip>
+        {cups.length > 0 ? (
+          <Chip href={`${basePath}?equipe=${CUPS_KEY}`} active={showCups}>
+            Coupes
+          </Chip>
+        ) : null}
         {groups.map((group) => (
           <Chip key={group.key} href={`${basePath}?equipe=${group.key}`} active={selected?.key === group.key}>
             {group.label}
@@ -41,7 +48,9 @@ export function ResultsView({ groups, selectedKey, basePath, matchBasePath, club
         ))}
       </nav>
 
-      {selected ? (
+      {showCups ? (
+        <Cups cups={cups} matchBasePath={matchBasePath} club={club} />
+      ) : selected ? (
         <GroupDetail group={selected} matchBasePath={matchBasePath} club={club} />
       ) : (
         <>
@@ -49,6 +58,25 @@ export function ResultsView({ groups, selectedKey, basePath, matchBasePath, club
           <Overview groups={groups} basePath={basePath} />
         </>
       )}
+    </div>
+  );
+}
+
+function Cups({ cups, matchBasePath, club }: { cups: CupGroup[]; matchBasePath: string; club: MatchCardClub }) {
+  return (
+    <div className="flex flex-col gap-8">
+      {cups.map((cup) => (
+        <section key={cup.key} aria-label={cup.name} className="flex flex-col gap-4">
+          <SectionHeader title={cup.name} description={cup.lastRound ? `Dernier tour joué : ${cup.lastRound.toLowerCase()}` : undefined} />
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {cup.results.map((match) => (
+              <li key={match.id}>
+                <MatchCard match={match} href={`${matchBasePath}/${match.id}`} club={club} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

@@ -48,7 +48,7 @@ export function ClubAppearanceForm({ clubId, clubName, logoUrl, accentColor }: {
   const [status, setStatus] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
   const isDataUrl = logo.startsWith("data:");
-  const logoValid = logo === "" || isDataUrl || /^https?:\/\//i.test(logo);
+  const logoValid = logo === "" || isDataUrl || /^https:\/\//i.test(logo);
   const accentValid = accent === "" || HEX.test(accent);
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {

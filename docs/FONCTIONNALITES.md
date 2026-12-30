@@ -52,7 +52,7 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Feuilles à récupérer, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
@@ -112,6 +112,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - API : `GET /clubs/{id}/matches`, `GET …/matches/{mid}`, `GET …/documents`, équivalents `/public/clubs/{slug}/…`.
 
 ### 3.6 Résultats et classements
+- Filtre « Coupes » : un groupe par coupe, tous tours réunis (type de compétition FFBB).
 - Résultats groupés par équipe/journée, classements FFBB des poules du club (copiés à chaque synchro).
 - Bilan, forme et derniers résultats : un match reporté ne compte jamais ; une égalité ne compte que si le match est joué (la FFBB enregistre parfois 0 – 0). Même règle dans l'API et l'app (`hasResult`).
 - Écrans : `/resultats` (club et public).
@@ -141,6 +142,7 @@ Deux circuits distincts :
 ### 3.9 Intégrations FFBB, FBI, e-Marque
 - **FFBB** : calendrier, scores, équipes, poules et classements ; synchro manuelle ou planifiée ; historique des passages.
 - **FBI** : identifiants chiffrés en base (jamais réaffichés), test de connexion, file de jobs (`fbi_jobs`), rapprochement du calendrier officiel, interrupteur de pause global (`platform_settings.fbi_paused_until`).
+- **Feuilles e-Marque à récupérer** (Suivi, admin du club) : matchs de championnat et de coupe joués cette saison et sans feuille (ni plateaux, ni brassages, ni 3x3), avec saison, division, date, équipes et numéro à copier ; liste par semaine, avec les dates à copier et le code de division affiché par FBI ; bouton par match qui copie le numéro et ouvre FBI (FBI ignore les critères passés dans l'adresse) ; dépôt de tous les ZIP d'un coup, rangés d'après leur nom (division, numéro et adversaire doivent concorder, sinon dépôt à la main), ou d'une feuille sur la ligne de son match. La personne télécharge elle-même dans FBI, le site n'envoie aucune requête à FBI. La feuille est conservée ; depuis la fiche du match, un admin peut en déposer une autre, et reprendre une feuille remplacée pendant 30 jours. Elle est lue dès le dépôt : score final et score de chaque période (admins), compositions et statistiques. Un fichier qui n'est pas une feuille e-Marque est refusé.
 - **e-Marque** : téléchargement de la feuille de match, lecture (texte + OCR), compositions, officiels, stats ; contrôle qualité (somme des points = score, maillots en double) ; document purgé après lecture ; suivi match par match et relance.
 - **Anomalies** : planning (gymnase fermé, matchs en même temps, équipe qui joue deux fois), feuilles de match, différences avec FBI. Une anomalie de planning ou FBI se retire et se remet ; une feuille se publie (confirmation) ou se relance.
 - **Compteurs de Suivi** (admin) : pastille du menu (anomalies à traiter + dérogations FBI à répondre) et chiffre sur les onglets Anomalies et Dérogations FBI. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
@@ -204,6 +206,13 @@ Deux circuits distincts :
 
 ---
 
+### 3.16 Google et partage de liens
+
+- Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
+- Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google, sauf pour le club de démonstration), `…/partage`, `/sitemap.xml`, `/robots.txt`.
+- Images sur le tableau d'affichage, signées « Propulsé par Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.
+- API : `GET /public/clubs`, `GET /public/logos/{id}` (logos FFBB), puis celles des matchs et des classements.
+
 ## 4. Pages du site et appels API
 
 Appels faits **au chargement** de la page (côté serveur). Les actions (boutons, formulaires) sont listées en dessous.
@@ -234,6 +243,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/integrations/fbi` | admin | `integrations.get` |
 | `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
 | `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
+| `/admin/feuilles` | admin | `matchSheets.toCollect`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
@@ -244,7 +254,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 
 **Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les onglets de « Matchs » ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
-Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
+Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feuilles` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 
 ### Plateforme, compte, public
 | Page | Appels au chargement |
@@ -257,6 +267,8 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
+| `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos : `GET /public/logos/{id}` ou notre stockage |
+| `/sitemap.xml`, `/robots.txt` | `GET /public/clubs`, puis `…/matches` et `…/standings` par club ; aucun appel pour `robots.txt` |
 | `/public/{club}/joueurs/{id}` | `…/players/{lid}` |
 | `/public/{club}/tables` | `…` puis, avec lien personnel, `…/table-assignments` |
 | `/public/{club}/tables/classement` | `…/table-leaderboard` |
@@ -268,6 +280,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync` et `/admin/st
 ### Actions (côté navigateur)
 | Domaine | Actions et routes |
 |---|---|
+| Feuilles e-Marque | déposer ou remplacer (`POST …/match-sheets/{mid}`), reprendre une ancienne (`POST …/match-sheets/{mid}/restore/{did}`) |
 | État des services | `services.status` (`GET /clubs/{id}/services-status`) |
 | Pause des rappels | `reminderPause.get/set/end` (`GET\|PUT\|DELETE /clubs/{id}/reminders-pause`) |
 | Réglages, équipes, gymnases | `clubs.update` (`PATCH /clubs/{id}`), `clubs.createTeam/updateTeam`, `members.updateVenue` |
@@ -312,7 +325,7 @@ Types de jobs FBI (`src/jobs/`) : découverte/téléchargement e-Marque, vérifi
 | Synchronisation | `sync_runs`, `sync_locks` |
 | Diagnostic | `debug_image_captures`, `emarque_debug_cells` |
 
-Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Les feuilles e-Marque ne sont pas conservées après lecture.
+Stockage : `licencie-photos` (privé, accès par URL signée seulement, 512 Ko max, WebP/JPEG/PNG). Bucket `emarque` (privé) : feuilles du worker gardées 30 jours, feuille active déposée à la main conservée, feuille remplacée supprimée après 30 jours.
 
 ---
 
@@ -379,6 +392,9 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 **2026-12-28**
 - **Une seule connexion, lot 1** (plan 34) : l'en-tête public montre toujours si on est connecté ; « Se déconnecter » ferme tout le site sur ce navigateur ; les pages aux noms abrégés disent pourquoi. Une seule connexion pour l'espace club et l'espace licencié : `GET /public/{slug}/compte/session` rend aussi la session de l'espace club.
 
+**2026-12-27**
+- Google et partage de liens : un titre et une description par page de club, une image d'aperçu par match, équipe et club (`src/features/share/`, routes `…/partage`), plan du site et `robots.txt`. Les pages d'un club sont cachées à Google **par défaut** (`public/[clubSlug]/layout.tsx`) ; seuls Résultats et Matchs lèvent l'interdiction. Jamais un nom de personne dans ces textes et images. `robots.txt` ne cite pas les pages cachées : un robot refusé à l'entrée ne lirait pas leur `noindex`.
+
 **2026-12-25**
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).
 - Réglages, Équipes et Gymnases : listes d'abord, formulaires dans un panneau ; équipes sans catégorie signalées, doublons refusés, équipe vide supprimable.
@@ -389,7 +405,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Page Équipe : bilan de la saison, dernier match et rang ; fiche d'un joueur en touchant son nom ; dans l'Effectif, « Joignable » ou « Pas connecté » (accès ouvert, même règle que les sondages) à la place de « Lien actif » ; toutes les équipes pour un admin.
 - Menus plus courts : Résultats et Dérogations dans Matchs ; Joueurs, Entraînements et Planning dans Équipes. Dérogations n'apparaît que pour qui y a droit.
 - Espace public et app : un coach ne voit que les demandes de dérogation de ses équipes, et les siennes.
-- Suivi, onglet Stats : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
+- Suivi, onglet Stats (sans plateaux, brassages ni 3x3) : matchs à vérifier d'abord, le reste en groupes (En attente, Sans feuille, Publiées) sur une ligne par match.
 - Suivi, onglet Synchronisation : « État des services » (rappels, FFBB, ordinateur du club, stats e-Marque), avec un compteur sur l'onglet et dans le menu quand un service est à vérifier. Feuilles e-Marque en 4 cases au lieu de 11.
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
 
@@ -460,7 +476,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Dérogations FBI : une carte par match, lecture complète et ménagée (détail seulement si nouveau ou modifié).
 - Worker FBI local avec session persistante ; dérogations et calendrier planifiés chaque jour.
 - e-Marque : joueurs adverses jamais rattachés à un licencié du club.
-- Migration : sécurité (en-têtes, CSP en Report-Only, jeton en fragment), filtres de matchs côté serveur, réglages via l'API.
+- Migration : sécurité (en-têtes, scripts étrangers bloqués par une CSP à nonce, jeton en fragment), filtres de matchs côté serveur, réglages via l'API.
 
 **2026-10-06 et avant**
 - FBI : file de jobs, pause globale, proxy configurable, diagnostics de connexion.

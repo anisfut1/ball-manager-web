@@ -6,6 +6,7 @@ import { getShellIdentity } from "@/components/shell/session";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
 import { ResultsView } from "@/features/results/ResultsView";
+import { buildCupGroups } from "@/features/results/cup-groups";
 import { buildResultGroups } from "@/features/results/result-groups";
 
 /**
@@ -37,10 +38,11 @@ export default async function ClubResultsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe" />
+      <PageHeader title="Résultats" description="Scores de la saison, coupes et classements FFBB" />
       <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="resultats" roles={club.roles} />
       <ResultsView
         groups={groups}
+        cups={buildCupGroups(matches, now)}
         selectedKey={typeof equipe === "string" ? equipe : null}
         basePath={`/c/${clubSlug}/resultats`}
         matchBasePath={`/c/${clubSlug}/matchs`}

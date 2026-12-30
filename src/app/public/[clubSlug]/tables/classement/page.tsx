@@ -6,7 +6,7 @@ import { PageViewer } from "@/features/public/PageViewer";
 import { TableLeaderboard } from "@/features/tables/TableLeaderboard";
 
 /** Page de personnes : ni indexée ni suivie (pas de Disallow dans robots.txt, sinon les robots ne liraient pas ce noindex). */
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Classement des tables", robots: { index: false, follow: false } };
 
 /**
  * Classement des tables de marque, visible de tous sans identification (retour du club, 2026-10-08).
