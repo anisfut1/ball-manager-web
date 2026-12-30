@@ -26,6 +26,7 @@ export const ADMIN_SECTIONS = {
       // Statut OFFICIEL lu sur FBI, distinct des demandes internes (/c/{slug}/derogations).
       { key: "derogations", label: "Dérogations FBI", segment: "derogations" },
       { key: "sync", label: "Synchronisation", segment: "sync" },
+      { key: "feuilles", label: "Feuilles à récupérer", segment: "feuilles" },
       { key: "stats", label: "Stats", segment: "stats" },
     ],
   },

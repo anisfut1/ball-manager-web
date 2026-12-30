@@ -11,7 +11,7 @@ function match(overrides: Partial<MatchListItemDto>): MatchListItemDto {
     matchDatetime: "2026-09-26T13:00:00Z",
     isHome: true,
     teamName: "U15 M",
-    competitionName: "Départementale U15 M",
+    competitionName: "Départementale U15 M", competitionType: "league",
     categoryLabel: "U15",
     opponentName: "Agde",
     opponentLogoUrl: null,

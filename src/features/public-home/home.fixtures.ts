@@ -17,7 +17,7 @@ export const listMatch = (id: string, team: Team, opponentName: string, matchDat
   matchDatetime,
   isHome: true,
   teamName: team.name,
-  competitionName: "Départementale féminine",
+  competitionName: "Départementale féminine", competitionType: "league",
   categoryLabel: null,
   opponentName,
   opponentLogoUrl: null,

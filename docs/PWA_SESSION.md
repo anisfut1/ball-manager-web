@@ -33,7 +33,7 @@ Problèmes :
 - Manifeste plateforme `/manifest.webmanifest` et manifeste par club `/public/{slug}/manifest.webmanifest` (`start_url` = `/public/{slug}/accueil?source=pwa`, `scope` = espace du club, `display: standalone`, icônes 192/512/maskable, `apple-touch-icon`). **Aucun jeton** dans le manifeste.
 - `public/sw.js` : cache **uniquement** statique non personnel (`/_next/static/*`, icônes, `offline.html`). Jamais de HTML, d'API ni de cookie en cache → rien ne fuit entre utilisateurs sur un appareil partagé. Mise à jour : bannière « Nouvelle version disponible » (`skipWaiting` seulement sur clic), revérification à chaque retour au premier plan.
 - `InstallAppButton` (en-tête public) : invite native Android, tutoriel iPhone (Partager → « Sur l'écran d'accueil » → « Ajouter »), détection des navigateurs intégrés (Instagram, Facebook, WebView…) avec consigne « Ouvrir dans Safari/Chrome » ; masqué en mode standalone.
-- `PwaReconnectNotice` : si la PWA ne reconnaît personne → « Me reconnaître » (nom → e-mail → nouveau lien, une seule fois dans l'appli).
+- `PwaReconnectNotice` : si la PWA ne reconnaît personne → « Me reconnaître » (nom → e-mail → nouveau lien, une seule fois dans l'appli), sur les pages ouvertes à tous (matchs, résultats, joueurs) ; les autres affichent déjà la connexion.
 - Safe areas : `viewport-fit=cover` + `env(safe-area-inset-*)` déjà utilisés par la barre du bas.
 - Web Push : voir `docs/PWA_PUSH.md` (préparé, inactif).
 

@@ -11,7 +11,7 @@ const activeTabs = (title: string) => tabs(title).filter((tab) => tab.getAttribu
 const isAfter = (reference: Element, element: Element) => Boolean(reference.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe("AdminSection", () => {
-  it("Suivi : un seul titre de niveau 1, 4 onglets dans l'ordre, seul l'onglet courant est actif", () => {
+  it("Suivi : un seul titre de niveau 1, 5 onglets dans l'ordre, seul l'onglet courant est actif", () => {
     render(<AdminSection clubSlug="club-a" section="suivi" active="derogations" />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Suivi"]);
     expect(screen.getByText("Ce qui demande votre attention et l'état des échanges avec la FFBB et FBI")).toBeTruthy();
@@ -19,6 +19,7 @@ describe("AdminSection", () => {
       ["Anomalies", "/c/club-a/admin/issues"],
       ["Dérogations FBI", "/c/club-a/admin/derogations"],
       ["Synchronisation", "/c/club-a/admin/sync"],
+      ["Feuilles à récupérer", "/c/club-a/admin/feuilles"],
       ["Stats", "/c/club-a/admin/stats"],
     ]);
     expect(activeTabs("Suivi")).toEqual(["Dérogations FBI"]);
@@ -56,7 +57,7 @@ describe("AdminSection", () => {
 
   it("affiche les compteurs fournis sur leur onglet, aucun sur les autres", () => {
     render(<AdminSection clubSlug="club-a" section="suivi" active="sync" counts={{ issues: "3", derogations: "2" }} />);
-    expect(tabs("Suivi").map((tab) => tab.textContent)).toEqual(["Anomalies3", "Dérogations FBI2", "Synchronisation", "Stats"]);
+    expect(tabs("Suivi").map((tab) => tab.textContent)).toEqual(["Anomalies3", "Dérogations FBI2", "Synchronisation", "Feuilles à récupérer", "Stats"]);
   });
 
   it("sans description, meta ni actions : rien n'est rendu après la barre d'onglets", () => {

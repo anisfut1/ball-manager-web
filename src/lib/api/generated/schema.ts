@@ -1126,6 +1126,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             documents: components["schemas"]["MatchDocumentDto"][];
+                            previousSheets: components["schemas"]["PreviousMatchSheetDto"][];
                         };
                     };
                 };
@@ -1432,6 +1433,7 @@ export interface paths {
                                 scoreAway: number | null;
                                 /** @enum {string} */
                                 state: "waiting" | "processing" | "published" | "needs_review" | "error" | "not_available";
+                                sheetReceived: boolean;
                                 nextCheckAt: string | null;
                                 lastCheckAt: string | null;
                                 lastCheckResult: string | null;
@@ -1511,6 +1513,249 @@ export interface paths {
                         "application/json": {
                             matchId: string;
                             nextCheckAt: string;
+                        };
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/match-sheets/to-collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Matchs joués sans feuille e-Marque reçue (club_admin) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matches: {
+                                matchId: string;
+                                season: string | null;
+                                division: string | null;
+                                divisionCode: string | null;
+                                matchDatetime: string | null;
+                                homeTeam: string | null;
+                                awayTeam: string | null;
+                                opponent: string | null;
+                                numero: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/match-sheets/{matchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                    matchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file?: string;
+                        /** @enum {string} */
+                        replace?: "true" | "false";
+                    };
+                };
+            };
+            responses: {
+                /** @description Feuille reçue et rattachée au match */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matchId: string;
+                            documentId: string;
+                        };
+                    };
+                };
+                /** @description Requête invalide */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Une feuille est déjà rattachée (MATCH_SHEET_ALREADY_RECEIVED) : renvoyer avec `replace=true` */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clubs/{clubId}/match-sheets/{matchId}/restore/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description UUID ou slug du club */
+                    clubId: string;
+                    matchId: string;
+                    documentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ancienne feuille remise en service */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matchId: string;
+                            documentId: string;
                         };
                     };
                 };
@@ -4399,6 +4644,54 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/clubs/{clubSlug}/viewer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Qui regarde l'espace public : compte, droit d'ouvrir l'espace club, noms complets ou abrégés. Un visiteur reçoit des `false`, jamais une erreur. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Slug du club (flux public sans compte) */
+                    clubSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description État de connexion pour ce club */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicViewer"];
+                    };
+                };
+                /** @description Club introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19958,6 +20251,8 @@ export interface components {
             isHome: boolean | null;
             teamName: string | null;
             competitionName: string | null;
+            /** @enum {string|null} */
+            competitionType: "league" | "cup" | "three_x_three" | "gathering" | null;
             categoryLabel: string | null;
             opponentName: string | null;
             opponentLogoUrl: string | null;
@@ -20010,6 +20305,7 @@ export interface components {
             importedAt: string | null;
             qualityWarnings: components["schemas"]["QualityWarningDto"][];
             lastError: components["schemas"]["SanitizedErrorDto"];
+            sheetScore: components["schemas"]["SheetScoreDto"];
         };
         QualityWarningDto: {
             code: string;
@@ -20020,6 +20316,15 @@ export interface components {
         SanitizedErrorDto: {
             code: string;
             message: string;
+        } | null;
+        SheetScoreDto: {
+            home: number | null;
+            away: number | null;
+            periods: {
+                period: number;
+                home: number | null;
+                away: number | null;
+            }[];
         } | null;
         MatchParticipantDto: {
             /** Format: uuid */
@@ -20083,6 +20388,10 @@ export interface components {
             downloadedAt: string | null;
             downloadUrl: string | null;
             purged: boolean;
+        };
+        PreviousMatchSheetDto: components["schemas"]["MatchDocumentDto"] & {
+            replacedAt: string;
+            deletedAt: string;
         };
         DerogationStatusDto: {
             /** Format: uuid */
@@ -20472,6 +20781,16 @@ export interface components {
             /** Format: email */
             email: string;
             clubSlug?: string;
+        };
+        PublicViewer: {
+            isMember: boolean;
+            account: {
+                name: string | null;
+                email: string | null;
+            } | null;
+            isPending: boolean;
+            clubAccess: boolean;
+            isClubAdmin: boolean;
         };
         TableLeaderboardDto: {
             seasonStart: string;

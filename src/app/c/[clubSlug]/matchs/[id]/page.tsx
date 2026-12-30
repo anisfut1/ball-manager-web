@@ -53,7 +53,7 @@ export default async function MatchDetailPage({
   const internalCanCreate = internal ? internal[1].canCreate && internal[1].eligibleMatches.some((m) => m.id === id) : false;
 
   // Documents chargés uniquement pour l'onglet e-Marque (comme avant).
-  const documents = tab === "emarque" ? await api.matches.documents(club.id, id) : null;
+  const sheets = tab === "emarque" ? await api.matches.documents(club.id, id) : null;
 
   return (
     <PageContainer width="wide" className="gap-6">
@@ -61,7 +61,8 @@ export default async function MatchDetailPage({
       <MatchDetailView
         match={match}
         derogation={derogation}
-        documents={documents}
+        documents={sheets?.documents ?? null}
+        previousSheets={sheets?.previousSheets}
         tab={tab}
         basePath={`/c/${clubSlug}/matchs`}
         club={{ name: club.name, logoUrl: club.logoUrl }}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadPublicClub, loadResultGroups } from "@/lib/api/publicPages";
+import { loadCupGroups, loadPublicClub, loadResultGroups } from "@/lib/api/publicPages";
 import { metadataWithoutData, shareMetadata } from "@/features/share/share-metadata";
 import { groupTeamName, recordText } from "@/features/share/share-text";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
@@ -45,14 +45,15 @@ export async function generateMetadata({ params, searchParams }: PageInput): Pro
 export default async function PublicResultsPage({ params, searchParams }: PageInput) {
   const { clubSlug } = await params;
   const equipe = (await searchParams).equipe;
-  const [club, groups] = await Promise.all([loadPublicClub(clubSlug), loadResultGroups(clubSlug)]);
+  const [club, groups, cups] = await Promise.all([loadPublicClub(clubSlug), loadResultGroups(clubSlug), loadCupGroups(clubSlug)]);
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Résultats" description="Scores de la saison et classements FFBB, équipe par équipe" />
+      <PageHeader title="Résultats" description="Scores de la saison, coupes et classements FFBB" />
       <PublicMatchTabs clubSlug={clubSlug} active="resultats" />
       <ResultsView
         groups={groups}
+        cups={cups}
         selectedKey={typeof equipe === "string" ? equipe : null}
         basePath={`/public/${clubSlug}/resultats`}
         matchBasePath={`/public/${clubSlug}/matchs`}

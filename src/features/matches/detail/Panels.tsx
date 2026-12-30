@@ -1,6 +1,6 @@
 import { displayName } from "@/lib/ui/display-name";
 import Link from "next/link";
-import { ClipboardList, Download, FileText, Flag, Info, Scale, Table2, UserRound, Users } from "lucide-react";
+import { ClipboardList, FileText, Flag, Info, Scale, Table2, UserRound, Users } from "lucide-react";
 import { Card, CardDivider, CardHeader } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/Badge";
 import { DataList } from "@/components/ui/DataList";
@@ -8,10 +8,12 @@ import { EmptyState } from "@/components/ui/States";
 import { Notice } from "@/components/ui/Notice";
 import { TeamLogo } from "@/components/ui/Logo";
 import { Table, TBody, THead, Td, Th, Tr } from "@/components/ui/Table";
-import { buttonClasses } from "@/components/ui/Button";
-import type { MatchDetailsDto, MatchDocumentDto } from "@/lib/api/matches";
+import type { MatchDetailsDto, MatchDocumentDto, PreviousMatchSheetDto } from "@/lib/api/matches";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { DOCUMENT_TYPE_LABELS, EMARQUE_STATUS, MATCH_STATUS_LABELS, REFEREE_ROLE_LABELS, TABLE_OFFICIAL_ROLE_LABELS, formatSecondsPlayed, personName } from "./labels";
+import { SheetScores } from "@/features/match-sheets/SheetScores";
+import { MatchSheetManager } from "@/features/match-sheets/MatchSheetManager";
+import { DocumentDownloadButton } from "./DocumentDownloadButton";
 import type { ScoreboardTeam } from "./Scoreboard";
 import { PlayerStatCards } from "./PlayerStatCards";
 
@@ -184,6 +186,9 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
     if (match.emarque.status === "not_available") {
       return <EmptyState icon={<ClipboardList />} title="Pas de feuille e-Marque" description="Aucune feuille e-Marque n'a été publiée sur FBI pour ce match" />;
     }
+    if (match.emarque.status === "received") {
+      return <EmptyState icon={<ClipboardList />} title="Statistiques pas encore disponibles" description="La feuille de match est reçue, ses statistiques n'ont pas encore été lues" />;
+    }
     return <EmptyState icon={<ClipboardList />} title="Statistiques pas encore disponibles" description="Elles apparaîtront automatiquement dès que la feuille e-Marque du match sera publiée sur FBI et lue" />;
   }
   const bySide = { home: stats.filter((row) => row.teamSide === "home"), away: stats.filter((row) => row.teamSide === "away") };
@@ -236,19 +241,20 @@ export function OfficialsPanel({ match }: { match: MatchDetailsDto }) {
  * club_admin ET si l'API a fourni une URL signée (`downloadUrl`) — la vue
  * publique ne reçoit jamais d'action.
  */
-export function EmarquePanel({ match, documents, mode, isAdmin }: { match: MatchDetailsDto; documents: MatchDocumentDto[]; mode: "club" | "public"; isAdmin: boolean }) {
+export function EmarquePanel({ match, documents, previousSheets = [], mode, isAdmin, clubId }: { match: MatchDetailsDto; documents: MatchDocumentDto[]; previousSheets?: PreviousMatchSheetDto[]; mode: "club" | "public"; isAdmin: boolean; clubId: string }) {
   const status = EMARQUE_STATUS[match.emarque.status] ?? { label: match.emarque.status, tone: "neutral" as const };
   const warnings = match.emarque.qualityWarningCount;
+  const [homeName, awayName] = match.isHome === false ? [match.opponentName ?? "?", match.teamName ?? "Équipe"] : [match.teamName ?? "Équipe", match.opponentName ?? "?"];
 
   return (
     <Card>
-      <CardHeader icon={<FileText />} title="e-Marque" description="Feuille de match numérique récupérée depuis FBI" actions={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} />
+      <CardHeader icon={<FileText />} title="e-Marque" description="Feuille de match numérique" actions={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>} />
       <CardDivider />
       <DataList
         columns={3}
         items={[
           { label: "Statut", value: status.label },
-          { label: "Source", value: match.emarque.source ?? "—" },
+          { label: "Source", value: match.emarque.source === "MANUAL" ? "Déposée par le club" : (match.emarque.source ?? "—") },
           { label: "Dernière récupération", value: match.emarque.lastRetrievedAt ? new Date(match.emarque.lastRetrievedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) : "—" },
         ]}
       />
@@ -260,6 +266,8 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
             : "Certaines informations de ce match sont en cours de vérification par un administrateur."}
         </Notice>
       ) : null}
+
+      {match.emarque.sheetScore ? <SheetScores score={match.emarque.sheetScore} home={homeName} away={awayName} /> : null}
 
       <div className="mt-6 flex flex-col gap-3">
         <p className="type-eyebrow">Documents</p>
@@ -273,10 +281,7 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
                   </span>
                   <span className="text-reflow flex-1 text-sm font-medium text-foreground">{DOCUMENT_TYPE_LABELS[doc.type] ?? doc.type}</span>
                   {mode === "club" && isAdmin && doc.downloadUrl ? (
-                    <a href={doc.downloadUrl} rel="noopener noreferrer" className={buttonClasses({ variant: "secondary", size: "sm" })}>
-                      <Download aria-hidden />
-                      Télécharger
-                    </a>
+                    <DocumentDownloadButton clubId={clubId} matchId={match.id} documentId={doc.id} name={doc.filename ?? DOCUMENT_TYPE_LABELS[doc.type] ?? doc.type} />
                   ) : null}
                 </li>
               ))}
@@ -289,10 +294,21 @@ export function EmarquePanel({ match, documents, mode, isAdmin }: { match: Match
           </>
         ) : (
           <p className="type-meta rounded-[var(--radius-md)] border border-dashed border-border-strong px-4 py-4">
-            Aucun document e-Marque récupéré pour l&apos;instant, ce n&apos;est pas une erreur, la récupération automatique réessaiera régulièrement une fois le match terminé.
+            {match.emarque.status === "received"
+              ? "La feuille de ce match est reçue. Seul un administrateur du club peut la consulter."
+              : "Aucun document e-Marque récupéré pour l'instant, ce n'est pas une erreur, la récupération automatique réessaiera régulièrement une fois le match terminé."}
           </p>
         )}
       </div>
+      {mode === "club" && isAdmin && match.status === "played" ? (
+        <MatchSheetManager
+          clubId={clubId}
+          matchId={match.id}
+          title={`${homeName} – ${awayName}`}
+          hasSheet={documents.length > 0}
+          previousSheets={previousSheets}
+        />
+      ) : null}
     </Card>
   );
 }

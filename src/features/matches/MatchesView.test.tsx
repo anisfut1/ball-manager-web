@@ -22,7 +22,7 @@ const match = (id: string, teamName: string, opponentName: string, matchDatetime
   matchDatetime,
   isHome: true,
   teamName,
-  competitionName: "Départementale",
+  competitionName: "Départementale", competitionType: "league",
   categoryLabel: null,
   opponentName,
   opponentLogoUrl: null,

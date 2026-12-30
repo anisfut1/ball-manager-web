@@ -21,7 +21,7 @@ vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: 
 
 const TOKENS = ["as:coach", "as:enfant"];
 const TZ = "Europe/Paris";
-const summary = (id: string, over: Partial<TeamPollSummaryDto> = {}): TeamPollSummaryDto => ({ id, scope: "team", audience: { type: "teams", categories: [], teamIds: [f.U13.id], groups: [] }, title: `Titre ${id}`, question: `Question ${id} ?`, answerType: "single", status: "sent", open: true, closesAt: "2099-12-28T18:00:00.000Z", closedAt: null, sentAt: "2026-12-20T10:00:00.000Z", teams: [f.U13], targeted: 12, reachable: 11, answered: 8, noResponse: 3, ...over });
+const summary = (id: string, over: Partial<TeamPollSummaryDto> = {}): TeamPollSummaryDto => ({ id, scope: "team", audience: { type: "teams", categories: [], teamIds: [], groups: [] }, title: `Titre ${id}`, question: `Question ${id} ?`, answerType: "single", status: "sent", open: true, closesAt: "2099-12-28T18:00:00.000Z", closedAt: null, sentAt: "2026-12-20T10:00:00.000Z", teams: [f.U13], targeted: 12, reachable: 11, answered: 8, noResponse: 3, ...over });
 const results = (over: Partial<PollResultsDto> = {}): PollResultsDto => ({
   pollId: "p1",
   title: "Titre p1",
