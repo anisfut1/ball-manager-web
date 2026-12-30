@@ -205,7 +205,7 @@ Deux circuits distincts :
 ### 3.16 Google et partage de liens
 
 - Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
-- Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google), `…/partage`, `/sitemap.xml`, `/robots.txt`.
+- Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google, sauf pour le club de démonstration), `…/partage`, `/sitemap.xml`, `/robots.txt`.
 - Images sur le tableau d'affichage, signées « Propulsé par Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.
 - API : `GET /public/clubs`, `GET /public/logos/{id}` (logos FFBB), puis celles des matchs et des classements.
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PLATFORM_NAME } from "@/config/site";
+import { isClubSearchable, PLATFORM_NAME } from "@/config/site";
 import { ApiError } from "@/lib/api/errors";
 
 /** Taille conseillée par WhatsApp et Facebook. */
@@ -23,6 +23,12 @@ export function shareMetadata({ title, description, url, image }: { title: strin
  * rien, le `noindex` du layout s'applique. API en panne : on lève ce `noindex`,
  * sinon quelques minutes de panne suffiraient à faire retirer la page de Google.
  */
-export function metadataWithoutData(error: unknown): Metadata {
-  return error instanceof ApiError && error.status === 404 ? {} : { robots: { index: true, follow: true } };
+export function metadataWithoutData(error: unknown, clubSlug: string): Metadata {
+  return error instanceof ApiError && error.status === 404 ? {} : { robots: searchRobots(clubSlug) };
+}
+
+/** Lève le `noindex` du layout, sauf pour un club de démonstration. */
+export function searchRobots(clubSlug: string): { index: boolean; follow: boolean } {
+  const searchable = isClubSearchable(clubSlug);
+  return { index: searchable, follow: searchable };
 }

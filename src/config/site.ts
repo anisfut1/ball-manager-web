@@ -21,3 +21,13 @@ export const PUBLIC_PATHS = ["/login", "/public", "/bienvenue", "/mot-de-passe-o
 
 /** Adresse officielle du site : liens canoniques, plan du site, images de partage. */
 export const SITE_URL = "https://www.ball-manager.fr";
+
+/**
+ * Clubs absents de Google : le club de démonstration de la revue des stores (données inventées). L'API ne le cache pas
+ * toujours : `DEMO_CLUB_VISIBLE` (ball-manager-back) le montre dans l'app le temps d'une revue.
+ */
+const CLUBS_HIDDEN_FROM_SEARCH: ReadonlySet<string> = new Set(["club-demo"]);
+
+export function isClubSearchable(clubSlug: string): boolean {
+  return !CLUBS_HIDDEN_FROM_SEARCH.has(clubSlug);
+}
