@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { listenForInstallPrompt } from "./install-prompt";
 
 /**
  * Enregistre le Service Worker (production uniquement : en développement un
@@ -14,7 +13,12 @@ export function PwaRegister() {
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   const [offline, setOffline] = useState(false);
 
-  useEffect(() => listenForInstallPrompt(), []);
+  useEffect(() => {
+    // Le navigateur ne propose pas d'installer le site : l'app des stores est proposée en bas de page (StoreBadges).
+    const silence = (event: Event) => event.preventDefault();
+    window.addEventListener("beforeinstallprompt", silence);
+    return () => window.removeEventListener("beforeinstallprompt", silence);
+  }, []);
 
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);

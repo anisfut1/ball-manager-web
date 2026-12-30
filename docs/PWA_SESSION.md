@@ -32,7 +32,7 @@ Problèmes :
 ### PWA
 - Manifeste plateforme `/manifest.webmanifest` et manifeste par club `/public/{slug}/manifest.webmanifest` (`start_url` = `/public/{slug}/accueil?source=pwa`, `scope` = espace du club, `display: standalone`, icônes 192/512/maskable, `apple-touch-icon`). **Aucun jeton** dans le manifeste.
 - `public/sw.js` : cache **uniquement** statique non personnel (`/_next/static/*`, icônes, `offline.html`). Jamais de HTML, d'API ni de cookie en cache → rien ne fuit entre utilisateurs sur un appareil partagé. Mise à jour : bannière « Nouvelle version disponible » (`skipWaiting` seulement sur clic), revérification à chaque retour au premier plan.
-- `InstallAppButton` (en-tête public) : invite native Android, tutoriel iPhone (Partager → « Sur l'écran d'accueil » → « Ajouter »), détection des navigateurs intégrés (Instagram, Facebook, WebView…) avec consigne « Ouvrir dans Safari/Chrome » ; masqué en mode standalone.
+- Le site ne propose plus de s'ajouter à l'écran d'accueil depuis que l'app est sur les stores (`StoreBadges`). Un raccourci déjà installé continue de fonctionner.
 - `PwaReconnectNotice` : si la PWA ne reconnaît personne (ni compte, même sans fiche rattachée, ni lien) et que l'API répond → « Me reconnaître » (nom → e-mail → nouveau lien, une seule fois dans l'appli), sur les pages ouvertes à tous (matchs, résultats, joueurs) ; les autres affichent déjà la connexion.
 - Safe areas : `viewport-fit=cover` + `env(safe-area-inset-*)` déjà utilisés par la barre du bas.
 - Web Push : voir `docs/PWA_PUSH.md` (préparé, inactif).
@@ -52,7 +52,7 @@ Prérequis : preview HTTPS avec `SESSION_SECRET`. Lien personnel de test dans l'
 **iPhone (iOS ≥ 17.2)**
 1. WhatsApp → toucher le lien → « Ouvrir dans Safari » (l'ouvrir dans WhatsApp = cas dégradé, voir 6).
 2. L'accueil s'affiche, **l'URL ne contient plus `token`**. Fermer Safari complètement, ouvrir `…/public/sc-sete-basket/accueil` : reconnu.
-3. Bouton « Ajouter à l'écran d'accueil » → tutoriel ; Partager → « Sur l'écran d'accueil » → Ajouter.
+3. Partager → « Sur l'écran d'accueil » → Ajouter.
 4. Lancer l'icône : ouverture directe sur l'accueil du club, sans barre Safari, barre du bas non coupée par la barre d'accueil. Reconnu sans action = copie de cookies OK.
 5. Réouvrir la PWA 2–3 jours plus tard (et Safari après > 7 jours) : toujours reconnu.
 6. Cas dégradé (lien ouvert dans WhatsApp, ou iOS < 17.2) : la PWA affiche « Me reconnaître » → nom → e-mail → lien à ouvrir **dans la PWA**.
@@ -61,7 +61,7 @@ Prérequis : preview HTTPS avec `SESSION_SECRET`. Lien personnel de test dans l'
 9. Appareil partagé : oublier, puis ouvrir le lien d'une autre personne : c'est ce profil qui s'affiche, pas le précédent.
 
 **Android (Chrome)**
-1. Ouvrir le lien, « Ajouter à l'écran d'accueil » → invite native ; installer ; lancer l'icône : reconnu (même profil Chrome).
+1. Ouvrir le lien, menu ⋮ du navigateur → « Ajouter à l'écran d'accueil » ; lancer l'icône : reconnu (même profil Chrome).
 2. Tester depuis le navigateur intégré d'une app (Instagram/WhatsApp) : consigne « Ouvrir dans Chrome ».
 3. Même scénarios hors ligne / déconnexion / révocation (révoquer le lien côté club → à la prochaine ouverture, retour à « Me reconnaître »).
 

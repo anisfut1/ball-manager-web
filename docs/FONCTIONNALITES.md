@@ -389,6 +389,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
+**2026-12-31**
+- **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
+
 **2026-12-28**
 - **Une seule connexion, lot 1** (plan 34) : l'en-tête public montre toujours si on est connecté ; « Se déconnecter » ferme tout le site sur ce navigateur ; les pages aux noms abrégés disent pourquoi. Une seule connexion pour l'espace club et l'espace licencié : `GET /public/{slug}/compte/session` rend aussi la session de l'espace club.
 

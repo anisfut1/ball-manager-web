@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { UserRoundCheck } from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { readInstallEnvironment } from "@/lib/pwa/platform";
+import { isStandalone } from "@/lib/pwa/platform";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 
 /** Sections de `/public/{slug}/…` ouvertes à tous : les autres affichent déjà la connexion, le bouton n'y changerait rien. */
@@ -26,7 +26,7 @@ export function PwaReconnectNotice() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStandalone(readInstallEnvironment().standalone);
+    setStandalone(isStandalone());
   }, []);
 
   // Connecté, même sans fiche de licencié : rien à « reconnaître ».
