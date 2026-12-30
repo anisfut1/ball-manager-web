@@ -10,7 +10,7 @@ FFBB/FBI/e-Marque : tout passe par
 ```
 config.ts        URL du backend (NEXT_PUBLIC_CLUB_MANAGER_API_URL), jamais en dur ailleurs
 errors.ts         ApiError (status/code/message) + ApiUnreachableError (réseau)
-client.ts          apiFetch() — LE SEUL point d'appel réseau, isomorphe
+client.ts          apiFetch() — LE SEUL point d'appel réseau, isomorphe (sauf les logos, voir plus bas)
 auth.server.ts      Jeton d'accès depuis la session Supabase serveur ("server-only")
 auth.browser.ts      Jeton d'accès depuis la session Supabase navigateur ("use client")
 factory.ts           createApi(fetcher) — assemble les fonctions ergonomiques (api.clubs.list()...)
@@ -110,3 +110,7 @@ de session avant de rediriger vers `/login` (jamais de boucle).
 `ApiUnreachableError` (réseau coupé, jamais confondue avec une erreur
 applicative — voir `docs/MIGRATION_TO_API.md`, "l'API ne doit jamais être
 contournée parce qu'elle est en panne").
+
+**Exception, les logos** : `src/features/share/share-logo.ts` lit lui-même des octets
+d'image (`GET /public/logos/{id}` de l'API, ou notre stockage), avec sa propre limite de
+taille et de délai. `apiFetch()` ne lit que du JSON.

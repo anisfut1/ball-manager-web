@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { PublicCoachTasksApp } from "@/features/coach-tasks/PublicCoachTasksApp";
+
+export const metadata: Metadata = { title: "Tâches des coachs" };
 
 /**
  * Tâches coachs dans l'espace licencié (demande du club, 2026-11-30 : « c'est

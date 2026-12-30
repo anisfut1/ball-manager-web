@@ -8,7 +8,7 @@ import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { PublicPlayerProfile } from "@/features/public-players/PublicPlayerProfile";
 
 /** Page de personnes : ni indexée ni suivie (pas de Disallow dans robots.txt, sinon les robots ne liraient pas ce noindex). */
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Fiche joueur", robots: { index: false, follow: false } };
 
 /** Fiche joueur publique, sans compte (retour du club, 2026-10-08) — voir ball-manager-back `GET /v1/public/clubs/:clubSlug/players/:licencieId`. */
 export default async function PublicPlayerPage({ params, searchParams }: { params: Promise<{ clubSlug: string; licencieId: string }>; searchParams: Promise<{ equipe?: string | string[] }> }) {

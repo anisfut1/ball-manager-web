@@ -202,6 +202,13 @@ Deux circuits distincts :
 
 ---
 
+### 3.16 Google et partage de liens
+
+- Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
+- Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google), `…/partage`, `/sitemap.xml`, `/robots.txt`.
+- Images sur le tableau d'affichage, signées « Propulsé par Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.
+- API : `GET /public/clubs`, `GET /public/logos/{id}` (logos FFBB), puis celles des matchs et des classements.
+
 ## 4. Pages du site et appels API
 
 Appels faits **au chargement** de la page (côté serveur). Les actions (boutons, formulaires) sont listées en dessous.
@@ -255,6 +262,8 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feui
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
+| `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos : `GET /public/logos/{id}` ou notre stockage |
+| `/sitemap.xml`, `/robots.txt` | `GET /public/clubs`, puis `…/matches` et `…/standings` par club ; aucun appel pour `robots.txt` |
 | `/public/{club}/joueurs/{id}` | `…/players/{lid}` |
 | `/public/{club}/tables` | `…` puis, avec lien personnel, `…/table-assignments` |
 | `/public/{club}/tables/classement` | `…/table-leaderboard` |
@@ -374,6 +383,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 ## 10. Journal des évolutions
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
+
+**2026-12-27**
+- Google et partage de liens : un titre et une description par page de club, une image d'aperçu par match, équipe et club (`src/features/share/`, routes `…/partage`), plan du site et `robots.txt`. Les pages d'un club sont cachées à Google **par défaut** (`public/[clubSlug]/layout.tsx`) ; seuls Résultats et Matchs lèvent l'interdiction. Jamais un nom de personne dans ces textes et images. `robots.txt` ne cite pas les pages cachées : un robot refusé à l'entrée ne lirait pas leur `noindex`.
 
 **2026-12-25**
 - Première visite : la page n'est plus rechargée d'elle-même quand le Service Worker s'installe (saisie perdue, erreur React 419).

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { PLATFORM_NAME } from "@/config/site";
+import { PLATFORM_NAME, SITE_URL } from "@/config/site";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { PwaRegister } from "@/features/pwa/PwaRegister";
 import "./globals.css";
@@ -20,6 +20,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   // Icônes : conventions de fichiers Next (src/app/favicon.ico, icon.png, apple-icon.png).
   title: PLATFORM_NAME,
   description: "Plateforme de gestion sportive multi-clubs (calendrier, feuilles de match, statistiques)",

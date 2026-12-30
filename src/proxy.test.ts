@@ -70,8 +70,8 @@ describe("proxy (garde d'authentification)", () => {
     expect((await proxy(request("/c/sete/dashboard"))).headers.get("location")).toContain("/login");
   });
 
-  it("PUBLIC_PATHS : une seule entrée de plus, /suppression-compte", () => {
-    expect(PUBLIC_PATHS).toEqual(["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/confidentialite", "/support", "/suppression-compte"]);
+  it("PUBLIC_PATHS : liste fermée", () => {
+    expect(PUBLIC_PATHS).toEqual(["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/confidentialite", "/support", "/suppression-compte", "/robots.txt", "/sitemap.xml"]);
   });
 });
 

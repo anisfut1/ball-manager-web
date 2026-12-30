@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { getPublicClub } from "@/lib/api/publicTables";
 import Link from "next/link";
 import { ChevronRight, Trophy } from "lucide-react";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { PublicTablesApp } from "@/features/public-tables/PublicTablesApp";
+
+export const metadata: Metadata = { title: "Tables de marque" };
 
 /**
  * Onglet Tables de l'espace public sans compte (retour du club,

@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { PublicRequestThreadPage } from "@/features/public-derogations/PublicRequestPages";
+
+export const metadata: Metadata = { title: "Dérogation" };
 
 /** Conversation d'une demande de dérogation depuis l'espace public (lien personnel). */
 export default async function PublicDerogationRequestPage({

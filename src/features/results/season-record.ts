@@ -1,5 +1,5 @@
 import type { MatchListItemDto } from "@/lib/api/matches";
-import { hasResult, matchOutcome } from "@/features/matches/match-display";
+import { hasResult, matchOutcome, type MatchOutcome } from "@/features/matches/match-display";
 
 export interface SeasonRecord {
   /** Matchs joués avec score, du plus récent au plus ancien. */
@@ -23,7 +23,7 @@ export function playedResults(matches: readonly MatchListItemDto[], now: Date = 
 
 /** Bilan d'une série de matchs joués : le même calcul pour la page Résultats (tout le club) et l'accueil (une équipe). */
 export function seasonRecord(results: readonly MatchListItemDto[]): SeasonRecord {
-  const count = (outcome: "win" | "loss" | "draw") => results.filter((m) => matchOutcome(m) === outcome).length;
+  const count = (outcome: MatchOutcome) => results.filter((m) => matchOutcome(m) === outcome).length;
   const won = count("win");
   const lost = count("loss");
   const draw = count("draw");
