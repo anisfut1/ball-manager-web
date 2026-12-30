@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import Image from "next/image";
 import { STORE_URL } from "@/config/ios-app";
 import { visitorOs } from "@/lib/pwa/platform";
-import { cn } from "@/components/ui/cn";
 
 /**
  * Logos officiels en français (`public/badges/`), à ne jamais redessiner ni recolorer : règles d'Apple et de Google.
@@ -14,12 +13,12 @@ const BADGES = [
 ] as const;
 
 /** Lien vers l'app : celui du téléphone, les deux sur ordinateur. Choisi par le serveur, donc affiché d'emblée. */
-export async function StoreBadges({ className }: { className?: string }) {
+export async function StoreBadges() {
   const os = visitorOs((await headers()).get("user-agent") ?? "");
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+    <div className="flex flex-wrap items-center gap-3">
       {BADGES.filter((badge) => os === "other" || badge.os === os).map(({ href, src, alt, width, height }) => (
-        <a key={href} href={href} className="rounded-[7px]">
+        <a key={href} href={href} className="rounded-[var(--radius-sm)]">
           <Image src={src} alt={alt} width={width} height={height} unoptimized className="h-11 w-auto" />
         </a>
       ))}

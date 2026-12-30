@@ -11,7 +11,7 @@ export const APPLE_TEAM_ID = process.env.APPLE_TEAM_ID || "YFZ72KY47V";
 /** Identifiant de la fiche App Store (publique depuis décembre 2026). */
 export const APP_STORE_ID = "6821315658";
 
-/** Fiches publiques de l'app, les mêmes adresses que dans ball-manager-app (`src/features/app-update/app-update.ts`). */
+/** Fiches publiques de l'app (iPhone et Android), les mêmes adresses que dans ball-manager-app (`src/features/app-update/app-update.ts`). */
 export const STORE_URL = {
   ios: `https://apps.apple.com/app/id${APP_STORE_ID}`,
   android: "https://play.google.com/store/apps/details?id=fr.ballmanager.app",

@@ -22,13 +22,13 @@ it.each([
   ["navigateur inconnu", null, [APPLE, GOOGLE]],
 ])("%s : le bon store", async (_label, userAgent, expected) => {
   ctx.userAgent = userAgent;
-  render(await StoreBadges({}));
+  render(await StoreBadges());
   expect(links()).toEqual(expected);
 });
 
 it("les logos existent et sont lus par un lecteur d'écran", async () => {
   ctx.userAgent = null;
-  render(await StoreBadges({}));
+  render(await StoreBadges());
   expect(screen.getAllByRole("img").map((img) => img.getAttribute("alt"))).toEqual(["Télécharger dans l'App Store", "Disponible sur Google Play"]);
   for (const img of screen.getAllByRole("img")) expect(existsSync(join(process.cwd(), "public", img.getAttribute("src")!))).toBe(true);
 });

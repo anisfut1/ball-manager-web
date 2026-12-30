@@ -208,6 +208,7 @@ Deux circuits distincts :
 
 ### 3.16 Google et partage de liens
 
+- Logos App Store et Google Play en bas des pages publiques, sur `/login` et sur `/support` : celui du téléphone, les deux sur ordinateur. Bannière de Safari sur iPhone.
 - Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
 - Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google, sauf pour le club de démonstration), `…/partage`, `/sitemap.xml`, `/robots.txt`.
 - Images sur le tableau d'affichage, signées « Propulsé par Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.

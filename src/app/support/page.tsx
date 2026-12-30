@@ -46,6 +46,7 @@ export default function SupportPage() {
           <>Pour toute question, contacte ton club.</>
         )}
       </p>
+      <p className="type-meta">App Store est une marque d&apos;Apple Inc. Google Play et le logo Google Play sont des marques de Google LLC.</p>
     </LegalPage>
   );
 }

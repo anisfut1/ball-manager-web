@@ -44,7 +44,7 @@ Problèmes :
 - Un cookie `Secure` n'est pas posé en `http://localhost` sous Safari : tester en HTTPS (preview Vercel / tunnel).
 
 ## Tests automatisés (`npm test`)
-`session.test.ts` (chiffrement, expiration 90 j / plafond 365 j, renouvellement, époque, CSRF), `route.test.ts` (première connexion, retour sans token, expiration, isolation entre clubs, changement de profil, déconnexion, révocation, 403 CSRF, 503 sans secret), `PublicIdentityProvider.test.tsx` (session, migration localStorage, repli), `platform.test.ts` (iPhone/Android/in-app), `manifest.test.ts` (manifeste, icônes, garde-fous du SW). Vérifié aussi sur un `next build` + `next start` réels avec une API simulée (cookies HttpOnly/Secure/SameSite, isolation de club, DELETE).
+`session.test.ts` (chiffrement, expiration 90 j / plafond 365 j, renouvellement, époque, CSRF), `route.test.ts` (première connexion, retour sans token, expiration, isolation entre clubs, changement de profil, déconnexion, révocation, 403 CSRF, 503 sans secret), `PublicIdentityProvider.test.tsx` (session, migration localStorage, repli), `platform.test.ts` (iPhone/Android/ordinateur), `manifest.test.ts` (manifeste, icônes, garde-fous du SW). Vérifié aussi sur un `next build` + `next start` réels avec une API simulée (cookies HttpOnly/Secure/SameSite, isolation de club, DELETE).
 
 ## Validation sur appareils réels (non automatisable)
 Prérequis : preview HTTPS avec `SESSION_SECRET`. Lien personnel de test dans l'e-mail/WhatsApp.
@@ -62,7 +62,6 @@ Prérequis : preview HTTPS avec `SESSION_SECRET`. Lien personnel de test dans l'
 
 **Android (Chrome)**
 1. Ouvrir le lien, menu ⋮ du navigateur → « Ajouter à l'écran d'accueil » ; lancer l'icône : reconnu (même profil Chrome).
-2. Tester depuis le navigateur intégré d'une app (Instagram/WhatsApp) : consigne « Ouvrir dans Chrome ».
 3. Même scénarios hors ligne / déconnexion / révocation (révoquer le lien côté club → à la prochaine ouverture, retour à « Me reconnaître »).
 
 **Mise à jour de la PWA** : déployer une nouvelle version, rouvrir la PWA : bannière « Nouvelle version disponible » → « Mettre à jour » recharge l'appli.
