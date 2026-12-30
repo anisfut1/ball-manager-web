@@ -1,6 +1,6 @@
 import { apiFetch, type ApiRequestInit } from "./client";
-import { ApiError } from "./errors";
-import { getAccountAccessToken, isAccountToken, licencieIdOfAccountToken } from "@/lib/account/client";
+import { ApiError, ApiUnreachableError } from "./errors";
+import { accountSessionFailure, getAccountAccessToken, isAccountToken, licencieIdOfAccountToken } from "@/lib/account/client";
 
 /**
  * Transport du jeton personnel public vers `ball-manager-back` (R-014, ADR-006
@@ -28,6 +28,8 @@ export interface PublicFetchInit extends ApiRequestInit {
 export async function accountAccessFor(tokens: readonly string[]): Promise<string | null> {
   if (!tokens.some(isAccountToken)) return null;
   const accessToken = await getAccountAccessToken();
+  // Renouvellement impossible (panne) : surtout pas un faux 401, qui déconnecterait.
+  if (!accessToken && accountSessionFailure() !== null) throw new ApiUnreachableError(null);
   if (!accessToken) throw new ApiError(401, "SESSION_EXPIRED", "Session expirée : reconnecte-toi.");
   return accessToken;
 }

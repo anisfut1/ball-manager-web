@@ -9,7 +9,7 @@ import { ClubLogo } from "@/components/ui/Logo";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/components/ui/cn";
 import { TabIndicator } from "@/components/motion/TabIndicator";
-import { signOutAction } from "@/server/actions/auth";
+import { SignOutForm } from "@/features/session/SignOutForm";
 import { NAV_ICONS } from "./icons";
 import { isActive, type NavItem, type NavSection } from "./nav";
 import { NavSections } from "./Sidebar";
@@ -139,12 +139,12 @@ export function MobileChrome({
                 Administration plateforme
               </Link>
             ) : null}
-            <form action={signOutAction}>
+            <SignOutForm clubSlugs={workspaces.map((w) => w.slug)}>
               <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-danger hover:bg-danger-soft">
                 <LogOut aria-hidden strokeWidth={1.5} className="size-4" />
                 Se déconnecter
               </button>
-            </form>
+            </SignOutForm>
           </div>
         </div>
       </Sheet>

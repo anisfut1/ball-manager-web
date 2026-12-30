@@ -6,6 +6,8 @@ import { clubAccentStyle } from "@/lib/ui/accent";
 import { PublicIdentityProvider } from "@/features/public/PublicIdentityProvider";
 import { InstallAppButton } from "@/features/pwa/InstallAppButton";
 import { PwaReconnectNotice } from "@/features/pwa/PwaReconnectNotice";
+import { PublicSessionSync } from "@/features/public/PublicSessionSync";
+import type { PublicViewer } from "@/lib/api/publicViewerState";
 import { PublicAccountChip } from "./PublicAccountChip";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
@@ -16,9 +18,10 @@ import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
  * barre du bas en dessous), identité par lien personnel partagée par tous
  * les onglets. Aucune action d'administration ici.
  */
-export function PublicShell({ clubSlug, known, club, children }: { clubSlug: string; /** Déjà reconnu sur ce navigateur (marqueur, pas une preuve). */ known: boolean; club: { name: string; logoUrl: string | null; accentColor: string | null }; children: ReactNode }) {
+export function PublicShell({ clubSlug, known, viewer, club, children }: { clubSlug: string; /** Déjà reconnu sur ce navigateur (marqueur, pas une preuve). */ known: boolean; /** État de connexion lu par le serveur ; `null` : inconnu. */ viewer: PublicViewer | null; club: { name: string; logoUrl: string | null; accentColor: string | null }; children: ReactNode }) {
   return (
-    <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }}>
+    <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }} viewer={viewer} known={known}>
+      <PublicSessionSync />
       <div style={clubAccentStyle(club.accentColor)} className="accent-scope flex min-h-full flex-1 flex-col">
         <a
           href="#main"
@@ -34,8 +37,8 @@ export function PublicShell({ clubSlug, known, club, children }: { clubSlug: str
             </div>
             <PublicTopTabs clubSlug={clubSlug} known={known} />
             <div className="flex items-center gap-2 lg:ml-auto">
-              <InstallAppButton />
-              <PublicAccountChip />
+              <InstallAppButton iconOnPhone={!viewer?.isMember && !viewer?.account} />
+              <PublicAccountChip known={known} />
             </div>
           </div>
         </header>

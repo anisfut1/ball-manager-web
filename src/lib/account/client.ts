@@ -11,6 +11,21 @@ const url = (clubSlug: string) => `/public/${encodeURIComponent(clubSlug)}/compt
 
 let cached: { slug: string; accessToken: string; expiresAt: number } | null = null;
 let inflight: Promise<string | null> | null = null;
+/**
+ * La session de l'espace club sert aussi ici, sauf juste après `forget` (jeton refusé par l'API) : la reprendre
+ * aussitôt tournerait en boucle. Levé par toute vraie connexion ou déconnexion, et au rechargement de la page.
+ */
+let ignoreClubSession = false;
+export function setIgnoreClubSession(ignore: boolean): void {
+  ignoreClubSession = ignore;
+}
+
+/**
+ * Dernière lecture ratée : `"session"` = une session existe mais n'a pas pu être renouvelée ; `"unknown"` = le site
+ * n'a pas répondu, on ne sait pas. À ne pas prendre pour une déconnexion.
+ */
+let failure: "session" | "unknown" | null = null;
+export const accountSessionFailure = (): "session" | "unknown" | null => failure;
 const listeners = new Set<() => void>();
 
 /** Préfixe des « jetons » de compte dans la liste des personnes de l'appareil : `as:<licencieId>`. */
@@ -40,11 +55,16 @@ export function setAccountClubSlug(slug: string): void {
   currentSlug = slug;
 }
 
-async function load(slug: string): Promise<string | null> {
+async function load(slug: string, retried = false): Promise<string | null> {
+  failure = null;
   try {
     const res = await fetch(url(slug), { headers: { "x-bm-csrf": "1" }, credentials: "same-origin", cache: "no-store" });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { accessToken?: string; expiresAt?: string; refreshToken?: string };
+    if (!res.ok) {
+      if (res.status >= 500) failure = "unknown";
+      return null;
+    }
+    const data = (await res.json()) as { accessToken?: string; expiresAt?: string; refreshToken?: string; source?: "club" };
+    if (data.source === "club" && ignoreClubSession) return null;
     if (data.accessToken && data.expiresAt) {
       cached = { slug, accessToken: data.accessToken, expiresAt: new Date(data.expiresAt).getTime() };
       return data.accessToken;
@@ -59,14 +79,20 @@ async function load(slug: string): Promise<string | null> {
         // réessaiera au prochain chargement, pour rester connecté le plus longtemps possible.
         if (err instanceof ApiError && (err.status === 400 || err.status === 401)) {
           await fetch(url(slug), { method: "DELETE", headers, credentials: "same-origin" }).catch(() => undefined);
+          // Le cookie est parti : la session de l'espace club, si elle est ouverte, prend le relais. Une seule fois.
+          return retried ? null : load(slug, true);
         }
+        failure = "session";
         return null;
       }
-      await storeAccountSession(slug, session, { notify: false });
-      return session.accessToken;
+      if (await saveSession(slug, session, true)) return session.accessToken;
+      // Fermée ou déplacée par un autre onglet pendant le renouvellement : on relit ce qui est ouvert maintenant.
+      cached = null;
+      return retried ? null : load(slug, true);
     }
     return null;
   } catch {
+    failure = "unknown";
     return null;
   }
 }
@@ -81,11 +107,23 @@ export async function getAccountAccessToken(slug: string | null = currentSlug): 
   return inflight;
 }
 
+/** Écrit le cookie. `false` : renouvellement refusé, la session n'existe plus sur ce navigateur. */
+async function saveSession(slug: string, session: AccountSessionDto, renewal: boolean): Promise<boolean> {
+  cached = { slug, accessToken: session.accessToken, expiresAt: new Date(session.expiresAt).getTime() };
+  const response = await fetch(url(slug), { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ accessToken: session.accessToken, refreshToken: session.refreshToken, expiresAt: session.expiresAt, renewal }) }).catch(() => null);
+  return response?.status !== 409;
+}
+
 /** Après connexion ou création de compte : garde la session sur ce navigateur. */
 export async function storeAccountSession(slug: string, session: AccountSessionDto, options: { notify?: boolean } = {}): Promise<void> {
-  cached = { slug, accessToken: session.accessToken, expiresAt: new Date(session.expiresAt).getTime() };
-  await fetch(url(slug), { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ accessToken: session.accessToken, refreshToken: session.refreshToken, expiresAt: session.expiresAt }) }).catch(() => undefined);
+  ignoreClubSession = false;
+  await saveSession(slug, session, false);
   if (options.notify !== false) listeners.forEach((l) => l());
+}
+
+/** Oublie le jeton gardé en mémoire de la page : la session a été fermée dans un autre onglet. */
+export function forgetCachedAccount(): void {
+  cached = null;
 }
 
 /** Efface le cookie ; rend le jeton de rafraîchissement qu'il contenait. */

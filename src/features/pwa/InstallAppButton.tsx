@@ -79,9 +79,10 @@ function AndroidGuide({ env }: { env: InstallEnvironment }) {
  * Bouton discret « Ajouter à l'écran d'accueil » : invite native quand le navigateur
  * la propose (Android/Chrome), sinon tutoriel adapté (iPhone, Android sans
  * invite, navigateurs intégrés). Invisible quand l'application tourne déjà en
- * mode standalone.
+ * mode standalone. `iconOnPhone` : icône seule sur un petit écran (le libellé
+ * reste lu), quand « Se connecter » doit tenir à côté du nom du club.
  */
-export function InstallAppButton({ className }: { className?: string }) {
+export function InstallAppButton({ className, iconOnPhone = false }: { className?: string; iconOnPhone?: boolean }) {
   const { canPrompt, installed } = useNativeInstall();
   const [env, setEnv] = useState<InstallEnvironment | null>(null);
   const [open, setOpen] = useState(false);
@@ -105,7 +106,7 @@ export function InstallAppButton({ className }: { className?: string }) {
   return (
     <>
       <Button size="sm" variant="ghost" icon={<Download aria-hidden />} onClick={onClick} className={className}>
-        Ajouter à l&apos;écran d&apos;accueil
+        <span className={iconOnPhone ? "sr-only sm:not-sr-only" : undefined}>Ajouter à l&apos;écran d&apos;accueil</span>
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} side="bottom" title="Ajouter à l'écran d'accueil" description="Ouvrez le club d'un seul geste depuis votre écran d'accueil, sans navigateur">
         {env.os === "ios" ? <IosGuide env={env} /> : <AndroidGuide env={env} />}

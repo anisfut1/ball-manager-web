@@ -1,6 +1,6 @@
 # Ball Manager — Référentiel des fonctionnalités
 
-**Dernière mise à jour : 2026-12-25** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
+**Dernière mise à jour : 2026-12-28** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
 
 Ce document est la **référence fonctionnelle** : ce que fait l'application, pour qui, avec quels écrans, quels appels API, quelles données et quelles tâches automatiques. Il complète, sans les remplacer :
 
@@ -67,6 +67,10 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfixe `/v1`).
 
 ### 3.1 Compte et connexion
+- **État de connexion toujours affiché** (plan 34) : en-tête public avec le nom et un menu, ou « Se connecter ». L'en-tête et les pages lisent la même décision, `GET /public/clubs/{slug}/viewer`. Pages aux noms abrégés : la raison est écrite.
+- **Une seule connexion** : la session de l'espace club sert à l'espace licencié, et « Espace club » s'ouvre depuis l'espace licencié sans se reconnecter.
+- Ancien lien personnel encore présent sur l'appareil : « L'ajouter à mon compte » (Accueil et Mon compte), jamais d'office.
+- « Se déconnecter » ferme tout le site sur ce navigateur (espace club, compte licencié, ancien lien personnel) et prévient les autres onglets. L'app du téléphone reste connectée.
 - Connexion email + mot de passe (Supabase Auth, côté serveur Next).
 - **Invitation** : un admin (club ou plateforme) saisit un email. Si le compte n'existe pas, l'API le crée avec `generateLink` (aucun email Supabase) et envoie l'email Ball Manager « Créer mon mot de passe ». Si le compte existe déjà, la personne reçoit « Nouvel accès ». Une invitation jamais utilisée est renvoyée comme une nouvelle invitation.
 - **`/bienvenue`** : la personne choisit son mot de passe ; le lien n'est vérifié qu'à la validation du formulaire (`verifyOtp`), puis elle est connectée et redirigée vers son club.
@@ -259,6 +263,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feui
 | `/platform/clubs` | `GET /platform/clubs` |
 | `/platform/clubs/{id}` | `GET /platform/clubs/{id}/members` |
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie` | aucun (Supabase Auth / `POST /account/password-reset` à l'envoi) |
+| Toute page `/public/{club}/…` | `GET /public/clubs/{slug}/viewer`, seulement si le navigateur a une session (en-tête) |
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
@@ -383,6 +388,9 @@ Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suiv
 ## 10. Journal des évolutions
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
+
+**2026-12-28**
+- **Une seule connexion, lot 1** (plan 34) : l'en-tête public montre toujours si on est connecté ; « Se déconnecter » ferme tout le site sur ce navigateur ; les pages aux noms abrégés disent pourquoi. Une seule connexion pour l'espace club et l'espace licencié : `GET /public/{slug}/compte/session` rend aussi la session de l'espace club.
 
 **2026-12-27**
 - Google et partage de liens : un titre et une description par page de club, une image d'aperçu par match, équipe et club (`src/features/share/`, routes `…/partage`), plan du site et `robots.txt`. Les pages d'un club sont cachées à Google **par défaut** (`public/[clubSlug]/layout.tsx`) ; seuls Résultats et Matchs lèvent l'interdiction. Jamais un nom de personne dans ces textes et images. `robots.txt` ne cite pas les pages cachées : un robot refusé à l'entrée ne lirait pas leur `noindex`.

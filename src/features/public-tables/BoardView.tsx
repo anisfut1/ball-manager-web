@@ -28,7 +28,8 @@ export function BoardView({
   token,
   me,
   canManage,
-  onLogout,
+  onTokenRefused,
+  onSignOut,
   focusMatchId = null,
 }: {
   clubSlug: string;
@@ -37,7 +38,9 @@ export function BoardView({
   me: { id: string; firstName: string; lastName: string };
   /** Coach ou admin du club : mêmes cartes que l'admin (désigner, modifier, retirer, « pas besoin d'arbitre »). */
   canManage: boolean;
-  onLogout: () => void;
+  /** Jeton refusé par l'API : oublie la personne, sans fermer l'espace club. */
+  onTokenRefused: () => void;
+  onSignOut: () => void;
   /** Match à ouvrir (lien d'une notification). */
   focusMatchId?: string | null;
 }) {
@@ -59,12 +62,12 @@ export function BoardView({
       })
       .catch((err: unknown) => {
         if (err instanceof ApiError && err.isUnauthorized) {
-          onLogout();
+          onTokenRefused();
           return;
         }
         setError(err instanceof ApiError ? err.message : "Impossible de charger les matchs.");
       });
-  }, [clubSlug, clubTimezone, period, token, onLogout]);
+  }, [clubSlug, clubTimezone, period, token, onTokenRefused]);
 
   useEffect(() => {
     refresh();
@@ -95,7 +98,7 @@ export function BoardView({
           </>
         }
         actions={
-          <Button variant="ghost" onClick={onLogout} icon={<LogOut />}>
+          <Button variant="ghost" onClick={onSignOut} icon={<LogOut />}>
             Ce n&apos;est pas moi
           </Button>
         }

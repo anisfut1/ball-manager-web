@@ -13,6 +13,8 @@ import { Sheet } from "@/components/ui/Sheet";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { LicensedSearchCard } from "@/features/licensed-access/LicensedSearchCard";
 import { AccountAuthForm } from "./AccountAuthForm";
+import { AccountUnreachable } from "./AccountUnreachable";
+import { AdoptLinksNotice } from "./AdoptLinksNotice";
 import { getAccountAccessToken } from "@/lib/account/client";
 import { createInvite, deleteAccount, unlinkLicencie, type AccountInviteDto, type AccountPersonDto } from "@/lib/api/accounts";
 import { accountErrorMessage } from "./messages";
@@ -23,7 +25,7 @@ import { accountErrorMessage } from "./messages";
  * (exigence App Store, même écran que l'app iOS).
  */
 export function AccountApp({ clubSlug }: { clubSlug: string }) {
-  const { account, club, refresh, forget } = usePublicIdentity();
+  const { account, accountUnreachable, club, refresh, signOut } = usePublicIdentity();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [invite, setInvite] = useState<{ person: AccountPersonDto; invite: AccountInviteDto } | null>(null);
@@ -46,7 +48,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
         <PageHeader title="Mon compte" description="Un compte par personne : chaque parent peut avoir le sien, et suivre plusieurs enfants" />
         <Card className="p-5 sm:p-7">
-          <AccountAuthForm clubSlug={clubSlug} onAuthenticated={refresh} />
+          {accountUnreachable ? <AccountUnreachable onRetry={refresh} /> : <AccountAuthForm clubSlug={clubSlug} onAuthenticated={refresh} />}
         </Card>
       </div>
     );
@@ -100,7 +102,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
       return true;
     });
     if (done) {
-      await forget();
+      await signOut();
       router.replace(`/public/${clubSlug}/accueil`);
     }
   }
@@ -108,6 +110,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 py-2">
       <PageHeader title="Mon compte" description={account.email ?? undefined} />
+      <AdoptLinksNotice />
 
       {error ? (
         <Notice tone="danger" live>
@@ -148,7 +151,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
 
       <section aria-labelledby="session-title" className="flex flex-col gap-3">
         <SectionHeader id="session-title" title="Connexion" />
-        <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void forget().then(() => router.replace(`/public/${clubSlug}/connexion`))}>
+        <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void signOut().then(() => router.replace(`/public/${clubSlug}/connexion`))}>
           Me déconnecter de cet appareil
         </Button>
       </section>

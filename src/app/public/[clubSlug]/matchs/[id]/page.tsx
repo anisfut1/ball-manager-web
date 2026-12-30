@@ -5,9 +5,11 @@ import { loadPublicClub, loadPublicMatch } from "@/lib/api/publicPages";
 import { matchShare } from "@/features/share/share-text";
 import { shareMetadata } from "@/features/share/share-metadata";
 import { listPublicMatchDocuments } from "@/lib/api/publicMatches";
+import { getPublicVisit } from "@/lib/api/publicViewer";
 import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { MatchDetailView } from "@/features/matches/detail/MatchDetailView";
+import { PageViewer } from "@/features/public/PageViewer";
 import { parseMatchTab } from "@/features/matches/detail/labels";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { PublicMatchRequestBlock } from "@/features/public-derogations/PublicMatchRequestBlock";
@@ -52,6 +54,7 @@ export default async function PublicMatchDetailPage({
   const { clubSlug, id } = await params;
   const tab = parseMatchTab((await searchParams).tab);
 
+  const { viewer } = await getPublicVisit(clubSlug);
   let club;
   let match: MatchDetailsDto;
   try {
@@ -67,6 +70,7 @@ export default async function PublicMatchDetailPage({
   return (
     <PageContainer width="wide" className="gap-6">
       <BackButton href={`/public/${clubSlug}/matchs`} label="Retour aux matchs" />
+      <PageViewer viewer={viewer} showNote={tab === "composition" || tab === "statistiques"} />
       <MatchDetailView
         match={match}
         derogation={null}

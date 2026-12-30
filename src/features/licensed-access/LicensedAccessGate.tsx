@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { LicensedAccessSteps } from "./LicensedAccessSteps";
 import { LicensedSearchCard } from "./LicensedSearchCard";
+import { AccountUnreachable } from "@/features/accounts/AccountUnreachable";
 import { AccountAuthForm } from "@/features/accounts/AccountAuthForm";
 import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
 
@@ -22,7 +23,7 @@ import { licensedAccessModules, type LicensedAccessModuleId } from "./modules";
  * étapes passent sous la carte. Desktop : hero à gauche, carte à droite.
  */
 export function LicensedAccessGate({ module, description, notice }: { module: LicensedAccessModuleId; description?: string; notice?: ReactNode }) {
-  const { clubSlug, club, linkExpired, linksEnded, account, refresh } = usePublicIdentity();
+  const { clubSlug, club, linkExpired, linksEnded, account, accountUnreachable, refresh } = usePublicIdentity();
   const [signingIn, setSigningIn] = useState(false);
   const pendingOnly = account ? account.people.length > 0 && account.people.every((p) => p.status === "pending") : false;
   const config = licensedAccessModules[module];
@@ -64,19 +65,26 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             </div>
           ) : null}
           {notice}
+          {account && account.people.length === 0 ? (
+            <Notice tone="info" title="Il ne manque que ta fiche">
+              Tu es connecté·e avec {account.email}. Retrouve ton nom, ou celui de ton enfant, pour ouvrir ton espace licencié.
+            </Notice>
+          ) : null}
           {account && pendingOnly ? (
             <Notice tone="info" title="Demande en cours de validation">
               Ton compte ({account.email}) attend la validation du club. Tu y auras accès dès qu&apos;un administrateur accepte.
             </Notice>
           ) : null}
-          {signingIn && !account ? (
+          {accountUnreachable ? (
+            <AccountUnreachable onRetry={refresh} />
+          ) : signingIn && !account ? (
             <div className="relative w-full rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-1 sm:p-6">
               <AccountAuthForm clubSlug={clubSlug} initialMode="sign-in" onAuthenticated={refresh} />
             </div>
           ) : (
             <LicensedSearchCard clubSlug={clubSlug} clubName={club.name} returnTo={config.returnTo} />
           )}
-          {!account ? (
+          {!account && !accountUnreachable ? (
             <div className="flex w-full items-center justify-between gap-3 px-1 py-1">
               <span className="text-sm text-muted">{signingIn ? "Pas encore de compte" : "Tu as déjà un compte"}</span>
               <Button size="sm" variant="secondary" icon={signingIn ? <Search /> : <LogIn />} onClick={() => setSigningIn((v) => !v)}>
@@ -87,8 +95,13 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
         </div>
 
         <div className="flex flex-col gap-4 [grid-area:steps]">
-          <LicensedAccessSteps />
-          <p className="max-w-[44ch] text-[13px] text-muted">Un compte par personne, chaque parent peut avoir le sien. La connexion reste mémorisée sur cet appareil.</p>
+          {/* « Crée ton compte » n'a pas de sens pour quelqu'un de connecté. */}
+          {account || accountUnreachable ? null : (
+            <>
+              <LicensedAccessSteps />
+              <p className="max-w-[44ch] text-[13px] text-muted">Un compte par personne, chaque parent peut avoir le sien. La connexion reste mémorisée sur cet appareil.</p>
+            </>
+          )}
         </div>
       </div>
     </section>

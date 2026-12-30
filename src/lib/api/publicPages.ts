@@ -6,7 +6,7 @@ import { currentSeasonStart } from "@/lib/season";
 import type { MatchDetailsDto } from "./matches";
 import { getPublicMatch, listPublicMatches, listPublicStandings } from "./publicMatches";
 import { getPublicClub, type PublicClubDto } from "./publicTables";
-import { getPublicViewerProof } from "./publicViewer";
+import { getPublicVisit } from "./publicViewer";
 
 /**
  * Lectures partagées par une page et ses métadonnées (titre, aperçu de
@@ -34,4 +34,4 @@ export const loadCupGroups = cache(async (clubSlug: string): Promise<CupGroup[]>
   return buildCupGroups(matches, now);
 });
 
-export const loadPublicMatch = cache(async (clubSlug: string, matchId: string): Promise<MatchDetailsDto> => getPublicMatch(clubSlug, matchId, await getPublicViewerProof(clubSlug)));
+export const loadPublicMatch = cache(async (clubSlug: string, matchId: string): Promise<MatchDetailsDto> => getPublicMatch(clubSlug, matchId, (await getPublicVisit(clubSlug)).proof));

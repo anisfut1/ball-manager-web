@@ -20,7 +20,7 @@ const SECTIONS_WITHOUT_LOGIN = new Set(["matchs", "resultats", "joueurs"]);
  * nouveau lien) sans jamais promettre un partage permanent des sessions.
  */
 export function PwaReconnectNotice() {
-  const { identity, clubSlug } = usePublicIdentity();
+  const { identity, account, accountUnreachable, viewer, clubSlug } = usePublicIdentity();
   const section = usePathname().split("/").filter(Boolean)[2];
   const [standalone, setStandalone] = useState(false);
 
@@ -29,7 +29,9 @@ export function PwaReconnectNotice() {
     setStandalone(readInstallEnvironment().standalone);
   }, []);
 
-  if (!standalone || identity !== null || !section || !SECTIONS_WITHOUT_LOGIN.has(section)) return null;
+  // Connecté, même sans fiche de licencié : rien à « reconnaître ».
+  if (!standalone || identity !== null || account !== null || accountUnreachable || viewer?.account) return null;
+  if (!section || !SECTIONS_WITHOUT_LOGIN.has(section)) return null;
   return (
     <div className="mx-auto w-full max-w-[var(--content-wide)] px-4 pt-3 sm:px-6 lg:px-10">
       <Notice
