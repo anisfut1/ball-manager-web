@@ -62,6 +62,6 @@ Prérequis : preview HTTPS avec `SESSION_SECRET`. Lien personnel de test dans l'
 
 **Android (Chrome)**
 1. Ouvrir le lien, menu ⋮ du navigateur → « Ajouter à l'écran d'accueil » ; lancer l'icône : reconnu (même profil Chrome).
-3. Même scénarios hors ligne / déconnexion / révocation (révoquer le lien côté club → à la prochaine ouverture, retour à « Me reconnaître »).
+2. Mêmes scénarios hors ligne / déconnexion / révocation (révoquer le lien côté club → à la prochaine ouverture, retour à « Me reconnaître »).
 
 **Mise à jour de la PWA** : déployer une nouvelle version, rouvrir la PWA : bannière « Nouvelle version disponible » → « Mettre à jour » recharge l'appli.
