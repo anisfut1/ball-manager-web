@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { loadCupGroups, loadPublicClub, loadResultGroups } from "@/lib/api/publicPages";
-import { metadataWithoutData, shareMetadata } from "@/features/share/share-metadata";
+import { metadataWithoutData, searchRobots, shareMetadata } from "@/features/share/share-metadata";
 import { groupTeamName, recordText } from "@/features/share/share-text";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params, searchParams }: PageInput): Pro
   try {
     [club, groups] = await Promise.all([loadPublicClub(clubSlug), loadResultGroups(clubSlug)]);
   } catch (error) {
-    return metadataWithoutData(error);
+    return metadataWithoutData(error, clubSlug);
   }
   const group = groups.find((g) => g.key === equipe);
   const base = `/public/${club.slug}`;
@@ -32,7 +32,7 @@ export async function generateMetadata({ params, searchParams }: PageInput): Pro
     title,
     ...shareMetadata({ title: `${title} · ${club.name}`, description, url: `${base}/resultats${query}`, image: `${base}/partage${query}` }),
     alternates: { canonical: `${base}/resultats${query}` },
-    robots: { index: true, follow: true },
+    robots: searchRobots(clubSlug),
   };
 }
 

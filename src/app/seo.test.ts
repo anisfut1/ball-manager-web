@@ -7,6 +7,7 @@ const listPublicClubs = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/publicPages", () => ({ loadResultGroups }));
 vi.mock("@/lib/api/publicTables", () => ({ listPublicClubs }));
 
+import { searchRobots } from "@/features/share/share-metadata";
 import robots from "./robots";
 import sitemap from "./sitemap";
 
@@ -27,6 +28,14 @@ describe("ce que Google peut lire", () => {
     expect(pages[1]!.lastModified).toBe("2026-12-19T13:00:00Z");
   });
 
+  it("club de démonstration : ni dans le plan du site, ni dans Google, même s'il est montré dans l'app", async () => {
+    listPublicClubs.mockResolvedValue([{ slug: "club-demo" }, { slug: "a" }]);
+    loadResultGroups.mockResolvedValue([]);
+    expect((await sitemap()).some((p) => p.url.includes("club-demo"))).toBe(false);
+    expect(searchRobots("club-demo")).toEqual({ index: false, follow: false });
+    expect(searchRobots("a")).toEqual({ index: true, follow: true });
+  });
+
   it("un club en panne ne prive pas les autres du plan du site", async () => {
     listPublicClubs.mockResolvedValue([{ slug: "a" }, { slug: "b" }]);
     loadResultGroups.mockRejectedValueOnce(new Error("panne")).mockResolvedValueOnce([group("u11", null)]);
@@ -36,7 +45,7 @@ describe("ce que Google peut lire", () => {
   it("pages d'un club : cachées par défaut, seuls Résultats et Matchs lèvent l'interdiction", () => {
     const root = join(process.cwd(), "src/app/public/[clubSlug]");
     expect(readFileSync(join(root, "layout.tsx"), "utf8")).toContain("robots: { index: false, follow: false }");
-    const indexed = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("page.tsx") && /index: true/.test(readFileSync(join(root, f), "utf8")));
+    const indexed = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("page.tsx") && /searchRobots\(/.test(readFileSync(join(root, f), "utf8")));
     expect(indexed.sort()).toEqual(["matchs/page.tsx", "resultats/page.tsx"]);
   });
 });

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/config/site";
+import { isClubSearchable, SITE_URL } from "@/config/site";
 import { loadResultGroups } from "@/lib/api/publicPages";
 import { listPublicClubs } from "@/lib/api/publicTables";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /** Pages à montrer dans Google : résultats, matchs et chaque équipe, pour chaque club actif. Rien d'autre. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const clubs = await listPublicClubs();
+  const clubs = (await listPublicClubs()).filter(({ slug }) => isClubSearchable(slug));
   const pages = await Promise.all(
     clubs.map(async ({ slug }) => {
       const base = `${SITE_URL}/public/${encodeURIComponent(slug)}`;
