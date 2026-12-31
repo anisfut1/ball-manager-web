@@ -84,10 +84,10 @@ export function MatchDetailView({
               ) : null}
             </div>
             {staff}
-            <section id="officiels" aria-label="Officiels" className="scroll-mt-28">
+            <section id="officiels" aria-label="Officiels" className="scroll-mt-3">
               <OfficialsPanel match={match} />
             </section>
-            <section id="emarque" aria-label="Feuille e-Marque" className="scroll-mt-28">
+            <section id="emarque" aria-label="Feuille e-Marque" className="scroll-mt-3">
               {emarque}
             </section>
             {section ? <ScrollToSection id={section} /> : null}

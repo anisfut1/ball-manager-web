@@ -20,6 +20,6 @@ it("match reporté enregistré à 0 – 0 : « Reporté », sans la case d'un nu
 it("score : le club qui reçoit à gauche, même à l'extérieur ; toujours un chevron", () => {
   const { container } = render(row({ isHome: false, scoreHome: 41, scoreAway: 58, status: "played" }));
   expect(screen.getByText("41 à 58")).toBeTruthy();
-  expect(container.querySelector("a")!.getAttribute("aria-label")).toContain("score 41 à 58");
+  expect(container.querySelector("a")!.getAttribute("aria-label")).toContain("victoire 41 à 58");
   expect(container.querySelector(".row-chevron")).toBeTruthy();
 });

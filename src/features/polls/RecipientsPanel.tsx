@@ -108,7 +108,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   return (
     <section className="flex flex-col gap-4" aria-label="Destinataires">
       <SectionHeader title="Destinataires" />
-      <TabsNav label="Statut de réponse" items={tabs.map((t) => ({ href: href(t.value), label: t.label, count: t.count, active: t.value === status }))} />
+      <TabsNav view label="Statut de réponse" items={tabs.map((t) => ({ href: href(t.value), label: t.label, count: t.count, active: t.value === status }))} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Input type="search" aria-label="Rechercher un licencié" placeholder="Rechercher par nom" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-xs" />
         {canSelect && selected.size > 0 ? (

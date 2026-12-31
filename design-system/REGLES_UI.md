@@ -100,7 +100,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 | Dans une petite place | « Sam. 9 janv. » |
 | Proche | « Aujourd'hui », « Demain », puis le jour |
 | Durée | « 18:00 à 19:30 » ; dans une colonne, la fin en petit dessous |
-| Score | « 58 : 41 », le perdant en gris, **le club qui reçoit à gauche** |
+| Score | « 58 : 41 », le perdant en gris, **le club qui reçoit à gauche**. L'issue est toujours dite avec : pastille, mot, ou nom lu à voix haute |
 | Compte | « 8 à pourvoir », « 10 postes remplis sur 18 ». Zéro s'écrit en mots |
 
 Toujours à l'heure du club.

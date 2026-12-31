@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { clubSideLabel, matchOutcome } from "@/features/matches/match-display";
+import { clubSideLabel, matchOutcome, outcomeWord } from "@/features/matches/match-display";
 import { RecordsBoard } from "@/features/public-home/TeamRecords";
 import { clubStandingRow, groupKey, ordinal } from "@/features/results/result-groups";
 import { playedResults, seasonRecord, type SeasonRecord } from "@/features/results/season-record";
@@ -52,8 +52,7 @@ export function TeamResults({ clubSlug, clubName, team, base }: { clubSlug: stri
   const last = results.record.results[0]!;
   const away = last.isHome === false;
   // Le club qui reçoit est à gauche : dire l'issue, sinon « 35 : 41 » gagné à l'extérieur se lit comme une défaite.
-  const outcome = matchOutcome(last);
-  const score = `${outcome === "win" ? "victoire" : outcome === "loss" ? "défaite" : "match nul"} ${last.scoreHome} : ${last.scoreAway}`;
+  const score = `${outcomeWord(matchOutcome(last)) ?? "score"} ${last.scoreHome} : ${last.scoreAway}`;
   const link = "inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-accent-text hover:underline [&_svg]:size-4 [&_svg]:shrink-0";
   return (
     <div className="flex flex-col gap-2 lg:col-span-2">

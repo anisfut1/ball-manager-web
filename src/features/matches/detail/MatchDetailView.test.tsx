@@ -64,11 +64,21 @@ describe("Fiche en trois vues (plan 38)", () => {
   });
 
   it.each(["emarque", "officiels"] as const)("ancienne adresse ?tab=%s : Infos, à la hauteur du bloc", (old) => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     expect(parseMatchTab(old)).toBe("informations");
     view(match({}), "public", { section: parseMatchSection(old) });
     expect((scroll.mock.contexts[0] as HTMLElement).id).toBe(old);
+  });
+
+  it("forfait avec score : le statut et l'issue ; côté inconnu : « Score final »", () => {
+    view(match({ scoreHome: 20, scoreAway: 0, status: "forfeit" }), "public");
+    const board = () => screen.getByRole("region", { name: "Tableau de marque" }).textContent;
+    expect(board()).toMatch(/Forfait.*Victoire/);
+    cleanup();
+    view(match({ isHome: null, scoreHome: 58, scoreAway: 41, status: "played" }), "public");
+    expect(board()).toContain("Score final");
   });
 
   it("score : le club qui reçoit à gauche, « Victoire » en toutes lettres", () => {

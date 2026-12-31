@@ -17,7 +17,7 @@ export interface TabItem {
  * page (URL = état, partageable, retour arrière). À ne pas confondre avec `SegmentedControl`, gris, qui change la vue
  * d'une même page.
  */
-export function TabsNav({ items, label, className }: { items: TabItem[]; label: string; className?: string }) {
+export function TabsNav({ items, label, className, view = false }: { items: TabItem[]; label: string; className?: string; /** Choix d'une même page, trop nombreux pour `SegmentedControl` : gris, comme lui. */ view?: boolean }) {
   const ref = useRef<HTMLUListElement>(null);
   const activeHref = items.find((item) => item.active)?.href;
 
@@ -41,7 +41,7 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
 
   return (
     <nav aria-label={label} className={cn("min-w-0 max-w-full", className)}>
-      <ul ref={ref} className="scrollbar-none surface-glass surface-floating flex w-full overflow-x-auto rounded-full p-[5px] sm:w-fit sm:max-w-full">
+      <ul ref={ref} className={cn("scrollbar-none flex w-full overflow-x-auto rounded-full sm:w-fit sm:max-w-full", view ? "bg-surface-sunken p-[3px]" : "surface-glass surface-floating p-[5px]")}>
         {items.map((item) => (
           <li key={item.href} className="flex-1 shrink-0 sm:flex-none">
             <Link
@@ -50,7 +50,7 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
               aria-current={item.active ? "page" : undefined}
               className={cn(
                 "flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] transition-colors duration-[var(--duration-base)] sm:px-5",
-                item.active ? "bg-black/[0.07] font-semibold text-foreground" : "font-medium text-muted hover:text-foreground",
+                item.active ? cn("font-semibold text-foreground", view ? "bg-surface-raised shadow-2" : "bg-black/[0.07]") : "font-medium text-muted hover:text-foreground",
               )}
             >
               {item.label}

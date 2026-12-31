@@ -23,12 +23,12 @@
 | Carte | Blanche, **sans bordure ni ombre**, coins 26. Un moment fort (prochain match, score, bilan) : coins 32 | `.surface-card`, `.board` |
 | Texte | Principal `#1D1D1F`, secondaire `#5F5F64`, discret `#6E6E73`. Trois tons, pas plus | `--foreground`, `--muted-foreground`, `--subtle-foreground` |
 | Action principale | **Noire**, une seule par bloc. Les autres grises. Rouge si c'est définitif | `Button` |
-| Couleur du club | Rare : blason, pastille de nombre, « on attend ta réponse », lueur derrière **une** carte par page. Jamais un bouton, un onglet ou un interrupteur. Assombrie si besoin pour 4,5:1 | `src/lib/ui/accent.ts`, `.club-glow` |
+| Couleur du club | Rare : blason, pastille de nombre, « on attend ta réponse », lueur derrière **un** bloc par page (une carte, ou le score d'une fiche de match). Jamais un bouton, un onglet ou un interrupteur. Assombrie si besoin pour 4,5:1 | `src/lib/ui/accent.ts`, `.club-glow` |
 | États | Un point et un mot, sans étiquette. Vert `#1D7A4B`, ambre `#8F5608`, rouge `#C2331F` | `StatusBadge` |
-| Victoire, défaite | Pastille noire, pastille grise. Le mot « Victoire » reste vert | `.sheet-box` |
+| Victoire, défaite | Pastille noire, pastille grise. Le mot « Victoire » reste vert. Le score perdant est en gris discret | `.sheet-box`, `MatchScore` |
 | Texte (police) | Inter, une seule famille. 600 pour les titres, lettres serrées ; chiffres de même largeur. Jamais de capitales | `.type-*` |
 | Formes | Boutons, filtres, barres : tout ronds. Champ 18, menu 22, panneau 32 | `--radius-*` |
-| Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
+| Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, sélecteur de pages sœurs, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
 | Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf le gris de chargement | `globals.css` |
 

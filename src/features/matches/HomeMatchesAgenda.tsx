@@ -7,7 +7,7 @@ import type { MatchListItemDto } from "@/lib/api/matches";
 import { displayName } from "@/lib/ui/display-name";
 import { OutcomeBox, type MatchCardClub } from "./MatchCard";
 import { MatchScore } from "./MatchScore";
-import { clubSideLabel, derogationBadge, matchDateParts, matchOutcome, matchReference, matchStatusBadge } from "./match-display";
+import { clubSideLabel, derogationBadge, matchDateParts, matchOutcome, matchReference, matchStatusBadge, outcomeWord } from "./match-display";
 import { groupByVenue } from "./venue-groups";
 
 function dayLabel(iso: string | null): string {
@@ -37,7 +37,7 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
     <Link
       href={href}
       data-press
-      aria-label={`${clubSideLabel(match, club.name)} contre ${opponent}${parts ? ` à ${parts.time}` : ""}${played ? `, score ${match.scoreHome} à ${match.scoreAway}` : ""}${status ? `, ${status.label.toLowerCase()}` : ""}${derogation ? `, ${derogation.label.toLowerCase()}` : ""}`}
+      aria-label={`${clubSideLabel(match, club.name)} contre ${opponent}${parts ? ` à ${parts.time}` : ""}${played ? `, ${outcomeWord(outcome) ?? "score"} ${match.scoreHome} à ${match.scoreAway}` : ""}${status ? `, ${status.label.toLowerCase()}` : ""}${derogation ? `, ${derogation.label.toLowerCase()}` : ""}`}
       className={cn(
         "row-link group grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:px-5",
         wide && "@4xl:grid-cols-[64px_minmax(0,1.25fr)_minmax(0,1.9fr)_9.5rem] @4xl:gap-x-6 @4xl:px-6",
@@ -81,7 +81,7 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
         </span>
       ) : null}
       {status ? (
-        <span className="col-start-2 row-start-3 mt-1.5 pl-8 @4xl:col-start-4 @4xl:row-start-1 @4xl:mt-0 @4xl:pl-0">
+        <span className={cn("col-start-2 row-start-3 mt-1.5 pl-8 @4xl:pl-0", played ? "@4xl:col-start-3 @4xl:row-start-2" : "@4xl:col-start-4 @4xl:row-start-1 @4xl:mt-0")}>
           <StatusBadge size="sm" tone={status.tone} icon={status.icon}>
             {status.label}
           </StatusBadge>

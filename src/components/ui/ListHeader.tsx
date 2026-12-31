@@ -12,7 +12,7 @@ export interface HeaderTab {
  * Titre d'une page de liste (REGLES_UI.md §1). Une page qui a des sœurs (Matchs, Résultats, Dérogations) montre leur
  * sélecteur : à droite du titre sur ordinateur, dessous sur téléphone. Le titre est toujours la page ouverte.
  */
-export function ListHeader({ title, tabs = [], description, actions }: { title: string; /** Nom de la section : titre par défaut, et nom du sélecteur. */ tabs?: HeaderTab[]; description: string; actions?: ReactNode }) {
+export function ListHeader({ title, tabs = [], description, actions }: { /** Nom de la section : titre par défaut, et nom du sélecteur. */ title: string; tabs?: HeaderTab[]; description: string; actions?: ReactNode }) {
   const sisters = tabs.length > 1;
   return (
     <header className={cn("grid gap-x-8 gap-y-4", (sisters || Boolean(actions)) && "lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-y-3")}>

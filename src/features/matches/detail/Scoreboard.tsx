@@ -6,7 +6,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { displayName } from "@/lib/ui/display-name";
-import { formatMatchLongDate, journeeLabel, matchDateParts, matchOutcome, matchStatusBadge } from "../match-display";
+import { formatMatchLongDate, journeeLabel, matchDateParts, hasResult, matchOutcome, matchStatusBadge } from "../match-display";
 
 export interface ScoreboardTeam {
   name: string;
@@ -29,7 +29,7 @@ function TeamColumn({ team, align, sideLabel }: { team: ScoreboardTeam; align: "
 }
 
 function Score({ value, lost }: { value: number; lost: boolean }) {
-  return <CountUp value={value} className={lost ? "text-[#a1a1a6]" : "text-foreground"} />;
+  return <CountUp value={value} className={lost ? "text-subtle" : "text-foreground"} />;
 }
 
 /**
@@ -64,13 +64,9 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
           ) : (
             <p className="type-numeric text-[2.75rem] font-semibold leading-none tracking-[-0.05em] text-foreground sm:text-[5.5rem]">{parts?.time ?? "--:--"}</p>
           )}
-          {status ? (
-            <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-          ) : played && outcome ? (
-            <StatusBadge tone={outcome === "win" ? "success" : "neutral"}>{outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Nul"}</StatusBadge>
-          ) : (
-            <p className="text-sm text-muted">{played ? "Sans résultat" : parts ? "Heure du match" : "Horaire à confirmer"}</p>
-          )}
+          {status ? <StatusBadge tone={status.tone}>{status.label}</StatusBadge> : null}
+          {played && outcome ? <StatusBadge tone={outcome === "win" ? "success" : "neutral"}>{outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Nul"}</StatusBadge> : null}
+          {status || (played && outcome) ? null : <p className="text-sm text-muted">{played ? (hasResult(match) ? "Score final" : "Sans résultat") : parts ? "Heure du match" : "Horaire à confirmer"}</p>}
         </div>
         <TeamColumn team={away} align="end" sideLabel="Extérieur" />
       </div>
