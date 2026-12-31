@@ -123,6 +123,8 @@ Titre, question, détails, date limite à la couleur du club. « Je réponds pou
 | Checklist du coach sur téléphone | Avant « À faire » (la maquette la met après) : l'ordre de lecture reste celui du clavier et des lecteurs d'écran |
 | Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |
 | Page Entraînements du coach, création et suivi des sondages | Étape 3 |
+| Application, différences voulues | Sondages de l'équipe tout en bas de la page (demande du club du 27/12) ; une séance s'ouvre pour tout le monde (elle a sa page) ; choix d'itinéraire et d'agenda par le menu du téléphone ; petits textes en 14 et titres de bloc en 23 |
+| Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
 
