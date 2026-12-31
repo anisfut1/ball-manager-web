@@ -1,6 +1,6 @@
 # Plan 07 : gérer les tâches des coachs dans l'app
 
-Dépôt concerné : `anisfut1/ball-manager-app`. Written against: 76457a8. Statut : **à valider par Rida, rien n'est codé.**
+Dépôt concerné : `anisfut1/ball-manager-app`. Written against: 76457a8. Statut : **validé le 25/12/2026, en ligne.**
 
 ## Evidence chain
 
@@ -65,7 +65,7 @@ Mêmes fonctions que le site, avec des gestes de téléphone.
 
 - Cas testés : semaine vide, aucun coach, coach retiré (« Licencié non coach »), erreur de l'API à la lecture et à l'enregistrement (saisie conservée), suppression annulée, titre vide refusé, 160 caractères au plus pour le titre et 1000 pour les précisions
 - `npm run lint -- --max-warnings 0`, `npm run typecheck`, `npm test` : au vert, nombre de tests avant et après
-- Manuel, par Rida, sur iPhone et Android : créer, modifier, supprimer une tâche d'essai, puis la retrouver sur le site ; clavier ouvert dans la feuille ; texte agrandi
+- Manuel, par le club, sur iPhone et Android : créer, modifier, supprimer une tâche d'essai, puis la retrouver sur le site ; clavier ouvert dans la feuille ; texte agrandi
 
 ## Livraison
 

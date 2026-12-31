@@ -1,6 +1,6 @@
 # Plan 28 : page Joueurs, tout le club d'un coup d'œil
 
-Dépôts : `ball-manager-back` (3339f98), `ball-manager-web` (a482670). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (3339f98), `ball-manager-web` (a482670). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 Page `/c/{club}/joueurs` et fiche d'un joueur. L'app n'a pas cette liste : elle ne change pas.
 
@@ -100,4 +100,4 @@ Un test par ligne, passé d'abord sur l'écran actuel (premier commit).
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, composants du site et données fictives. Sur 118 personnes et un écran de téléphone, la page passe d'environ 16 000 à moins de 2 000 pixels de haut.
+Envoyées au club le 25/12/2026, composants du site et données fictives. Sur 118 personnes et un écran de téléphone, la page passe d'environ 16 000 à moins de 2 000 pixels de haut.

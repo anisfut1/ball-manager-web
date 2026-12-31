@@ -1,8 +1,8 @@
 # Plan 16 : Intégrations et FBI, plus simples, avec des boutons qui disent vrai
 
-Dépôts : `ball-manager-back` (344f222 et suivants), `ball-manager-web` (38cf843), `ball-manager-app` (7a8fed3). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (344f222 et suivants), `ball-manager-web` (38cf843), `ball-manager-app` (7a8fed3). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
-**Demande de Rida : on garde tous les boutons.** « Quand le worker fonctionnera, ils reprendront leur fonction. »
+**Demande du club : on garde tous les boutons.** « Quand le worker fonctionnera, ils reprendront leur fonction. »
 
 ## Constat
 
@@ -54,7 +54,7 @@ Mêmes blocs, mêmes mots, sur l'écran Intégrations.
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les trois dépôts ; captures comparées aux maquettes
-- Aucun test de ma part contre le vrai FBI. Manuel, par Rida : ordinateur du club allumé, « Tester la connexion », résultat visible en 15 minutes au plus
+- Aucun test de ma part contre le vrai FBI. Manuel, par le club : ordinateur du club allumé, « Tester la connexion », résultat visible en 15 minutes au plus
 
 ## Livraison
 

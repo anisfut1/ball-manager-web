@@ -1,12 +1,12 @@
 # Plan 06 : des textes compréhensibles par un dirigeant dans l'administration
 
-Written against: 1d54134 (`main`). Statut : validé par Rida, FBI fait foi en cas d'écart (texte n°9).
+Written against: 1d54134 (`main`). Statut : validé par le club, en ligne, FBI fait foi en cas d'écart (texte n°9).
 
 ## Evidence chain
 
 - Surface : Suivi, Réglages et page FBI de `/c/{slug}/admin/*`
 - Problem : l'admin lit du vocabulaire de développeur (« cron côté ball-manager-back », « jobs FBI », « Parser », « AES-256-GCM », « success »)
-- Design evidence : demande de Rida (plan 06, « réécriture des descriptions techniques »). `MASTER.md` §1 donne le caractère « Direct, exact » et le public « les dirigeants, les coachs et les familles »
+- Design evidence : demande du club (plan 06, « réécriture des descriptions techniques »). `MASTER.md` §1 donne le caractère « Direct, exact » et le public « les dirigeants, les coachs et les familles »
 - Owner : chaque page ou composant porte son texte
 - Uncertainty : aucune
 

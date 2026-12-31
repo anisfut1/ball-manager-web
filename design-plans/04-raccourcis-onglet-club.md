@@ -1,6 +1,6 @@
 # Plan 04 : raccourcis dans l'onglet Club
 
-Written against: d861d6b (`main`). Statut : validé par Rida, titre changé en « Membres et accès ». Le vouvoiement, prévu à l'origine dans ce plan, est déjà fait (04a, PR 79).
+Written against: d861d6b (`main`). Statut : validé par le club, en ligne, titre changé en « Membres et accès ». Le vouvoiement, prévu à l'origine dans ce plan, est déjà fait (04a, PR 79).
 
 ## Evidence chain
 

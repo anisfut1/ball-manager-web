@@ -19,7 +19,7 @@ interface PublicNavItem {
 }
 
 /**
- * Menu de l'espace public (plan 27, demandes de Rida) : court, et jamais une
+ * Menu de l'espace public (plan 27, demandes du club) : court, et jamais une
  * entrée sans droit. Résultats et Dérogations sont des onglets de Matchs
  * (`PublicMatchTabs`). Accueil et Tables restent pour un visiteur : il se
  * connecte sur l'Accueil, et le classement des tables est public.

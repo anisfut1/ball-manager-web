@@ -10,7 +10,7 @@ divergence, ce document fait foi sur l'état de la migration elle-même.
 
 ```
 Utilisateur → ball-manager-web (Next.js/Vercel) → Supabase Auth (JWT)
-                                    → ball-manager-back (Vercel)
+                                    → ball-manager-back (Railway)
                                          → Supabase PostgreSQL/Storage
                                          → FFBB / FBI / e-Marque
 ```

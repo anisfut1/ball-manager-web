@@ -1,6 +1,6 @@
 # Plan 22 : sondages d'équipe sur le site
 
-Dépôts : `ball-manager-web` (e36a738), avec `ball-manager-app` (8f17807) comme modèle. Aucun changement d'API ni d'app. Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-web` (e36a738), avec `ball-manager-app` (8f17807) comme modèle. Aucun changement d'API ni d'app. Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 Suite du lot 3 du plan 21 (`21-accueil.md`).
 
@@ -74,4 +74,4 @@ En plus sur le site : « Précisions » (l'API l'accepte déjà), l'aperçu sur 
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, faites avec les composants du site et des noms fictifs : page de l'équipe, liste, création et suivi sur téléphone ; création et suivi sur ordinateur. Elles ne montrent ni les fenêtres de confirmation ni les messages d'erreur.
+Envoyées au club le 25/12/2026, faites avec les composants du site et des noms fictifs : page de l'équipe, liste, création et suivi sur téléphone ; création et suivi sur ordinateur. Elles ne montrent ni les fenêtres de confirmation ni les messages d'erreur.

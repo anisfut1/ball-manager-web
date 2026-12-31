@@ -1,5 +1,7 @@
 # Suivi de progression
 
+> **Document d'octobre 2026, plus tenu à jour.** L'état du projet est dans [`docs/SUIVI.md`](../SUIVI.md). L'API est en ligne sur Railway depuis le 24/12/2026.
+
 **Dernière mise à jour** : 2026-10-07 — **Phase en cours** : 4 (LOT-04 ✅, LOT-06 ✅ flag, R-015 ✅, LOT-14 : CSP Report-Only ✅, anti-framing ✅, jeton en fragment côté front ✅ ; **LOT-02 spécifié (R-018 inclus), non démarré**) — **Avancement global** : 64 %
 
 ## Phases

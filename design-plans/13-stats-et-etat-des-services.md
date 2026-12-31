@@ -1,6 +1,6 @@
 # Plan 13 : stats plus rapides, et voir si tout tourne
 
-Dépôts : `ball-manager-back` (b656814), puis `ball-manager-web` (783eff3). Statut : **validé par Rida le 25/12/2026.**
+Dépôts : `ball-manager-back` (b656814), puis `ball-manager-web` (783eff3). Statut : **validé par le club le 25/12/2026, en ligne.**
 
 ## Constat
 
@@ -55,7 +55,7 @@ Chaque alerte dit quoi faire, par exemple « Vérifiez que le Mac du club est al
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les deux dépôts
 - Lot 1 : vérifier que l'API répond normalement pendant une lecture, qui est un calcul lourd
-- Manuel, par Rida : éteindre le programme du poste du club, attendre 45 min avec une demande en attente, voir l'alerte
+- Manuel, par le club : éteindre le programme du poste du club, attendre 45 min avec une demande en attente, voir l'alerte
 
 ## Stop conditions
 

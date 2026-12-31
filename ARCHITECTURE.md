@@ -72,16 +72,16 @@ flowchart LR
 | Brique | Choix | Justification |
 |---|---|---|
 | Frontend | **Next.js (App Router) + TypeScript**, repository ball-manager-web | SSR pour le mobile-first, écosystème mûr. **N'est plus le backend** : aucune logique métier, aucun accès direct à Supabase pour une donnée métier. |
-| Backend | **ball-manager-back** (Hono/TypeScript, Vercel Functions), repository séparé | Source de vérité de toute la logique métier (FFBB, FBI, e-Marque, jobs, cron) — voir son propre `ARCHITECTURE.md`. |
+| Backend | **ball-manager-back** (Hono/TypeScript, conteneur Railway), repository séparé | Source de vérité de toute la logique métier (FFBB, FBI, e-Marque, jobs, cron) — voir son propre `ARCHITECTURE.md`. |
 | Base de données | **PostgreSQL via Supabase** | Relationnel adapté au modèle (matchs, licenciés, affectations), RLS native pour les permissions, pas d'infra à gérer. Migrations possédées par ball-manager-back. |
 | Auth | **Supabase Auth** | Utilisée directement par ball-manager-web pour la session utilisateur ; ball-manager-back valide le JWT à chaque requête. |
-| Hébergement | **Vercel** | Deux projets séparés (ball-manager-web, ball-manager-back). Cron Jobs natifs côté ball-manager-back pour la synchronisation planifiée. |
-| Synchronisation FFBB | **ball-manager-back**, déclenchée par cron Vercel | Voir `docs/JOBS.md` côté ball-manager-back. Pas de queue/broker (Redis, SQS...) : la volumétrie d'un seul club ne le justifie pas. |
+| Hébergement | **Vercel** (site), **Railway** (API, depuis le 24/12/2026) | Tâches planifiées lancées par l'API elle-même, GitHub Actions en secours. |
+| Synchronisation FFBB | **ball-manager-back**, déclenchée par l'horloge de l'API | Voir `docs/JOBS.md` côté ball-manager-back. Pas de queue/broker (Redis, SQS...) : la volumétrie d'un seul club ne le justifie pas. |
 | PWA | **next-pwa ou Web App Manifest natif** | Ajout léger, pas de dépendance lourde type React Native tant que le besoin n'est pas prouvé. |
 
 **Ajustements proposés par rapport à l'énoncé :**
 
-- Pas de queue de messages (BullMQ, SQS...) au départ : un run de sync = un job séquentiel, quelques secondes/minutes, largement dans les limites d'une fonction Vercel Cron. On introduira une queue seulement si le volume de clubs/compétitions suivis explose (non prévu ici : un seul club).
+- Pas de queue de messages (BullMQ, SQS...) au départ : un run de sync = un job séquentiel, quelques secondes/minutes, largement dans les limites d'un serveur. On introduira une queue seulement si le volume de clubs/compétitions suivis explose (non prévu ici : un seul club).
 - Pas de microservices. Le "service de synchronisation" est un module Node isolé (`/lib/ffbb`) appelé par une route API interne, pas un service déployé séparément. Cela reste évolutif : si un jour on veut l'extraire (Supabase Edge Function, worker séparé), l'isolation du code le permet déjà.
 - Recommandation forte : **isoler le code d'accès FFBB derrière une interface `FFBBProvider`** (détaillé en §8) pour ne jamais coupler la logique métier au format brut de l'API/scraping FFBB.
 
@@ -127,7 +127,7 @@ Ces 8 modules correspondent à 8 "domaines" de code (voir §13) et peuvent avanc
 
 ```mermaid
 sequenceDiagram
-    participant Cron as Vercel Cron
+    participant Cron as Horloge de l'API
     participant API as /api/sync/ffbb
     participant Provider as FFBBProvider
     participant FFBB as FFBB (site/API)
@@ -135,7 +135,7 @@ sequenceDiagram
     participant Diff as Moteur de diff
     participant Notif as Notifications
 
-    Cron->>API: déclenchement planifié (ex: /30 min)
+    Cron->>API: déclenchement planifié (15 min)
     API->>Provider: getClubData(OCC0034008)
     Provider->>FFBB: requêtes (équipes, compétitions, matchs)
     FFBB-->>Provider: données brutes
@@ -396,7 +396,7 @@ interface FFBBProvider {
 > Implémenté côté ball-manager-back (`GET /internal/cron/ffbb`, voir son
 > `docs/FFBB.md`/`docs/JOBS.md`) — plus dans ce repository.
 
-- Vercel Cron déclenche la synchronisation (protégée par `CRON_SECRET`, géré côté ball-manager-back) toutes les 15 minutes.
+- L'horloge de l'API déclenche la synchronisation toutes les 15 minutes, sauf la nuit.
 - Chaque run crée une ligne `sync_runs` avec statut et stats (créés / mis à jour / inchangés / erreurs), consultable via `GET /v1/clubs/:clubId/sync-runs` sur `/c/{slug}/admin/sync`.
 - Bouton "Relancer maintenant" (`/c/{slug}/admin/integrations`) réservé à `club_admin` pour le debug — appelle `POST /v1/clubs/:clubId/integrations/ffbb/sync`, ce n'est pas un import manuel de données, juste un déclenchement anticipé du même pipeline automatique.
 
@@ -493,20 +493,20 @@ Ce module réutilise entièrement §10 et §11 — aucune logique dupliquée, se
 > **Mise à jour majeure — toutes les tâches cron/jobs décrites ci-dessous
 > vivent désormais exclusivement dans ball-manager-back**, jamais dans ball-manager-web
 > (voir `docs/MIGRATION_TO_API.md`). `docs/archive/FBI_WORKER.md` (ce repository)
-> est obsolète — l'architecture réelle (3 phases cron Vercel Functions,
-> sans worker Railway/Docker séparé) est documentée dans
+> est obsolète — l'architecture réelle (horloge de l'API sur Railway, workflow
+> GitHub et ordinateur du club pour FBI) est documentée dans
 > `docs/JOBS.md`/`docs/FBI.md` côté ball-manager-back.
 
 | Tâche | Fréquence | Déclencheur (côté ball-manager-back) |
 |---|---|---|
-| Synchronisation FFBB (matchs, scores, statuts) | Toutes les 15 min | `GET /internal/cron/ffbb` |
-| Empilement des jobs de découverte e-Marque | Toutes les heures | `GET /internal/cron/fbi-enqueue` |
-| Traitement des jobs FBI (connexion, découverte, téléchargement) | Toutes les 5 min | `GET /internal/cron/fbi-jobs` |
-| Parsing des documents e-Marque téléchargés | Toutes les 10 min | `GET /internal/cron/emarque-parse` |
+| Synchronisation FFBB (matchs, scores, statuts) | Toutes les 15 min, sauf la nuit | Horloge de l'API, ou ordinateur du club quand il tourne |
+| Tâches FBI (dérogations, calendrier, licences) | En continu si l'ordinateur du club tourne ; sinon 5 à 13 h entre deux passages | Ordinateur du club, workflow GitHub |
+| Lecture des feuilles e-Marque reçues | Toutes les 10 min | Horloge de l'API |
 | Recalcul de conflits (module non encore développé) | Événementiel | À concevoir côté ball-manager-back le jour de l'implémentation |
 
-Pas de worker séparé (Railway/Render/Fly.io) : ball-manager-back tourne
-entièrement sur des Vercel Functions déclenchées par cron — voir
+Depuis le 24/12/2026, ball-manager-back tourne sur Railway et lance lui-même
+ces tâches, sauf celles de FBI (GitHub Actions et ordinateur du club). Les
+fréquences à jour sont dans `docs/FONCTIONNALITES.md` §5 — voir aussi
 `docs/JOBS.md` et `docs/FBI.md` (client navigateur Playwright serverless,
 `@sparticuz/chromium`) côté ball-manager-back pour le détail technique.
 

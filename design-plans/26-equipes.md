@@ -1,6 +1,6 @@
 # Plan 26 : page Équipe, qui est joignable, résultats et fiches
 
-Dépôts : `ball-manager-back` (3710a00), `ball-manager-web` (5353eea), `ball-manager-app` (2fc9536). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (3710a00), `ball-manager-web` (5353eea), `ball-manager-app` (2fc9536). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 La page garde sa présentation, ses trois onglets et tous ses blocs. Constats lus dans le code.
 
@@ -80,4 +80,4 @@ Ordre de mise en ligne : API, site, puis app à sa prochaine version.
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, faites avec les vrais écrans et des données fictives : vue d'ensemble et effectif (site et app, avant et après), liste d'un admin (site ; même forme dans l'app). Écarts : dans l'app, les sondages sont restés vides, leur bloc ne change pas ; « Saison 2026-2027 », coupé dans l'app, sera raccourci.
+Envoyées au club le 25/12/2026, faites avec les vrais écrans et des données fictives : vue d'ensemble et effectif (site et app, avant et après), liste d'un admin (site ; même forme dans l'app). Écarts : dans l'app, les sondages sont restés vides, leur bloc ne change pas ; « Saison 2026-2027 », coupé dans l'app, sera raccourci.

@@ -1,6 +1,6 @@
 # 35. Envoyer les gens vers l'application mobile
 
-Statut : **validé le 31/12/2026 et codé**. À fusionner après le plan 34 (même cadre de page).
+Statut : **validé le 31/12/2026 et en ligne**.
 
 L'app est publique sur l'App Store et sur Google Play depuis la 1.0.11. Rien sur le site ne le disait.
 

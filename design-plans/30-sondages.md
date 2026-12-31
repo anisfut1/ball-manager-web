@@ -1,6 +1,6 @@
 # Plan 30 : Sondages, résultats réservés aux responsables et relances justes
 
-Dépôts : `ball-manager-back` (ea06df9), `ball-manager-web` (df1bee9), `ball-manager-app` (314f15e). Statut : **validé par Rida le 26/12/2026, avec ses maquettes, l'interrupteur pour les coachs, le lot 4 et le lot 5 (équipes multiples, demandé le 26/12/2026).**
+Dépôts : `ball-manager-back` (ea06df9), `ball-manager-web` (df1bee9), `ball-manager-app` (314f15e). Statut : **validé par le club le 26/12/2026, avec ses maquettes, l'interrupteur pour les coachs, le lot 4 et le lot 5 (équipes multiples, demandé le 26/12/2026), en ligne.**
 
 Espace club, espace public et app. Constats lus dans le code.
 
@@ -66,7 +66,7 @@ Seulement pour un sondage dont l'interrupteur est activé : il reste 14 jours su
 
 ## Lot 4 : plusieurs coachs par équipe
 
-Demande de Rida : autant de coachs que nécessaire pour une équipe, un coach peut avoir plusieurs équipes. Pas de différence entre coach et assistant.
+Demande du club : autant de coachs que nécessaire pour une équipe, un coach peut avoir plusieurs équipes. Pas de différence entre coach et assistant.
 
 **Aujourd'hui** : la base le permet déjà (`coached_team_ids`), en cochant les équipes personne par personne. Mais la fiche d'équipe oublie un coach qui n'y joue pas, et rien ne permet de partir de l'équipe.
 

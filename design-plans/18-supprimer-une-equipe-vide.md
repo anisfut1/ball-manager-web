@@ -1,10 +1,10 @@
 # Plan 18 : supprimer une équipe vide
 
-Dépôts : `ball-manager-back` (aec6cae), `ball-manager-web` (97588dd), `ball-manager-app` (f7bd869). Statut : **validé par Rida le 25/12/2026, avec sa maquette.**
+Dépôts : `ball-manager-back` (aec6cae), `ball-manager-web` (97588dd), `ball-manager-app` (f7bd869). Statut : **validé par le club le 25/12/2026, avec sa maquette, en ligne.**
 
 ## Demande
 
-Pouvoir supprimer une équipe, **seulement si elle n'est pas engagée en championnat et qu'elle est vide** (Rida, 25/12/2026).
+Pouvoir supprimer une équipe, **seulement si elle n'est pas engagée en championnat et qu'elle est vide** (demande du club, 25/12/2026).
 
 ## Constat
 
@@ -46,7 +46,7 @@ Une équipe désactivée suit la même règle.
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les trois dépôts ; captures comparées à la maquette
-- Manuel, par Rida : créer une équipe de test, puis la supprimer ; vérifier qu'une équipe engagée n'a pas le bouton
+- Manuel, par le club : créer une équipe de test, puis la supprimer ; vérifier qu'une équipe engagée n'a pas le bouton
 
 ## Livraison
 

@@ -1,5 +1,7 @@
 # ball-manager-web — frontend web du Basket Club Manager SaaS
 
+**Par où commencer : [`docs/SUIVI.md`](docs/SUIVI.md)** (où on en est, décisions, reste à faire, liens avec l'API et l'app).
+
 ball-manager-web est le **frontend web uniquement** de la plateforme Basket Club
 Manager — une seule application Next.js, plusieurs clubs (tenants)
 totalement isolés les uns des autres. **SC Sète Basket** (identifiant FFBB
@@ -13,7 +15,7 @@ vit désormais dans un repository séparé :
 
 ```
 Utilisateur → ball-manager-web (Next.js/Vercel) → Supabase Auth (JWT)
-                                    → ball-manager-back (Vercel)
+                                    → ball-manager-back (Railway)
                                          → Supabase PostgreSQL/Storage
                                          → FFBB / FBI / e-Marque
 ```
@@ -55,7 +57,7 @@ supprimé, et les manques encore ouverts côté ball-manager-back
 - [Supabase Auth](https://supabase.com) (`@supabase/ssr`) — authentification/session UNIQUEMENT, voir ci-dessus
 - [openapi-typescript](https://openapi-ts.dev) pour générer les types du client API depuis le contrat OpenAPI réel de ball-manager-back (`npm run api:generate`, voir `docs/API_CLIENT.md`)
 - [Vitest](https://vitest.dev) pour les tests unitaires
-- Déploiement visé : [Vercel](https://vercel.com) — projet **séparé** de ball-manager-back (voir docs/MIGRATION_TO_API.md)
+- Déploiement visé : [Vercel](https://vercel.com) — l'API, ball-manager-back, est sur Railway
 
 ## Prérequis
 
@@ -217,6 +219,5 @@ version de Next.js. Ils sont recréés automatiquement s'ils sont supprimés
 - Déployer ball-manager-back et récupérer son URL
 - Renseigner `.env.local` (développement) et les variables d'environnement
   du projet sur Vercel (production) — voir "Installation" ci-dessus
-- Connecter CE repository à un projet Vercel **séparé** de ball-manager-back
 - Tout le reste (créer un club, inviter son premier admin, configurer
   FFBB/FBI) se fait depuis l'application, qui appelle ball-manager-back

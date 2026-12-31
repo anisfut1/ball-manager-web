@@ -18,7 +18,7 @@ const MAX_SUGGESTIONS = 8;
 const fullName = (l: LicencieDto) => `${l.firstName} ${l.lastName}`;
 
 /**
- * Coachs d'une équipe : autant que nécessaire, sans distinguer coach et assistant (Rida, 2026-12-25). Un coach garde ses
+ * Coachs d'une équipe : autant que nécessaire, sans distinguer coach et assistant (demande du club, 2026-12-25). Un coach garde ses
  * autres équipes. Rien n'est enregistré avant « Enregistrer ». À monter seulement quand il est ouvert.
  */
 export function TeamCoachesSheet({ clubId, team, people, teams, onClose, onSaved }: { clubId: string; team: { id: string; title: string }; people: LicencieDto[]; teams: TeamDto[]; onClose: () => void; onSaved: (licencieId: string, roles: PublicRoles) => void }) {

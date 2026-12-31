@@ -1,6 +1,6 @@
 # Plan 25 : Entraînements, quatre points qui gênent les coachs, et le carrousel des présences
 
-Dépôts : `ball-manager-back` (095d51e), `ball-manager-web` (8e75be8), `ball-manager-app` (04e557e). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (095d51e), `ball-manager-web` (8e75be8), `ball-manager-app` (04e557e). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 La page garde sa présentation, son ordre et tous ses boutons. Ce plan ajoute cinq choses, sur le site (espace public et espace club) et dans l'app. Constats lus dans le code.
 
@@ -8,7 +8,7 @@ La page garde sa présentation, son ordre et tous ses boutons. Ce plan ajoute ci
 
 **Aujourd'hui** : chaque séance s'annule une par une, avec une notification à chaque fois.
 
-**Ensuite** : « Annuler une période », sous le texte de « Prochaines séances ». Demande de Rida : une équipe, **ou tout le club**.
+**Ensuite** : « Annuler une période », sous le texte de « Prochaines séances ». Demande du club : une équipe, **ou tout le club**.
 
 - Du, au (inclus), motif facultatif, puis les équipes à cocher, chacune avec son nombre de séances dans la période. L'équipe affichée est cochée d'avance ; « Tout cocher », puis décocher celles qui continuent (les seniors, par exemple).
 - Équipes proposées : celles que la personne gère. Un admin a tout le club, un coach ses équipes. Une seule équipe gérée : pas de liste d'équipes, les séances concernées à la place.
@@ -27,7 +27,7 @@ La page garde sa présentation, son ordre et tous ses boutons. Ce plan ajoute ci
 | Motif annoncé « visible par l'équipe », mais montré aux seuls coachs | Motif affiché aux familles : Planning, « Mon agenda » et fiche de la séance dans l'app |
 
 - Le motif n'est **jamais dans la notification** : c'est un texte libre, il s'afficherait sur un écran verrouillé.
-- **Accepté par Rida** : un motif déjà saisi par un coach deviendra visible par les familles de l'équipe, comme le formulaire du site l'annonçait. L'app ne le disait pas : elle le dira.
+- **Accepté par le club** : un motif déjà saisi par un coach deviendra visible par les familles de l'équipe, comme le formulaire du site l'annonçait. L'app ne le disait pas : elle le dira.
 
 ## 3. Relever les présences
 
@@ -44,7 +44,7 @@ La page garde sa présentation, son ordre et tous ses boutons. Ce plan ajoute ci
 
 ## 5. Le carrousel du coach
 
-Demandes de Rida : voir combien de joueurs sont présents ou absents, la prochaine séance d'abord, puis les suivantes, le match et les huit dernières séances, en glissant ou avec des flèches. Remplace un premier graphique en colonnes, jugé peu parlant.
+Demandes du club : voir combien de joueurs sont présents ou absents, la prochaine séance d'abord, puis les suivantes, le match et les huit dernières séances, en glissant ou avec des flèches. Remplace un premier graphique en colonnes, jugé peu parlant.
 
 **Où** : en premier sur la page Entraînements, juste sous le choix de l'équipe, sur le site et dans l'app. **Coachs de l'équipe et admins seulement** : un joueur ou un parent n'a pas accès à cette page, et l'API refuse ces données.
 
@@ -116,4 +116,4 @@ Ordre de mise en ligne : API, puis site, puis app à sa prochaine version.
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, faites avec les vrais écrans et des données fictives : les quatre vues du carrousel, la page entière (site sur téléphone et ordinateur, app), période pour une équipe et pour tout le club, motif côté famille, relevé des présences (site et app). Ne figurent pas : le match avant la convocation, ni la feuille de la période dans l'app, de même forme que sur le site.
+Envoyées au club le 25/12/2026, faites avec les vrais écrans et des données fictives : les quatre vues du carrousel, la page entière (site sur téléphone et ordinateur, app), période pour une équipe et pour tout le club, motif côté famille, relevé des présences (site et app). Ne figurent pas : le match avant la convocation, ni la feuille de la période dans l'app, de même forme que sur le site.

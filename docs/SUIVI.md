@@ -1,0 +1,110 @@
+# Suivi du projet : le site (`ball-manager-web`)
+
+Le point d'entrée pour reprendre ce dépôt : ce qu'il fait, où on en est, ce qui a été décidé, ce qui reste. À jour au **31 décembre 2026**.
+
+Chaque dépôt a le sien : [API](https://github.com/anisfut1/ball-manager-back/blob/main/docs/SUIVI.md) · [app mobile](https://github.com/anisfut1/ball-manager-app/blob/main/docs/SUIVI.md) (dépôts privés).
+
+> **Dépôt public.** Jamais ici : un nom de personne, une adresse email, un secret, une faille non corrigée. Ces sujets vont dans le suivi de l'API.
+
+## Le site en bref
+
+- **Deux espaces.** Espace club (`/c/{club}`, vouvoiement) : dirigeants et administration. Espace public (`/public/{club}`, tutoiement) : familles, joueurs, coachs, visiteurs.
+- **Il affiche, il ne décide pas.** Les règles, les droits et les données sont dans l'API. Une logique métier écrite ici est une erreur.
+- **En ligne** sur `www.ball-manager.fr` (Vercel, projet `scsb-osaa`). Une fusion dans `main` met en ligne en deux minutes.
+
+## Ses liens avec les deux autres projets
+
+| Avec | Ce qui les relie |
+|---|---|
+| **API** | Toutes les données. Les types de `src/lib/api/generated/` viennent de son contrat (`npm run api:generate`, [`API_CLIENT.md`](API_CLIENT.md)) |
+| **App mobile** | Mêmes écrans, mêmes textes, mêmes comptes. Le site héberge ce qu'exigent Apple et Google : liens universels, confidentialité, aide, suppression de compte ([`MOBILE_WEB_SUPPORT.md`](MOBILE_WEB_SUPPORT.md)), et renvoie vers les stores |
+
+**Ordre de mise en ligne** quand un changement touche plusieurs projets : migration de la base, puis API, puis site, puis app. Sur une adresse d'essai Vercel, les pages qui demandent une connexion ne répondent pas : c'est normal, l'explication est dans le suivi de l'API.
+
+## Reprendre le travail
+
+Première fois : copier `.env.example` vers `.env.local` et le remplir ([`README.md`](../README.md#installation)). L'API tourne à côté, ou est celle déjà en ligne.
+
+```bash
+npm ci
+npm run dev
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+| Je cherche | C'est ici |
+|---|---|
+| Une fonction, une page, l'appel API qu'elle fait | [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §3 et §4 |
+| Ce qui a changé, et quand | [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §10 |
+| Pourquoi un écran est fait ainsi | [`design-plans/`](../design-plans), un fichier par chantier |
+| Les règles visuelles | [`design-system/scsb/MASTER.md`](../design-system/scsb/MASTER.md) |
+| Les sessions et le raccourci installé sur le téléphone | [`PWA_SESSION.md`](PWA_SESSION.md) |
+| L'ancienne séparation site / API | [`MIGRATION_TO_API.md`](MIGRATION_TO_API.md) ; [`migration/`](migration/README.md) est le dossier d'octobre, plus tenu à jour |
+
+## Le parcours
+
+| Période | Étape |
+|---|---|
+| Septembre 2026 | L'API quitte ce dépôt pour le sien |
+| Octobre | Tables de marque, dérogations, espace public sans compte, vie d'équipe |
+| Novembre | Audit de sécurité ; comptes des licenciés à la place des liens personnels |
+| Début décembre | Nouveau design, sondages, plusieurs équipes par joueur |
+| 24 au 26 décembre | Refonte de tous les écrans, du plan 04 au plan 30 |
+| 27 au 31 décembre | Google et partage, scripts étrangers bloqués, feuilles à récupérer, connexion unique, logos des stores |
+
+## Les chantiers
+
+Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la version 1.0.11). Certains portent sur l'API ou l'app ; ils sont rangés ici avec les autres.
+
+| Plans | Sujet |
+|---|---|
+| 04, 04a, 04b, 06, 08 | Administration : raccourcis, vouvoiement, textes et messages d'erreur clairs |
+| 05, 07, 11 | App : administration, tâches des coachs, pause des rappels |
+| 09, 10, 12 | Notifications des coachs, pause pendant les vacances, rappels à l'heure |
+| 13, 14, 15, 16, 19, 20 | Suivi : état des services, stats, intégrations, anomalies, dérogations FBI |
+| 17, 18, 26 | Équipes et gymnases, suppression d'une équipe vide, page Équipe |
+| 21, 23, 24, 25, 27 | Accueil, Matchs, Planning, Entraînements, menus |
+| 22, 28, 29, 30 | Sondages, Joueurs, Tables de marque |
+| 31 | Aperçu des liens partagés |
+
+| Plan | Sujet | État |
+|---|---|---|
+| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr` | **En attente**, à valider avant de coder |
+| 33 | « Inscrire mon club » | **En attente** ; surtout de l'API, rangé dans son dépôt (`docs/plans/`) |
+| [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **Lot 1 en ligne** ; reste le lot 2 |
+| [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
+
+Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).
+
+## Les décisions à respecter
+
+| Décision | Conséquence |
+|---|---|
+| Un plan, avec maquettes, est validé avant tout code qui touche un écran | Une petite correction se fait directement, et s'annonce |
+| Rien n'est retiré, fonction ou information, sans accord | Chaque plan dit ce qui disparaît |
+| Une entrée de menu n'est jamais montrée à qui n'y a pas droit | Plan 27 |
+| Les visiteurs voient des noms abrégés, sans photo | La règle est dans l'API ; le site l'explique à l'écran |
+| Google ne voit que Matchs et Résultats d'un club | `noindex` par défaut ; jamais le club de démonstration |
+| Les boutons FBI restent tous affichés | L'ordinateur du club les exécute |
+| Les anciens liens personnels s'arrêtent le 31 janvier 2027 | Chacun crée un compte |
+| On ne coupe pas ses notifications une par une | Proposé puis abandonné le 26/12 |
+| Le site ne propose plus de s'ajouter à l'écran d'accueil | L'app des stores le remplace ; les raccourcis existants marchent |
+| Une nouvelle version d'un outil attend 14 jours | Sauf correctif de sécurité (`.github/dependabot.yml`) |
+
+## Ce qui reste à faire
+
+**D'abord**
+1. **Lot 2 de la connexion unique** (plan 34) : un licencié qui passe par `/login` arrive dans son espace, au lieu de « Aucun club pour l'instant » ; « Mon espace licencié » dans le menu du club ; déconnecter tous les appareils ; reprendre les sessions déjà ouvertes sans déconnecter personne. Demande un ajout dans l'API.
+2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
+
+**Ensuite**
+- Plan 32, page d'accueil publique, puis plan 33.
+- Après le 31 janvier : retirer le code des anciens liens personnels.
+- Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.
+
+**À savoir**
+- Logo de club en JPEG CMJN (format d'imprimerie) : case blanche dans l'image de partage. Redéposer le logo en PNG.
+- La bannière de Safari ouvre toujours l'accueil du club dans l'app, même depuis un match.
+
+## Tenir ce fichier à jour
+
+À la fin de chaque chantier, dans la même PR : l'état du plan ici et en tête de son fichier, la décision si elle vaut pour la suite, le reste à faire, puis une ligne datée dans [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §10. Si l'API ou l'app est concernée, son suivi aussi.

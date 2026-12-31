@@ -1,6 +1,6 @@
 # Plan 31 : Aperçu des liens partagés, sur le tableau d'affichage
 
-Écrit sur : `claude/seo-lot-1` (2f1e5c4). Statut : **validé le 27/12/2026**. Dépôts : `ball-manager-web`, `ball-manager-back`.
+Écrit sur : `claude/seo-lot-1` (2f1e5c4). Statut : **validé le 27/12/2026, en ligne.** Dépôts : `ball-manager-web`, `ball-manager-back`.
 
 ## Preuves
 

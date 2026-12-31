@@ -1,8 +1,8 @@
 # Plan 24 : page Planning, quatre défauts corrigés, écran conservé
 
-Dépôts : `ball-manager-web` (f728b4f), `ball-manager-app` (3954954). Aucun changement d'API. Statut : **réduit et validé par Rida le 25/12/2026.**
+Dépôts : `ball-manager-web` (f728b4f), `ball-manager-app` (3954954). Aucun changement d'API. Statut : **réduit et validé par le club le 25/12/2026, en ligne.**
 
-Une refonte avait été proposée avec maquettes (une ligne par rendez-vous, boutons par équipe, deux colonnes). Rida n'y a pas vu de bénéfice : l'écran actuel est clair, la refonte est **abandonnée**. Seuls quatre défauts sont corrigés. Mêmes cartes, mêmes filtres, même ordre.
+Une refonte avait été proposée avec maquettes (une ligne par rendez-vous, boutons par équipe, deux colonnes). Le club n'y a pas vu de bénéfice : l'écran actuel est clair, la refonte est **abandonnée**. Seuls quatre défauts sont corrigés. Mêmes cartes, mêmes filtres, même ordre.
 
 ## Corrections
 

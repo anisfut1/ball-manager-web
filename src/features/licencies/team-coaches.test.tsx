@@ -5,7 +5,7 @@ import type { TeamDto } from "@/lib/api/clubs";
 import type { LicencieDto } from "@/lib/api/licencies";
 import { RosterBoard } from "./RosterBoard";
 
-/** Plusieurs coachs par équipe, plusieurs équipes par coach (Rida, 2026-12-25). Données fictives. */
+/** Plusieurs coachs par équipe, plusieurs équipes par coach (demande du club, 2026-12-25). Données fictives. */
 const api = vi.hoisted(() => ({ updateProfile: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: api.refresh }) }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { licencies: api } }));
