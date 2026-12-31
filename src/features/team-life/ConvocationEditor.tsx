@@ -14,10 +14,12 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import type { ConvocationDraftDto, ConvocationPreviewDto, MatchAvailabilityValue, MatchTeamLifeDto } from "@/lib/api/teamLife";
+import { isAdultTeam } from "@/features/teams/team-groups";
 import { displayName } from "@/lib/ui/display-name";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import { dateKeyOf, longDay, matchTitle, timeOf } from "./labels";
 import { Mark } from "./LaundrySheet";
+import { matchChangeText } from "./match-changes";
 import { conflictsByPerson } from "./match-conflicts";
 import { joinNames } from "./reach";
 import type { TeamLifeClient } from "./team-life-client";
@@ -204,6 +206,8 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
     }
   }
 
+  const adults = isAdultTeam(match.team.name);
+  const change = data.convocation ? matchChangeText(data.convocation, match, timezone) : null;
   const elsewhere = new Map(conflictsByPerson(data.conflicts, timezone).map((c) => [c.licencieId, c.text]));
   const unavailable = roster.filter((r) => r.response === "UNAVAILABLE" && selected.has(r.licencie.id)).map((r) => r.licencie.firstName);
   const count = body.licencieIds.length;
@@ -259,9 +263,9 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
 
       {data.matchClosed ? <Notice tone="info">Match passé, annulé ou reporté : la convocation ne peut plus partir.</Notice> : null}
       {!matchDay ? <Notice tone="warning">La date du match n&apos;est pas encore connue : la convocation pourra partir ensuite.</Notice> : null}
-      {data.convocation?.matchChanges.length ? (
-        <Notice tone="warning" title="Le match a changé depuis l'envoi">
-          Vérifie l&apos;heure et le lieu du rendez-vous, puis envoie la mise à jour.
+      {change ? (
+        <Notice tone="warning" title={change.title}>
+          {change.detail}. Vérifie l&apos;heure et le lieu du rendez-vous, puis envoie la mise à jour.
         </Notice>
       ) : null}
 
@@ -360,7 +364,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
 
             <section aria-labelledby="preview-title" className={cn("flex flex-col gap-3", step !== 3 && "max-lg:hidden")}>
               <h2 id="preview-title" className="type-section hidden px-1 text-foreground lg:block">
-                Ce que les familles recevront
+                Ce que {adults ? "les joueurs" : "les familles"} recevront
               </h2>
               {syncError ? (
                 <ErrorState title="Aperçu indisponible" description={syncError} action={<Button onClick={() => (setSyncError(null), sync())}>Réessayer</Button>} />
@@ -386,7 +390,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                     </Notice>
                   ))}
                   <p className="px-1 text-sm text-muted">
-                    La convocation arrive sur l&apos;accueil de chaque famille.
+                    La convocation arrive sur l&apos;accueil de chaque {adults ? "joueur" : "famille"}.
                     {revision === 0 && left > 0 ? ` ${left} joueur${left > 1 ? "s ne sont pas convoqués" : " n'est pas convoqué"} et ne reçoi${left > 1 ? "vent" : "t"} rien.` : ""}
                   </p>
                 </div>

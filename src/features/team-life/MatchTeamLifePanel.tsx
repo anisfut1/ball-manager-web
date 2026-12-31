@@ -14,20 +14,22 @@ import { Toast } from "@/components/ui/Toast";
 import type { ConvocationResponseValue, MatchTeamLifeDto } from "@/lib/api/teamLife";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import { CountsRow } from "./CountsRow";
-import { availabilitySummary } from "./labels";
+import { isAdultTeam } from "@/features/teams/team-groups";
+import { displayName } from "@/lib/ui/display-name";
+import { availabilitySummary, timeOf } from "./labels";
+import { matchChangeText } from "./match-changes";
 import { LaundrySheet } from "./LaundrySheet";
 import { TeamMatchConflicts } from "./MatchConflicts";
 import { isNotCoach } from "./not-coach";
 import { RemindBlock, reminderText } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
 
-const CHANGE_LABEL: Record<string, string> = { DATE: "la date ou l'heure", VENUE: "le lieu", STATUS: "le statut (annulé ou reporté)" };
 /** Convoqués montrés avant « Voir les n convoqués ». */
 const SHOWN = 6;
 
 const RESPONSE: Record<ConvocationResponseValue, { label: string; tone: string }> = {
   PENDING: { label: "En attente", tone: "text-muted" },
-  DECLINED: { label: "Ne vient pas", tone: "text-danger" },
+  DECLINED: { label: "Refus", tone: "text-danger" },
   CONFIRMED: { label: "Confirmé·e", tone: "text-success" },
 };
 const ORDER: ConvocationResponseValue[] = ["PENDING", "DECLINED", "CONFIRMED"];
@@ -77,7 +79,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
         const sent = new URLSearchParams(window.location.search).get("envoi");
         if (!sent) return;
         rememberInUrl({ envoi: null });
-        flash(sent === "maj" ? "Mise à jour envoyée" : "Convocation envoyée : elle est sur l'accueil de chaque famille");
+        flash(sent === "maj" ? "Mise à jour envoyée" : "Convocation envoyée : elle est sur l'accueil de chacun");
       })
       .catch((err: unknown) => {
         if (cancelled) return;
@@ -111,7 +113,10 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
   const conv = data.convocation;
   const sent = conv && conv.revision > 0 ? conv : null;
   const closed = data.matchClosed;
-  const changed = Boolean(sent?.matchChanges.length);
+  const change = sent ? matchChangeText(sent, data.match, timezone) : null;
+  const changed = change !== null;
+  const adults = isAdultTeam(data.match.team.name);
+  const they = adults ? "Les joueurs" : "Les familles";
   const assignee = data.laundry.assignee;
   const toUpdate = !closed && (changed || Boolean(sent?.hasUnsentChanges));
   /** L'étape à faire maintenant : la seule en noir. */
@@ -149,11 +154,11 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
       {closed ? <Notice tone="info">Match passé, annulé ou reporté : plus de demande ni de confirmation possible.</Notice> : null}
       <TeamMatchConflicts conflicts={data.conflicts} timezone={timezone} />
 
-      {sent && changed ? (
+      {change ? (
         <Notice
           tone="warning"
           icon={<AlertTriangle />}
-          title="Le match a changé depuis l'envoi"
+          title={change.title}
           action={
             closed ? null : (
               <ButtonLink href={convocationHref} variant="primary">
@@ -162,7 +167,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
             )
           }
         >
-          Ce qui a changé : {sent.matchChanges.map((c) => CHANGE_LABEL[c]).join(", ")}. Les familles voient toujours la version envoyée.
+          {change.detail}. {they} ont encore l&apos;ancienne version.
         </Notice>
       ) : sent && toUpdate ? (
         <Notice
@@ -174,7 +179,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
             </ButtonLink>
           }
         >
-          Les familles voient la version précédente.
+          {they} voient la version précédente.
         </Notice>
       ) : null}
 
@@ -204,7 +209,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
                   })}
                 </dl>
               ) : null}
-              {!sent && !closed ? <RemindBlock kind="availability" text={reminderText("availability", data.match, missing, timezone)} firstNames={missing} reminders={a.reminders} timezone={timezone} onRemind={remind} /> : null}
+              {!sent && !closed ? <RemindBlock kind="availability" team={data.match.team.name} text={reminderText("availability", data.match, missing, timezone)} firstNames={missing} reminders={a.reminders} timezone={timezone} onRemind={remind} /> : null}
             </>
           )}
           {error ? <Notice tone="danger" live>{error}</Notice> : null}
@@ -221,7 +226,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
               </StatusBadge>
             ) : null
           }
-          detail={sent ? null : drafted ? `Brouillon : ${drafted} joueur${drafted > 1 ? "s" : ""} choisi${drafted > 1 ? "s" : ""}. Les familles ne voient rien.` : closed ? "Aucune convocation envoyée" : "Choisis les joueurs et le rendez-vous, vérifie l'aperçu, puis envoie. Rien ne part avant."}
+          detail={sent ? null : drafted ? `Brouillon : ${drafted} joueur${drafted > 1 ? "s" : ""} choisi${drafted > 1 ? "s" : ""}. ${they} ne voient rien.` : closed ? "Aucune convocation envoyée" : "Choisis les joueurs et le rendez-vous, vérifie l'aperçu, puis envoie. Rien ne part avant."}
         >
           {sent ? (
             <>
@@ -233,7 +238,18 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
                   { label: "en attente", value: sent.counts.pending },
                 ]}
               />
-              {closed ? null : <RemindBlock kind="convocation" text={reminderText("convocation", data.match, pending, timezone)} firstNames={pending} reminders={sent.reminders} timezone={timezone} onRemind={remind} primary={next === "remind"} />}
+              {closed ? null : <RemindBlock kind="convocation" team={data.match.team.name} text={reminderText("convocation", data.match, pending, timezone)} firstNames={pending} reminders={sent.reminders} timezone={timezone} onRemind={remind} primary={next === "remind"} />}
+              {sent.sent?.meetingAt || sent.sent?.coachMessage ? (
+                <div className="text-reflow border-t border-border pt-4">
+                  {sent.sent.meetingAt ? (
+                    <p className="text-base font-semibold tracking-[-0.02em] text-foreground">
+                      Rendez-vous à {timeOf(sent.sent.meetingAt, timezone)}
+                      {sent.sent.meetingPoint ? `, ${displayName(sent.sent.meetingPoint)}` : ""}
+                    </p>
+                  ) : null}
+                  {sent.sent.coachMessage ? <p className="whitespace-pre-line text-sm text-muted">«&nbsp;{sent.sent.coachMessage}&nbsp;»</p> : null}
+                </div>
+              ) : null}
               <ul aria-label="Joueurs convoqués" className="divide-y divide-border border-t border-border">
                 {visible.map((r) => (
                   <li key={r.licencie.id} className="flex items-center gap-3 py-2.5">
@@ -279,7 +295,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
         >
           {closed ? null : (
             <Button className="sm:self-start" variant={next === "laundry" ? "primary" : "secondary"} onClick={() => setLaundryOpen(true)}>
-              {assignee ? "Changer" : "Choisir qui lave"}
+              {assignee ? "Changer" : (adults ? "Choisir un joueur" : "Choisir une famille")}
             </Button>
           )}
         </Step>

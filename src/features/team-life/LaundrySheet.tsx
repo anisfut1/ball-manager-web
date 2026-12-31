@@ -17,7 +17,7 @@ const STATUS: Record<LaundryCandidateDto["status"], string> = {
   UNCERTAIN: "incertain·e",
   NO_RESPONSE: "sans réponse",
   NOT_CONVOKED: "non convoqué·e",
-  DECLINED: "ne vient pas",
+  DECLINED: "refus",
   UNAVAILABLE: "indisponible",
 };
 
@@ -69,6 +69,7 @@ export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { c
   const others = suggested.length ? (candidates?.filter((c) => !c.suggested) ?? []) : [];
   // La personne désignée reste visible, même si elle n'est plus suggérée.
   const open = showOthers || others.some((c) => c.licencie.id === currentId);
+  const label = candidates?.find((c) => c.licencie.id === chosen)?.label ?? "";
   const person = candidates?.find((c) => c.licencie.id === chosen)?.licencie ?? current?.licencie;
 
   const options = (items: LaundryCandidateDto[]) =>
@@ -93,7 +94,7 @@ export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { c
       footer={
         candidates?.length ? (
           <Button variant="primary" size="lg" className="w-full" loading={busy} disabled={chosen === currentId} onClick={() => void save()}>
-            {busy ? "Enregistrement…" : chosen === currentId ? (chosen ? "Déjà désigné·e" : "Choisis une personne") : chosen && person ? `Choisir ${person.firstName}` : `Retirer ${current?.licencie.firstName ?? ""}`}
+            {busy ? "Enregistrement…" : chosen === currentId ? (chosen ? "Déjà désigné·e" : "Choisis une personne") : chosen && person ? `Choisir ${label.startsWith("Parent de ") ? "la famille de " : ""}${person.firstName}` : `Retirer ${current?.licencie.firstName ?? ""}`}
           </Button>
         ) : undefined
       }

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import type { ReminderStatusDto } from "@/lib/api/teamLife";
-import { RemindBlock, reminderText } from "./RemindBlock";
+import { RemindBlock, remindSubject, reminderText } from "./RemindBlock";
 
 afterEach(cleanup);
 
@@ -14,7 +14,7 @@ const entry = (over: Partial<ReminderStatusDto["history"][number]> = {}): Remind
 
 function view(props: { reminders?: ReminderStatusDto; onRemind?: (m?: string) => Promise<void> } = {}) {
   const onRemind = props.onRemind ?? vi.fn().mockResolvedValue(undefined);
-  render(<RemindBlock kind="availability" text={reminderText("availability", match, ["Lina", "Emma"], "Europe/Paris")} firstNames={["Lina", "Emma"]} reminders={props.reminders ?? quota()} timezone="Europe/Paris" onRemind={onRemind} now={NOW} />);
+  render(<RemindBlock kind="availability" team="U15 (F)" text={reminderText("availability", match, ["Lina", "Emma"], "Europe/Paris")} firstNames={["Lina", "Emma"]} reminders={props.reminders ?? quota()} timezone="Europe/Paris" onRemind={onRemind} now={NOW} />);
   return onRemind;
 }
 const open = () => {
@@ -33,13 +33,13 @@ describe("la ligne : qui, combien de fois, et pourquoi pas", () => {
     view();
     expect(screen.getByText("2 sans réponse")).toBeTruthy();
     expect(screen.getByText("Lina et Emma")).toBeTruthy();
-    expect(screen.queryByText(/Relancé le/)).toBeNull();
+    expect(screen.queryByText(/envoyée le/)).toBeNull();
     expect(screen.queryByText("Voir les relances")).toBeNull();
   });
 
   it("déjà relancé : quand, combien de fois ; historique replié avec auteur, nombre et message", () => {
     view({ reminders: quota({ used: 1, history: [entry({ message: "Merci de répondre" })] }) });
-    expect(screen.getByText("Relancé le 8 janv., 18:02, 1 fois sur 3")).toBeTruthy();
+    expect(screen.getByText("Relance 1 sur 3 envoyée le 8 janv., 18:02")).toBeTruthy();
     expect(screen.getByText("8 janv., 18:02, Sam")).toBeTruthy();
     expect(screen.getByText("3 personnes relancées")).toBeTruthy();
     expect(screen.getByText(/«.*Merci de répondre.*»/)).toBeTruthy();
@@ -70,7 +70,7 @@ describe("le panneau", () => {
   it("dit qui et quoi ; rien ne part à l'ouverture ; le message part rogné, puis le panneau se ferme", async () => {
     const onRemind = view({ reminders: quota({ used: 1 }) });
     const panel = open();
-    expect(screen.getByRole("dialog", { name: "Relancer 2 joueurs" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Relancer 2 familles" })).toBeTruthy();
     expect(panel.getByText("Lina et Emma n'ont pas encore donné leurs disponibilités")).toBeTruthy();
     expect(panel.getByText(/pas dans la notification\. Relance 2 sur 3\./)).toBeTruthy();
     expect(onRemind).not.toHaveBeenCalled();
@@ -78,6 +78,12 @@ describe("le panneau", () => {
     send();
     await waitFor(() => expect(onRemind).toHaveBeenCalledWith("On compte sur vous"));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("seniors : « joueurs », ils répondent eux-mêmes ; au-delà de cinq prénoms, le nombre suffit", () => {
+    expect(remindSubject("convocation", "SM", ["Alix", "Noa"]).title).toBe("Relancer 2 joueurs");
+    expect(remindSubject("convocation", "U13 F", ["Alix"])).toEqual({ title: "Relancer 1 famille", description: "Alix n'a pas encore répondu à la convocation" });
+    expect(remindSubject("training", "U13 F", ["A", "B", "C", "D", "E", "F", "G"]).description).toMatch(/^A, B, C, D et 3 autres n'ont/);
   });
 
   it("deux appuis : un seul envoi", async () => {

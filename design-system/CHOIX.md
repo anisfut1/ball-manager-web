@@ -132,13 +132,13 @@ Trois vues, une équipe à la fois. « + » ajoute un créneau.
 La séance est une **page**, plus un panneau : le retour du navigateur ramène à la liste, au même endroit. Avant : quatre chiffres, la relance, puis les réponses, **sans réponse en premier**. Dès le début, elle devient « L'appel » : une ligne par joueur, « Avait dit présent·e », un sélecteur gris (mot ambre pour Retard, rouge pour Absent·e), et « Valider les présences » toujours visible avec le total. Dans l'espace du club, l'en-tête et les onglets laissent aussi la place à la séance. « Annuler la séance » est noir, pas rouge : elle peut être rétablie.
 
 ### Préparer le match (coachs)
-Sur la fiche, trois étapes dans une carte : Disponibilités, Convocation, Maillots. Faite : ✓ sur noir ; sinon son numéro. **Un seul bouton noir, celui de l'étape à faire** : demander, préparer ou continuer, relancer, choisir qui lave. « Le match a changé depuis l'envoi » passe avant tout, avec « Mettre à jour la convocation ». Convoqués : en attente, puis refus, puis confirmés.
+Sur la fiche, trois étapes dans une carte : Disponibilités, Convocation, Maillots. Faite : ✓ sur noir ; sinon son numéro. **Un seul bouton noir, celui de l'étape à faire** : demander, préparer ou continuer, relancer, choisir qui lave. « Le match a changé d'heure : 16:30 au lieu de 15:00 » passe avant tout, avec « Mettre à jour la convocation ». Convoqués : en attente, puis refus, puis confirmés.
 
 ### Convocation
 Une **page**, plus un panneau. Téléphone : « Qui joue ? », « Le rendez-vous », « Tout est bon ? », trois traits en haut, le bouton flotte avec le nombre de joueurs choisis. Ordinateur : joueurs à gauche, rendez-vous et aperçu à droite. Le rendez-vous dit combien de temps avant le match. **Le brouillon s'enregistre tout seul** ; on ne peut envoyer que ce que montre l'aperçu. Après l'envoi, retour à la fiche, qui le dit.
 
 ### Relancer
-**Toujours le même panneau**, pour un match, une séance ou un sondage : « Relancer 2 joueurs », les prénoms, un message facultatif, « Relance 1 sur 3 », « Envoyer la relance », puis copier ou partager. « Joueurs » et pas « familles » : les seniors répondent eux-mêmes. Bloquée, la ligne dit pourquoi et garde « Copier le message ».
+**Toujours le même panneau**, pour un match, une séance ou un sondage : « Relancer 2 familles », les prénoms, un message facultatif, « Relance 1 sur 3 », « Envoyer la relance », puis copier ou partager. Chez les seniors et en loisir, « joueurs » à la place de « familles », partout : ils répondent eux-mêmes. Bloquée, la ligne dit pourquoi et garde « Copier le message ».
 
 ### Maillots
 On choisit, puis on valide. Suggérés d'abord ; les autres en un appui. « Personne pour l'instant » retire.

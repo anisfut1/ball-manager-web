@@ -238,7 +238,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                   ]}
                 />
                 {t.canManage && scheduled && !started && t.counts.noResponse > 0 && quota ? (
-                  <RemindBlock kind="training" primary text={trainingReminderText(t.team.name, dayOf(t.startsAt, timezone), timeOf(t.startsAt, timezone), waiting(detail))} firstNames={waiting(detail)} reminders={quota} timezone={timezone} onRemind={remindTraining} />
+                  <RemindBlock kind="training" team={t.team.name} primary text={trainingReminderText(t.team.name, dayOf(t.startsAt, timezone), timeOf(t.startsAt, timezone), waiting(detail))} firstNames={waiting(detail)} reminders={quota} timezone={timezone} onRemind={remindTraining} />
                 ) : null}
               </div>
             ) : null}

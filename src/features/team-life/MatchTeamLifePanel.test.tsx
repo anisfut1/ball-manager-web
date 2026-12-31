@@ -29,7 +29,7 @@ describe("Préparer le match : une seule action en noir, celle à faire", () => 
     ["disponibilités demandées", matchData(), ["Préparer la convocation"]],
     ["brouillon", matchData({ convocation: convocation() }), ["Continuer la convocation"]],
     ["envoyée, une réponse manque", matchData({ convocation: sentConvocation() }), ["Relancer"]],
-    ["tout le monde a répondu", matchData({ convocation: sentConvocation({ counts: { convoked: 3, confirmed: 3, declined: 0, pending: 0 }, recipients: [] }) }), ["Choisir qui lave"]],
+    ["tout le monde a répondu", matchData({ convocation: sentConvocation({ counts: { convoked: 3, confirmed: 3, declined: 0, pending: 0 }, recipients: [] }) }), ["Choisir une famille"]],
     ["le match a changé", matchData({ convocation: sentConvocation({ matchChanges: ["DATE"] }) }), ["Mettre à jour la convocation"]],
     ["modifications pas envoyées", matchData({ convocation: sentConvocation({ hasUnsentChanges: true }) }), ["Vérifier et envoyer"]],
     ["match passé", matchData({ matchClosed: true, convocation: sentConvocation({ matchChanges: ["STATUS"] }) }), []],
@@ -49,7 +49,7 @@ describe("Rien ne disparaît", () => {
     fireEvent.click(s.getByRole("button", { name: "Voir les réponses" }));
     expect(text(document.querySelector("dl")!)).toBe("Sans réponseTom ExempleIndisponiblesEmma ExempleIncertainsNoa ExempleDisponiblesLina Exemple");
     fireEvent.click(s.getByRole("button", { name: "Relancer" }));
-    expect(screen.getByRole("dialog", { name: "Relancer 1 joueur" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Relancer 1 famille" })).toBeTruthy();
     expect(screen.getByText("Tom n'a pas encore donné ses disponibilités")).toBeTruthy();
   });
 
@@ -59,7 +59,7 @@ describe("Rien ne disparaît", () => {
     const s = step("Convocation");
     expect(s.getByText("Envoyée, mise à jour n° 2")).toBeTruthy();
     for (const [word, n] of [["convoqués", 3], ["confirmé", 1], ["refus", 1], ["en attente", 1]] as const) expect(s.getByText(word).nextElementSibling?.textContent).toBe(String(n));
-    expect(within(s.getByRole("list", { name: "Joueurs convoqués" })).getAllByRole("listitem").map((l) => text(l))).toEqual([expect.stringMatching(/Noa Exemple.*En attente/), expect.stringMatching(/Emma Exemple.*Ne vient pas/), expect.stringMatching(/Lina Exemple.*Confirmé·e/)]);
+    expect(within(s.getByRole("list", { name: "Joueurs convoqués" })).getAllByRole("listitem").map((l) => text(l))).toEqual([expect.stringMatching(/Noa Exemple.*En attente/), expect.stringMatching(/Emma Exemple.*Refus/), expect.stringMatching(/Lina Exemple.*Confirmé·e/)]);
     expect(s.getByRole("link", { name: "Modifier la convocation" }).getAttribute("href")).toBe("/public/demo/matchs/m1/convocation");
     // Convocation partie : plus de relance pour les disponibilités.
     expect(step("Disponibilités").queryByRole("button", { name: "Relancer" })).toBeNull();
@@ -70,10 +70,19 @@ describe("Rien ne disparaît", () => {
   });
 
   it("le match a changé : ce qui a changé, et la version que voient les familles", async () => {
-    show(matchData({ convocation: sentConvocation({ matchChanges: ["DATE", "VENUE"] }) }));
+    const matchSnapshot = { startsAt: "2027-01-09T12:30:00.000Z", isHome: true, opponent: "Étoile du Port", venueName: "HALLE DES SPORTS", venueAddress: null, teamName: "U13 F" };
+    const sent = { meetingAt: "2027-01-09T11:30:00.000Z", meetingPoint: "Devant la salle", coachMessage: "Pensez à la gourde", matchSnapshot };
+    show(matchData({ convocation: sentConvocation({ matchChanges: ["DATE", "VENUE"], sent }) }));
     await ready();
-    expect(text()).toContain("Le match a changé depuis l'envoi");
-    expect(text()).toContain("la date ou l'heure, le lieu. Les familles voient toujours la version envoyée.");
+    expect(text()).toContain("Le match a changé");
+    expect(text()).toContain("15:00 au lieu de 13:30, Gymnase municipal au lieu de Halle des Sports. Les familles ont encore l'ancienne version.");
+    // Le rendez-vous et le message que les familles ont reçus.
+    expect(text()).toContain("Rendez-vous à 12:30, Devant la salle«\u00a0Pensez à la gourde\u00a0»".replace(/\u00a0/g, " "));
+    cleanup();
+    show(matchData({ convocation: sentConvocation({ matchChanges: ["DATE"], sent: { ...sent, matchSnapshot: { ...matchSnapshot, startsAt: "2027-01-02T14:00:00.000Z" } } }) }, { team: { id: "s", name: "SM" } }));
+    await ready();
+    expect(text()).toContain("Le match a changé de date");
+    expect(text()).toContain("Samedi 9 janvier à 15:00 au lieu de samedi 2 janvier à 15:00. Les joueurs ont encore l'ancienne version.");
   });
 
   it("plus de huit convoqués : les six premiers, puis tous", async () => {

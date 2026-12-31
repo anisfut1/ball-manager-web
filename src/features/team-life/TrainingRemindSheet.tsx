@@ -35,7 +35,7 @@ export function TrainingRemindSheet({ occurrenceId, client, timezone, onClose, o
       <RemindSheet
         open
         onClose={onClose}
-        {...remindSubject("training", names)}
+        {...remindSubject("training", t.team.name, names)}
         quota={loaded.detail.reminders}
         shareText={trainingReminderText(t.team.name, dayOf(t.startsAt, timezone), timeOf(t.startsAt, timezone), names)}
         onSend={async (message) => {

@@ -80,7 +80,7 @@ describe("Convocation", () => {
   it("déjà envoyée : « Envoyer la mise à jour » ; le match a changé : à vérifier", async () => {
     show(matchData({ convocation: sentConvocation({ matchChanges: ["DATE"] }) }));
     fireEvent.click(await screen.findByRole("button", { name: "Envoyer la mise à jour" }));
-    expect(screen.getByText("Le match a changé depuis l'envoi")).toBeTruthy();
+    expect(screen.getByText("Le match a changé de date")).toBeTruthy();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/public/demo/matchs/m1?envoi=maj#vie-equipe"));
   });
 

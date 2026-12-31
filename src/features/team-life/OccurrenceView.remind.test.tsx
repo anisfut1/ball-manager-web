@@ -39,7 +39,7 @@ describe("Fiche séance — relance des sans réponse", () => {
     fireEvent.change(screen.getByLabelText(/Message/), { target: { value: "Merci" } });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     await waitFor(() => expect(client.remindTraining).toHaveBeenCalledWith("t1", "Merci"));
-    expect(await screen.findByText(/1 fois sur 3/)).toBeTruthy();
+    expect(await screen.findByText(/^Relance 1 sur 3 envoyée/)).toBeTruthy();
     expect(screen.getByText("Voir les relances")).toBeTruthy();
     expect(screen.getByText(/^Prochaine relance le/)).toBeTruthy();
   });
@@ -62,7 +62,7 @@ describe("Fiche séance — quota de relances à l'ouverture", () => {
 
   it("séance déjà relancée deux fois : dit dès l'ouverture", async () => {
     open(detail({ reminders: { used: 2, history } }));
-    expect(await screen.findByText(/2 fois sur 3/)).toBeTruthy();
+    expect(await screen.findByText(/^Relance 2 sur 3 envoyée/)).toBeTruthy();
     expect(screen.getByText("Voir les relances")).toBeTruthy();
   });
 

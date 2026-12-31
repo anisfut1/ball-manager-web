@@ -11,6 +11,9 @@ export interface TeamGroup<T extends TeamChoice = TeamChoice> {
 const YOUTH = /^(u\s?\d+|baby|mini|babies)/i;
 const ADULT = /^(s[fm]\b|s[eé]nior|loisir|v[eé]t[eé]ran|\+\s?\d+)/i;
 
+/** Seniors, loisir : ils répondent eux-mêmes, on écrit « joueurs » et pas « familles ». Même règle dans l'app. */
+export const isAdultTeam = (label: string): boolean => ADULT.test(label);
+
 /** Au-delà, une recherche s'ajoute à la grille (REGLES_UI.md §6). */
 export const SEARCH_FROM = 20;
 

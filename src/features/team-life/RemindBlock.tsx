@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import type { ReminderStatusDto, TeamLifeMatchDto } from "@/lib/api/teamLife";
 import { formatDateTime, plural } from "@/features/polls/format";
 import { RemindSheet, ShareReminder } from "@/features/reminders/RemindSheet";
+import { isAdultTeam } from "@/features/teams/team-groups";
 import { matchTitle, shortDateTime } from "./labels";
 import { joinNames } from "./reach";
 import { blockedLabel, remindFailure } from "./reminders";
@@ -23,10 +24,13 @@ const WAITING = {
 
 export type RemindKind = keyof typeof WAITING;
 
-/** Titre et phrase du panneau : « Relancer 2 joueurs », « Jade et Tom n'ont pas encore répondu… ». */
-export function remindSubject(kind: RemindKind, firstNames: string[]) {
+/** « 2 familles » ; « 2 joueurs » chez les seniors, qui répondent eux-mêmes. */
+export const audience = (team: string, n: number) => (isAdultTeam(team) ? plural(n, "joueur", "joueurs") : plural(n, "famille", "familles"));
+
+/** Titre et phrase du panneau : « Relancer 2 familles », « Jade et Tom n'ont pas encore répondu… ». */
+export function remindSubject(kind: RemindKind, team: string, firstNames: string[]) {
   const many = firstNames.length > 1;
-  return { title: `Relancer ${plural(firstNames.length, "joueur", "joueurs")}`, description: `${joinNames(firstNames)} ${WAITING[kind].what(many)}` };
+  return { title: `Relancer ${audience(team, firstNames.length)}`, description: `${joinNames(firstNames, 5)} ${WAITING[kind].what(many)}` };
 }
 
 /**
@@ -36,6 +40,7 @@ export function remindSubject(kind: RemindKind, firstNames: string[]) {
  */
 export function RemindBlock({
   kind,
+  team,
   text,
   firstNames,
   reminders,
@@ -45,6 +50,8 @@ export function RemindBlock({
   now,
 }: {
   kind: RemindKind;
+  /** Nom de l'équipe : « familles » ou « joueurs ». */
+  team: string;
   /** Texte à copier ou partager. */
   text: string;
   firstNames: string[];
@@ -74,7 +81,7 @@ export function RemindBlock({
           <p className="text-sm text-muted">{joinNames(firstNames)}</p>
           {last ? (
             <p className="text-sm text-muted">
-              Relancé le {formatDateTime(last.at, timezone)}, {reminders.used} fois sur {reminders.max}
+              Relance {reminders.used} sur {reminders.max} envoyée le {formatDateTime(last.at, timezone)}
             </p>
           ) : null}
           {blocked ? <p className="text-sm font-medium text-foreground">{blocked}</p> : null}
@@ -106,7 +113,7 @@ export function RemindBlock({
       <RemindSheet
         open={open}
         onClose={() => setOpen(false)}
-        {...remindSubject(kind, firstNames)}
+        {...remindSubject(kind, team, firstNames)}
         quota={reminders}
         shareText={text}
         onSend={onRemind}
