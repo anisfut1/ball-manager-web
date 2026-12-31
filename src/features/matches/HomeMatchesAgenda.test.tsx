@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
 import { listMatch, U13 } from "@/features/public-home/home.fixtures";
 import { TimelineRow } from "./HomeMatchesAgenda";
+
+afterEach(cleanup);
 
 const club = { name: "Club Démo", logoUrl: null };
 const row = (over: Parameters<typeof listMatch>[4]) => <TimelineRow match={listMatch("m", U13, "Agde", "2026-10-10T13:00:00Z", over)} href="/m" club={club} details />;
