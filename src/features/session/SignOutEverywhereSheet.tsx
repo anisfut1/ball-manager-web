@@ -11,24 +11,29 @@ import { getBrowserAccessToken } from "@/lib/api/auth.browser";
 import { ApiError } from "@/lib/api/errors";
 import { leaveClubSpace } from "./sign-out";
 
+/** Session finie ICI : cela ne dit rien des autres appareils, donc jamais présenté comme réussi. */
+const EXPIRED = "Votre session est fermée sur cet appareil. Reconnectez-vous, puis recommencez : vos autres appareils sont peut-être encore connectés.";
+
 /** Espace club : confirmation de « Se déconnecter partout » (téléphone perdu). Rien n'est fermé ici tant que l'API n'a pas confirmé. */
 export function SignOutEverywhereSheet({ open, onClose, clubSlugs }: { open: boolean; onClose: () => void; clubSlugs: readonly string[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function fail(message: string) {
+    setError(message);
+    setBusy(false);
+  }
 
   async function confirm() {
     setBusy(true);
     setError(null);
     try {
       const accessToken = await getBrowserAccessToken();
-      if (accessToken) await closeEverySession(accessToken);
+      if (!accessToken) return fail(EXPIRED);
+      await closeEverySession(accessToken);
     } catch (cause) {
-      // 401 : cette session a déjà été fermée depuis un autre appareil, avec toutes les autres.
-      if (!(cause instanceof ApiError && cause.isUnauthorized)) {
-        setError(cause instanceof ApiError && cause.status === 429 ? "Trop de demandes d'affilée. Réessayez plus tard." : "La déconnexion n'a pas abouti : vos appareils sont peut-être encore connectés. Réessayez.");
-        setBusy(false);
-        return;
-      }
+      if (cause instanceof ApiError && cause.isUnauthorized) return fail(EXPIRED);
+      return fail(cause instanceof ApiError && cause.status === 429 ? "Trop de demandes d'affilée. Réessayez plus tard." : "La déconnexion n'a pas abouti : vos appareils sont peut-être encore connectés. Réessayez.");
     }
     await leaveClubSpace(clubSlugs);
   }

@@ -26,9 +26,15 @@ export async function signInAction(_prevState: AuthActionResult, formData: FormD
     return result;
   }
 
+  // Un seul compte à la fois : une session de licencié restée sur ce navigateur (ordinateur partagé, ou fermée depuis un autre
+  // appareil) passerait devant celle-ci et montrerait l'accueil de quelqu'un d'autre. Son cookie (`/public`) n'est pas lisible d'ici.
+  forgetAccountCookie(await cookies());
+
   // Retour à la page demandée avant la connexion (ex. le PDF « Réservation salle » ouvert depuis l'app).
   redirect(safeRedirectPath(formData.get("redirectTo")));
 }
+
+const forgetAccountCookie = (jar: Awaited<ReturnType<typeof cookies>>) => jar.set(ACCOUNT_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/public", maxAge: 0 });
 
 /** `session_id` du JWT, seulement pour comparer deux sessions déjà reconnues. */
 function sessionIdOf(jwt: string): unknown {
@@ -55,7 +61,7 @@ export async function openClubSpaceAction(clubSlug: string): Promise<void> {
     const { data: previous } = await supabase.auth.getSession();
     const { error } = await supabase.auth.setSession({ access_token: account.accessToken, refresh_token: account.refreshToken });
     if (error) redirect(`/login?redirectTo=${encodeURIComponent(target)}`);
-    jar.set(ACCOUNT_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/public", maxAge: 0 });
+    forgetAccountCookie(jar);
     // Une autre session club était ouverte : elle vient d'être remplacée, on la ferme aussi côté serveur, une fois la nouvelle en place.
     const replaced = previous.session?.access_token;
     if (replaced && sessionIdOf(replaced) !== sessionIdOf(account.accessToken)) await supabase.auth.admin.signOut(replaced, "local").catch(() => undefined);

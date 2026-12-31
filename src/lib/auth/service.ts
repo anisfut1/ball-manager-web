@@ -1,4 +1,4 @@
-import type { EmailOtpType, SupabaseClient } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type EmailOtpType, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/types/database";
 import { PASSWORD_MIN_LENGTH } from "./password";
@@ -67,6 +67,8 @@ export async function choosePassword(supabase: SupabaseClient<Database>, input: 
 
   if (!verified) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    // Panne : le lien est peut-être bon, ne pas en faire demander un autre.
+    if (isAuthRetryableFetchError(error)) throw error;
     if (error) return { status: "expired" };
   }
   const { error } = await supabase.auth.updateUser({ password });

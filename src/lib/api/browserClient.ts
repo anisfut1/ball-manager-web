@@ -20,7 +20,7 @@ function redirectToLogin(): void {
 /**
  * Utilisé par les Client Components (§7 de la demande) :
  * `import { browserApi } from "@/lib/api/browserClient"`. Sur un 401,
- * redemande UNE fois le jeton au site (qui renouvelle la session), rejoue la
+ * redemande UNE fois le jeton au site (renouvelé s'il venait d'expirer), rejoue la
  * requête ; si la session est réellement expirée, redirige vers /login —
  * jamais de boucle de retry (§42 de la demande).
  */

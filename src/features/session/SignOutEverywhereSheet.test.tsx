@@ -33,8 +33,14 @@ it("API en panne : on le dit, et on reste connecté pour réessayer", async () =
   expect(mocks.local).not.toHaveBeenCalled();
 });
 
-it("session déjà fermée d'un autre appareil : on finit ici", async () => {
+it("session finie sur cet appareil : jamais présenté comme réussi, les autres sont peut-être ouverts", async () => {
   mocks.close.mockRejectedValue(new ApiError(401, "UNAUTHORIZED", "x"));
   confirm();
-  await waitFor(() => expect(mocks.local).toHaveBeenCalled());
+  expect(await screen.findByText(/Reconnectez-vous, puis recommencez/)).toBeTruthy();
+  mocks.token.mockResolvedValue(null);
+  mocks.close.mockClear();
+  confirm();
+  await waitFor(() => expect(screen.getByText(/Reconnectez-vous, puis recommencez/)).toBeTruthy());
+  expect(mocks.close).not.toHaveBeenCalled();
+  expect(mocks.local).not.toHaveBeenCalled();
 });

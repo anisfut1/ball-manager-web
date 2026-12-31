@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 /** Identité minimale d'une requête authentifiée (tirée des claims JWT vérifiés). */
@@ -23,21 +24,28 @@ export interface ServerAuth {
  * lui-même sur `getUser()` côté Supabase — jamais moins sûr que l'ancien
  * `getUser()` systématique, jamais plus d'un appel réseau par requête.
  * ball-manager-back revalide de toute façon le JWT à chaque appel.
+ *
+ * `unavailable` : Supabase n'a pas répondu, on ne sait donc pas si la session est encore bonne.
  */
-export const getServerAuth = cache(async (): Promise<ServerAuth | null> => {
+export const readServerAuth = cache(async (): Promise<{ auth: ServerAuth | null; unavailable: boolean }> => {
   const supabase = await createServerSupabaseClient();
 
   const {
     data: { session },
+    error: sessionError,
   } = await supabase.auth.getSession();
-  if (!session) return null;
+  if (!session) return { auth: null, unavailable: isAuthRetryableFetchError(sessionError) };
 
   const { data, error } = await supabase.auth.getClaims(session.access_token);
-  if (error || !data) return null;
+  if (error || !data) return { auth: null, unavailable: isAuthRetryableFetchError(error) };
 
   const email = data.claims.email;
-  return { accessToken: session.access_token, exp: data.claims.exp, userId: data.claims.sub, email: typeof email === "string" ? email : null };
+  return { auth: { accessToken: session.access_token, exp: data.claims.exp, userId: data.claims.sub, email: typeof email === "string" ? email : null }, unavailable: false };
 });
+
+export async function getServerAuth(): Promise<ServerAuth | null> {
+  return (await readServerAuth()).auth;
+}
 
 /** Jeton d'accès Supabase pour un appel ball-manager-back depuis un Server Component / Server Action (§8 de la demande). */
 export async function getServerAccessToken(): Promise<string | null> {

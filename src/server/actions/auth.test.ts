@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCOUNT_COOKIE, sealAccount } from "@/lib/account/seal";
 
 const SECRET = "s".repeat(40);
-const ctx = vi.hoisted(() => ({ cookie: undefined as string | undefined, set: vi.fn(), setSession: vi.fn(), getSession: vi.fn(), signOut: vi.fn(async () => ({ error: null })) }));
+const ctx = vi.hoisted(() => ({ cookie: undefined as string | undefined, set: vi.fn(), setSession: vi.fn(), getSession: vi.fn(), signIn: vi.fn(), signOut: vi.fn(async () => ({ error: null })) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (ctx.cookie ? { value: ctx.cookie } : undefined), set: ctx.set }) }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`vers ${to}`);
   },
 }));
-vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: async () => ({ auth: { setSession: ctx.setSession, getSession: ctx.getSession, admin: { signOut: ctx.signOut } } }) }));
-const { openClubSpaceAction } = await import("./auth");
+vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: async () => ({ auth: { signInWithPassword: ctx.signIn, setSession: ctx.setSession, getSession: ctx.getSession, admin: { signOut: ctx.signOut } } }) }));
+const { openClubSpaceAction, signInAction } = await import("./auth");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -52,5 +52,26 @@ describe("ouvrir l'espace club depuis l'espace licencié", () => {
     ctx.getSession.mockResolvedValue({ data: { session: { access_token: jwt("meme") } } });
     await expect(openClubSpaceAction("demo")).rejects.toThrow("vers /c/demo/dashboard");
     expect(ctx.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe("connexion par /login", () => {
+  const signIn = (redirectTo: string) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ email: "camille@exemple.test", password: "motdepasse1", redirectTo })) form.set(name, value);
+    return signInAction({ error: null }, form);
+  };
+
+  it("oublie la session de licencié restée sur ce navigateur, même invisible d'ici", async () => {
+    ctx.cookie = undefined;
+    ctx.signIn.mockResolvedValue({ error: null });
+    await expect(signIn("/c/demo/matchs")).rejects.toThrow("vers /c/demo/matchs");
+    expect(ctx.set).toHaveBeenCalledWith(ACCOUNT_COOKIE, "", expect.objectContaining({ path: "/public", maxAge: 0 }));
+  });
+
+  it("mot de passe faux : rien n'est oublié", async () => {
+    ctx.signIn.mockResolvedValue({ error: { message: "non" } });
+    expect(await signIn("/")).toEqual({ error: "Email ou mot de passe incorrect" });
+    expect(ctx.set).not.toHaveBeenCalled();
   });
 });

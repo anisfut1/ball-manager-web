@@ -5,12 +5,15 @@ import { requireUser } from "@/lib/auth/session";
 import { isPlatformAdmin } from "@/lib/auth/platform";
 import { listUserClubs } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
+import { licenseeClubsOf } from "@/lib/api/me";
 import { PLATFORM_NAME } from "@/config/site";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { ClubLogo } from "@/components/ui/Logo";
 import { EmptyState } from "@/components/ui/States";
 import { SignOutForm } from "@/features/session/SignOutForm";
 import { clubAccentStyle } from "@/lib/ui/accent";
+
+const licenseeHome = (slug: string) => `/public/${slug}/accueil`;
 
 /**
  * Racine de l'application : résout le contexte club de l'utilisateur
@@ -34,9 +37,12 @@ export default async function HomePage() {
   }
 
   // Compte de licencié ou de parent : son accueil, qui dit aussi « en attente » si le club ne l'a pas encore validé.
-  const licenseeClubs = clubs.length === 0 ? (await api.me()).licenseeClubs : [];
-  if (licenseeClubs.length === 1) redirect(`/public/${licenseeClubs[0]!.slug}/accueil`);
-  const choices = clubs.length > 0 ? clubs.map((club) => ({ ...club, href: `/c/${club.slug}/dashboard`, detail: `/c/${club.slug}` })) : licenseeClubs.map((club) => ({ ...club, accentColor: null, href: `/public/${club.slug}/accueil`, detail: club.status === "pending" ? "En attente de validation du club" : "Espace licencié" }));
+  const licenseeClubs = clubs.length === 0 ? licenseeClubsOf(await api.me()) : [];
+  if (licenseeClubs.length === 1) redirect(licenseeHome(licenseeClubs[0]!.slug));
+
+  const clubSpaces = clubs.map((club) => ({ ...club, href: `/c/${club.slug}/dashboard`, detail: `/c/${club.slug}` }));
+  const licenseeSpaces = licenseeClubs.map((club) => ({ ...club, accentColor: null, href: licenseeHome(club.slug), detail: club.status === "pending" ? "En attente de validation du club" : "Espace licencié" }));
+  const choices = [...clubSpaces, ...licenseeSpaces];
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col">

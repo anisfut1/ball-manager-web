@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
-import { setIgnoreClubSession } from "@/lib/account/client";
+import { forgetCachedAccount, setIgnoreClubSession } from "@/lib/account/client";
 import { signInAction } from "@/server/actions/auth";
 import type { AuthActionResult } from "@/lib/auth/service";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +17,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={formAction} onSubmit={() => setIgnoreClubSession(false)} className="flex w-full flex-col gap-5">
+    <form action={formAction} onSubmit={() => {
+        setIgnoreClubSession(false);
+        forgetCachedAccount();
+      }} className="flex w-full flex-col gap-5">
       {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
       <Field label="Email" required>
         {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" />}

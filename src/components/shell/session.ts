@@ -3,7 +3,7 @@ import { cache } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { api } from "@/lib/api/server";
 import { getCurrentUser } from "@/lib/auth/session";
-import type { MeDto } from "@/lib/api/me";
+import { licenseeClubsOf } from "@/lib/api/me";
 import type { ShellUser } from "./types";
 
 export interface ShellIdentity {
@@ -30,7 +30,7 @@ export const getShellIdentity = cache(async (): Promise<ShellIdentity> => {
     return {
       user: { displayName: me.displayName?.trim() || me.email || "Utilisateur", email: me.email },
       isPlatformAdmin: me.isPlatformAdmin,
-      licenseeSlugs: (me.licenseeClubs as MeDto["licenseeClubs"] | undefined)?.filter((club) => club.status === "active").map((club) => club.slug) ?? [],
+      licenseeSlugs: licenseeClubsOf(me).filter((club) => club.status === "active").map((club) => club.slug),
     };
   } catch (error) {
     unstable_rethrow(error); // redirection /login sur 401 : ne jamais l'avaler

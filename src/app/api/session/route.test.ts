@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const auth = vi.hoisted(() => ({ current: null as unknown }));
-vi.mock("@/lib/api/auth.server", () => ({ getServerAuth: async () => auth.current }));
+const auth = vi.hoisted(() => ({ current: null as unknown, unavailable: false }));
+vi.mock("@/lib/api/auth.server", () => ({ readServerAuth: async () => ({ auth: auth.current, unavailable: auth.unavailable }) }));
 const signOut = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: async () => ({ auth: { signOut } }) }));
 const { DELETE, GET } = await import("./route");
@@ -19,6 +19,12 @@ it("rend le jeton d'accès seul, jamais mis en cache", async () => {
 it("sans session : 401", async () => {
   auth.current = null;
   expect((await get()).status).toBe(401);
+});
+
+it("Supabase ne répond pas : 503, pas « plus de session »", async () => {
+  Object.assign(auth, { current: null, unavailable: true });
+  expect((await get()).status).toBe(503);
+  auth.unavailable = false;
 });
 
 it("appel d'un autre site : refusé", async () => {
