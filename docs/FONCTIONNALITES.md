@@ -176,13 +176,13 @@ Deux circuits distincts :
 - **Message personnalisé** : « Convocation pour Lina avec les U15 (F) » pour un parent, « Bonjour Anis » pour un joueur majeur ; à l'extérieur, rendez-vous et lieu du match toujours séparés ; aucune tournure genrée.
 - **Accueil des familles** : la convocation telle qu'envoyée, « Je confirme » / « Lina ne pourra pas venir » en un clic.
 - **Suivi coach** : convoqués / confirmés / refus / en attente, qui a décliné ; étape suivante de chaque match sur l'accueil (demander, préparer, suivre).
-- **Après envoi** : une modification n'est visible qu'après « Envoyer la mise à jour » (heure ou lieu changés → reconfirmation). Match modifié par la FFBB → alerte « Le match a été modifié depuis l'envoi », les familles gardent la version envoyée ; match annulé → plus de confirmation. Envoi dans l'application seulement (pas d'email / SMS en V1).
-- Écrans : bloc « Disponibilités et convocation » des fiches match `/c/{club}/matchs/{id}` et `/public/{club}/matchs/{id}` (coach / admin) ; accueil public.
+- **Après envoi** : une modification n'est visible qu'après « Envoyer la mise à jour » (heure ou lieu changés → reconfirmation). Match modifié par la FFBB → alerte qui dit ce qui a changé (« 16:30 au lieu de 15:00 »), les familles gardent la version envoyée ; match joué ou forfait → aucune alerte ; match annulé → plus de confirmation. Envoi dans l'application seulement (pas d'email / SMS en V1).
+- Écrans : bloc « Préparer le match » des fiches match `/c/{club}/matchs/{id}` et `/public/{club}/matchs/{id}`, et page `…/matchs/{id}/convocation` (coach / admin) ; accueil public.
 - API (préfixe `…/team-life`) : `GET /matches/{id}`, `POST …/availability/open`, `PUT …/convocation/draft`, `POST …/convocation/preview|send` (deux espaces) ; public : `PUT …/availability/response`, `PUT …/convocation/response`.
 
 ### 3.13 Vie d'équipe — lavage des maillots (Lot 3)
 - Seule tâche gérée, matchs officiels uniquement. **Le logiciel suggère, le coach décide** (rien n'est attribué automatiquement).
-- Fiche match (coach / admin) : bloc « 3. Maillots » → « Choisir » : SUGGÉRÉS (convocation confirmée, convoqués, ou disponibles), puis AUTRES (non convoqués, refus, indisponibles en dernier) ; à situation égale, moins de lavages cette saison d'abord, et on évite la personne du match précédent.
+- Fiche match (coach / admin) : étape « Maillots » → « Choisir une famille » (« un joueur » chez les seniors), on choisit puis on valide ; « Personne pour l'instant » retire la personne désignée. D'abord les suggérés (convocation confirmée, convoqués, ou disponibles), puis les autres, en un appui (non convoqués, refus, indisponibles en dernier) ; à situation égale, moins de lavages cette saison d'abord, et on évite la personne du match précédent.
 - Libellé : « Parent de Lina Martin » (mineur) ou « Sam Essai » (majeur), jamais de nom de famille inventé. Compteur « 1er lavage cette saison ».
 - Famille désignée : carte « Maillots — Vous êtes en charge du lavage des maillots après le match » sur l'accueil, bouton « J'ai vu » ; ligne ajoutée à SA convocation si l'attribution est faite avant l'envoi.
 - Coach : « Maillots à attribuer » dans « À faire » pour chaque match des 14 prochains jours (« Fait » une fois attribué).

@@ -9,6 +9,7 @@ import type { CoachBoardEventDto } from "@/lib/api/teamLife";
 import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { boardGroups, shortNames } from "./coach-board";
+import { audience } from "./RemindBlock";
 import { CountsRow } from "./CountsRow";
 import { longDay, relativeDay, timeOf } from "./labels";
 
@@ -19,7 +20,7 @@ const FACES = 8;
  * Le prochain rendez-vous du coach en tête de page ; les flèches montrent les
  * suivants (séances et match des 7 prochains jours, choisis par l'API).
  */
-export function NextEvents({ events, now, modified, active, onActive, timezone, matchHref, onOpenTraining, onRemind }: { events: CoachBoardEventDto[]; /** Heure de la dernière lecture : une séance commencée se relève, elle ne se relance plus. */ now: number; /** Séances modifiées, à signaler. */ modified: ReadonlySet<string>; active: number; onActive: (index: number) => void; timezone: string; matchHref: (matchId: string) => string; onOpenTraining: (occurrenceId: string) => void; /** Ouvre le panneau : rien ne part au premier appui. */ onRemind: (occurrenceId: string) => void }) {
+export function NextEvents({ events, team, now, modified, active, onActive, timezone, matchHref, onOpenTraining, onRemind }: { events: CoachBoardEventDto[]; team: string; /** Heure de la dernière lecture : une séance commencée se relève, elle ne se relance plus. */ now: number; /** Séances modifiées, à signaler. */ modified: ReadonlySet<string>; active: number; onActive: (index: number) => void; timezone: string; matchHref: (matchId: string) => string; onOpenTraining: (occurrenceId: string) => void; /** Ouvre le panneau : rien ne part au premier appui. */ onRemind: (occurrenceId: string) => void }) {
   const index = Math.min(active, events.length - 1);
   const event = events[index];
   if (!event) return null;
@@ -107,7 +108,7 @@ export function NextEvents({ events, now, modified, active, onActive, timezone, 
               ) : null}
               {waiting && !running ? (
                 <Button variant="primary" size="lg" className="px-4" onClick={() => onRemind(event.id)}>
-                  {waiting === 1 ? "Relancer 1 joueur" : `Relancer les ${waiting}`}
+                  {waiting === 1 ? `Relancer ${audience(team, 1)}` : `Relancer les ${waiting}`}
                 </Button>
               ) : null}
               {running ? null : (

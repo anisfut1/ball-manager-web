@@ -47,7 +47,7 @@ describe("Convocation", () => {
     // L'aperçu n'est plus à jour : on ne peut pas envoyer autre chose que ce qui est montré.
     expect((screen.getByRole("button", { name: "Aperçu en cours…" }) as HTMLButtonElement).disabled).toBe(true);
     await waitFor(() => expect(client.saveDraft).toHaveBeenCalledTimes(1));
-    expect(client.saveDraft).toHaveBeenCalledWith("m1", { licencieIds: ["lina", "noa", "tom"], meetingAt: "2027-01-09T12:45:00.000Z", meetingPoint: "Gymnase municipal", coachMessage: "Maillot blanc" });
+    expect(client.saveDraft).toHaveBeenCalledWith("m1", { licencieIds: ["lina", "noa", "tom"], meetingAt: "2027-01-09T12:45:00.000Z", meetingPoint: null, coachMessage: "Maillot blanc" });
     await sendButton();
   });
 
@@ -111,6 +111,90 @@ describe("Convocation", () => {
   });
 });
 
+describe("Ce qui part est ce qui est à l'écran", () => {
+  const box = (name: RegExp) => screen.getByRole<HTMLInputElement>("checkbox", { name });
+
+  it("décocher puis recocher pendant l'enregistrement : le brouillon se réécrit avant l'envoi", async () => {
+    let done = () => {};
+    const { client } = show(undefined, { saveDraft: vi.fn().mockReturnValueOnce(new Promise<void>((resolve) => (done = resolve))).mockResolvedValue(undefined) });
+    await sendButton();
+    fireEvent.click(box(/Lina/));
+    await waitFor(() => expect(client.saveDraft).toHaveBeenCalledTimes(1));
+    fireEvent.click(box(/Lina/));
+    expect(screen.queryByRole("button", { name: "Envoyer la convocation" })).toBeNull();
+    done();
+    fireEvent.click(await sendButton());
+    await waitFor(() => expect(client.send).toHaveBeenCalledTimes(1));
+    expect(client.saveDraft).toHaveBeenLastCalledWith("m1", expect.objectContaining({ licencieIds: ["lina", "noa"] }));
+  });
+
+  it("autre onglet, autre coach : on réécrit toujours l'écran juste avant d'envoyer ; les champs sont fermés pendant l'envoi", async () => {
+    const order: string[] = [];
+    let done = () => {};
+    const { client } = show(undefined, { saveDraft: vi.fn(async () => void order.push("brouillon")) as never, send: vi.fn(() => (order.push("envoi"), new Promise((resolve) => (done = () => resolve(matchData()))))) as never });
+    fireEvent.click(await sendButton());
+    await waitFor(() => expect(client.send).toHaveBeenCalled());
+    expect(order).toEqual(["brouillon", "envoi"]);
+    expect(screen.getByRole("group").matches(":disabled")).toBe(true);
+    done();
+    await waitFor(() => expect(push).toHaveBeenCalled());
+  });
+
+  it("convoqué sorti de l'équipe : montré, gardé tant qu'on ne le décoche pas", async () => {
+    const gone = { licencie: { id: "zoe", firstName: "Zoé", lastName: "Exemple", photoUrl: null }, response: "CONFIRMED" as const, respondedAt: null };
+    const conv = sentConvocation({ draft: { ...convocation().draft, licencieIds: ["lina", "zoe"] } });
+    const { client } = show(matchData({ convocation: { ...conv, recipients: [...conv.recipients, gone] } }));
+    expect(box(/Zoé Exemple.*Plus dans l'équipe/).checked).toBe(true);
+    fireEvent.change(screen.getByRole("textbox", { name: /Message du coach/ }), { target: { value: "Merci" } });
+    await waitFor(() => expect(client.saveDraft).toHaveBeenCalledWith("m1", expect.objectContaining({ licencieIds: ["lina", "zoe"] })));
+  });
+
+  it("salle changée : le rendez-vous à l'ancienne salle suit la nouvelle, et c'est dit ; un autre lieu ne bouge pas", async () => {
+    const sent = { meetingAt: null, meetingPoint: "Halle des Sports", coachMessage: null, matchSnapshot: { startsAt: "2027-01-09T14:00:00.000Z", isHome: true, opponent: null, venueName: "Halle des Sports", venueAddress: null, teamName: "U13 F" } };
+    const { client } = show(matchData({ convocation: sentConvocation({ matchChanges: ["VENUE"], sent, draft: { ...convocation().draft, meetingPoint: "Halle des Sports" } }) }));
+    expect((screen.getByLabelText(/Lieu de rendez-vous/) as HTMLInputElement).value).toBe("Gymnase municipal");
+    expect(screen.getByText(/Le rendez-vous suit la nouvelle salle : Gymnase municipal/)).toBeTruthy();
+    await waitFor(() => expect(client.saveDraft).toHaveBeenCalledWith("m1", expect.objectContaining({ meetingPoint: null })));
+    cleanup();
+    show(matchData({ convocation: sentConvocation({ matchChanges: ["VENUE"], sent, draft: { ...convocation().draft, meetingPoint: "Parking" } }) }));
+    expect((screen.getByLabelText(/Lieu de rendez-vous/) as HTMLInputElement).value).toBe("Parking");
+  });
+
+  it("date du match inconnue : l'heure choisie n'est jamais effacée ; rendez-vous après le début : envoi fermé", async () => {
+    const { client } = show(matchData({ convocation: convocation() }, { startsAt: null }));
+    fireEvent.click(box(/Tom/));
+    await waitFor(() => expect(client.saveDraft).toHaveBeenCalled());
+    expect(vi.mocked(client.saveDraft).mock.calls[0]![1]).not.toHaveProperty("meetingAt");
+    cleanup();
+    show(matchData({ convocation: convocation() }, { startsAt: "2027-01-09T10:00:00.000Z" }));
+    expect(await screen.findByText(/Le rendez-vous est après le début du match \(11:00\)/)).toBeTruthy();
+    expect((await sendButton()).disabled).toBe(true);
+  });
+
+  it("« Le match » : le brouillon s'enregistre avant de partir ; un échec est signalé sur la fiche", async () => {
+    const { client } = show();
+    await sendButton();
+    fireEvent.click(box(/Tom/));
+    fireEvent.click(screen.getByRole("link", { name: "Le match" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/public/demo/matchs/m1#vie-equipe"));
+    expect(client.saveDraft).toHaveBeenCalledWith("m1", expect.objectContaining({ licencieIds: ["lina", "noa", "tom"] }));
+    cleanup();
+    push.mockReset();
+    show(undefined, { saveDraft: vi.fn().mockRejectedValue(new Error("réseau")) });
+    await sendButton();
+    fireEvent.click(box(/Tom/));
+    fireEvent.click(screen.getByRole("link", { name: "Le match" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/public/demo/matchs/m1?envoi=perdu#vie-equipe"));
+  });
+
+  it("seniors : « joueurs »", async () => {
+    show(matchData({ convocation: convocation() }, { team: { id: "s", name: "SM1" } }));
+    await sendButton();
+    expect(screen.getByText(/^2 joueurs la recevront sur leur accueil/)).toBeTruthy();
+    expect(screen.getByText("Ce que les joueurs recevront")).toBeTruthy();
+  });
+});
+
 describe("Trois étapes sur téléphone", () => {
   it("avancer change l'adresse, le retour du navigateur recule d'une étape", async () => {
     show();
@@ -125,6 +209,17 @@ describe("Trois étapes sur téléphone", () => {
     fireEvent.click(screen.getByRole("button", { name: "Qui joue ?" }));
     await waitFor(() => expect(title("Qui joue ?")).toBeTruthy());
     expect(window.location.search).toBe("");
+  });
+
+  it("« Modifier » depuis l'aperçu, puis retour : l'étape annoncée, pas la précédente visitée", async () => {
+    show();
+    await sendButton();
+    fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Modifier : Rendez-vous à 14:00" }));
+    expect(title("Le rendez-vous")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Qui joue ?" }));
+    await waitFor(() => expect(title("Qui joue ?")).toBeTruthy());
   });
 
   it("aucun joueur : on ne peut pas continuer ; à l'extérieur sans lieu : dit sous le champ", async () => {

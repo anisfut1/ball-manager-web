@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
+import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { FormMessage } from "@/components/ui/Field";
@@ -30,11 +31,12 @@ export function laundryCountLabel(n: number): string {
  * lavages cette saison d'abord), le coach choisit PUIS valide. « Personne pour
  * l'instant » retire la personne désignée.
  */
-export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { client: TeamLifeClient; matchId: string; current: LaundryDto["assignee"]; onClose: () => void; onSaved: (dto: LaundryDto) => void }) {
+export function LaundrySheet({ client, matchId, current, adults, onClose, onSaved }: { client: TeamLifeClient; matchId: string; current: LaundryDto["assignee"]; /** Seniors : « joueurs » et pas « familles ». */ adults: boolean; onClose: () => void; onSaved: (dto: LaundryDto) => void }) {
   const currentId = current?.licencie.id ?? null;
   const [candidates, setCandidates] = useState<LaundryCandidateDto[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(currentId);
   const [showOthers, setShowOthers] = useState(false);
+  const group = useRef<HTMLFieldSetElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -77,6 +79,7 @@ export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { c
       <Option
         key={c.licencie.id}
         name="lavage"
+        person={c.licencie}
         checked={chosen === c.licencie.id}
         onChange={() => setChosen(c.licencie.id)}
         title={c.label}
@@ -110,7 +113,7 @@ export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { c
         <p className="text-[15px] text-muted">Aucun joueur n&apos;est rattaché à cette équipe (liste des joueurs).</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <fieldset>
+          <fieldset ref={group} tabIndex={-1} className="outline-none">
             <legend className="sr-only">Personne désignée</legend>
             <div className="surface-card divide-y divide-border px-4">
               {options(main)}
@@ -119,8 +122,8 @@ export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { c
             </div>
           </fieldset>
           {others.length && !open ? (
-            <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[15px] font-medium text-muted hover:text-foreground">
-              {others.length > 1 ? `Voir les ${others.length} autres joueurs` : "Voir l'autre joueur"}
+            <button type="button" onClick={() => (setShowOthers(true), group.current?.focus())} className="min-h-11 text-[15px] font-medium text-muted hover:text-foreground">
+              {others.length > 1 ? `Voir les ${others.length} autres ${adults ? "joueurs" : "familles"}` : `Voir l'autre ${adults ? "joueur" : "famille"}`}
             </button>
           ) : null}
           {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
@@ -130,9 +133,10 @@ export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { c
   );
 }
 
-function Option({ name, checked, onChange, title, detail }: { name: string; checked: boolean; onChange: () => void; title: string; detail: string }) {
+function Option({ name, person, checked, onChange, title, detail }: { name: string; person?: LaundryCandidateDto["licencie"]; checked: boolean; onChange: () => void; title: string; detail: string }) {
   return (
     <label className="flex min-h-16 cursor-pointer items-center gap-3 py-2.5">
+      {person ? <PersonAvatar name={`${person.firstName} ${person.lastName}`} src={person.photoUrl} /> : null}
       <span className="text-reflow min-w-0 flex-1">
         <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{title}</span>
         <span className="block text-sm text-muted">{detail}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -10,6 +10,7 @@ import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { cn } from "@/components/ui/cn";
 import { Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { useLatestRef } from "@/components/ui/useLatestRef";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { zonedIso } from "@/features/derogation-requests/labels";
@@ -22,6 +23,7 @@ import { Mark } from "./LaundrySheet";
 import { matchChangeText } from "./match-changes";
 import { conflictsByPerson } from "./match-conflicts";
 import { joinNames } from "./reach";
+import { audience } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
 
 type Step = 1 | 2 | 3;
@@ -71,26 +73,38 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
   const away = match.isHome === false;
   const matchTime = match.startsAt ? timeOf(match.startsAt, timezone) : null;
   const matchDay = match.startsAt ? dateKeyOf(match.startsAt, timezone) : null;
-  const roster = data.availability.roster;
+  const known = new Set(data.availability.roster.map((r) => r.licencie.id));
+  // Déjà convoqué puis sorti de l'équipe : l'API le garde, l'écran aussi. À chacun d'être décoché, jamais perdu en silence.
+  const roster = [
+    ...data.availability.roster.map((r) => ({ ...r, gone: false })),
+    ...(data.convocation?.recipients ?? []).filter((r) => !known.has(r.licencie.id)).map((r) => ({ licencie: r.licencie, response: null, respondedAt: null, gone: true })),
+  ];
+  /** À domicile, le gymnase du match n'est pas un choix du coach : `null`, il suivra si la salle change. */
+  const ownPoint = (point: string | null) => (!away && point === match.venueName ? null : point);
+  // La salle a changé et le rendez-vous était à l'ancienne : il suit la nouvelle, et on le dit.
+  const oldVenue = data.convocation?.sent?.matchSnapshot.venueName ?? null;
+  const moved = !away && Boolean(match.venueName) && oldVenue !== null && oldVenue !== match.venueName && data.convocation?.draft.meetingPoint === oldVenue;
   const revision = data.convocation?.revision ?? 0;
 
   const [draft, setDraft] = useState(data.convocation?.draft ?? null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(data.convocation?.draft.licencieIds ?? []));
   const [meetingTime, setMeetingTime] = useState(data.convocation?.draft.meetingAt ? timeOf(data.convocation.draft.meetingAt, timezone) : minus(matchTime ?? "18:00", 60));
   const [otherTime, setOtherTime] = useState(false);
-  const [meetingPoint, setMeetingPoint] = useState(data.convocation?.draft.meetingPoint ?? (away ? "" : (match.venueName ?? "")));
+  const [meetingPoint, setMeetingPoint] = useState((moved ? null : data.convocation?.draft.meetingPoint) ?? (away ? "" : (match.venueName ?? "")));
   const [message, setMessage] = useState(data.convocation?.draft.coachMessage ?? "");
   const [pointError, setPointError] = useState(false);
 
   const body = {
     licencieIds: roster.map((r) => r.licencie.id).filter((id) => selected.has(id)),
-    meetingAt: matchDay && meetingTime ? new Date(zonedIso(matchDay, meetingTime, timezone)).toISOString() : null,
-    meetingPoint: meetingPoint.trim() || null,
+    // Date du match inconnue : l'heure déjà choisie n'est pas touchée.
+    ...(matchDay ? { meetingAt: new Date(zonedIso(matchDay, meetingTime, timezone)).toISOString() } : {}),
+    meetingPoint: ownPoint(meetingPoint.trim() || null),
     coachMessage: message.trim() || null,
   };
   const key = JSON.stringify(body);
   /** La même clé, pour ce que le serveur a déjà. */
-  const keyOf = (d: ConvocationDraftDto) => JSON.stringify({ licencieIds: roster.map((r) => r.licencie.id).filter((id) => d.licencieIds.includes(id)), meetingAt: d.meetingAt ? new Date(d.meetingAt).toISOString() : null, meetingPoint: d.meetingPoint, coachMessage: d.coachMessage });
+  const keyOf = (d: ConvocationDraftDto) => JSON.stringify({ licencieIds: roster.map((r) => r.licencie.id).filter((id) => d.licencieIds.includes(id)), ...(matchDay ? { meetingAt: d.meetingAt ? new Date(d.meetingAt).toISOString() : null } : {}), meetingPoint: ownPoint(d.meetingPoint), coachMessage: d.coachMessage });
+  const keyOfRef = useLatestRef(keyOf);
   const saved = useRef<string | null>(draft ? keyOf(draft) : null);
 
   const [startError, setStartError] = useState<string | null>(null);
@@ -104,13 +118,14 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
       .then((dto) => {
         if (cancelled || !dto.convocation) return;
         setSelected(new Set(dto.convocation.draft.licencieIds));
+        saved.current = keyOfRef.current(dto.convocation.draft);
         setDraft(dto.convocation.draft);
       })
       .catch((err: unknown) => !cancelled && setStartError(err instanceof Error ? err.message : "Réessaie dans un instant."));
     return () => {
       cancelled = true;
     };
-  }, [client, draft, match.id, attempt]);
+  }, [client, draft, match.id, attempt, keyOfRef]);
 
   // Enregistrer puis relire l'aperçu, un envoi à la fois ; seul le dernier compte.
   const [preview, setPreview] = useState<{ key: string; data: ConvocationPreviewDto } | null>(null);
@@ -122,70 +137,92 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
   useEffect(() => {
     latest.current = { key, body };
   });
+  /** Écrit ce qui est à l'écran. Pendant l'appel, on ne sait plus ce que le serveur a : l'aperçu affiché est périmé. */
+  const write = useCallback(async () => {
+    const now = latest.current;
+    saved.current = null;
+    await client.saveDraft(match.id, now.body);
+    saved.current = now.key;
+  }, [client, match.id]);
   const sync = useCallback(() => {
     queue.current = queue.current.then(async () => {
-      const now = latest.current;
       if (leaving.current) return;
+      const now = latest.current;
       try {
         if (saved.current !== now.key) {
-          await client.saveDraft(match.id, now.body);
-          saved.current = now.key;
+          setPreview((p) => (p ? { ...p, key: "" } : p));
+          await write();
         }
         const next = await client.preview(match.id);
-        if (latest.current.key !== now.key) return;
+        if (latest.current.key !== now.key || saved.current !== now.key) return;
         setPreview({ key: now.key, data: next });
         setSyncError(null);
       } catch (err) {
         if (latest.current.key === now.key) setSyncError(err instanceof Error ? err.message : "Réessaie dans un instant.");
       }
     });
-  }, [client, match.id]);
+  }, [client, match.id, write]);
   useEffect(() => {
     if (!started) return;
     const timer = setTimeout(sync, SAVE_AFTER);
     return () => clearTimeout(timer);
   }, [key, started, sync]);
-  // Page quittée avant la fin du délai : le brouillon part quand même.
+  // Page quittée avant la fin du délai (menu, retour) : le brouillon part quand même.
+  const unsaved = useCallback(() => started && !leaving.current && saved.current !== latest.current.key, [started]);
   useEffect(
     () => () => {
-      if (leaving.current || saved.current === null || saved.current === latest.current.key) return;
-      const { body: last } = latest.current;
-      queue.current = queue.current.then(() => client.saveDraft(match.id, last).then(() => undefined, () => undefined));
+      if (unsaved()) queue.current = queue.current.then(write).catch(() => undefined);
     },
-    [client, match.id],
+    [unsaved, write],
   );
+  /** « Le match » : on attend l'enregistrement, pour que la fiche montre le bon brouillon ; un échec y est dit. */
+  function leave(event: MouseEvent<HTMLAnchorElement>) {
+    if (!unsaved() || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    queue.current = queue.current.then(write).then(
+      () => {
+        leaving.current = true;
+        router.push(`${matchHref}#vie-equipe`);
+      },
+      () => {
+        leaving.current = true;
+        router.push(`${matchHref}?envoi=perdu#vie-equipe`);
+      },
+    );
+  }
 
   const [step, setStep] = useState<Step>(1);
-  const pushed = useRef(0);
+  /** D'où l'on vient, étape par étape : le retour du navigateur ne sert que s'il mène à l'étape annoncée. */
+  const trail = useRef<Step[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
+  const moving = useRef(false);
   useEffect(() => {
     // Lue après le premier affichage : le serveur ne connaît que la première étape.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStep(stepFromUrl());
     const onPop = () => {
-      pushed.current = Math.max(0, pushed.current - 1);
-      moved.current = true;
+      trail.current.pop();
+      moving.current = true;
       setStep(stepFromUrl());
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   useEffect(() => {
-    if (!moved.current) return;
+    if (!moving.current) return;
     title.current?.focus({ preventScroll: true });
     title.current?.scrollIntoView?.({ block: "center" });
   }, [step]);
   const go = (next: Step) => {
-    pushed.current += 1;
-    moved.current = true;
+    trail.current.push(step);
+    moving.current = true;
     rememberInUrl({ etape: next === 1 ? null : String(next) }, { push: true });
     setStep(next);
   };
   const back = () => {
-    if (pushed.current > 0) return window.history.back();
-    moved.current = true;
     const previous = (step - 1) as Step;
+    if (trail.current.at(-1) === previous) return window.history.back();
+    moving.current = true;
     rememberInUrl({ etape: previous === 1 ? null : String(previous) });
     setStep(previous);
   };
@@ -197,6 +234,9 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
     setSending(true);
     setSendError(null);
     try {
+      // L'API envoie le dernier brouillon enregistré : on réécrit d'abord ce qui est à l'écran (autre onglet, autre coach).
+      await queue.current;
+      await write();
       await client.send(match.id);
       leaving.current = true;
       router.push(`${matchHref}?envoi=${revision > 0 ? "maj" : "convocation"}#vie-equipe`);
@@ -215,6 +255,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
   const fresh = preview?.key === key;
   const blockers = preview?.data.blockers ?? [];
   const quick = matchTime ? BEFORE.map((m) => minus(matchTime, m)) : [];
+  const late = matchTime !== null && meetingTime > matchTime;
   const custom = otherTime || !quick.includes(meetingTime);
   const players = `${count} joueur${count > 1 ? "s" : ""} choisi${count > 1 ? "s" : ""}`;
 
@@ -226,7 +267,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
     });
 
   const sendButton = (
-    <Button variant="primary" size="lg" className="w-full" loading={sending || (!fresh && !syncError)} disabled={!fresh || blockers.length > 0} onClick={() => void send()}>
+    <Button variant="primary" size="lg" className="w-full" loading={sending || (!fresh && !syncError)} disabled={!fresh || late || blockers.length > 0} onClick={() => void send()}>
       {sending ? "Envoi…" : !fresh && !syncError ? "Aperçu en cours…" : revision > 0 ? "Envoyer la mise à jour" : "Envoyer la convocation"}
     </Button>
   );
@@ -240,7 +281,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
             {TITLES[(step - 1) as Step]}
           </button>
         ) : null}
-        <Link href={`${matchHref}#vie-equipe`} className={cn(BACK, step > 1 && "max-lg:hidden")}>
+        <Link href={`${matchHref}#vie-equipe`} onClick={leave} className={cn(BACK, step > 1 && "max-lg:hidden")}>
           <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
           Le match
         </Link>
@@ -261,11 +302,10 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
         {match.venueAddress ? <p className="text-reflow -mt-2 text-sm text-muted">{match.venueAddress}</p> : null}
       </div>
 
-      {data.matchClosed ? <Notice tone="info">Match passé, annulé ou reporté : la convocation ne peut plus partir.</Notice> : null}
       {!matchDay ? <Notice tone="warning">La date du match n&apos;est pas encore connue : la convocation pourra partir ensuite.</Notice> : null}
       {change ? (
         <Notice tone="warning" title={change.title}>
-          {change.detail}. Vérifie l&apos;heure et le lieu du rendez-vous, puis envoie la mise à jour.
+          {change.detail}. {moved ? `Le rendez-vous suit la nouvelle salle : ${displayName(match.venueName!)}. ` : ""}Vérifie l&apos;heure et le lieu du rendez-vous, puis envoie la mise à jour.
         </Notice>
       ) : null}
 
@@ -274,7 +314,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
       ) : !started ? (
         <ListSkeleton rows={6} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <fieldset disabled={sending} className="grid min-w-0 gap-6 lg:grid-cols-2 lg:items-start">
           <section aria-labelledby="who-title" className={cn("flex min-w-0 flex-col gap-3", step !== 1 && "max-lg:hidden")}>
             <div className="hidden items-baseline justify-between gap-3 px-1 lg:flex">
               <h2 id="who-title" className="type-section text-foreground">
@@ -291,7 +331,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                 {roster.map((r) => {
                   const id = r.licencie.id;
                   const checked = selected.has(id);
-                  const answer = ANSWER[r.response ?? "NONE"];
+                  const answer = r.gone ? { label: "Plus dans l'équipe", tone: "text-warning" } : ANSWER[r.response ?? "NONE"];
                   return (
                     <li key={id}>
                       <label className="flex min-h-16 cursor-pointer items-center gap-3 py-2.5">
@@ -339,7 +379,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                     />
                   ) : null}
                   {custom || !quick.length ? <Input type="time" aria-label="Autre heure" variant="soft" value={meetingTime} step={300} onChange={(e) => e.target.value && setMeetingTime(e.target.value)} /> : null}
-                  {matchTime ? <p className="px-1 text-sm text-muted">{beforeLabel(meetingTime, matchTime)}</p> : null}
+                  {matchTime ? <p className={cn("px-1 text-sm", late ? "font-medium text-danger" : "text-muted")}>{beforeLabel(meetingTime, matchTime)}</p> : null}
                 </div>
                 <Field label="Lieu de rendez-vous" required={away} error={pointError && !meetingPoint.trim() ? "Match à l'extérieur : indique le lieu de rendez-vous" : undefined} hint={away ? "Par exemple le parking du gymnase" : "Par défaut, le gymnase du match"}>
                   {(props) => <Input {...props} variant="soft" value={meetingPoint} maxLength={160} onChange={(e) => setMeetingPoint(e.target.value)} placeholder={away ? undefined : (match.venueName ?? undefined)} />}
@@ -384,13 +424,14 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                     <Line title="Message du coach" detail={message.trim() || "Aucun"} onEdit={() => go(2)} />
                   </dl>
                   {preview.data.unavailableSelected.length ? <Unavailable names={preview.data.unavailableSelected} /> : null}
+                  {late ? <Notice tone="danger">Le rendez-vous est après le début du match ({matchTime}) : change l&apos;heure.</Notice> : null}
                   {blockers.map((blocker) => (
                     <Notice key={blocker} tone="danger">
                       {blocker}
                     </Notice>
                   ))}
                   <p className="px-1 text-sm text-muted">
-                    La convocation arrive sur l&apos;accueil de chaque {adults ? "joueur" : "famille"}.
+                    {audience(match.team.name, count)} la {count > 1 ? "recevront" : "recevra"} sur {count > 1 ? "leur" : "son"} accueil.
                     {revision === 0 && left > 0 ? ` ${left} joueur${left > 1 ? "s ne sont pas convoqués" : " n'est pas convoqué"} et ne reçoi${left > 1 ? "vent" : "t"} rien.` : ""}
                   </p>
                 </div>
@@ -399,7 +440,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
               {syncError ? null : <Foot always>{sendButton}</Foot>}
             </section>
           </div>
-        </div>
+        </fieldset>
       )}
     </div>
   );

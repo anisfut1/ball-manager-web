@@ -204,7 +204,7 @@ describe("Prochain rendez-vous", () => {
     expect(text(s.getByText("Absent").parentElement)).toBe("Absent : Camille");
     expect(text(s.getByText("Sans réponse").parentElement)).toBe("Sans réponse : Noa");
     // Le panneau s'ouvre sans quitter la liste ; rien n'est parti.
-    fireEvent.click(s.getByRole("button", { name: "Relancer 1 joueur" }));
+    fireEvent.click(s.getByRole("button", { name: "Relancer 1 famille" }));
     expect(await screen.findByRole("dialog", { name: "Relancer 1 famille" })).toBeTruthy();
     expect(client.remindTraining).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));

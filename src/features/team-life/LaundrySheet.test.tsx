@@ -15,7 +15,7 @@ function show(current: LaundryDto["assignee"] = null, over: Partial<TeamLifeClie
   const client = { laundrySuggestions: vi.fn().mockResolvedValue({ candidates: LIST }), assignLaundry: vi.fn().mockResolvedValue(assigned("noa", "Noa")), removeLaundry: vi.fn().mockResolvedValue({ assignee: null }), ...over } as unknown as TeamLifeClient;
   const onSaved = vi.fn();
   const onClose = vi.fn();
-  render(<LaundrySheet client={client} matchId="m1" current={current} onSaved={onSaved} onClose={onClose} />);
+  render(<LaundrySheet client={client} matchId="m1" current={current} adults={false} onSaved={onSaved} onClose={onClose} />);
   return { client, onSaved, onClose };
 }
 
@@ -37,7 +37,7 @@ it("les autres joueurs en un appui", async () => {
   show();
   await screen.findByRole("radio", { name: /Famille de Zoé/ });
   expect(screen.queryByRole("radio", { name: /Famille de Tom/ })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Voir l'autre joueur" }));
+  fireEvent.click(screen.getByRole("button", { name: "Voir l'autre famille" }));
   expect(screen.getByRole("radio", { name: /Famille de Tom/ })).toBeTruthy();
 });
 

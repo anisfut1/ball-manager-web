@@ -3,8 +3,9 @@ import { displayName } from "@/lib/ui/display-name";
 import { dateKeyOf, longDay, timeOf } from "./labels";
 
 /** Ce qui a changé depuis l'envoi, avec l'ancien : « 16:30 au lieu de 15:00 ». Même texte dans l'app. `null` si rien n'a changé. */
-export function matchChangeText({ matchChanges, sent }: Pick<NonNullable<MatchTeamLifeDto["convocation"]>, "matchChanges" | "sent">, match: Pick<MatchTeamLifeDto["match"], "startsAt" | "venueName">, timezone: string): { title: string; detail: string } | null {
-  if (matchChanges.length === 0) return null;
+export function matchChangeText({ matchChanges, sent }: Pick<NonNullable<MatchTeamLifeDto["convocation"]>, "matchChanges" | "sent">, match: Pick<MatchTeamLifeDto["match"], "startsAt" | "venueName" | "status">, timezone: string): { title: string; detail: string } | null {
+  // L'API signale tout statut autre que « prévu » : un match joué ou perdu par forfait n'a rien à mettre à jour.
+  if (matchChanges.length === 0 || match.status === "played" || match.status === "forfeit") return null;
   const before = sent?.matchSnapshot;
   const sameDay = Boolean(before?.startsAt && match.startsAt && dateKeyOf(before.startsAt, timezone) === dateKeyOf(match.startsAt, timezone));
   const at = (iso: string) => (sameDay ? timeOf(iso, timezone) : `${longDay(iso, timezone).toLowerCase()} à ${timeOf(iso, timezone)}`);

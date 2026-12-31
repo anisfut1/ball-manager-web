@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { matchesTeam, teamGroups, teamsLabel } from "./team-groups";
+import { isAdultTeam, matchesTeam, teamGroups, teamsLabel } from "./team-groups";
 
 const teams = ["SM (M)", "U9 M", "U13 F", "U11 M", "Loisir", "Séniors 2", "3x3 Open", "Vétérans", "Baby"].map((label) => ({ id: label, label }));
 
@@ -28,4 +28,9 @@ it("recherche sans accents, majuscules ni espaces", () => {
   expect(matchesTeam({ label: "U13 F" }, "u13f")).toBe(true);
   expect(matchesTeam({ label: "Vétérans" }, "vete")).toBe(true);
   expect(matchesTeam({ label: "SM (M)" }, "u13")).toBe(false);
+});
+
+it("seniors et loisir : « joueurs » ; jeunes : « familles »", () => {
+  expect(["SM", "SM1", "SF2", "DM1", "S1M", "SF (F)", "Seniors 1 M", "Loisir", "+35"].map(isAdultTeam)).toEqual(Array(9).fill(true));
+  expect(["U13 F", "U18 (M)", "Baby", "Mini", "Section sportive"].map(isAdultTeam)).toEqual(Array(5).fill(false));
 });

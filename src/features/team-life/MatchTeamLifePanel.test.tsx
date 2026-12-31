@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import type { MatchTeamLifeDto } from "@/lib/api/teamLife";
-import { convocation, matchData, sentConvocation } from "./match-prep.fixture";
+import { convocation, matchData, NO_REMINDER, sentConvocation } from "./match-prep.fixture";
 import { MatchTeamLifePanel } from "./MatchTeamLifePanel";
 import type { TeamLifeClient } from "./team-life-client";
 
@@ -32,6 +32,8 @@ describe("Préparer le match : une seule action en noir, celle à faire", () => 
     ["tout le monde a répondu", matchData({ convocation: sentConvocation({ counts: { convoked: 3, confirmed: 3, declined: 0, pending: 0 }, recipients: [] }) }), ["Choisir une famille"]],
     ["le match a changé", matchData({ convocation: sentConvocation({ matchChanges: ["DATE"] }) }), ["Mettre à jour la convocation"]],
     ["modifications pas envoyées", matchData({ convocation: sentConvocation({ hasUnsentChanges: true }) }), ["Vérifier et envoyer"]],
+    ["relance bloquée : l'étape suivante", matchData({ convocation: sentConvocation({ reminders: { ...NO_REMINDER, used: 3 } }) }), ["Choisir une famille"]],
+    ["seniors", matchData({ convocation: sentConvocation({ counts: { convoked: 1, confirmed: 1, declined: 0, pending: 0 }, recipients: [] }) }, { team: { id: "s", name: "SM1" } }), ["Choisir un joueur"]],
     ["match passé", matchData({ matchClosed: true, convocation: sentConvocation({ matchChanges: ["STATUS"] }) }), []],
   ])("%s", async (_label, data, expected) => {
     show(data);
@@ -66,7 +68,7 @@ describe("Rien ne disparaît", () => {
     fireEvent.click(s.getByRole("button", { name: "Relancer" }));
     fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     await waitFor(() => expect(client.remind).toHaveBeenCalledWith("m1", undefined));
-    expect(await screen.findByText("Relance envoyée")).toBeTruthy();
+    expect(await screen.findByText(/^Relance envoyée/)).toBeTruthy();
   });
 
   it("le match a changé : ce qui a changé, et la version que voient les familles", async () => {
@@ -83,6 +85,22 @@ describe("Rien ne disparaît", () => {
     await ready();
     expect(text()).toContain("Le match a changé de date");
     expect(text()).toContain("Samedi 9 janvier à 15:00 au lieu de samedi 2 janvier à 15:00. Les joueurs ont encore l'ancienne version.");
+  });
+
+  it.each([["played", false], ["forfeit", false], ["cancelled", true]])("statut %s : « annulé ou reporté » seulement si c'est vrai", async (status, said) => {
+    show(matchData({ matchClosed: true, convocation: sentConvocation({ matchChanges: ["STATUS"] }) }, { status }));
+    await ready();
+    expect(text().includes("Le match n'est plus prévu")).toBe(said);
+  });
+
+  it("« Mettre à jour » ouvre le rendez-vous, « Vérifier et envoyer » l'aperçu", async () => {
+    show(matchData({ convocation: sentConvocation({ matchChanges: ["VENUE"] }) }));
+    await ready();
+    expect(screen.getByRole("link", { name: "Mettre à jour la convocation" }).getAttribute("href")).toBe("/public/demo/matchs/m1/convocation?etape=2");
+    cleanup();
+    show(matchData({ convocation: sentConvocation({ hasUnsentChanges: true }) }));
+    await ready();
+    expect(screen.getByRole("link", { name: "Vérifier et envoyer" }).getAttribute("href")).toBe("/public/demo/matchs/m1/convocation?etape=3");
   });
 
   it("plus de huit convoqués : les six premiers, puis tous", async () => {
@@ -126,6 +144,12 @@ describe("Accès, pannes et retour de la convocation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Demander les disponibilités" }));
     expect(await step("Disponibilités").findByText("Service en panne.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Demander les disponibilités" })).toBeTruthy();
+  });
+
+  it("brouillon perdu en quittant la convocation : dit ici", async () => {
+    window.history.replaceState(null, "", "/public/demo/matchs/m1?envoi=perdu#vie-equipe");
+    show(matchData());
+    expect((await screen.findByRole("alert")).textContent).toMatch(/brouillon n'a pas pu être enregistré/);
   });
 
   it("après l'envoi : c'est dit une fois, et l'adresse redevient propre", async () => {

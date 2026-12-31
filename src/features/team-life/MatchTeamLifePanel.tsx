@@ -22,6 +22,7 @@ import { LaundrySheet } from "./LaundrySheet";
 import { TeamMatchConflicts } from "./MatchConflicts";
 import { isNotCoach } from "./not-coach";
 import { RemindBlock, reminderText } from "./RemindBlock";
+import { blockedLabel } from "./reminders";
 import type { TeamLifeClient } from "./team-life-client";
 
 /** Convoqués montrés avant « Voir les n convoqués ». */
@@ -54,17 +55,19 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [toast, setToast] = useState<string | null>(null);
+  const [loadedAt, setLoadedAt] = useState(0);
+  const [toast, setToast] = useState<{ message: string; tone: "success" | "danger" } | null>(null);
   const [laundryOpen, setLaundryOpen] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  const list = useRef<HTMLUListElement>(null);
   const section = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const flash = useCallback((message: string) => {
+  const flash = useCallback((message: string, tone: "success" | "danger" = "success") => {
     clearTimeout(timer.current);
-    setToast(message);
-    timer.current = setTimeout(() => setToast(null), 5000);
+    setToast({ message, tone });
+    timer.current = setTimeout(() => setToast(null), 4000);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -75,10 +78,12 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
       .then((d) => {
         if (cancelled) return;
         setData(d);
+        setLoadedAt(Date.now());
         // Retour de la page de convocation : dire ce qui est parti, une seule fois.
         const sent = new URLSearchParams(window.location.search).get("envoi");
         if (!sent) return;
         rememberInUrl({ envoi: null });
+        if (sent === "perdu") return flash("Le brouillon n'a pas pu être enregistré : reprends la convocation", "danger");
         flash(sent === "maj" ? "Mise à jour envoyée" : "Convocation envoyée : elle est sur l'accueil de chacun");
       })
       .catch((err: unknown) => {
@@ -120,15 +125,17 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
   const assignee = data.laundry.assignee;
   const toUpdate = !closed && (changed || Boolean(sent?.hasUnsentChanges));
   /** L'étape à faire maintenant : la seule en noir. */
-  const next = closed || toUpdate ? null : !a.openedAt && !conv ? "availability" : !sent ? "convocation" : sent.counts.pending > 0 ? "remind" : !assignee ? "laundry" : null;
+  const next = closed || toUpdate ? null : !a.openedAt && !conv ? "availability" : !sent ? "convocation" : sent.counts.pending > 0 && !blockedLabel(sent.reminders, new Date(loadedAt), timezone) ? "remind" : !assignee ? "laundry" : null;
   const convocationHref = `${matchHref}/convocation`;
+  /** Le match a bougé : le rendez-vous est à revoir ; sinon, l'aperçu. Sans effet sur ordinateur, où tout est sur la page. */
+  const updateHref = `${convocationHref}?etape=${changed ? 2 : 3}`;
 
   async function openAvailability() {
     setBusy(true);
     setError(null);
     try {
       setData(await client.openAvailability(matchId));
-      flash("Disponibilités demandées : les joueurs et parents les voient sur leur accueil");
+      flash(`Disponibilités demandées : ${they.toLowerCase()} les voient sur leur accueil`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "La demande n'a pas pu partir. Réessaie.");
     } finally {
@@ -139,7 +146,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
   /** Les erreurs remontent au panneau de relance, qui les traduit. */
   async function remind(message?: string) {
     setData(await client.remind(matchId, message));
-    flash("Relance envoyée");
+    flash("Relance envoyée : « Le coach attend ta réponse » s'affiche sur leur accueil");
   }
 
   const missing = a.roster.filter((r) => r.response === null).map((r) => r.licencie.firstName);
@@ -161,7 +168,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
           title={change.title}
           action={
             closed ? null : (
-              <ButtonLink href={convocationHref} variant="primary">
+              <ButtonLink href={updateHref} variant="primary">
                 Mettre à jour la convocation
               </ButtonLink>
             )
@@ -174,7 +181,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
           tone="info"
           title="Modifications pas encore envoyées"
           action={
-            <ButtonLink href={convocationHref} variant="primary">
+            <ButtonLink href={updateHref} variant="primary">
               Vérifier et envoyer
             </ButtonLink>
           }
@@ -184,7 +191,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
       ) : null}
 
       <ol className="surface-card divide-y divide-border px-4 sm:px-5">
-        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts).replaceAll(" · ", ", ") : "Joueurs et parents répondent depuis leur accueil. Aucune convocation n'est créée à cette étape."}>
+        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts).replaceAll(" · ", ", ") : `${they} répondent depuis leur accueil. Aucune convocation n'est créée à cette étape.`}>
           {!a.openedAt ? (
             closed ? null : (
               <Button className="sm:self-start" variant={next === "availability" ? "primary" : "secondary"} loading={busy} onClick={() => void openAvailability()}>
@@ -250,7 +257,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
                   {sent.sent.coachMessage ? <p className="whitespace-pre-line text-sm text-muted">«&nbsp;{sent.sent.coachMessage}&nbsp;»</p> : null}
                 </div>
               ) : null}
-              <ul aria-label="Joueurs convoqués" className="divide-y divide-border border-t border-border">
+              <ul ref={list} tabIndex={-1} aria-label="Joueurs convoqués" className="outline-none divide-y divide-border border-t border-border">
                 {visible.map((r) => (
                   <li key={r.licencie.id} className="flex items-center gap-3 py-2.5">
                     <PersonAvatar name={`${r.licencie.firstName} ${r.licencie.lastName}`} src={r.licencie.photoUrl} size="sm" />
@@ -262,7 +269,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
                 ))}
               </ul>
               {visible.length < recipients.length ? (
-                <button type="button" onClick={() => setShowAll(true)} className="min-h-11 text-[15px] font-medium text-muted hover:text-foreground">
+                <button type="button" onClick={() => (setShowAll(true), list.current?.focus({ preventScroll: true }))} className="min-h-11 text-[15px] font-medium text-muted hover:text-foreground">
                   Voir les {recipients.length} convoqués
                 </button>
               ) : null}
@@ -306,6 +313,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
           client={client}
           matchId={matchId}
           current={assignee}
+          adults={adults}
           onClose={() => setLaundryOpen(false)}
           onSaved={(laundry) => {
             setData((d) => (d ? { ...d, laundry } : d));
@@ -313,7 +321,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
           }}
         />
       ) : null}
-      {toast ? <Toast message={toast} /> : null}
+      {toast ? <Toast message={toast.message} tone={toast.tone} /> : null}
     </section>
   );
 }

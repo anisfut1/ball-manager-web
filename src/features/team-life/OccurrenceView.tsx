@@ -322,7 +322,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
               {scheduled ? (
                 <>
                   <ActionLine icon={<CalendarClock />} title="Modifier cette séance" detail="Date, heures ou lieu, pour ce jour seulement" onClick={startEdit} />
-                  <ActionLine icon={<Ban />} title="Annuler la séance" detail="Elle reste visible, les familles sont prévenues" onClick={() => (setError(null), setMode("cancel"))} />
+                  <ActionLine icon={<Ban />} title="Annuler la séance" detail="Elle reste visible, l'équipe est prévenue" onClick={() => (setError(null), setMode("cancel"))} />
                 </>
               ) : (
                 <ActionLine icon={<RotateCcw />} title="Rétablir la séance" detail="Les joueurs peuvent de nouveau répondre" busy={busy} onClick={() => void run(() => client.restore(t.id))} />
@@ -371,7 +371,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
           open={mode === "cancel"}
           onClose={() => setMode("view")}
           title="Annuler la séance ?"
-          description="Elle reste visible, marquée « annulée ». Plus personne ne pourra y répondre, et les familles sont prévenues."
+          description="Elle reste visible, marquée « annulée ». Plus personne ne pourra y répondre, et l'équipe est prévenue."
           side="bottom"
           footer={
             <Footer onBack={() => setMode("view")}>
@@ -382,7 +382,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
           }
         >
           <div className="flex flex-col gap-4">
-            <Field label="Motif" optional hint="Lu par les familles dans le planning, par exemple « gymnase indisponible »">
+            <Field label="Motif" optional hint="Se lit dans le planning, par exemple « gymnase indisponible »">
               {(props) => <Input {...props} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />}
             </Field>
             {error ? <FormMessage tone="danger">{error}</FormMessage> : null}

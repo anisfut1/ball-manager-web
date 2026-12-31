@@ -89,7 +89,7 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
           <Field label="Du">{(props) => <Input type="date" {...props} min={today} value={from} onChange={(e) => setFrom(e.target.value)} />}</Field>
           <Field label="Au (inclus)">{(props) => <Input type="date" {...props} min={from || today} value={to} onChange={(e) => setTo(e.target.value)} />}</Field>
         </div>
-        <Field label="Motif" optional hint="Lu par les familles dans le planning">
+        <Field label="Motif" optional hint="Se lit dans le planning">
           {(props) => <Input {...props} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />}
         </Field>
 

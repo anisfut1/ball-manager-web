@@ -367,7 +367,7 @@ export function TeamTrainingsManager({
         <ErrorState title="Entraînements indisponibles" description={data.error} action={<Button onClick={() => (setData(null), reload())}>Réessayer</Button>} />
       ) : view === "next" ? (
         <>
-          {boardError ?? (currentBoard?.data ? <NextEvents events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} onRemind={setReminding} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
+          {boardError ?? (currentBoard?.data ? <NextEvents team={team?.name ?? ""} events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} onRemind={setReminding} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
           <section aria-label="Prochaines séances" className="flex flex-col gap-3">
             {upcoming.length ? (
               <DayList
