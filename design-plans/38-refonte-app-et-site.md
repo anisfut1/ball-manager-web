@@ -26,29 +26,47 @@ Chaque club garde sa couleur, choisie dans ses réglages. Le texte coloré reste
 ## Ce qui bouge
 
 - **Accueil** : « À faire » passe juste après le prochain match, avant le bilan et les derniers scores.
-- **Filtres** : un seul bouton au lieu de plusieurs rangées à faire glisser (ci-dessous).
+- **Toutes les listes** : un seul modèle de page et un seul bouton de filtre (ci-dessous).
 - **Matchs, Résultats, Dérogations** : les onglets deviennent le titre de la page.
 - **Compte à rebours** : sans les secondes.
 
-## Les filtres, réunis
+## Un seul modèle de page
 
-Aujourd'hui, Matchs a jusqu'à quatre rangées, dont une à faire glisser. Résultats, Entraînements et Dérogations font glisser aussi. **Règle unique : ce qui tient sans glisser reste visible ; sinon, un seul bouton.**
+Demande du club : les pages doivent se ressembler pour que chacun s'y retrouve. Toutes les pages de liste ont **les mêmes lignes, dans le même ordre, à la même hauteur**, sur l'application comme sur le site.
 
-- **Le bouton** dit ce qui est choisi : « Toutes les équipes », puis « U13 F et U15 M ». Il devient noir, avec une croix pour tout remettre. Au-delà de deux équipes : « 3 équipes ». Avec un lieu : « U13 F, domicile ».
-- **Le panneau** monte du bas sur téléphone et s'ouvre sous le bouton sur ordinateur. Toutes les équipes y sont en grille : « Mes équipes » d'abord (seulement si la personne en a), puis « Jeunes », « Seniors et loisir », et « Autres » si un nom n'entre dans aucun groupe.
-- **Sous chaque équipe, son nombre de matchs** sur la période choisie. Une équipe sans match est pâle, mais reste sélectionnable.
-- **Matchs : plusieurs équipes à la fois** (nouveau, aujourd'hui une seule). Un bouton « Voir 2 matchs » ferme le panneau. Les adresses partagées avec une seule équipe marchent toujours.
-- **Résultats** : une équipe à la fois, comme aujourd'hui ; la toucher suffit.
-- La période (Journée, À venir, Passés) reste toujours visible : c'est le choix le plus fréquent.
-- Plus de vingt équipes : le panneau défile vers le bas, jamais sur le côté.
-
-| Page | Dans le bouton |
+| Ligne | Règle |
 |---|---|
-| Matchs | Lieu et équipes |
-| Résultats | Équipe |
-| Planning, Entraînements | Équipes ; visibles sans bouton s'il y en a peu |
-| Dérogations | État de la demande |
-| Joueurs, Tables | Inchangé : les filtres tiennent sans glisser. Sinon, même bouton |
+| 1. Titre | Le nom de la page, ou la section quand elle a des pages sœurs (Matchs, Résultats, Dérogations) |
+| 2. Vue | Un sélecteur de deux ou trois choix. La recherche prend sa place quand la page en a une |
+| 3. Filtre | **Toujours le même bouton, même avec deux équipes.** À sa droite, « + » si la personne peut ajouter |
+| 4. Semaine | Flèches, dates, résumé. Toucher les dates ouvre la liste des semaines. Absente si la page n'a pas de dates |
+| 5. Liste | Groupes par jour. Une ligne : heure, titre, détail, état, chevron |
+
+| Page | Vue | Filtre | Semaine |
+|---|---|---|---|
+| Matchs | Journée, À venir, Passés | Équipes, lieu | Oui |
+| Résultats | Classement, Résultats | Équipe | Non |
+| Dérogations | En cours, Archives | État (avec « Conflits ») | Non |
+| Planning | Tout, Matchs, Entraînements | Mes équipes | Oui |
+| Entraînements | À venir, Passés, Créneaux | Équipe | Oui |
+| Tables de marque | Tous, À pourvoir, Conflits (droits requis) | Équipes (nouveau) | Oui |
+| Joueurs | Recherche | Pas connectés, sans email, sans équipe, coachs, plus dans FBI ; équipes | Non |
+| Sondages, Suivi, Tâches coachs, accès publics | Même modèle, relevé et dessiné à leur étape | | |
+
+**Le bouton de filtre** dit ce qui est choisi : « Toutes les équipes », puis « U13 F et U15 M », puis « 3 équipes » ; « U13 F, domicile » avec un lieu. Il devient noir avec une croix pour tout remettre.
+
+**Le panneau** monte du bas sur téléphone, s'ouvre sous le bouton sur ordinateur. Toujours dans cet ordre : ce qui est propre à la page, « Mes équipes » (si la personne en a), « Jeunes », « Seniors et loisir », « Autres ». Les équipes sont en grille, rien ne glisse sur le côté.
+- Sous chaque équipe, son nombre de matchs sur la période, dans Matchs. Une équipe sans match est pâle, mais sélectionnable.
+- Plusieurs équipes à la fois (nouveau) dans Matchs, Planning, Tables et Joueurs ; un bouton « Voir 2 matchs » ferme. Une seule dans Résultats et Entraînements : la toucher suffit. Les adresses déjà partagées marchent toujours.
+
+**Ce que cela déplace**
+- Résultats : classement et derniers résultats deviennent deux vues, au lieu d'être l'un sous l'autre.
+- Entraînements : prochaines séances, séances passées et créneaux de la semaine deviennent trois vues. Le défilé « prochaine séance » du coach reste en tête de la première.
+- Tables : une semaine à la fois, avec les flèches. La liste des semaines, sous les dates, garde pour chacune le nombre de postes à pourvoir.
+
+**Pages qui ne sont pas des listes** : accueils, fiches (match, équipe, joueur), réglages et formulaires. Elles ont leur propre mise en page, avec les mêmes cartes, boutons et lignes ; les fiches ont toutes une ligne « Vue » à la même place.
+
+À résoudre à l'étape 4 : la section Équipes du club a quatre pages sœurs (Équipes, Joueurs, Entraînements, Planning), trop larges pour le titre d'un petit téléphone.
 
 ## Rien ne disparaît
 
@@ -60,7 +78,7 @@ Le site d'abord dans une copie d'essai, pour ne jamais mélanger les deux styles
 
 | Étape | Contenu |
 |---|---|
-| 1 | Les bases : couleurs, texte, boutons, cartes, navigation, états vides, erreurs, chargement (site et app) |
+| 1 | Les bases : couleurs, texte, boutons, cartes, navigation, **modèle de page, bouton et panneau de filtre**, états vides, erreurs, chargement (site et app) |
 | 2 | Familles : accueil, matchs, fiche de match, résultats, équipe, planning, tables, profil, connexion |
 | 3 | Coachs : convocation, entraînements, présences, sondages, dérogations |
 | 4 | Club et administration : tableau de bord, licenciés, tables, suivi, réglages, intégrations ; plateforme |
