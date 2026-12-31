@@ -1,4 +1,4 @@
-@font-face{font-family:In,Inter,system-ui,sans-serif;src:local("Inter");font-weight:100 900}
+@font-face{font-family:In;src:local("Inter");font-weight:100 900}
 :root{--ink:#1d1d1f;--mut:#6e6e73;--line:rgb(0 0 0/.07);--bg:#f5f5f7;--fill:#f0f0f3;--club:#b8460f;--ok:#1d7a4b;--warn:#8f5608;--bad:#c2331f}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:In,Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.35;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 svg{display:block;flex:none}.f{display:flex;align-items:center}.g{flex:1;min-width:0}.mut{color:var(--mut)}.s{font-size:14px}.xs{font-size:13px}
