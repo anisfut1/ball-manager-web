@@ -17,7 +17,13 @@ export const PLATFORM_NAME = "Ball Manager";
  * marque, voir ball-manager-back/docs/PUBLIC_TABLE_ACCESS.md — l'identité
  * vient d'un jeton personnel, jamais d'une session Supabase.
  */
-export const PUBLIC_PATHS = ["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/confidentialite", "/support", "/suppression-compte", "/robots.txt", "/sitemap.xml"];
+export const PUBLIC_PATHS = ["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/api/session", "/confidentialite", "/support", "/suppression-compte", "/robots.txt", "/sitemap.xml"];
+
+/**
+ * Connexion après un refus de l'API. Le paramètre évite une boucle : fermée depuis un autre appareil, la session paraît
+ * encore bonne ici jusqu'à la fin de son jeton, et `/login` renverrait aussitôt vers la page refusée.
+ */
+export const SESSION_CLOSED_PATH = "/login?session=fermee";
 
 /** Adresse officielle du site : liens canoniques, plan du site, images de partage. */
 export const SITE_URL = "https://www.ball-manager.fr";

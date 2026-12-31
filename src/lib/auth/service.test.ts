@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { signInWithPassword, signOut } from "./service";
+import { signInWithPassword, signOut, choosePassword } from "./service";
 import type { Database } from "@/types/database";
 
 function createMockSupabase(overrides?: { signInError?: { message: string }; signOutError?: { message: string } }) {
@@ -83,5 +83,40 @@ describe("signOut", () => {
     const supabase = createMockSupabase();
     await signOut(supabase);
     expect(vi.mocked(supabase.auth.signOut).mock.calls).toEqual([[{ scope: "local" }]]);
+  });
+});
+
+describe("choosePassword", () => {
+  const client = (errors: { verify?: string; update?: string } = {}) => {
+    const error = (message?: string) => ({ error: message ? { message } : null });
+    const auth = { verifyOtp: vi.fn().mockResolvedValue(error(errors.verify)), updateUser: vi.fn().mockResolvedValue(error(errors.update)), signOut: vi.fn().mockResolvedValue({ error: null }) };
+    return { auth, supabase: { auth } as never };
+  };
+  const input = { tokenHash: "h", type: "recovery" as const, password: "motdepasse1", verified: false, closeAfter: false };
+
+  it("vérifie le lien, enregistre, et garde la session de l'espace club", async () => {
+    const { auth, supabase } = client();
+    expect(await choosePassword(supabase, input)).toEqual({ status: "done" });
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: "h", type: "recovery" });
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("licencié : la session du lien est fermée, sur ce navigateur seulement", async () => {
+    const { auth, supabase } = client();
+    await choosePassword(supabase, { ...input, closeAfter: true });
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("lien expiré, ou demande mal formée : aucun mot de passe enregistré", async () => {
+    const { auth, supabase } = client({ verify: "expired" });
+    expect(await choosePassword(supabase, input)).toEqual({ status: "expired" });
+    expect(await choosePassword(supabase, { ...input, password: "court", verified: true })).toEqual({ status: "expired" });
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("second essai : le lien n'est pas vérifié deux fois ; même mot de passe signalé", async () => {
+    const { auth, supabase } = client({ update: "New password should be different from the old password." });
+    expect(await choosePassword(supabase, { ...input, verified: true })).toEqual({ status: "refused", reason: "same" });
+    expect(auth.verifyOtp).not.toHaveBeenCalled();
   });
 });

@@ -3,8 +3,13 @@ import { NextRequest } from "next/server";
 
 const getClaims = vi.fn();
 const getUser = vi.fn();
+type Cookies = { setAll(cookies: { name: string; value: string; options: object }[]): void };
+let cookies: Cookies;
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: vi.fn(() => ({ auth: { getClaims, getUser } })),
+  createServerClient: vi.fn((_url: string, _key: string, options: { cookies: Cookies }) => {
+    cookies = options.cookies;
+    return { auth: { getClaims, getUser } };
+  }),
 }));
 
 import { config, proxy } from "./proxy";
@@ -63,6 +68,17 @@ describe("proxy (garde d'authentification)", () => {
     expect(getUser).not.toHaveBeenCalled();
   });
 
+  it("session renouvelée : la page reçoit la nouvelle, pas l'ancienne qu'elle renouvellerait encore", async () => {
+    getClaims.mockImplementation(async () => {
+      cookies.setAll([{ name: "sb-session", value: "nouvelle", options: { path: "/" } }]);
+      return { data: { claims: { sub: "user-1" } }, error: null };
+    });
+    const response = await proxy(new NextRequest("https://app.example.test/c/sete/dashboard", { headers: { cookie: "sb-session=ancienne" } }));
+    expect(response.headers.get("x-middleware-request-cookie")).toBe("sb-session=nouvelle");
+    expect(response.cookies.get("sb-session")?.value).toBe("nouvelle");
+    expect(response.headers.get("content-security-policy")).toContain("nonce-");
+  });
+
   it("/suppression-compte est publique, une route privée le reste", async () => {
     getClaims.mockResolvedValue({ data: null, error: { message: "no session" } });
 
@@ -71,7 +87,7 @@ describe("proxy (garde d'authentification)", () => {
   });
 
   it("PUBLIC_PATHS : liste fermée", () => {
-    expect(PUBLIC_PATHS).toEqual(["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/confidentialite", "/support", "/suppression-compte", "/robots.txt", "/sitemap.xml"]);
+    expect(PUBLIC_PATHS).toEqual(["/login", "/public", "/bienvenue", "/mot-de-passe-oublie", "/.well-known", "/api/aasa", "/api/session", "/confidentialite", "/support", "/suppression-compte", "/robots.txt", "/sitemap.xml"]);
   });
 });
 

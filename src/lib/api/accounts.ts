@@ -38,6 +38,11 @@ export function closeAccountSession(refreshToken: string): Promise<void> {
   return apiFetch("/v1/account/sign-out", { method: "POST", body: { refreshToken } });
 }
 
+/** Ferme toutes les sessions du compte (navigateurs, app), celle-ci comprise, et arrête leurs notifications. */
+export function closeEverySession(accessToken: string): Promise<void> {
+  return apiFetch("/v1/account/sign-out-everywhere", { method: "POST", accessToken });
+}
+
 export function refreshAccount(refreshToken: string): Promise<AccountSessionDto> {
   return apiFetch("/v1/account/refresh", { method: "POST", body: { refreshToken } });
 }

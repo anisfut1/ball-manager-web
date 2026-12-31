@@ -5,16 +5,20 @@ import { PLATFORM_NAME } from "@/config/site";
 import { StoreBadges } from "@/components/brand/StoreBadges";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { SheetPreview } from "@/components/brand/SheetPreview";
+import { Notice } from "@/components/ui/Notice";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 
-export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: `Connexion à l'espace club de ${PLATFORM_NAME} : matchs, équipes, convocations et tables de marque.` };
+export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: `Connexion à ${PLATFORM_NAME} : matchs, équipes, convocations et tables de marque.` };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();
-  const redirectTo = safeRedirectPath((await searchParams).redirectTo);
+  const query = await searchParams;
+  const redirectTo = safeRedirectPath(query.redirectTo);
+  // Session refusée par l'API (fermée depuis un autre appareil) : elle paraît encore bonne ici, ne pas y renvoyer.
+  const closed = query.session === "fermee";
 
-  if (user) {
+  if (user && !closed) {
     redirect(redirectTo);
   }
 
@@ -27,8 +31,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
 
         <div className="enter mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h1 className="type-display text-foreground">Connexion à l&apos;espace club</h1>
-          <p className="mt-2 text-[15px] text-muted">Pour les comptes créés par le club</p>
+          <h1 className="type-display text-foreground">Connexion</h1>
+          <p className="mt-2 text-[15px] text-muted">Le même compte pour l&apos;espace club et l&apos;espace licencié</p>
+          {closed ? (
+            <Notice tone="info" className="mt-6">
+              Votre session est fermée. Reconnectez-vous pour continuer.
+            </Notice>
+          ) : null}
           <div className="mt-8">
             <LoginForm redirectTo={redirectTo === "/" ? undefined : redirectTo} />
           </div>
@@ -38,7 +47,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-[13px] font-medium text-foreground">L&apos;application Ball Manager</p>
           <StoreBadges />
         </div>
-        <p className="text-[13px] text-muted">Pas encore de compte : demandez à l&apos;administrateur de votre club</p>
+        <p className="text-[13px] text-muted">Pas encore de compte ? Licencié ou parent : créez-le depuis la page de votre club. Dirigeant : demandez à l&apos;administrateur de votre club</p>
       </section>
 
       <aside aria-hidden className="relative hidden flex-col justify-center gap-8 border-l border-border bg-surface-muted px-16 lg:flex">

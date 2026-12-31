@@ -24,6 +24,7 @@ export function AppShell({
   isPlatformAdmin,
   accentColor,
   publicHref,
+  licenseeHref,
   children,
 }: {
   variant: "club" | "platform";
@@ -34,6 +35,8 @@ export function AppShell({
   isPlatformAdmin: boolean;
   accentColor?: string | null;
   publicHref?: string;
+  /** Accueil de licencié du compte ; absent s'il ne suit aucune fiche. */
+  licenseeHref?: string;
   children: ReactNode;
 }) {
   const primary = buildMobilePrimary(sections);
@@ -45,7 +48,7 @@ export function AppShell({
       >
         Aller au contenu
       </a>
-      <Sidebar sections={sections} current={current} workspaces={workspaces} user={user} isPlatformAdmin={isPlatformAdmin} platformLabel={PLATFORM_NAME} variant={variant} />
+      <Sidebar sections={sections} current={current} workspaces={workspaces} user={user} isPlatformAdmin={isPlatformAdmin} platformLabel={PLATFORM_NAME} variant={variant} licenseeHref={licenseeHref} />
       <div className="flex min-h-full flex-1 flex-col lg:pl-[var(--sidebar-width)]">
         <MobileChrome
           sections={sections}
@@ -56,6 +59,7 @@ export function AppShell({
           isPlatformAdmin={isPlatformAdmin}
           platformLabel={PLATFORM_NAME}
           variant={variant}
+          licenseeHref={licenseeHref}
         />
         <Topbar sections={sections} workspaceLabel={current?.name ?? PLATFORM_NAME} publicHref={publicHref} />
         <main id="main" tabIndex={-1} className="pb-safe-nav flex flex-1 flex-col outline-none lg:pb-0 lg:[&>div]:ml-0">

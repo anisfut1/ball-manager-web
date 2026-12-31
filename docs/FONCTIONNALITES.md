@@ -68,15 +68,18 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.1 Compte et connexion
 - **État de connexion toujours affiché** (plan 34) : en-tête public avec le nom et un menu, ou « Se connecter ». L'en-tête et les pages lisent la même décision, `GET /public/clubs/{slug}/viewer`. Pages aux noms abrégés : la raison est écrite.
+- **`/login` sert à tout le monde** (plan 36). Avec un espace club : l'espace club. Sinon, l'accueil de licencié du club où le compte suit une fiche (choix s'il y en a plusieurs, même en attente de validation). Rien du tout : « Aucun club pour l'instant », avec le chemin à suivre.
+- **« Mon espace licencié »** : menu du compte de l'espace club, seulement si une fiche validée est suivie.
+- **« Se déconnecter partout »** : menu du compte (espace club), Mon compte (licencié), Profil (app). Après confirmation, ferme toutes les sessions du compte et arrête leurs notifications. Non confirmé par l'API : on le dit et on reste connecté. Ne concerne pas les anciens liens personnels.
 - **Une seule connexion** : la session de l'espace club sert à l'espace licencié, et « Espace club » s'ouvre depuis l'espace licencié sans se reconnecter.
 - Ancien lien personnel encore présent sur l'appareil : « L'ajouter à mon compte » (Accueil et Mon compte), jamais d'office.
 - « Se déconnecter » ferme tout le site sur ce navigateur (espace club, compte licencié, ancien lien personnel) et prévient les autres onglets. L'app du téléphone reste connectée.
 - Connexion email + mot de passe (Supabase Auth, côté serveur Next).
 - **Invitation** : un admin (club ou plateforme) saisit un email. Si le compte n'existe pas, l'API le crée avec `generateLink` (aucun email Supabase) et envoie l'email Ball Manager « Créer mon mot de passe ». Si le compte existe déjà, la personne reçoit « Nouvel accès ». Une invitation jamais utilisée est renvoyée comme une nouvelle invitation.
-- **`/bienvenue`** : la personne choisit son mot de passe ; le lien n'est vérifié qu'à la validation du formulaire (`verifyOtp`), puis elle est connectée et redirigée vers son club.
+- **`/bienvenue`** : la personne choisit son mot de passe ; le lien n'est vérifié qu'à la validation du formulaire (`verifyOtp`, côté serveur), puis elle est connectée et redirigée vers son club.
 - **Mot de passe oublié** : `/mot-de-passe-oublie`, même réponse que le compte existe ou non, une demande par minute et par adresse.
 - Écrans : `/login`, `/bienvenue`, `/mot-de-passe-oublie`.
-- API : `POST /account/password-reset`, `GET /me`.
+- API : `POST /account/password-reset`, `GET /me` (dont `licenseeClubs`), `POST /account/sign-out-everywhere`.
 
 ### 3.2 Plateforme
 - Liste des clubs avec état des intégrations (FFBB, FBI, e-Marque), création d'un club avec invitation de son premier admin.
@@ -260,7 +263,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feui
 ### Plateforme, compte, public
 | Page | Appels au chargement |
 |---|---|
-| `/` (aiguillage) | `GET /clubs`, `GET /platform/clubs` (détecte le platform_admin) |
+| `/` (aiguillage) | `GET /clubs`, `GET /platform/clubs` (détecte le platform_admin), `GET /me` (sans espace club) |
 | `/platform/clubs` | `GET /platform/clubs` |
 | `/platform/clubs/{id}` | `GET /platform/clubs/{id}/members` |
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie` | aucun (Supabase Auth / `POST /account/password-reset` à l'envoi) |
@@ -394,6 +397,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 **2026-12-31**
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
 - **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.
+- **Fin de la connexion unique** (plan 36) : `/login` amène aussi les licenciés chez eux ; « Mon espace licencié » dans le menu du club ; « Se déconnecter partout ». « Mon compte » ne colle plus aux bords de l'écran sur téléphone.
 - L'API passe à Hono 5, le site à Next 16.5.3. Une nouvelle version d'un outil attend désormais 14 jours, sauf correctif de sécurité.
 - L'ancienne API sur Vercel est supprimée ; tout passe par Railway depuis le 24.
 

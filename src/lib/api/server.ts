@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { apiFetch, ApiError, type ApiRequestInit } from "./client";
 import { getServerAccessToken } from "./auth.server";
 import { createApi } from "./factory";
+import { SESSION_CLOSED_PATH } from "@/config/site";
 
 /**
  * Utilisé par les Server Components / Server Actions (§8 de la demande) :
@@ -28,7 +29,7 @@ async function serverFetcher<T>(path: string, init: Omit<ApiRequestInit, "access
     return await apiFetch<T>(path, { ...init, accessToken });
   } catch (error) {
     if (error instanceof ApiError && error.isUnauthorized) {
-      redirect("/login");
+      redirect(SESSION_CLOSED_PATH);
     }
     throw error;
   }

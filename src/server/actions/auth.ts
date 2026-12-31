@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { ACCOUNT_COOKIE, openAccount } from "@/lib/account/seal";
 import { sessionEpoch, sessionSecret } from "@/lib/public-session/policy";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { signInWithPassword, signOut, type AuthActionResult } from "@/lib/auth/service";
+import { choosePassword, signInWithPassword, type AuthActionResult, type ChoosePasswordInput, type ChoosePasswordResult } from "@/lib/auth/service";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 
 /**
@@ -28,17 +28,6 @@ export async function signInAction(_prevState: AuthActionResult, formData: FormD
 
   // Retour à la page demandée avant la connexion (ex. le PDF « Réservation salle » ouvert depuis l'app).
   redirect(safeRedirectPath(formData.get("redirectTo")));
-}
-
-export async function signOutAction(): Promise<void> {
-  const supabase = await createServerSupabaseClient();
-  await signOut(supabase);
-  redirect("/login");
-}
-
-/** Ferme la session de l'espace club sans changer de page : déconnexion depuis une page publique. */
-export async function closeClubSessionAction(): Promise<void> {
-  await signOut(await createServerSupabaseClient());
 }
 
 /** `session_id` du JWT, seulement pour comparer deux sessions déjà reconnues. */
@@ -72,4 +61,9 @@ export async function openClubSpaceAction(clubSlug: string): Promise<void> {
     if (replaced && sessionIdOf(replaced) !== sessionIdOf(account.accessToken)) await supabase.auth.admin.signOut(replaced, "local").catch(() => undefined);
   }
   redirect(target);
+}
+
+/** Mot de passe choisi depuis le lien d'un email (`/bienvenue`) : la session ouverte par ce lien ne passe jamais par le code de la page. */
+export async function choosePasswordAction(input: ChoosePasswordInput): Promise<ChoosePasswordResult> {
+  return choosePassword(await createServerSupabaseClient(), input);
 }

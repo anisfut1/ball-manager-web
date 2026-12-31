@@ -12,10 +12,10 @@ config.ts        URL du backend (NEXT_PUBLIC_CLUB_MANAGER_API_URL), jamais en du
 errors.ts         ApiError (status/code/message) + ApiUnreachableError (réseau)
 client.ts          apiFetch() — LE SEUL point d'appel réseau, isomorphe (sauf les logos, voir plus bas)
 auth.server.ts      Jeton d'accès depuis la session Supabase serveur ("server-only")
-auth.browser.ts      Jeton d'accès depuis la session Supabase navigateur ("use client")
+auth.browser.ts      Jeton d'accès demandé au site, `GET /api/session` ("use client")
 factory.ts           createApi(fetcher) — assemble les fonctions ergonomiques (api.clubs.list()...)
 server.ts             api = createApi(...) pour Server Components / Server Actions
-browserClient.ts       browserApi = createApi(...) pour Client Components (gère le refresh sur 401)
+browserClient.ts       browserApi = createApi(...) pour Client Components (gère le 401)
 generated/schema.ts     AUTO-GÉNÉRÉ — types OpenAPI, ne jamais éditer à la main
 clubs.ts, matches.ts, integrations.ts, issues.ts, jobs.ts, platform.ts
                          Fonctions par domaine, typées depuis generated/schema.ts
@@ -95,14 +95,16 @@ JSON invalide, erreur réseau) et `src/lib/tenancy/club-context.test.ts`
 
 ## Auth
 
-Le jeton d'accès Supabase (JWT) est lu depuis la session côté serveur ou
-navigateur (`auth.server.ts`/`auth.browser.ts`) et transmis en
+Le jeton d'accès Supabase (JWT) est lu dans la session par le serveur
+(`auth.server.ts`) ; la page le demande au site par `GET /api/session`
+(`auth.browser.ts`), qui ne rend jamais le jeton de rafraîchissement. Il est transmis en
 `Authorization: Bearer <token>` — jamais de mot de passe, jamais de clé
 service role. Un refresh token n'est transmis à ball-manager-back que pour le
 **compte de l'espace public** (`POST /v1/account/refresh` et `/sign-out`), jamais
 pour l'espace club. Sur un
-401 côté navigateur, `browserClient.ts` tente UNE fois un rafraîchissement
-de session avant de rediriger vers `/login` (jamais de boucle).
+401 côté navigateur, `browserClient.ts` redemande UNE fois le jeton avant de
+rediriger vers `/login?session=fermee` (jamais de boucle : ce paramètre empêche
+`/login` de renvoyer vers la page refusée). Seul `src/proxy.ts` renouvelle la session.
 
 ## Erreurs
 

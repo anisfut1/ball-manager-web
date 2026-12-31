@@ -1,6 +1,7 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { EmailOtpType, SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/types/database";
+import { PASSWORD_MIN_LENGTH } from "./password";
 
 export const loginCredentialsSchema = z.object({
   email: z.string().trim().min(1, "Email requis").email("Email invalide"),
@@ -43,4 +44,33 @@ export async function signInWithPassword(
 export async function signOut(supabase: SupabaseClient<Database>): Promise<AuthActionResult> {
   const { error } = await supabase.auth.signOut({ scope: "local" });
   return { error: error ? "La déconnexion a échoué, réessaie." : null };
+}
+
+const choosePasswordSchema = z.object({
+  tokenHash: z.string().min(1),
+  type: z.custom<EmailOtpType>((value) => typeof value === "string" && value !== ""),
+  password: z.string().min(PASSWORD_MIN_LENGTH),
+  /** Le lien a déjà été vérifié par un essai précédent (il ne sert qu'une fois). */
+  verified: z.boolean(),
+  /** Licencié : sa session doit vivre dans `bm_account`, pas dans celle ouverte par le lien. Il se connecte ensuite avec son nouveau mot de passe. */
+  closeAfter: z.boolean(),
+});
+
+export type ChoosePasswordInput = z.infer<typeof choosePasswordSchema>;
+export type ChoosePasswordResult = { status: "done" } | { status: "expired" } | { status: "refused"; reason: "same" | "other" };
+
+/** Vérifie le lien, puis enregistre le mot de passe. */
+export async function choosePassword(supabase: SupabaseClient<Database>, input: ChoosePasswordInput): Promise<ChoosePasswordResult> {
+  const parsed = choosePasswordSchema.safeParse(input);
+  if (!parsed.success) return { status: "expired" };
+  const { tokenHash, type, password, verified, closeAfter } = parsed.data;
+
+  if (!verified) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (error) return { status: "expired" };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { status: "refused", reason: error.message.toLowerCase().includes("different") ? "same" : "other" };
+  if (closeAfter) await signOut(supabase);
+  return { status: "done" };
 }

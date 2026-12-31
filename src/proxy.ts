@@ -33,8 +33,12 @@ export async function proxy(request: NextRequest) {
   for (const name of [CSP_HEADER, CSP_REPORT_ONLY_HEADER]) request.headers.delete(name);
   request.headers.set(cspHeader, csp);
 
-  const response = NextResponse.next({ request });
-  response.headers.set(cspHeader, csp);
+  const pass = () => {
+    const next = NextResponse.next({ request });
+    next.headers.set(cspHeader, csp);
+    return next;
+  };
+  let response = pass();
 
   const supabase = createServerClient(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     cookies: {
@@ -45,6 +49,8 @@ export async function proxy(request: NextRequest) {
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
+        // Refaite : la page doit lire la session renouvelée, pas la renouveler une seconde fois avec l'ancien jeton.
+        response = pass();
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options);
         }

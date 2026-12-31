@@ -14,7 +14,7 @@
  */
 
 export interface CspOptions {
-  /** `NEXT_PUBLIC_SUPABASE_URL` : authentification navigateur (src/lib/supabase/browser.ts:11) et photos signées du stockage (`img-src`). */
+  /** `NEXT_PUBLIC_SUPABASE_URL` : photos signées du stockage (`img-src`). */
   supabaseUrl?: string;
   /** `NEXT_PUBLIC_CLUB_MANAGER_API_URL` (client HTTP, src/lib/api/client.ts:47). */
   apiUrl?: string;

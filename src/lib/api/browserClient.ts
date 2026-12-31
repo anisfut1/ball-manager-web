@@ -1,8 +1,9 @@
 "use client";
 
 import { apiFetch, apiFetchBlob, ApiError, type ApiRequestInit } from "./client";
-import { getBrowserAccessToken, refreshBrowserAccessToken } from "./auth.browser";
+import { getBrowserAccessToken } from "./auth.browser";
 import { createApi } from "./factory";
+import { SESSION_CLOSED_PATH } from "@/config/site";
 
 /**
  * Rechargement complet volontaire (§42 de la demande : session expirée =
@@ -12,15 +13,14 @@ import { createApi } from "./factory";
  */
 function redirectToLogin(): void {
   if (typeof window !== "undefined") {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- hors composant React, useRouter() indisponible ici (voir commentaire ci-dessus)
-    window.location.assign("/login");
+    window.location.assign(SESSION_CLOSED_PATH);
   }
 }
 
 /**
  * Utilisé par les Client Components (§7 de la demande) :
  * `import { browserApi } from "@/lib/api/browserClient"`. Sur un 401,
- * tente UNE fois un rafraîchissement de session Supabase puis rejoue la
+ * redemande UNE fois le jeton au site (qui renouvelle la session), rejoue la
  * requête ; si la session est réellement expirée, redirige vers /login —
  * jamais de boucle de retry (§42 de la demande).
  */
@@ -34,7 +34,7 @@ async function browserFetcher<T>(path: string, init: Omit<ApiRequestInit, "acces
       throw error;
     }
 
-    const refreshedToken = await refreshBrowserAccessToken();
+    const refreshedToken = await getBrowserAccessToken();
     if (!refreshedToken) {
       redirectToLogin();
       throw error;
@@ -62,7 +62,7 @@ async function browserBlobFetcher(path: string, init: Omit<ApiRequestInit, "acce
       throw error;
     }
 
-    const refreshedToken = await refreshBrowserAccessToken();
+    const refreshedToken = await getBrowserAccessToken();
     if (!refreshedToken) {
       redirectToLogin();
       throw error;

@@ -3,7 +3,7 @@ import { requirePlatformAdmin } from "@/lib/auth/platform";
 import { listUserClubs } from "@/lib/tenancy/club-context";
 import { AppShell } from "@/components/shell/AppShell";
 import { buildPlatformNav } from "@/components/shell/nav";
-import { getShellIdentity } from "@/components/shell/session";
+import { getShellIdentity, licenseeHref } from "@/components/shell/session";
 
 /**
  * Espace réservé à l'opérateur de la plateforme SaaS (§40 du brief SaaS) :
@@ -22,6 +22,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
       workspaces={clubs.map((c) => ({ slug: c.slug, name: c.name, logoUrl: c.logoUrl }))}
       user={identity.user}
       isPlatformAdmin
+      licenseeHref={licenseeHref(identity)}
     >
       {children}
     </AppShell>

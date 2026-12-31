@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { Check, LayoutGrid, LogOut, Menu, ShieldCheck } from "lucide-react";
+import { Check, House, LayoutGrid, LogOut, Menu, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { setIgnoreClubSession } from "@/lib/account/client";
+import { SignOutEverywhereSheet } from "@/features/session/SignOutEverywhereSheet";
 import { Sheet } from "@/components/ui/Sheet";
 import { ClubLogo } from "@/components/ui/Logo";
 import { BrandMark } from "@/components/brand/BrandMark";
@@ -30,6 +32,7 @@ export function MobileChrome({
   isPlatformAdmin,
   platformLabel,
   variant,
+  licenseeHref,
 }: {
   sections: NavSection[];
   primary: NavItem[];
@@ -39,9 +42,11 @@ export function MobileChrome({
   isPlatformAdmin: boolean;
   platformLabel: string;
   variant: "club" | "platform";
+  licenseeHref?: string;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [everywhere, setEverywhere] = useState(false);
   const navRef = useRef<HTMLUListElement>(null);
   const close = useCallback(() => setMenuOpen(false), []);
   const primaryActive = primary.some((item) => isActive(pathname, item));
@@ -139,15 +144,40 @@ export function MobileChrome({
                 Administration plateforme
               </Link>
             ) : null}
+            {licenseeHref ? (
+              <Link
+                href={licenseeHref}
+                onClick={() => {
+                  setIgnoreClubSession(false);
+                  close();
+                }}
+                className="flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-foreground hover:bg-surface-muted"
+              >
+                <House aria-hidden strokeWidth={1.5} className="size-4 text-muted" />
+                Mon espace licencié
+              </Link>
+            ) : null}
             <SignOutForm clubSlugs={workspaces.map((w) => w.slug)}>
               <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-danger hover:bg-danger-soft">
                 <LogOut aria-hidden strokeWidth={1.5} className="size-4" />
                 Se déconnecter
               </button>
             </SignOutForm>
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                setEverywhere(true);
+              }}
+              className="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-danger hover:bg-danger-soft"
+            >
+              <MonitorSmartphone aria-hidden strokeWidth={1.5} className="size-4" />
+              Se déconnecter partout
+            </button>
           </div>
         </div>
       </Sheet>
+      <SignOutEverywhereSheet open={everywhere} onClose={() => setEverywhere(false)} clubSlugs={workspaces.map((w) => w.slug)} />
     </>
   );
 }

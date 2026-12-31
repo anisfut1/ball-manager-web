@@ -6,7 +6,7 @@ import { z } from "zod";
  *
  * Ce module ne doit jamais importer `server-only` ni référencer un secret :
  * il est utilisé aussi bien par des Server Components que par des
- * Client Components (ex: `lib/supabase/browser.ts`).
+ * Client Components.
  */
 export const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url({

@@ -41,7 +41,7 @@ describe("api (serverFetcher)", () => {
     mockApiFetch.mockRejectedValue(new ApiError(401, "UNAUTHORIZED", "Jeton invalide ou expiré."));
 
     await expect(api.clubs.list()).rejects.toThrow("NEXT_REDIRECT:/login");
-    expect(redirect).toHaveBeenCalledWith("/login");
+    expect(redirect).toHaveBeenCalledWith("/login?session=fermee");
   });
 
   it("laisse passer une erreur non-401 sans jamais rediriger", async () => {

@@ -9,7 +9,7 @@ const club = () => ({ id: "club-1", slug: "demo", name: "Club", logoUrl: null, a
 const suiviCount = vi.fn();
 
 vi.mock("@/lib/tenancy/club-context", () => ({ requireClubContext: async () => club(), listUserClubs: async () => [club()] }));
-vi.mock("@/components/shell/session", () => ({ getShellIdentity: async () => ({ user: { displayName: "Demo", email: null }, isPlatformAdmin: false }) }));
+vi.mock("@/components/shell/session", () => ({ licenseeHref: () => undefined, getShellIdentity: async () => ({ user: { displayName: "Demo", email: null }, isPlatformAdmin: false, licenseeSlugs: [] }) }));
 vi.mock("@/components/shell/AppShell", () => ({
   AppShell: ({ sections }: { sections: NavSection[] }) => sections.flatMap((s) => s.items).map((item) => <p key={item.href}>{item.badge}</p>),
 }));

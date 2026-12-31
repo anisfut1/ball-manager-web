@@ -1,6 +1,6 @@
 # 34. Une seule connexion sur tout le site
 
-Statut : **lot 1 validé le 28/12/2026 et en ligne le 31/12**, avec la seconde connexion supprimée (retour du club, 28/12). Lot 2 : repris dans le plan 36. Retour du club (28/12) : « si je suis connecté, je dois le savoir ».
+Statut : **lot 1 validé le 28/12/2026 et en ligne le 31/12**, avec la seconde connexion supprimée (retour du club, 28/12). Lot 2 : fait par le plan 36. Retour du club (28/12) : « si je suis connecté, je dois le savoir ».
 
 ## Constat
 

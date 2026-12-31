@@ -15468,6 +15468,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/sign-out-everywhere": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ferme toutes les sessions du compte, celle-ci comprise, et arrête leurs notifications. 503 : réessayer. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Toutes les sessions sont fermées */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Non authentifié */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Accès refusé */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Introuvable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Trop de demandes */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+                /** @description Fermeture non confirmée (SIGN_OUT_UNAVAILABLE) */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorEnvelope"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/clubs/{clubSlug}/account": {
         parameters: {
             query?: never;
@@ -20145,6 +20224,17 @@ export interface components {
             email: string | null;
             displayName: string | null;
             isPlatformAdmin: boolean;
+            licenseeClubs: components["schemas"]["LicenseeClubDto"][];
+        };
+        LicenseeClubDto: {
+            slug: string;
+            name: string;
+            logoUrl: string | null;
+            /**
+             * @description `active` : au moins une fiche validée ; `pending` : seulement des demandes en attente du club
+             * @enum {string}
+             */
+            status: "active" | "pending";
         };
         ErrorEnvelope: {
             error: {

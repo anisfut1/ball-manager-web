@@ -1,6 +1,6 @@
 # 36. Fin de la connexion unique
 
-Suite du plan 34 (lot 2). Statut : **à valider, rien n'est codé.** Écrit le 31/12/2026. Dépôts : `ball-manager-back`, `ball-manager-web`, `ball-manager-app`. Volet technique : `ball-manager-back`, `docs/plans/36-session-unique.md`.
+Suite du plan 34 (lot 2). Statut : **validé et codé le 31/12/2026.** Reste la dernière étape du volet technique. Dépôts : `ball-manager-back`, `ball-manager-web`, `ball-manager-app`. Volet technique : `ball-manager-back`, `docs/plans/36-session-unique.md`.
 
 ## Ce qui change
 
