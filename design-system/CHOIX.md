@@ -68,7 +68,7 @@ Unité `u` : largeur du cadre ÷ 358. Le tout grandit et rétrécit ensemble ; l
 | Verre, de haut en bas | `255 226 150` 72 %, `244 186 74` 80 %, `226 156 38` 90 % | `238 242 248` 80 %, `192 203 219` 82 %, `160 173 194` 90 % | `250 216 191` 78 %, `228 162 122` 80 %, `206 132 88` 88 % |
 | Couleur renvoyée au sol | `217 150 42` | `143 156 176` | `189 113 66` |
 | Portrait | 108 | 74 | 74 |
-| Médaille | 34, `178 118 10` | 27, `104 116 136` | 27, `163 88 42` |
+| Médaille | 34, `158 100 4` | 27, `104 116 136` | 27, `163 88 42` |
 | Nombre de tables | 82 px | 50 px | 50 px |
 | Départ de l'animation | 0,44 s | 0,2 s | 0 s |
 

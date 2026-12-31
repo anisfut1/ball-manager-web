@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, Dumbbell, Trophy } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
-import { IconButton } from "@/components/ui/Button";
+import { Button, IconButton } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { cn } from "@/components/ui/cn";
 import { Select } from "@/components/ui/Field";
@@ -17,6 +17,7 @@ import { DayList, TimeMark } from "@/features/days/DayList";
 import { groupByDay } from "@/features/days/group-by-day";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import type { PlanningDto, PlanningEventDto } from "@/lib/api/teamLife";
+import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
 import { formatDateKey, timeOf } from "./labels";
@@ -89,7 +90,8 @@ export function PlanningView({
   };
   const [result, setResult] = useState<{ key: string; data: PlanningDto | null; error: Error | null } | null>(null);
 
-  const requestKey = `${week}|${teamId}`;
+  const [attempt, setAttempt] = useState(0);
+  const requestKey = `${week}|${teamId}|${attempt}`;
   useEffect(() => {
     let cancelled = false;
     const from = zonedIso(week, "00:00", timezone);
@@ -148,13 +150,14 @@ export function PlanningView({
       {loading ? (
         <ListSkeleton rows={4} />
       ) : result?.error ? (
-        <ErrorState title="Planning indisponible" description={result.error.message} />
+        <ErrorState title="Planning indisponible" description={result.error.message} action={<Button onClick={() => setAttempt((n) => n + 1)}>Réessayer</Button>} />
       ) : events.length === 0 ? (
         <EmptyState
           compact
           icon={<CalendarDays />}
           title="Rien de prévu cette semaine"
           description={kind === "TRAINING" ? "Aucun entraînement planifié sur cette semaine." : kind === "MATCH" ? "Aucun match cette semaine." : "Ni match ni entraînement sur cette semaine."}
+          action={kind === "ALL" ? undefined : <Button onClick={() => setKind("ALL")}>Tout afficher</Button>}
         />
       ) : (
         <DayList
@@ -173,6 +176,8 @@ function PlanningRow({ event, timezone, href, firstNames }: { event: PlanningEve
   const calledOff = cancelled || event.status === "postponed";
   const status = matchStatusBadge(event.status as MatchListItemDto["status"]);
   const isMatch = event.kind === "MATCH";
+  // L'API donne l'adversaire en titre, ou « Match » quand il est inconnu.
+  const title = !isMatch ? event.title : event.title === "Match" ? "Match, adversaire à confirmer" : `Match ${against(event.isHome, event.title)}`;
   const team = event.team ? (firstNames?.length ? `${event.team.name} (${firstNames.join(", ")})` : event.team.name) : null;
   const place = [displayName(event.location), isMatch && event.isHome !== null ? (event.isHome ? "à domicile" : "à l'extérieur") : null].filter(Boolean).join(", ");
   const content = (
@@ -183,7 +188,7 @@ function PlanningRow({ event, timezone, href, firstNames }: { event: PlanningEve
       </span>
       <span className="grid min-w-0 flex-1 gap-x-6 gap-y-0.5 @2xl:grid-cols-2 @2xl:items-center">
         <span className="min-w-0">
-          <span className={cn("text-reflow block text-[15px] font-semibold leading-snug", calledOff ? "text-muted line-through" : "text-foreground")}>{isMatch ? `Match contre ${displayName(event.title)}` : event.title}</span>
+          <span className={cn("text-reflow block text-[15px] font-semibold leading-snug", calledOff ? "text-muted line-through" : "text-foreground")}>{title}</span>
           {team ? <span className="text-reflow block text-sm text-foreground">{team}</span> : null}
         </span>
         <span className="min-w-0 text-[13px] text-muted @2xl:text-sm">

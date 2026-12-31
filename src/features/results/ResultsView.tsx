@@ -182,7 +182,7 @@ function ResultList({ matches, matchBasePath, club }: { matches: MatchListItemDt
     <ul className="surface-card @container divide-y divide-border overflow-hidden">
       {matches.map((match) => (
         <li key={match.id}>
-          <TimelineRow match={match} href={`${matchBasePath}/${match.id}`} club={club} lead="date" details />
+          <TimelineRow match={match} href={`${matchBasePath}/${match.id}`} club={club} lead="date" showVenue details />
         </li>
       ))}
     </ul>

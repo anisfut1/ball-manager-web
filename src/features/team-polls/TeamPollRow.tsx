@@ -10,7 +10,7 @@ export function TeamPollRow({ poll, clubSlug, timezone, showTeams }: { poll: Tea
   const { heading, sub } = pollHeading(poll);
   const end = poll.open ? `Jusqu'au ${formatDateTime(poll.closesAt, timezone)}` : `Clos le ${formatDateTime(poll.closedAt ?? poll.closesAt, timezone)}`;
   return (
-    <Link href={teamPollsHref(clubSlug, `/${poll.id}/resultats`)} data-press className="row-link flex items-center gap-4 px-4 py-4 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:px-5">
+    <Link href={teamPollsHref(clubSlug, `/${poll.id}/resultats`)} data-press className="row-link flex items-center gap-4 focus-visible:-outline-offset-2 px-4 py-4 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:px-5">
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className="type-card text-reflow text-foreground">{heading}</span>

@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
 import { Notice } from "@/components/ui/Notice";
@@ -65,6 +65,8 @@ export function TeamPageView({
 }) {
   const [state, setState] = useState<{ data: TeamOverviewDto | null; error: Error | null } | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     loadOverview()
@@ -73,10 +75,16 @@ export function TeamPageView({
     return () => {
       cancelled = true;
     };
-  }, [loadOverview]);
+  }, [loadOverview, attempt]);
 
   if (!state) return <ListSkeleton rows={5} />;
-  if (state.error || !state.data) return <ErrorState title="Équipe indisponible" description={state.error?.message ?? "Chargement impossible."} />;
+  if (state.error || !state.data) {
+    const retry = () => {
+      setState(null);
+      setAttempt((n) => n + 1);
+    };
+    return <ErrorState title="Équipe indisponible" description={state.error?.message ?? "Chargement impossible."} action={<Button onClick={retry}>Réessayer</Button>} />;
+  }
   const team = state.data;
   const coaches = team.roster.filter((r) => r.isCoach);
   const players = team.roster.filter((r) => !r.isCoach);

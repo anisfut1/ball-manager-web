@@ -8,6 +8,7 @@ import { TimeMark } from "@/features/days/DayList";
 import type { AgendaItem } from "@/features/team-life/agenda";
 import { timeOf } from "@/features/team-life/labels";
 import type { HomeRelation } from "@/lib/api/publicHome";
+import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 
 const RELATION: Record<HomeRelation, string> = { COACH: "Tu coaches", PLAYER: "Ton équipe" };
@@ -17,12 +18,12 @@ function describe(item: AgendaItem, clubName: string) {
     const { match } = item.entry;
     return {
       isMatch: true,
-      title: `${clubSideLabel(match, clubName)} contre ${displayName(match.opponentName) || "adversaire à confirmer"}`,
+      title: `${clubSideLabel(match, clubName)} ${against(match.isHome, match.opponentName)}`,
       isHome: match.isHome,
       place: displayName(match.venueLabel) || "Salle à confirmer",
       detail: [journeeLabel(match.journee), match.competitionName].filter(Boolean).join(" · "),
       endsAt: null,
-      cancelled: match.status === "cancelled",
+      calledOff: match.status === "cancelled" || match.status === "postponed",
       status: matchStatusBadge(match.status),
       relations: item.entry.relations,
     };
@@ -35,12 +36,12 @@ function describe(item: AgendaItem, clubName: string) {
   const opponent = isMatch && event.title !== "Match" ? displayName(event.title) : null;
   return {
     isMatch,
-    title: isMatch ? [team ?? "Match", opponent ? `contre ${opponent}` : null].filter(Boolean).join(" ") : team && !event.title.includes(team) ? `${event.title} ${team}` : event.title,
+    title: isMatch ? [team ?? "Match", opponent ? against(event.isHome, opponent) : null].filter(Boolean).join(" ") : team && !event.title.includes(team) ? `${event.title} ${team}` : event.title,
     isHome: event.isHome,
     place: event.location,
     detail: cancelled && event.cancelReason ? `Motif : ${event.cancelReason}` : "",
     endsAt: event.endsAt,
-    cancelled,
+    calledOff: cancelled || event.status === "postponed",
     status: cancelled ? { label: "Annulé", tone: "danger" as const, icon: undefined } : event.status === "postponed" ? { label: "Reporté", tone: "warning" as const, icon: undefined } : null,
     relations: item.relations,
   };
@@ -52,7 +53,7 @@ export function AgendaRow({ item, href, clubName, timezone, showRelations }: { i
   const opponent = item.kind === "MATCH" ? item.entry.match : null;
   const content = (
     <>
-      <TimeMark start={item.at ? timeOf(item.at, timezone) : "–"} end={d.endsAt ? timeOf(d.endsAt, timezone) : null} struck={d.cancelled} />
+      <TimeMark start={item.at ? timeOf(item.at, timezone) : "–"} end={d.endsAt ? timeOf(d.endsAt, timezone) : null} struck={d.calledOff} />
       {opponent ? (
         <TeamLogo name={opponent.opponentName ?? "?"} src={opponent.opponentLogoUrl} size="sm" />
       ) : (
@@ -61,7 +62,7 @@ export function AgendaRow({ item, href, clubName, timezone, showRelations }: { i
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className={cn("text-reflow block text-[15px] font-semibold leading-snug text-foreground", d.cancelled && "line-through")}>{d.title}</span>
+        <span className={cn("text-reflow block text-[15px] font-semibold leading-snug text-foreground", d.calledOff && "line-through")}>{d.title}</span>
         <span className="text-reflow block text-[13px] text-muted">{[d.isMatch && d.isHome !== null ? (d.isHome ? "Domicile" : "Extérieur") : null, d.place].filter(Boolean).join(" · ")}</span>
         {d.detail ? <span className="text-reflow block text-[13px] text-muted">{d.detail}</span> : null}
         {d.status || (showRelations && d.relations.length) ? (

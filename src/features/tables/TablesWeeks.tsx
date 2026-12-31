@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ClipboardList, MapPin } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/States";
@@ -96,7 +97,7 @@ export function TablesWeeks({
         })}
       </div>
 
-      {shown.length === 0 ? <EmptyState compact icon={<Check />} title={filter === "conflicts" ? "Plus aucun conflit" : "Toutes les tables sont complètes"} description="Touchez « Tous » pour revoir tous les matchs" /> : null}
+      {shown.length === 0 ? <EmptyState compact icon={<Check />} title={filter === "conflicts" ? "Plus aucun conflit" : "Toutes les tables sont complètes"} action={<Button onClick={() => setFilter("all")}>Tout afficher</Button>} /> : null}
 
       {shown.map(({ week, days }) => {
         // Filtrée, chaque semaine montre directement ce qui est cherché.
@@ -193,7 +194,7 @@ function MatchRow({ match, timezone, canManage, open, onToggle, children }: { ma
           ))}
         </span>
         {off ? (
-          <StatusBadge size="sm" tone={match.match.status === "cancelled" ? "danger" : "warning"}>
+          <StatusBadge size="sm" tone={match.match.status === "postponed" ? "warning" : "danger"}>
             {off}
           </StatusBadge>
         ) : canManage && match.hasConflict ? (

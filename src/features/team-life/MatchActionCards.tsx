@@ -10,6 +10,7 @@ import { cn } from "@/components/ui/cn";
 import type { ActionCenterActionDto, ConvocationResponseValue, MatchAvailabilityValue } from "@/lib/api/teamLife";
 import { areTablesFilled, isConvocationSettled, type CoachMatchAction } from "./action-status";
 import { availabilitySummary, convocationSummary, matchTitle, timeOf } from "./labels";
+import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { AvailabilityButtons, ChoiceButtons } from "./ResponseButtons";
 import { TodoPlace, TodoRow, TodoTitle } from "./TodoRow";
@@ -76,7 +77,7 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
           </StatusBadge>
         ) : null}
         <TodoTitle>Convocation{adult ? "" : `, ${action.firstName}`}</TodoTitle>
-        <p className="text-reflow text-sm text-foreground">{snap.opponent ? `${snap.teamName} contre ${displayName(snap.opponent)}` : snap.teamName}</p>
+        <p className="text-reflow text-sm text-foreground">{snap.opponent ? `${snap.teamName} ${against(snap.isHome, snap.opponent)}` : snap.teamName}</p>
       </div>
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-4 gap-y-2 text-sm">
         <Detail label="Rendez-vous">
@@ -167,7 +168,7 @@ export function CoachMatchCard({ action: a, timezone, base }: { action: CoachMat
       {/* Étroit : sous l'heure aussi, pour garder la largeur. */}
       <ul className="-mb-2 -ml-15 @2xl:ml-0">
         <CoachRow done={isConvocationSettled(a)} title={STAGE[a.stage].title} detail={convocationDetail(a)} cta={STAGE[a.stage].cta} href={sheet} />
-        {a.tables ? <CoachRow done={areTablesFilled(a)} title="Table de marque" detail={`${a.tables.filled}/${a.tables.total} postes définis`} cta="Voir" href={`${base}/tables`} /> : null}
+        {a.tables ? <CoachRow done={areTablesFilled(a)} title="Table de marque" detail={a.tables.filled ? `${a.tables.filled} poste${a.tables.filled > 1 ? "s" : ""} rempli${a.tables.filled > 1 ? "s" : ""} sur ${a.tables.total}` : `Aucun poste rempli sur ${a.tables.total}`} cta="Voir" href={`${base}/tables`} /> : null}
         <CoachRow done={a.laundryAssigned} title="Maillots" detail={a.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"} cta="Choisir" href={sheet} />
       </ul>
     </TodoRow>
@@ -176,7 +177,7 @@ export function CoachMatchCard({ action: a, timezone, base }: { action: CoachMat
 
 export type LaundryDutyAction = Extract<ActionCenterActionDto, { type: "LAUNDRY_DUTY" }>;
 
-/** Famille / joueur désigné : « Vous êtes en charge du lavage des maillots après le match » + « J'ai vu ». */
+/** Famille / joueur désigné : « Tu es en charge du lavage des maillots après le match » + « J'ai vu ». */
 export function LaundryDutyCard({ action, timezone, seen, saving, onSeen }: { action: LaundryDutyAction; timezone: string; seen: boolean; saving: boolean; onSeen: () => void }) {
   return (
     <TodoRow
@@ -192,7 +193,7 @@ export function LaundryDutyCard({ action, timezone, seen, saving, onSeen }: { ac
     >
       <div className="flex flex-col gap-0.5">
         <TodoTitle>Maillots{action.firstName ? `, ${action.firstName}` : ""}</TodoTitle>
-        <p className="text-reflow text-sm text-foreground">Vous êtes en charge du lavage des maillots après le match.</p>
+        <p className="text-reflow text-sm text-foreground">Tu es en charge du lavage des maillots après le match.</p>
         <p className="text-reflow text-[13px] text-muted">{matchTitle(action.match)}</p>
       </div>
     </TodoRow>

@@ -188,6 +188,22 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
     expect(within(item).queryByRole("switch")).toBeNull();
   });
 
+  it("forfait et annulé en rouge, reporté en ambre (REGLES_UI.md §9)", async () => {
+    api.list.mockResolvedValue([tableMatch("f", "2026-12-12T18:00:00Z", { status: "forfeit" }), tableMatch("a", "2026-12-12T19:00:00Z", { status: "cancelled" }), tableMatch("r", "2026-12-12T20:00:00Z", { status: "postponed" })]);
+    render(await TablesPage({ params: Promise.resolve({ clubSlug: "demo" }), searchParams: Promise.resolve({}) }));
+    const tone = (label: string) => /text-(danger|warning)/.exec(screen.getByText(label).parentElement!.className)?.[1];
+    expect([tone("Forfait"), tone("Annulé"), tone("Reporté")]).toEqual(["danger", "danger", "warning"]);
+  });
+
+  it("retrait refusé : dit dans la tuile du poste, la personne reste", async () => {
+    api.unassign.mockRejectedValueOnce(new Error("réseau"));
+    await showClub();
+    fireEvent.click(button("Retirer"));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Retirer Alix" }));
+    expect(await screen.findByText("Retrait impossible. Réessaie.")).toBeTruthy();
+    expect(text()).toContain("Alix Exemple");
+  });
+
   it("filtres : seulement les matchs concernés, toutes les semaines ouvertes", async () => {
     await mountClub();
     fireEvent.click(screen.getByRole("button", { name: /^À pourvoir/ }));

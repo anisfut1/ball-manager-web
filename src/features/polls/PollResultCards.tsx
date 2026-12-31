@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/PageHeader";
@@ -30,7 +30,7 @@ export function PollResultCards({ results, clubSlug, timezone }: { results: Acti
                     </p>
                   </div>
                 </div>
-                <ButtonLink href={`/public/${clubSlug}/sondages/${poll.id}`} variant="secondary" iconRight={<ArrowRight />} className="self-start" aria-label={`Voir les résultats : ${heading}`}>
+                <ButtonLink href={`/public/${clubSlug}/sondages/${poll.id}`} variant="secondary" iconRight={<ChevronRight />} className="self-start" aria-label={`Voir les résultats : ${heading}`}>
                   Voir les résultats
                 </ButtonLink>
               </Card>

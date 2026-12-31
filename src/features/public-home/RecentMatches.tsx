@@ -4,7 +4,7 @@ import { SectionHeader } from "@/components/ui/PageHeader";
 import { MatchScore } from "@/features/matches/MatchScore";
 import { matchOutcome, outcomeWord } from "@/features/matches/match-display";
 import type { PublicHomeDto } from "@/lib/api/publicHome";
-import { displayName } from "@/lib/ui/display-name";
+import { against } from "@/lib/ui/against";
 
 /** Derniers matchs joués par les équipes de la personne : à faire glisser sur téléphone, par trois sur ordinateur. */
 export function RecentMatches({ results, base, clubName }: { results: PublicHomeDto["recentResults"]; base: string; clubName: string }) {
@@ -22,7 +22,7 @@ export function RecentMatches({ results, base, clubName }: { results: PublicHome
                 {/* Le club qui reçoit à gauche. */}
                 <MatchScore home={match.scoreHome} away={match.scoreAway} className="text-xl" />
                 <span className="text-reflow flex-1 text-sm leading-snug text-muted">
-                  {match.teamName ?? clubName} {match.isHome === false ? "à" : "contre"} {displayName(match.opponentName)}
+                  {match.teamName ?? clubName} {against(match.isHome, match.opponentName)}
                 </span>
                 {word ? (
                   <StatusBadge size="sm" tone={outcome === "win" ? "success" : "neutral"}>

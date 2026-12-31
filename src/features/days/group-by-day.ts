@@ -1,3 +1,5 @@
+import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
+
 /**
  * Regroupe des matchs par JOUR (fuseau du club) — retour du club, 2026-10-01 :
  * « quand il y a plusieurs matchs le même jour, faut pas annoncer plusieurs
@@ -15,8 +17,8 @@ export function groupByDay<T>(items: readonly T[], dateOf: (item: T) => string |
   const keyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" });
   const labelFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" });
   const near = new Map([
-    [keyFmt.format(new Date(now.getTime() + 86_400_000)), "Demain"],
-    [keyFmt.format(now), "Aujourd'hui"],
+    [addDaysToDateString(todayInTimezone(timezone, now), 1), "Demain"],
+    [todayInTimezone(timezone, now), "Aujourd'hui"],
   ]);
   const groups = new Map<string, DayGroup<T>>();
   for (const item of items) {

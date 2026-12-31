@@ -48,7 +48,7 @@
   --bead: 34;
   --num: 82;
   --tint: rgb(255 226 150 / 0.72), rgb(244 186 74 / 0.8) 52%, rgb(226 156 38 / 0.9);
-  --metal: 178 118 10;
+  --metal: 158 100 4;
   --glow: 217 150 42;
 }
 .spot[data-rank="2"] {
@@ -149,7 +149,7 @@
     inset 0 0 0 1px rgb(255 255 255 / 0.6),
     0 0 0 calc(2.5 * var(--u)) rgb(255 255 255 / 0.8),
     0 calc(6 * var(--u)) calc(12 * var(--u)) rgb(var(--metal) / 0.4);
-  font-size: calc(var(--bead) * 0.5 * var(--u));
+  font-size: max(12px, calc(var(--bead) * 0.5 * var(--u)));
   font-weight: 600;
   line-height: 1;
   color: #fff;

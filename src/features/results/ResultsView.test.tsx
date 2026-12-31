@@ -50,8 +50,11 @@ it("choisir une équipe ouvre sa page ; la choisir à nouveau enlève le filtre"
 });
 
 it("une équipe : bilan en mots, classement annoncé même absent, résultats avec leur date", () => {
-  show([{ ...match, competitionType: "league" }], "seniors-2-m");
+  show([{ ...match, competitionType: "league", venueLabel: "GYMNASE CLAVEL" }], "seniors-2-m");
   expect(screen.getByText("1 victoire, 0 défaite")).toBeTruthy();
   expect(screen.getByText("Classement pas encore disponible")).toBeTruthy();
-  expect(within(screen.getByRole("region", { name: "Derniers résultats" })).getByText("13")).toBeTruthy();
+  const row = within(screen.getByRole("region", { name: "Derniers résultats" })).getByRole("link");
+  expect(row.getAttribute("aria-label")).toContain("dimanche 13 décembre à 12:00, victoire 72 à 58");
+  // La salle est écrite aussi sur téléphone : jamais dans un bloc masqué.
+  expect(within(row).getByText("Gymnase Clavel").parentElement!.className).not.toContain("hidden");
 });

@@ -177,7 +177,7 @@ describe("Home « À faire » — coach : tables de marque (retour du club, 2026
     render(<Home />);
     expect(await screen.findByRole("heading", { name: "À faire 1" })).toBeTruthy();
     expect(screen.getAllByText("Table de marque")).toHaveLength(1);
-    expect(screen.getByText("1/4 postes définis")).toBeTruthy();
+    expect(screen.getByText("1 poste rempli sur 4")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Déjà fait" })).toBeTruthy();
     const todo = screen.getByText("U11 (M) contre Adversaire m-todo");
     const done = screen.getByText("U11 (M) contre Adversaire m-full");
@@ -222,11 +222,11 @@ describe("Home « À faire » : panne et ordre (plan 21)", () => {
 });
 
 describe("Home « À faire » — maillots (Lot 3)", () => {
-  it("la famille désignée voit « Vous êtes en charge du lavage » ; « J'ai vu » avec SON lien → « Fait »", async () => {
+  it("la famille désignée voit « Tu es en charge du lavage » ; « J'ai vu » avec SON lien → « Fait »", async () => {
     markLaundrySeen.mockResolvedValue({});
     actionCenter.mockResolvedValue({ ...DTO, actions: [{ type: "LAUNDRY_DUTY", licencieId: "tom", firstName: "Tom", match: MATCH, seenAt: null }] });
     render(<Home />);
-    expect(await screen.findByText("Vous êtes en charge du lavage des maillots après le match.")).toBeTruthy();
+    expect(await screen.findByText("Tu es en charge du lavage des maillots après le match.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /J'ai vu/ }));
     await waitFor(() => expect(markLaundrySeen).toHaveBeenCalledWith("sete", "lien-tom", "m1"));
     expect(await screen.findByText("Fait")).toBeTruthy();

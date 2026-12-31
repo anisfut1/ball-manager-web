@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Ban, CalendarX2, CheckCircle2, Flag, Hourglass, House, Route, XCircle } from "lucide-react";
+import { Ban, CalendarX2, CheckCircle2, Flag, Hourglass, XCircle } from "lucide-react";
 import type { BadgeTone } from "@/components/ui/Badge";
 import type { MatchListItemDto } from "@/lib/api/matches";
 
@@ -71,13 +71,6 @@ export function matchStatusBadge(status: MatchListItemDto["status"]): { label: s
     default:
       return null;
   }
-}
-
-/** Domicile/extérieur : icône + libellé (jamais la couleur seule). */
-export function sideBadge(isHome: boolean | null): { label: string; tone: BadgeTone; icon: ReactNode } | null {
-  if (isHome === true) return { label: "Domicile", tone: "neutral", icon: <House /> };
-  if (isHome === false) return { label: "Extérieur", tone: "neutral", icon: <Route /> };
-  return null;
 }
 
 /** Résultat/statut affiché sous une rencontre (score si connu, sinon report/annulation/forfait/à venir). */

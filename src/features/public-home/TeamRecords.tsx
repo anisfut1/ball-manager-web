@@ -10,7 +10,7 @@ import { playedResults, seasonRecord, type SeasonRecord } from "@/features/resul
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { listPublicMatches } from "@/lib/api/publicMatches";
 import { currentSeasonStart } from "@/lib/season";
-import { displayName } from "@/lib/ui/display-name";
+import { against } from "@/lib/ui/against";
 
 /** Derniers résultats montrés en cases, comme sur la page Résultats. */
 const FORM_LIMIT = 24;
@@ -22,7 +22,7 @@ interface Team {
 
 function resultLabel(m: MatchListItemDto): string {
   const outcome = matchOutcome(m);
-  return `${outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Match nul"} ${m.scoreHome} : ${m.scoreAway} contre ${displayName(m.opponentName)}`;
+  return `${outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Match nul"} ${m.scoreHome} : ${m.scoreAway} ${against(m.isHome, m.opponentName)}`;
 }
 
 /**
@@ -52,11 +52,11 @@ export function TeamRecords({ clubSlug, teams, base }: { clubSlug: string; teams
     return record && record.played > 0 ? [{ team, record }] : [];
   });
   if (rows.length === 0) return null;
-  return <RecordsBoard rows={rows} base={base} />;
+  return <RecordsBoard rows={rows} base={base} named={teams.length > 1} />;
 }
 
 /** Tableau du bilan, aussi sur la page Équipe (`TeamResults`). */
-export function RecordsBoard({ rows, base }: { rows: { team: Team; record: SeasonRecord }[]; base: string }) {
+export function RecordsBoard({ rows, base, named = false }: { rows: { team: Team; record: SeasonRecord }[]; base: string; /** Plusieurs équipes suivies : dire laquelle, même si une seule a déjà joué. */ named?: boolean }) {
   return (
     <section aria-labelledby="records-title" className="flex flex-col gap-3">
       <SectionHeader id="records-title" title="Bilan de la saison" />
@@ -65,7 +65,7 @@ export function RecordsBoard({ rows, base }: { rows: { team: Team; record: Seaso
           <li key={team.id} className="flex flex-col gap-3 border-t border-border py-4 first:border-t-0 @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:gap-x-8">
             <div className="flex flex-col gap-1.5">
               {/* Une seule équipe : son nom est déjà en haut de la page, il reste lu à voix haute. */}
-              <h3 className={rows.length > 1 ? "text-[15px] font-semibold text-foreground" : "sr-only"}>{team.name}</h3>
+              <h3 className={named ? "text-[15px] font-semibold text-foreground" : "sr-only"}>{team.name}</h3>
               <p className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <Tally count={record.won} word="victoire" strong />
                 <Tally count={record.lost} word="défaite" />
@@ -89,7 +89,7 @@ export function RecordsBoard({ rows, base }: { rows: { team: Team; record: Seaso
             </div>
             {record.best ? (
               <Link href={`${base}/matchs/${record.best.match.id}`} className="text-reflow w-fit text-[13px] text-muted transition-colors hover:text-foreground @2xl:ml-auto">
-                Plus large victoire <span className="type-numeric text-foreground">+{record.best.gap}</span> contre {displayName(record.best.match.opponentName)}
+                Plus large victoire <span className="type-numeric text-foreground">+{record.best.gap}</span> {against(record.best.match.isHome, record.best.match.opponentName)}
               </Link>
             ) : null}
           </li>

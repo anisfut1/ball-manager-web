@@ -103,6 +103,36 @@ describe("Planning : défauts corrigés (plan 24)", () => {
   });
 });
 
+describe("Planning : adversaire et filtre", () => {
+  it("« à » en déplacement ; adversaire inconnu, jamais « Match contre Match »", async () => {
+    show([event("a", { isHome: false }), event("b", { title: "Match" })]);
+    expect(await screen.findByText("Match à Lunel")).toBeTruthy();
+    expect(screen.getByText("Match, adversaire à confirmer")).toBeTruthy();
+  });
+
+  it("vide à cause du filtre : « Tout afficher » ; vide tout court : rien à toucher", async () => {
+    show([training]);
+    await screen.findByText("Entraînement");
+    fireEvent.click(screen.getByRole("radio", { name: "Matchs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tout afficher" }));
+    expect(screen.getByText("Entraînement")).toBeTruthy();
+    cleanup();
+    show([]);
+    await screen.findByText("Rien de prévu cette semaine");
+    expect(screen.queryByRole("button", { name: "Tout afficher" })).toBeNull();
+  });
+});
+
+describe("Planning : panne", () => {
+  it("« Réessayer » recharge la même semaine", async () => {
+    const load = vi.fn<Parameters<typeof PlanningView>[0]["load"]>().mockRejectedValueOnce(new Error("réseau")).mockResolvedValue({ from: "", to: "", events: [training] });
+    render(<PlanningView timezone="Europe/Paris" load={load} matchHref={(id) => id} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByText("Entraînement")).toBeTruthy();
+    expect(load.mock.calls[1]).toEqual(load.mock.calls[0]);
+  });
+});
+
 describe("Planning public : pour qui", () => {
   const person = (firstName: string, team: typeof U13 | null, coachTeams: (typeof U13)[] = []) => ({ firstName, team, playerTeams: team ? [team] : [], coachTeams });
   const page = () => render(<PublicPlanningApp clubSlug="demo" club={{ name: "Club Démo", timezone: "Europe/Paris" }} />);

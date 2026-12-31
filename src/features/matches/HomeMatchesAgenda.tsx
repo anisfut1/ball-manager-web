@@ -37,7 +37,7 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
     <Link
       href={href}
       data-press
-      aria-label={`${clubSideLabel(match, club.name)} contre ${opponent}${parts ? ` à ${parts.time}` : ""}${played ? `, ${outcomeWord(outcome) ?? "score"} ${match.scoreHome} à ${match.scoreAway}` : ""}${status ? `, ${status.label.toLowerCase()}` : ""}${derogation ? `, ${derogation.label.toLowerCase()}` : ""}`}
+      aria-label={`${clubSideLabel(match, club.name)} contre ${opponent}${parts ? `${lead === "date" ? `, ${dayLabel(match.matchDatetime).toLowerCase()}` : ""} à ${parts.time}` : ""}${played ? `, ${outcomeWord(outcome) ?? "score"} ${match.scoreHome} à ${match.scoreAway}` : ""}${status ? `, ${status.label.toLowerCase()}` : ""}${derogation ? `, ${derogation.label.toLowerCase()}` : ""}`}
       className={cn(
         "row-link group grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:px-5",
         wide && "@4xl:grid-cols-[64px_minmax(0,1.25fr)_minmax(0,1.9fr)_9.5rem] @4xl:gap-x-6 @4xl:px-6",

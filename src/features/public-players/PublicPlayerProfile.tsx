@@ -10,7 +10,7 @@ import { outcomeWord, type MatchOutcome } from "@/features/matches/match-display
 import { roleTally } from "@/features/tables/role-labels";
 import type { PublicPlayerMatchDto, PublicPlayerProfileDto } from "@/lib/api/publicMatches";
 import { monogram } from "@/lib/ui/accent";
-import { displayName } from "@/lib/ui/display-name";
+import { against } from "@/lib/ui/against";
 
 /**
  * Fiche joueur PUBLIQUE (retour du club, 2026-10-08 : « nom, prénom, photo,
@@ -60,7 +60,7 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
               <Trophy aria-hidden strokeWidth={1.6} className="size-5 shrink-0 text-muted" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold text-foreground">Meilleur match : {count(season.bestPoints, "point")}</span>
-                {bestMatch ? <span className="text-reflow block text-[13px] text-muted">{against(bestMatch)}</span> : null}
+                {bestMatch ? <span className="text-reflow block text-[13px] text-muted">{against(bestMatch.isHome, bestMatch.opponentName)}</span> : null}
               </span>
               <Chevron />
             </Link>
@@ -74,10 +74,10 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
               <TimeMark start={formatTime(nextMatch.matchDatetime) ?? "–"} />
               <span className="min-w-0 flex-1">
                 <span className="text-reflow block text-[15px] font-semibold text-foreground">
-                  {[nextMatch.teamName, nextMatch.opponentName ? against(nextMatch) : "adversaire à confirmer"].filter(Boolean).join(nextMatch.opponentName ? " " : ", ")}
+                  {[nextMatch.teamName, nextMatch.opponentName ? against(nextMatch.isHome, nextMatch.opponentName) : "adversaire à confirmer"].filter(Boolean).join(nextMatch.opponentName ? " " : ", ")}
                 </span>
                 <span className="block text-sm text-foreground">{formatLongDate(nextMatch.matchDatetime) ?? "Date à fixer"}</span>
-                <span className="block text-[13px] text-muted">{nextMatch.isHome ? "À domicile" : "À l'extérieur"}</span>
+                {nextMatch.isHome === null ? null : <span className="block text-[13px] text-muted">{nextMatch.isHome ? "À domicile" : "À l'extérieur"}</span>}
               </span>
               <Chevron />
             </Link>
@@ -161,7 +161,7 @@ function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: st
     <Link href={href} className="row-link flex min-h-16 items-center gap-3 py-3">
       <span className="w-14 shrink-0 text-[13px] text-muted">{formatShortDate(match.matchDatetime) ?? "–"}</span>
       <span className="min-w-0 flex-1">
-        <span className="text-reflow block text-[15px] font-semibold text-foreground">{against(match)}</span>
+        <span className="text-reflow block text-[15px] font-semibold text-foreground">{against(match.isHome, match.opponentName)}</span>
         <span className="text-reflow block text-[13px] text-muted">
           <MatchScore home={match.scoreHome} away={match.scoreAway} />
           {match.scoreHome !== null && match.scoreAway !== null && detail ? ", " : ""}
@@ -177,11 +177,6 @@ function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: st
       <Chevron />
     </Link>
   );
-}
-
-/** « contre Étoile du Port », ou « à Étoile du Port » en déplacement. */
-function against(match: { isHome: boolean | null; opponentName: string | null }): string {
-  return `${match.isHome === false ? "à" : "contre"} ${displayName(match.opponentName) || "adversaire à confirmer"}`;
 }
 
 function count(n: number, word: string): string {

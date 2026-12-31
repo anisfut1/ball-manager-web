@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TeamOverviewDto } from "@/lib/api/teamLife";
 import { TeamPageView } from "./TeamPageView";
@@ -92,6 +92,9 @@ describe("Page Équipe : rien ne disparaît", () => {
     await show("effectif");
     for (const name of ["Alix Exemple", "Lina Exemple", "Charlie Exemple"]) expect(screen.getByText(name)).toBeTruthy();
     expect(screen.getByText("Coach")).toBeTruthy();
+    // Encadrement d'abord, puis les joueurs.
+    expect(within(screen.getByRole("region", { name: "Encadrement" })).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(screen.getByRole("region", { name: "Joueurs" })).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByText("Assiduité sur les 6 dernières séances relevées.")).toBeTruthy();
     expect(screen.getByText("2 absences · 1 retard")).toBeTruthy();
   });

@@ -50,7 +50,7 @@ export function StandingsTable({ pool, clubLogoUrl }: { pool: PoolStandingsDto; 
               <td className="px-2 py-3">
                 <span className="flex min-w-0 items-center gap-2 overflow-hidden">
                   <TeamLogo name={row.teamName} src={row.isClub ? (clubLogoUrl ?? row.logoUrl) : row.logoUrl} size="xs" accent={row.isClub} />
-                  <span className={cn("line-clamp-2 min-w-0 break-words leading-tight", row.isClub ? "font-medium text-foreground" : "text-foreground")}>{displayName(row.teamName)}</span>
+                  <span className={cn("line-clamp-2 min-w-0 break-words leading-tight", row.isClub ? "font-semibold text-foreground" : "text-foreground")}>{displayName(row.teamName)}</span>
                 </span>
               </td>
               <td className={"type-numeric px-1 py-3 text-right tabular-nums text-foreground"}>{n(row.points)}</td>

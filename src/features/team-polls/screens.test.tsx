@@ -94,7 +94,7 @@ describe("page de l'équipe", () => {
     expect(screen.queryByText("Titre d")).toBeNull();
     expect(screen.queryByText("Titre autre")).toBeNull();
     expect(screen.getByRole("link", { name: "Tout voir" }).getAttribute("href")).toBe("/public/demo/sondages");
-    expect(screen.getByRole("link", { name: "Nouveau sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t13");
+    expect(screen.getByRole("link", { name: "Ajouter un sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t13");
   });
 });
 

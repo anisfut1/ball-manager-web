@@ -236,7 +236,7 @@ export function ActionCenter({
         }
       />
 
-      {remaining === 0 && !matchId ? (
+      {remaining === 0 ? (
         <Card className="flex items-center gap-3 py-4 sm:py-4">
           <Check aria-hidden className="size-5 shrink-0 text-success" />
           <div className="min-w-0">
@@ -261,7 +261,7 @@ export function ActionCenter({
 
       {!matchId && settled.length ? (
         <div className="mt-3 flex flex-col gap-3">
-          <SectionHeader as="h3" title="Déjà fait" />
+          <SectionHeader as="h3" title="Déjà fait" action={<span className="type-meta">{settled.length}</span>} />
           <ul className="surface-card @container overflow-hidden px-4 sm:px-5">
             {settled.map((a) => (
               <li key={actionKey(a)} className="border-t border-border first:border-t-0">

@@ -204,7 +204,10 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
   const conflicts = mine ? openConflicts(mine.matchConflicts, mine.actions, (a) => center.answers[actionKey(a)] ?? a.currentResponse) : [];
   const agenda = buildAgenda(home, mine);
   const coaches = home.teams.some((t) => t.relation === "COACH");
-  const nextMatch = agenda.find((item) => item.kind === "MATCH" && item.entry.match.scoreHome === null && (item.entry.match.matchDatetime ?? "") >= new Date().toISOString());
+  // Un match reporté ou annulé ne se compte pas à rebours : il reste dans l'agenda, avec son état.
+  const nextMatch = agenda.find((item) => item.kind === "MATCH" && item.entry.match.status !== "postponed" && item.entry.match.status !== "cancelled" && item.entry.match.scoreHome === null && (item.entry.match.matchDatetime ?? "") >= new Date().toISOString());
+  /** L'agenda, sans le match déjà montré en photo. */
+  const later = agenda.filter((item) => item !== nextMatch);
   const shortcuts: { href: string; label: string; hint?: string; icon: React.ReactNode }[] = [
     ...myTeams.slice(1).map((t) => ({ href: `${base}/equipes/${t.id}`, label: `${t.coach ? "Fiche équipe" : "Mon équipe"} ${t.name}`, icon: <Users /> })),
     ...(home.roles.coach || home.roles.admin ? [{ href: `${base}/entrainements`, label: "Entraînements", hint: "Présences et séances", icon: <Dumbbell /> }] : []),
@@ -266,12 +269,12 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
                 </ButtonLink>
               }
             />
-            {agenda.length === 0 ? (
-              <EmptyState compact icon={<CalendarDays />} title="Rien de prévu" description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
+            {later.length === 0 ? (
+              <EmptyState compact icon={<CalendarDays />} title={nextMatch ? "Rien d'autre de prévu" : "Rien de prévu"} description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
             ) : (
               <DayList
                 counted
-                groups={groupByDay(nextMatch ? agenda.filter((item) => item !== nextMatch) : agenda, (item) => item.at, club.timezone)}
+                groups={groupByDay(later, (item) => item.at, club.timezone)}
                 itemKey={(item) => item.key}
                 render={(item) => <AgendaRow item={item} href={agendaHref(item)} clubName={club.name} timezone={club.timezone} showRelations={home.teams.length > 1 || coaches} />}
               />
