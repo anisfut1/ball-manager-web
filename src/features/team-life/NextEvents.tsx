@@ -19,7 +19,7 @@ const FACES = 8;
  * Le prochain rendez-vous du coach en tête de page ; les flèches montrent les
  * suivants (séances et match des 7 prochains jours, choisis par l'API).
  */
-export function NextEvents({ events, now, modified, active, onActive, timezone, matchHref, onOpenTraining }: { events: CoachBoardEventDto[]; /** Heure de la dernière lecture : une séance commencée se relève, elle ne se relance plus. */ now: number; /** Séances modifiées, à signaler. */ modified: ReadonlySet<string>; active: number; onActive: (index: number) => void; timezone: string; matchHref: (matchId: string) => string; onOpenTraining: (occurrenceId: string) => void }) {
+export function NextEvents({ events, now, modified, active, onActive, timezone, matchHref, onOpenTraining, onRemind }: { events: CoachBoardEventDto[]; /** Heure de la dernière lecture : une séance commencée se relève, elle ne se relance plus. */ now: number; /** Séances modifiées, à signaler. */ modified: ReadonlySet<string>; active: number; onActive: (index: number) => void; timezone: string; matchHref: (matchId: string) => string; onOpenTraining: (occurrenceId: string) => void; /** Ouvre le panneau : rien ne part au premier appui. */ onRemind: (occurrenceId: string) => void }) {
   const index = Math.min(active, events.length - 1);
   const event = events[index];
   if (!event) return null;
@@ -100,14 +100,13 @@ export function NextEvents({ events, now, modified, active, onActive, timezone, 
         <div className="flex gap-2 [&>*]:flex-1 @3xl:[&>*]:flex-none">
           {training ? (
             <>
-              {/* La relance s'écrit et s'envoie dans la séance : jamais au premier appui. */}
               {running ? (
                 <Button variant="primary" size="lg" data-occurrence={event.id} onClick={() => onOpenTraining(event.id)}>
                   Faire l&apos;appel
                 </Button>
               ) : null}
               {waiting && !running ? (
-                <Button variant="primary" size="lg" className="px-4" onClick={() => onOpenTraining(event.id)}>
+                <Button variant="primary" size="lg" className="px-4" onClick={() => onRemind(event.id)}>
                   {waiting === 1 ? "Relancer 1 joueur" : `Relancer les ${waiting}`}
                 </Button>
               ) : null}

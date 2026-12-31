@@ -152,7 +152,7 @@ describe("Accueil : rien ne disparaît", () => {
   it("coach, un match : convocation, table de marque et maillots, chacun avec son lien", async () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], actions: [f.coachMatchAction()] }) });
     for (const part of ["U13 (F) contre Sète", "Préparer la convocation", "8 disponibles", "3 sans réponse", "Table de marque", "1 poste rempli sur 3", "Maillots", "Lavage à attribuer"]) expect(text()).toContain(part);
-    expect(href(/Préparer la convocation/)).toEqual(["/public/demo/matchs/m1#vie-equipe"]);
+    expect(href(/Préparer la convocation/)).toEqual(["/public/demo/matchs/m1/convocation"]);
     expect(href(/Table de marque/)).toEqual(["/public/demo/tables"]);
     expect(href(/Maillots/)).toEqual(["/public/demo/matchs/m1#vie-equipe"]);
   });

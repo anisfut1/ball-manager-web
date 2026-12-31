@@ -1,126 +1,152 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Repeat, Shirt } from "lucide-react";
-import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { FormMessage } from "@/components/ui/Field";
 import { Sheet } from "@/components/ui/Sheet";
 import { ListSkeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/components/ui/cn";
 import type { LaundryCandidateDto, LaundryDto } from "@/lib/api/teamLife";
 import type { TeamLifeClient } from "./team-life-client";
 
-const STATUS: Record<LaundryCandidateDto["status"], { label: string; tone: BadgeTone }> = {
-  CONFIRMED: { label: "Convocation confirmée", tone: "success" },
-  CONVOKED: { label: "Convoqué·e", tone: "info" },
-  AVAILABLE: { label: "Disponible", tone: "success" },
-  UNCERTAIN: { label: "Incertain·e", tone: "warning" },
-  NO_RESPONSE: { label: "Sans réponse", tone: "neutral" },
-  NOT_CONVOKED: { label: "Non convoqué·e", tone: "neutral" },
-  DECLINED: { label: "A décliné", tone: "danger" },
-  UNAVAILABLE: { label: "Indisponible", tone: "danger" },
+const STATUS: Record<LaundryCandidateDto["status"], string> = {
+  CONFIRMED: "convocation confirmée",
+  CONVOKED: "convoqué·e",
+  AVAILABLE: "disponible",
+  UNCERTAIN: "incertain·e",
+  NO_RESPONSE: "sans réponse",
+  NOT_CONVOKED: "non convoqué·e",
+  DECLINED: "ne vient pas",
+  UNAVAILABLE: "indisponible",
 };
 
 export function laundryCountLabel(n: number): string {
-  return n === 0 ? "0 lavage cette saison" : `${n} lavage${n > 1 ? "s" : ""} cette saison`;
+  return n === 0 ? "Aucun lavage cette saison" : `${n} lavage${n > 1 ? "s" : ""} cette saison`;
 }
 
 /**
  * Maillots : le logiciel SUGGÈRE (personnes concernées par le match, moins de
- * lavages cette saison d'abord), le coach DÉCIDE en touchant un nom. Rien
- * n'est attribué automatiquement.
+ * lavages cette saison d'abord), le coach choisit PUIS valide. « Personne pour
+ * l'instant » retire la personne désignée.
  */
-export function LaundrySheet({ client, matchId, currentLicencieId, onClose, onAssigned }: { client: TeamLifeClient; matchId: string; currentLicencieId: string | null; onClose: () => void; onAssigned: (dto: LaundryDto) => void }) {
+export function LaundrySheet({ client, matchId, current, onClose, onSaved }: { client: TeamLifeClient; matchId: string; current: LaundryDto["assignee"]; onClose: () => void; onSaved: (dto: LaundryDto) => void }) {
+  const currentId = current?.licencie.id ?? null;
   const [candidates, setCandidates] = useState<LaundryCandidateDto[] | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(currentId);
+  const [showOthers, setShowOthers] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     client
       .laundrySuggestions(matchId)
       .then((r) => !cancelled && setCandidates(r.candidates))
-      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : "Chargement impossible."));
+      .catch((err: unknown) => !cancelled && setLoadError(err instanceof Error ? err.message : "Liste indisponible."));
     return () => {
       cancelled = true;
     };
-  }, [client, matchId]);
+  }, [client, matchId, attempt]);
 
-  async function choose(licencieId: string) {
-    setBusy(licencieId);
+  async function save() {
+    setBusy(true);
     setError(null);
     try {
-      onAssigned(await client.assignLaundry(matchId, licencieId));
+      onSaved(chosen ? await client.assignLaundry(matchId, chosen) : await client.removeLaundry(matchId));
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Attribution impossible.");
-    } finally {
-      setBusy(null);
+      setError(err instanceof Error ? err.message : "Le choix n'a pas pu être enregistré. Réessaie.");
+      setBusy(false);
     }
   }
 
+  // Aucune suggestion : la liste entière, tout de suite.
   const suggested = candidates?.filter((c) => c.suggested) ?? [];
-  const others = candidates?.filter((c) => !c.suggested) ?? [];
+  const main = suggested.length ? suggested : (candidates ?? []);
+  const others = suggested.length ? (candidates?.filter((c) => !c.suggested) ?? []) : [];
+  // La personne désignée reste visible, même si elle n'est plus suggérée.
+  const open = showOthers || others.some((c) => c.licencie.id === currentId);
+  const person = candidates?.find((c) => c.licencie.id === chosen)?.licencie ?? current?.licencie;
 
-  const list = (items: LaundryCandidateDto[]) => (
-    <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
-      {items.map((c) => {
-        const status = STATUS[c.status];
-        const current = c.licencie.id === currentLicencieId;
-        return (
-          <li key={c.licencie.id}>
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() => void choose(c.licencie.id)}
-              className={cn("flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-muted disabled:opacity-60", current && "bg-accent-soft")}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium text-foreground">{c.label}</p>
-                <p className="type-meta flex flex-wrap items-center gap-x-2">
-                  <span className="type-numeric">{laundryCountLabel(c.seasonCount)}</span>
-                  {c.repeat ? (
-                    <span className="inline-flex items-center gap-1 [&_svg]:size-3.5">
-                      <Repeat aria-hidden /> match précédent
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-              <StatusBadge size="sm" tone={status.tone}>
-                {current ? "Actuellement" : status.label}
-              </StatusBadge>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const options = (items: LaundryCandidateDto[]) =>
+    items.map((c) => (
+      <Option
+        key={c.licencie.id}
+        name="lavage"
+        checked={chosen === c.licencie.id}
+        onChange={() => setChosen(c.licencie.id)}
+        title={c.label}
+        detail={[laundryCountLabel(c.seasonCount), c.repeat ? "dont le match précédent" : null, STATUS[c.status], c.licencie.id === currentId ? "choix actuel" : null].filter(Boolean).join(", ")}
+      />
+    ));
 
   return (
-    <Sheet open onClose={onClose} title="Lavage des maillots" description="Suggestions : joueurs concernés par le match, ceux qui ont le moins lavé cette saison d'abord. Touche un nom pour l'attribuer.">
-      {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
-      {!candidates ? (
-        error ? null : <ListSkeleton rows={5} />
+    <Sheet
+      open
+      onClose={onClose}
+      title="Qui lave les maillots ?"
+      description="Les joueurs de ce match qui ont le moins lavé cette saison d'abord"
+      side="bottom"
+      footer={
+        candidates?.length ? (
+          <Button variant="primary" size="lg" className="w-full" loading={busy} disabled={chosen === currentId} onClick={() => void save()}>
+            {busy ? "Enregistrement…" : chosen === currentId ? (chosen ? "Déjà désigné·e" : "Choisis une personne") : chosen && person ? `Choisir ${person.firstName}` : `Retirer ${current?.licencie.firstName ?? ""}`}
+          </Button>
+        ) : undefined
+      }
+    >
+      {loadError ? (
+        <div role="alert" className="flex flex-col items-start gap-3">
+          <p className="text-[15px] text-danger">{loadError}</p>
+          <Button onClick={() => (setLoadError(null), setAttempt((n) => n + 1))}>Réessayer</Button>
+        </div>
+      ) : !candidates ? (
+        <ListSkeleton rows={5} />
       ) : candidates.length === 0 ? (
-        <p className="type-meta">Aucun joueur n&apos;est rattaché à cette équipe (liste des joueurs).</p>
+        <p className="text-[15px] text-muted">Aucun joueur n&apos;est rattaché à cette équipe (liste des joueurs).</p>
       ) : (
-        <div className="flex flex-col gap-5">
-          {suggested.length ? (
-            <section className="flex flex-col gap-2">
-              <h3 className="type-eyebrow flex items-center gap-1.5 text-success [&_svg]:size-3.5">
-                <Shirt aria-hidden /> Suggérés
-              </h3>
-              {list(suggested)}
-            </section>
+        <div className="flex flex-col gap-3">
+          <fieldset>
+            <legend className="sr-only">Personne désignée</legend>
+            <div className="surface-card divide-y divide-border px-4">
+              {options(main)}
+              {open ? options(others) : null}
+              {currentId ? <Option name="lavage" checked={chosen === null} onChange={() => setChosen(null)} title="Personne pour l'instant" detail={`${current!.licencie.firstName} n'est plus désigné·e`} /> : null}
+            </div>
+          </fieldset>
+          {others.length && !open ? (
+            <button type="button" onClick={() => setShowOthers(true)} className="min-h-11 text-[15px] font-medium text-muted hover:text-foreground">
+              {others.length > 1 ? `Voir les ${others.length} autres joueurs` : "Voir l'autre joueur"}
+            </button>
           ) : null}
-          {others.length ? (
-            <section className="flex flex-col gap-2">
-              <h3 className="type-eyebrow">Autres</h3>
-              {list(others)}
-            </section>
-          ) : null}
+          {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
         </div>
       )}
     </Sheet>
+  );
+}
+
+function Option({ name, checked, onChange, title, detail }: { name: string; checked: boolean; onChange: () => void; title: string; detail: string }) {
+  return (
+    <label className="flex min-h-16 cursor-pointer items-center gap-3 py-2.5">
+      <span className="text-reflow min-w-0 flex-1">
+        <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{title}</span>
+        <span className="block text-sm text-muted">{detail}</span>
+      </span>
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="peer sr-only" />
+      <Mark checked={checked} />
+    </label>
+  );
+}
+
+/** Rond de choix : noir et coché, ou en creux. Suit un champ `peer` caché, qui garde le clavier et les lecteurs d'écran. */
+export function Mark({ checked }: { checked: boolean }) {
+  return (
+    <span aria-hidden className={cn("inline-flex size-[26px] shrink-0 items-center justify-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground", checked ? "bg-foreground text-surface-raised" : "shadow-[inset_0_0_0_1.5px_rgb(0_0_0/0.45)]")}>
+      {checked ? <Check className="size-4" /> : null}
+    </span>
   );
 }

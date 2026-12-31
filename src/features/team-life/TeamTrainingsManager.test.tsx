@@ -48,6 +48,8 @@ function makeClient(over: Partial<TeamLifeClient> = {}) {
     previewPeriod: vi.fn().mockResolvedValue(PERIOD),
     cancelPeriod: vi.fn((body: { teamIds: string[] }) => Promise.resolve({ ...PERIOD, teams: PERIOD.teams.filter((t) => body.teamIds.includes(t.team.id)) })),
     markSheet: vi.fn((id: string) => Promise.resolve({ ...PAST.find((t) => t.id === id)!, attendance: { late: 0, absent: 1, recorded: true } })),
+    remindTraining: vi.fn().mockResolvedValue({ reminded: 1, reminders: { used: 1, max: 3, nextAllowedAt: null, history: [] } }),
+    restore: vi.fn((id: string) => Promise.resolve({ ...UPCOMING.find((t) => t.id === id)!, status: "scheduled" as const })),
     stopSeries: vi.fn().mockResolvedValue({ series: [] }),
     cancel: vi.fn((id: string, reason: string | null) => Promise.resolve({ ...UPCOMING.find((t) => t.id === id)!, status: "cancelled" as const, cancelReason: reason })),
     ...over,
@@ -201,9 +203,13 @@ describe("Prochain rendez-vous", () => {
     expect(within(s.getByRole("list", { name: "présent" })).getByText("Lina")).toBeTruthy();
     expect(text(s.getByText("Absent").parentElement)).toBe("Absent : Camille");
     expect(text(s.getByText("Sans réponse").parentElement)).toBe("Sans réponse : Noa");
+    // Le panneau s'ouvre sans quitter la liste ; rien n'est parti.
     fireEvent.click(s.getByRole("button", { name: "Relancer 1 joueur" }));
-    await opened("Mardi 29 décembre");
-    expect(client.detail).toHaveBeenCalledWith("u1");
+    expect(await screen.findByRole("dialog", { name: "Relancer 1 joueur" })).toBeTruthy();
+    expect(client.remindTraining).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
+    await waitFor(() => expect(client.remindTraining).toHaveBeenCalledWith("u1", undefined));
+    expect(await screen.findByText("Relance envoyée")).toBeTruthy();
   });
 
   it("les flèches montrent le match : confirmations, lien ; bornées aux deux bouts", async () => {
@@ -491,6 +497,20 @@ describe("La carte du haut dit tout", () => {
     expect(screen.getByText("U13 F")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Filtrer/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Ajouter un créneau" })).toBeTruthy();
+  });
+});
+
+describe("Dans la ligne, sur ordinateur", () => {
+  it("rétablir une séance annulée ; relance bloquée : la raison et le message à copier", async () => {
+    const blocked = vi.fn((id: string) => Promise.resolve({ ...detailOf(UPCOMING.find((t) => t.id === id)!), reminders: { used: 3, max: 3, nextAllowedAt: null, history: [] } }));
+    const client = show(makeClient({ ...NO_BOARD, detail: blocked }));
+    fireEvent.click(await screen.findByRole("button", { name: "Rétablir la séance du vendredi 1 janvier" }));
+    await waitFor(() => expect(client.restore).toHaveBeenCalledWith("u2"));
+    expect(await screen.findByText("Séance rétablie.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Relancer pour la séance du mardi 29 décembre" }));
+    expect(await screen.findByText(/Limite de 3 relances atteinte/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copier le message" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Envoyer la relance" })).toBeNull();
   });
 });
 

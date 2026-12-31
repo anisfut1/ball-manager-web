@@ -2,9 +2,11 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MatchTeamLifeDto } from "@/lib/api/teamLife";
-import { ConvocationSheet } from "./ConvocationSheet";
+import { ConvocationEditor } from "./ConvocationEditor";
 import { HomeMatchConflicts, TeamMatchConflicts } from "./MatchConflicts";
 import { openConflicts, type MatchConflict, type PersonMatchConflict } from "./match-conflicts";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 afterEach(cleanup);
 const TZ = "Europe/Paris";
@@ -72,8 +74,8 @@ describe("écran du coach", () => {
       conflicts: [team({ other: { ...team().other, convoked: true } })],
       convocation: null,
     } as unknown as MatchTeamLifeDto;
-    const client = { saveDraft: vi.fn().mockResolvedValue(data) } as unknown as Parameters<typeof ConvocationSheet>[0]["client"];
-    render(<ConvocationSheet client={client} data={data} timezone={TZ} onClose={() => {}} onSent={() => {}} />);
+    const client = { saveDraft: vi.fn().mockResolvedValue({ ...data, convocation: { draft: { licencieIds: [], meetingAt: null, meetingPoint: null, meetingVenueId: null, coachMessage: null } } }), preview: vi.fn().mockResolvedValue({ recipientsCount: 0, samples: [], unavailableSelected: [], blockers: [] }) } as unknown as Parameters<typeof ConvocationEditor>[0]["client"];
+    render(<ConvocationEditor client={client} data={data} timezone={TZ} matchHref="/m" />);
     await waitFor(() => expect(screen.getByText("Convoqué·e en U18 (F) à 16:00")).toBeTruthy());
     expect(screen.getByRole<HTMLInputElement>("checkbox").disabled).toBe(false);
   });

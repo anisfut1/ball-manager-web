@@ -8,7 +8,8 @@ interface ReachRow {
 /** Au-delà, le nombre suffit : une liste de prénoms ne se lit plus. */
 const MAX_NAMES = 5;
 
-const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names.at(-1)}` : (names[0] ?? ""));
+/** « Lina, Noa et Emma ». */
+export const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names.at(-1)}` : (names[0] ?? ""));
 
 /**
  * Qui n'a encore aucun accès ouvert (compte accepté ou appareil, plan 26).

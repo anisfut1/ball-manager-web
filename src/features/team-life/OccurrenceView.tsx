@@ -17,7 +17,7 @@ import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { CountsRow } from "./CountsRow";
 import { LocationPicker, locationBody, type LocationValue, type VenueOption } from "./LocationPicker";
 import { countsSummary, dateKeyOf, dayOf, locationLabel, longDay, responseLabel, timeOf } from "./labels";
-import { RemindBlock } from "./RemindBlock";
+import { RemindBlock, trainingReminderText } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
 
 type Marks = Record<string, TrainingAttendanceValue | null>;
@@ -238,14 +238,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                   ]}
                 />
                 {t.canManage && scheduled && !started && t.counts.noResponse > 0 && quota ? (
-                  <RemindBlock
-                    text={`Rappel : merci de répondre pour l'entraînement ${t.team.name} du ${dayOf(t.startsAt, timezone)} à ${timeOf(t.startsAt, timezone)} sur Ball Manager. En attente : ${waiting(detail).join(", ")}.`}
-                    firstNames={waiting(detail)}
-                    remindedAt={quota.history.reduce<string | null>((latest, h) => (!latest || Date.parse(h.at) > Date.parse(latest) ? h.at : latest), null)}
-                    reminders={quota}
-                    timezone={timezone}
-                    onRemind={remindTraining}
-                  />
+                  <RemindBlock kind="training" primary text={trainingReminderText(t.team.name, dayOf(t.startsAt, timezone), timeOf(t.startsAt, timezone), waiting(detail))} firstNames={waiting(detail)} reminders={quota} timezone={timezone} onRemind={remindTraining} />
                 ) : null}
               </div>
             ) : null}
@@ -438,7 +431,7 @@ function marksSummary(values: TrainingAttendanceValue[]): string {
 }
 
 /** Prénoms des joueurs sans réponse (effectif de la séance). */
-function waiting(detail: TrainingOccurrenceDetailDto): string[] {
+export function waiting(detail: TrainingOccurrenceDetailDto): string[] {
   return detail.roster.filter((r) => r.response === null).map((r) => r.licencie.firstName);
 }
 

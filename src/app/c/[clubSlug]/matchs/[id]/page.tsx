@@ -81,7 +81,7 @@ export default async function MatchDetailPage({
           ) : null
         }
         // Vie d'équipe (Lot 2) : disponibilités et convocation, coach de l'équipe ou admin.
-        staff={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES) ? <ClubMatchTeamLifeBlock clubId={club.id} matchId={id} timezone={club.timezone} /> : null}
+        staff={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES) ? <ClubMatchTeamLifeBlock clubId={club.id} matchId={id} timezone={club.timezone} matchHref={`/c/${clubSlug}/matchs/${id}`} /> : null}
         emarque={<EmarqueSection match={match} mode="club" isAdmin={isAdmin} clubId={club.id} load={() => api.matches.documents(club.id, id)} />}
       />
     </PageContainer>

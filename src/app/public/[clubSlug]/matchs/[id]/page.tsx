@@ -88,7 +88,7 @@ export default async function PublicMatchDetailPage({
         // dérogation officielle FBI pour l'admin et le coordinateur).
         staff={
           <>
-            <PublicMatchTeamLifeBlock clubSlug={clubSlug} matchId={id} timezone={club.timezone} />
+            <PublicMatchTeamLifeBlock clubSlug={clubSlug} matchId={id} timezone={club.timezone} matchHref={`/public/${clubSlug}/matchs/${id}`} />
             <PublicMatchRequestBlock clubSlug={clubSlug} matchId={id} />
             <PublicOfficialDerogationBlock clubSlug={clubSlug} matchId={id} />
           </>

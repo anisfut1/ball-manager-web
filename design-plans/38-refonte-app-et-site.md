@@ -131,7 +131,7 @@ Statut : **validé et codé le 31/12/2026**. Le chemin principal (`e1` à `e4`, 
 
 ### Étape 3 en détail : les coachs
 
-Statut : **validé le 31/12/2026**, lot 1 codé. Déjà validés : accueil du coach (`coach`), modèle de la page (`f4`), nouveau créneau (`b7`). Relevé complet des écrans actuels fait sur le site et l'application : chaque bouton et chaque information a sa place ci-dessous.
+Statut : **validé le 31/12/2026**, lots 1 et 2 codés. Déjà validés : accueil du coach (`coach`), modèle de la page (`f4`), nouveau créneau (`b7`). Relevé complet des écrans actuels fait sur le site et l'application : chaque bouton et chaque information a sa place ci-dessous.
 
 | Écran | Aujourd'hui | Proposé | Maquette |
 |---|---|---|---|

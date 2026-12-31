@@ -1,268 +1,299 @@
 "use client";
 
-import { TeamMatchConflicts } from "./MatchConflicts";
-import { useEffect, useState } from "react";
-import { AlertTriangle, CalendarCheck2, Megaphone, Pencil, Send, Shirt, Users } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { AlertTriangle, Check } from "lucide-react";
+import { PersonAvatar } from "@/components/ui/Avatar";
+import { StatusBadge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { Notice } from "@/components/ui/Notice";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ErrorState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
-import { ApiError } from "@/lib/api/client";
-import type { MatchTeamLifeDto } from "@/lib/api/teamLife";
-import { ConvocationSheet } from "./ConvocationSheet";
+import type { ConvocationResponseValue, MatchTeamLifeDto } from "@/lib/api/teamLife";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { CountsRow } from "./CountsRow";
+import { availabilitySummary } from "./labels";
 import { LaundrySheet } from "./LaundrySheet";
-import { RemindBlock } from "./RemindBlock";
+import { TeamMatchConflicts } from "./MatchConflicts";
+import { isNotCoach } from "./not-coach";
+import { RemindBlock, reminderText } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
 
-const CHANGE_LABEL: Record<string, string> = { DATE: "la date ou l'heure", VENUE: "le lieu", STATUS: "le statut (annulé / reporté)" };
+const CHANGE_LABEL: Record<string, string> = { DATE: "la date ou l'heure", VENUE: "le lieu", STATUS: "le statut (annulé ou reporté)" };
+/** Convoqués montrés avant « Voir les n convoqués ». */
+const SHOWN = 6;
+
+const RESPONSE: Record<ConvocationResponseValue, { label: string; tone: string }> = {
+  PENDING: { label: "En attente", tone: "text-muted" },
+  DECLINED: { label: "Ne vient pas", tone: "text-danger" },
+  CONFIRMED: { label: "Confirmé·e", tone: "text-success" },
+};
+const ORDER: ConvocationResponseValue[] = ["PENDING", "DECLINED", "CONFIRMED"];
+
+const GROUPS = [
+  { key: null, title: "Sans réponse", tone: "text-muted" },
+  { key: "UNAVAILABLE", title: "Indisponibles", tone: "text-danger" },
+  { key: "UNCERTAIN", title: "Incertains", tone: "text-warning" },
+  { key: "AVAILABLE", title: "Disponibles", tone: "text-success" },
+] as const;
 
 /**
- * Bloc « Disponibilités et convocation » du détail d'un match, pour le coach
- * de l'équipe ou un admin (club : compte ; public : lien personnel). Rien
- * pour les autres (l'API répond 403 → bloc absent). Trois étapes distinctes :
- * demander les disponibilités → préparer la convocation → suivre les
- * confirmations.
+ * « Préparer le match » : fiche d'un match, pour le coach de l'équipe ou un
+ * admin (club : compte ; public : lien personnel). Rien pour les autres
+ * (l'API répond 403 → bloc absent). Trois étapes distinctes — disponibilités,
+ * convocation, maillots — et un seul bouton noir : celui de l'étape à faire.
  */
-export function MatchTeamLifePanel({ client, matchId, timezone, onHidden }: { client: TeamLifeClient; matchId: string; timezone: string; /** La personne n'est pas coach de ce match : le bloc reste absent. */ onHidden?: () => void }) {
+export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHidden }: { client: TeamLifeClient; matchId: string; timezone: string; /** Adresse de la fiche ; la convocation est `…/convocation`. */ matchHref: string; /** La personne n'est pas coach de ce match : le bloc reste absent. */ onHidden?: () => void }) {
   const [data, setData] = useState<MatchTeamLifeDto | null>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<null | "select" | "preview">(null);
+  const [attempt, setAttempt] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [laundryOpen, setLaundryOpen] = useState(false);
+  const [showAnswers, setShowAnswers] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+
+  const section = useRef<HTMLElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const flash = useCallback((message: string) => {
+    clearTimeout(timer.current);
+    setToast(message);
+    timer.current = setTimeout(() => setToast(null), 5000);
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
     let cancelled = false;
     client
       .match(matchId)
-      .then((d) => !cancelled && setData(d))
+      .then((d) => {
+        if (cancelled) return;
+        setData(d);
+        // Retour de la page de convocation : dire ce qui est parti, une seule fois.
+        const sent = new URLSearchParams(window.location.search).get("envoi");
+        if (!sent) return;
+        rememberInUrl({ envoi: null });
+        flash(sent === "maj" ? "Mise à jour envoyée" : "Convocation envoyée : elle est sur l'accueil de chaque famille");
+      })
       .catch((err: unknown) => {
         if (cancelled) return;
         // Pas coach de cette équipe (403), match sans équipe (409), lien absent : bloc absent.
-        if (err instanceof ApiError && (err.status === 403 || err.status === 404 || err.status === 409 || err.status === 400 || err.isUnauthorized)) {
+        if (isNotCoach(err)) {
           setHidden(true);
           onHidden?.();
-        }
-        else setError(err instanceof Error ? err.message : "Chargement impossible.");
+        } else setLoadError(err instanceof Error ? err.message : "Réessaie dans un instant.");
       });
     return () => {
       cancelled = true;
     };
-  }, [client, matchId, onHidden]);
+  }, [client, matchId, onHidden, attempt, flash]);
+
+  // Lien vers ce bloc (`#vie-equipe`) : il n'existait pas encore quand le navigateur l'a cherché.
+  const loaded = data !== null;
+  useEffect(() => {
+    if (loaded && window.location.hash === "#vie-equipe") section.current?.scrollIntoView?.({ block: "start" });
+  }, [loaded]);
 
   if (hidden) return null;
   if (!data) {
-    return error ? <Notice tone="danger">{error}</Notice> : <Skeleton className="h-40 w-full rounded-[var(--radius-xl)]" />;
+    return loadError ? (
+      <ErrorState title="Préparation du match indisponible" description={loadError} action={<Button onClick={() => (setLoadError(null), setAttempt((n) => n + 1))}>Réessayer</Button>} />
+    ) : (
+      <Skeleton className="h-64 w-full rounded-[var(--radius-xl)]" />
+    );
   }
 
   const a = data.availability;
   const conv = data.convocation;
   const sent = conv && conv.revision > 0 ? conv : null;
+  const closed = data.matchClosed;
+  const changed = Boolean(sent?.matchChanges.length);
+  const assignee = data.laundry.assignee;
+  const toUpdate = !closed && (changed || Boolean(sent?.hasUnsentChanges));
+  /** L'étape à faire maintenant : la seule en noir. */
+  const next = closed || toUpdate ? null : !a.openedAt && !conv ? "availability" : !sent ? "convocation" : sent.counts.pending > 0 ? "remind" : !assignee ? "laundry" : null;
+  const convocationHref = `${matchHref}/convocation`;
 
   async function openAvailability() {
     setBusy(true);
     setError(null);
     try {
       setData(await client.openAvailability(matchId));
-      flash("Disponibilités demandées : les joueurs et parents les voient sur leur accueil.");
+      flash("Disponibilités demandées : les joueurs et parents les voient sur leur accueil");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Action impossible.");
+      setError(err instanceof Error ? err.message : "La demande n'a pas pu partir. Réessaie.");
     } finally {
       setBusy(false);
     }
   }
 
-  /** Les erreurs remontent au bloc de relance, qui les traduit à côté du bouton. */
+  /** Les erreurs remontent au panneau de relance, qui les traduit. */
   async function remind(message?: string) {
     setData(await client.remind(matchId, message));
-    flash("Relance envoyée : les familles reçoivent une notification et « Le coach attend ta réponse » s'affiche sur leur accueil.");
+    flash("Relance envoyée");
   }
 
-  function flash(message: string) {
-    setToast(message);
-    setTimeout(() => setToast(null), 4000);
-  }
-
-  const groups = [
-    { key: "AVAILABLE", title: "Disponibles", tone: "text-success" },
-    { key: "UNCERTAIN", title: "Incertains", tone: "text-warning" },
-    { key: null, title: "Sans réponse", tone: "text-muted" },
-    { key: "UNAVAILABLE", title: "Indisponibles", tone: "text-danger" },
-  ] as const;
+  const missing = a.roster.filter((r) => r.response === null).map((r) => r.licencie.firstName);
+  const pending = sent?.recipients.filter((r) => r.response === "PENDING").map((r) => r.licencie.firstName) ?? [];
+  const recipients = [...(sent?.recipients ?? [])].sort((x, y) => ORDER.indexOf(x.response) - ORDER.indexOf(y.response));
+  const visible = showAll || recipients.length <= SHOWN + 2 ? recipients : recipients.slice(0, SHOWN);
+  const drafted = conv?.draft.licencieIds.length ?? 0;
 
   return (
-    <section id="vie-equipe" aria-labelledby="vie-equipe-title" className="flex scroll-mt-24 flex-col gap-4">
-      <SectionHeader id="vie-equipe-title" title="Disponibilités, convocation et maillots" description="Disponible, convoqué et confirmé sont trois étapes distinctes. Rien n'est envoyé aux familles avant « Envoyer la convocation »." />
-      {data.matchClosed ? <Notice tone="info">Match passé, annulé ou reporté : plus de demande ni de confirmation possible.</Notice> : null}
-      {error ? <Notice tone="danger">{error}</Notice> : null}
+    <section ref={section} id="vie-equipe" aria-labelledby="vie-equipe-title" className="flex scroll-mt-24 flex-col gap-3">
+      <SectionHeader id="vie-equipe-title" title="Préparer le match" />
+      {closed ? <Notice tone="info">Match passé, annulé ou reporté : plus de demande ni de confirmation possible.</Notice> : null}
       <TeamMatchConflicts conflicts={data.conflicts} timezone={timezone} />
 
-      <Card className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-medium text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
-            <Users aria-hidden /> 1. Disponibilités
-          </h3>
-          {!a.openedAt && !data.matchClosed ? (
-            <Button variant="primary" size="sm" loading={busy} onClick={() => void openAvailability()}>
-              Demander les disponibilités
-            </Button>
-          ) : null}
-        </div>
-        {!a.openedAt ? (
-          <p className="type-meta">Les joueurs et parents de l&apos;équipe répondront Disponible / Indisponible / Incertain depuis leur accueil. Aucune convocation n&apos;est créée à cette étape.</p>
-        ) : (
-          <>
-            <Counts
-              items={[
-                ["Disponibles", a.counts.available, "text-success"],
-                ["Indisponibles", a.counts.unavailable, "text-danger"],
-                ["Incertains", a.counts.uncertain, "text-warning"],
-                ["Sans réponse", a.counts.noResponse, "text-muted"],
-              ]}
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
-              {groups.map((g) => {
-                const names = a.roster.filter((r) => r.response === g.key).map((r) => `${r.licencie.firstName} ${r.licencie.lastName}`);
-                if (names.length === 0) return null;
-                return (
-                  <div key={g.title}>
-                    <p className={cn("text-xs font-medium", g.tone)}>{g.title}</p>
-                    <p className="mt-1 text-sm text-foreground">{names.join(", ")}</p>
-                  </div>
-                );
-              })}
-            </div>
-            {!sent && !data.matchClosed ? (
-              <RemindBlock kind="availability" match={data.match} firstNames={a.roster.filter((x) => x.response === null).map((x) => x.licencie.firstName)} remindedAt={a.remindedAt} reminders={a.reminders} timezone={timezone} onRemind={remind} />
-            ) : null}
-          </>
-        )}
-      </Card>
+      {sent && changed ? (
+        <Notice
+          tone="warning"
+          icon={<AlertTriangle />}
+          title="Le match a changé depuis l'envoi"
+          action={
+            closed ? null : (
+              <ButtonLink href={convocationHref} variant="primary">
+                Mettre à jour la convocation
+              </ButtonLink>
+            )
+          }
+        >
+          Ce qui a changé : {sent.matchChanges.map((c) => CHANGE_LABEL[c]).join(", ")}. Les familles voient toujours la version envoyée.
+        </Notice>
+      ) : sent && toUpdate ? (
+        <Notice
+          tone="info"
+          title="Modifications pas encore envoyées"
+          action={
+            <ButtonLink href={convocationHref} variant="primary">
+              Vérifier et envoyer
+            </ButtonLink>
+          }
+        >
+          Les familles voient la version précédente.
+        </Notice>
+      ) : null}
 
-      <Card className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-medium text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
-            <Megaphone aria-hidden /> 2. Convocation
-          </h3>
-          {!data.matchClosed ? (
-            sent ? (
-              <Button variant="secondary" size="sm" icon={<Pencil />} onClick={() => setSheet("select")}>
-                Modifier la convocation
-              </Button>
-            ) : (
-              <Button variant="primary" size="sm" icon={<Send />} onClick={() => setSheet("select")}>
-                Préparer la convocation
+      <ol className="surface-card divide-y divide-border px-4 sm:px-5">
+        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts).replaceAll(" · ", ", ") : "Joueurs et parents répondent depuis leur accueil. Aucune convocation n'est créée à cette étape."}>
+          {!a.openedAt ? (
+            closed ? null : (
+              <Button className="sm:self-start" variant={next === "availability" ? "primary" : "secondary"} loading={busy} onClick={() => void openAvailability()}>
+                Demander les disponibilités
               </Button>
             )
-          ) : null}
-        </div>
+          ) : (
+            <>
+              <Button aria-expanded={showAnswers} className="self-start" onClick={() => setShowAnswers(!showAnswers)}>
+                {showAnswers ? "Masquer les réponses" : "Voir les réponses"}
+              </Button>
+              {showAnswers ? (
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  {GROUPS.map((g) => {
+                    const names = a.roster.filter((r) => r.response === g.key).map((r) => `${r.licencie.firstName} ${r.licencie.lastName}`);
+                    return names.length ? (
+                      <div key={g.title}>
+                        <dt className={cn("text-sm font-semibold", g.tone)}>{g.title}</dt>
+                        <dd className="text-reflow text-[15px] text-foreground">{names.join(", ")}</dd>
+                      </div>
+                    ) : null;
+                  })}
+                </dl>
+              ) : null}
+              {!sent && !closed ? <RemindBlock kind="availability" text={reminderText("availability", data.match, missing, timezone)} firstNames={missing} reminders={a.reminders} timezone={timezone} onRemind={remind} /> : null}
+            </>
+          )}
+          {error ? <Notice tone="danger" live>{error}</Notice> : null}
+        </Step>
 
-        {sent && sent.matchChanges.length ? (
-          <Notice
-            tone="warning"
-            icon={<AlertTriangle />}
-            action={
-              data.matchClosed ? null : (
-                <Button size="sm" variant="secondary" onClick={() => setSheet("preview")}>
-                  Mettre à jour la convocation
-                </Button>
-              )
-            }
-          >
-            Le match a été modifié depuis l&apos;envoi de la convocation ({sent.matchChanges.map((c) => CHANGE_LABEL[c]).join(", ")}). Les familles voient toujours la version envoyée.
-          </Notice>
-        ) : null}
-        {sent && sent.hasUnsentChanges && !data.matchClosed ? (
-          <Notice tone="info" action={<Button size="sm" variant="secondary" onClick={() => setSheet("preview")}>Envoyer la mise à jour</Button>}>
-            Des modifications ne sont pas encore envoyées : les familles voient la version précédente.
-          </Notice>
-        ) : null}
+        <Step
+          number={2}
+          done={Boolean(sent)}
+          title="Convocation"
+          badge={
+            sent ? (
+              <StatusBadge size="sm" tone="success">
+                Envoyée{sent.revision > 1 ? `, mise à jour n° ${sent.revision - 1}` : ""}
+              </StatusBadge>
+            ) : null
+          }
+          detail={sent ? null : drafted ? `Brouillon : ${drafted} joueur${drafted > 1 ? "s" : ""} choisi${drafted > 1 ? "s" : ""}. Les familles ne voient rien.` : closed ? "Aucune convocation envoyée" : "Choisis les joueurs et le rendez-vous, vérifie l'aperçu, puis envoie. Rien ne part avant."}
+        >
+          {sent ? (
+            <>
+              <CountsRow
+                items={[
+                  { label: sent.counts.convoked > 1 ? "convoqués" : "convoqué", value: sent.counts.convoked },
+                  { label: sent.counts.confirmed > 1 ? "confirmés" : "confirmé", value: sent.counts.confirmed },
+                  { label: "refus", value: sent.counts.declined },
+                  { label: "en attente", value: sent.counts.pending },
+                ]}
+              />
+              {closed ? null : <RemindBlock kind="convocation" text={reminderText("convocation", data.match, pending, timezone)} firstNames={pending} reminders={sent.reminders} timezone={timezone} onRemind={remind} primary={next === "remind"} />}
+              <ul aria-label="Joueurs convoqués" className="divide-y divide-border border-t border-border">
+                {visible.map((r) => (
+                  <li key={r.licencie.id} className="flex items-center gap-3 py-2.5">
+                    <PersonAvatar name={`${r.licencie.firstName} ${r.licencie.lastName}`} src={r.licencie.photoUrl} size="sm" />
+                    <span className="text-reflow min-w-0 flex-1 text-[15px] font-semibold tracking-[-0.02em] text-foreground">
+                      {r.licencie.firstName} {r.licencie.lastName}
+                    </span>
+                    <span className={cn("shrink-0 text-sm font-semibold", RESPONSE[r.response].tone)}>{RESPONSE[r.response].label}</span>
+                  </li>
+                ))}
+              </ul>
+              {visible.length < recipients.length ? (
+                <button type="button" onClick={() => setShowAll(true)} className="min-h-11 text-[15px] font-medium text-muted hover:text-foreground">
+                  Voir les {recipients.length} convoqués
+                </button>
+              ) : null}
+              {closed || toUpdate ? null : <ButtonLink href={convocationHref} className="sm:self-start">Modifier la convocation</ButtonLink>}
+            </>
+          ) : closed ? null : (
+            <ButtonLink href={convocationHref} variant={next === "convocation" ? "primary" : "secondary"} size="lg" className="sm:self-start">
+              {drafted ? "Continuer la convocation" : "Préparer la convocation"}
+            </ButtonLink>
+          )}
+        </Step>
 
-        {!sent ? (
-          <p className="type-meta">{conv ? "Brouillon en cours (jamais visible des familles)." : "Choisis les joueurs, l'heure et le lieu de rendez-vous, puis vérifie l'aperçu avant d'envoyer."}</p>
-        ) : (
-          <>
-            <Counts
-              items={[
-                ["Convoqués", sent.counts.convoked, "text-foreground"],
-                ["Confirmés", sent.counts.confirmed, "text-success"],
-                ["Refus", sent.counts.declined, "text-danger"],
-                ["En attente", sent.counts.pending, "text-muted"],
-              ]}
-            />
-            <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border">
-              {sent.recipients.map((r) => (
-                <li key={r.licencie.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
-                  <span className="min-w-0 truncate text-foreground">
-                    {r.licencie.firstName} {r.licencie.lastName}
-                  </span>
-                  <span className={cn("shrink-0 text-[13px] font-medium", r.response === "CONFIRMED" ? "text-success" : r.response === "DECLINED" ? "text-danger" : "text-muted")}>
-                    {r.response === "CONFIRMED" ? "Confirmé" : r.response === "DECLINED" ? "A décliné la convocation" : "En attente"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="type-meta flex items-center gap-1.5 [&_svg]:size-3.5">
-              <CalendarCheck2 aria-hidden />
-              Envoyée{sent.revision > 1 ? ` (mise à jour n° ${sent.revision - 1})` : ""}.
-            </p>
-            {!data.matchClosed ? (
-              <RemindBlock kind="convocation" match={data.match} firstNames={sent.recipients.filter((x) => x.response === "PENDING").map((x) => x.licencie.firstName)} remindedAt={sent.remindedAt} reminders={sent.reminders} timezone={timezone} onRemind={remind} />
-            ) : null}
-          </>
-        )}
-      </Card>
-
-      <Card className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-medium text-foreground [&_svg]:size-[18px] [&_svg]:text-accent-text">
-            <Shirt aria-hidden /> 3. Maillots
-          </h3>
-          {!data.matchClosed ? (
-            <Button variant={data.laundry.assignee ? "secondary" : "primary"} size="sm" icon={data.laundry.assignee ? <Pencil /> : <Shirt />} onClick={() => setLaundryOpen(true)}>
-              {data.laundry.assignee ? "Modifier" : "Choisir"}
+        <Step
+          number={3}
+          done={Boolean(assignee)}
+          title="Maillots"
+          detail={
+            assignee ? (
+              <>
+                <span className="block text-base font-semibold text-foreground">{assignee.label}</span>
+                {assignee.seasonCount <= 1 ? "1er lavage cette saison" : `${assignee.seasonCount}e lavage cette saison`}
+                {assignee.seenAt ? ", a vu l'information" : ""}
+              </>
+            ) : closed ? (
+              "Lavage non attribué"
+            ) : (
+              "Lavage à attribuer. La personne choisie le voit sur son accueil, et dans sa convocation si elle n'est pas encore envoyée."
+            )
+          }
+        >
+          {closed ? null : (
+            <Button className="sm:self-start" variant={next === "laundry" ? "primary" : "secondary"} onClick={() => setLaundryOpen(true)}>
+              {assignee ? "Changer" : "Choisir qui lave"}
             </Button>
-          ) : null}
-        </div>
-        {data.laundry.assignee ? (
-          <div className="rounded-[var(--radius-md)] bg-surface-muted px-3.5 py-3">
-            <p className="text-[15px] font-medium text-foreground">{data.laundry.assignee.label}</p>
-            <p className="type-meta">
-              {data.laundry.assignee.seasonCount <= 1 ? "1er lavage cette saison" : `${data.laundry.assignee.seasonCount}e lavage cette saison`}
-              {data.laundry.assignee.seenAt ? " · a vu l'information" : ""}
-            </p>
-          </div>
-        ) : (
-          <p className="type-meta">À attribuer. La personne désignée le voit sur son accueil (et dans sa convocation si elle n&apos;est pas encore envoyée).</p>
-        )}
-      </Card>
+          )}
+        </Step>
+      </ol>
 
-      {sheet ? (
-        <ConvocationSheet
-          client={client}
-          data={data}
-          timezone={timezone}
-          initialStep={sheet}
-          onClose={() => setSheet(null)}
-          onSent={(dto) => {
-            setData(dto);
-            flash(dto.convocation && dto.convocation.revision > 1 ? "Mise à jour envoyée." : "Convocation envoyée : elle apparaît sur l'accueil de chaque famille.");
-          }}
-        />
-      ) : null}
       {laundryOpen ? (
         <LaundrySheet
           client={client}
           matchId={matchId}
-          currentLicencieId={data.laundry.assignee?.licencie.id ?? null}
+          current={assignee}
           onClose={() => setLaundryOpen(false)}
-          onAssigned={(laundry) => {
-            setData({ ...data, laundry });
-            flash(`Maillots : ${laundry.assignee?.label ?? ""}.`);
+          onSaved={(laundry) => {
+            setData((d) => (d ? { ...d, laundry } : d));
+            flash(laundry.assignee ? `Maillots : ${laundry.assignee.label}` : "Maillots : plus personne n'est désigné");
           }}
         />
       ) : null}
@@ -271,15 +302,23 @@ export function MatchTeamLifePanel({ client, matchId, timezone, onHidden }: { cl
   );
 }
 
-function Counts({ items }: { items: (readonly [string, number, string])[] }) {
+function Step({ number, done, title, detail, badge, children }: { number: number; done: boolean; title: string; detail: ReactNode; badge?: ReactNode; children: ReactNode }) {
   return (
-    <dl className="grid grid-cols-4 gap-2">
-      {items.map(([label, value, tone]) => (
-        <div key={label} className="flex flex-col items-center rounded-[var(--radius-md)] border border-border bg-surface-raised px-1 py-2.5 text-center">
-          <dd className={cn("type-numeric text-xl font-medium", tone)}>{value}</dd>
-          <dt className="text-xs font-medium leading-tight text-muted">{label}</dt>
+    <li className="flex flex-col gap-4 py-5">
+      <div className="flex items-start gap-3.5">
+        <span className={cn("type-numeric inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold", done ? "bg-foreground text-surface-raised" : "bg-surface-sunken text-foreground")}>
+          {done ? <Check aria-hidden className="size-4" /> : number}
+          {done ? <span className="sr-only">Fait</span> : null}
+        </span>
+        <div className="text-reflow min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h3 className="text-lg font-semibold leading-7 tracking-[-0.024em] text-foreground">{title}</h3>
+            {badge}
+          </div>
+          {detail ? <div className="text-sm text-muted">{detail}</div> : null}
         </div>
-      ))}
-    </dl>
+      </div>
+      {children}
+    </li>
   );
 }

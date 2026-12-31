@@ -1,8 +1,6 @@
 import { ApiError } from "@/lib/api/client";
 import { formatDateTime } from "./format";
 
-export const MAX_REMIND_MESSAGE = 300;
-
 export interface ReminderQuota {
   used: number;
   max: number;

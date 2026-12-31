@@ -27,6 +27,7 @@ import { CancelPeriodSheet } from "./CancelPeriodSheet";
 import { NextEvents } from "./NextEvents";
 import { OccurrenceView } from "./OccurrenceView";
 import { SeriesEditSheet } from "./SeriesEditSheet";
+import { TrainingRemindSheet } from "./TrainingRemindSheet";
 import { TrainingPlannerSheet } from "./TrainingPlannerSheet";
 import { countsSummary, formatDateKey, locationLabel, longDay, seasonEndKey, seriesLabel, timeOf } from "./labels";
 import type { TeamLifeClient } from "./team-life-client";
@@ -93,6 +94,8 @@ export function TeamTrainingsManager({
   /** Gardés pendant qu'une séance est ouverte ; une autre équipe repart de zéro. */
   const [active, setActive] = useState({ teamId: "", index: 0 });
   const [allSessions, setAllSessions] = useState({ teamId: "", on: false });
+  const [reminding, setReminding] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
@@ -226,6 +229,20 @@ export function TeamTrainingsManager({
     }
   }
 
+  async function restore(id: string) {
+    setRestoring(id);
+    setActionError(null);
+    try {
+      await client.restore(id);
+      flash("Séance rétablie.");
+      reload();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "La séance n'a pas pu être rétablie. Réessaie.");
+    } finally {
+      setRestoring(null);
+    }
+  }
+
   if (teams.length === 0) {
     return (
       <div className="flex flex-col gap-6">
@@ -350,7 +367,7 @@ export function TeamTrainingsManager({
         <ErrorState title="Entraînements indisponibles" description={data.error} action={<Button onClick={() => (setData(null), reload())}>Réessayer</Button>} />
       ) : view === "next" ? (
         <>
-          {boardError ?? (currentBoard?.data ? <NextEvents events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
+          {boardError ?? (currentBoard?.data ? <NextEvents events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} onRemind={setReminding} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
           <section aria-label="Prochaines séances" className="flex flex-col gap-3">
             {upcoming.length ? (
               <DayList
@@ -359,7 +376,8 @@ export function TeamTrainingsManager({
                 render={(t) => {
                   const off = t.status === "cancelled";
                   return (
-                    <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 w-full items-center gap-4 py-3.5 text-left">
+                    <div className="flex items-center gap-3">
+                    <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 min-w-0 flex-1 items-center gap-4 py-3.5 text-left">
                       <TimeMark start={timeOf(t.startsAt, timezone)} end={timeOf(t.endsAt, timezone)} struck={off} />
                       <span className="min-w-0 flex-1 @2xl:grid @2xl:grid-cols-2 @2xl:gap-4">
                         <span className={cn("text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground", off && "text-muted")}>{off ? "Entraînement annulé" : t.counts ? countsSummary(t.counts).replaceAll(" · ", ", ") : "Entraînement"}</span>
@@ -376,6 +394,17 @@ export function TeamTrainingsManager({
                       ) : null}
                       <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
                     </button>
+                    {/* Ordinateur : l'action sans ouvrir la séance. Téléphone : dans la séance. */}
+                    {off ? (
+                      <Button size="sm" className="max-lg:hidden" loading={restoring === t.id} aria-label={`Rétablir la séance du ${longDay(t.startsAt, timezone).toLowerCase()}`} onClick={() => void restore(t.id)}>
+                        Rétablir
+                      </Button>
+                    ) : t.counts?.noResponse ? (
+                      <Button size="sm" className="max-lg:hidden" aria-label={`Relancer pour la séance du ${longDay(t.startsAt, timezone).toLowerCase()}`} onClick={() => setReminding(t.id)}>
+                        Relancer
+                      </Button>
+                    ) : null}
+                    </div>
                   );
                 }}
               />
@@ -384,6 +413,7 @@ export function TeamTrainingsManager({
             ) : (
               <p className="surface-card p-5 text-[15px] text-muted">{first?.stage === "TRAINING" ? "Aucune autre séance" : "Aucune séance"} dans les 4 prochaines semaines</p>
             )}
+            {actionError ? <FormMessage tone="danger">{actionError}</FormMessage> : null}
             {cancelPeriodButton("bg-surface-raised md:hidden")}
           </section>
         </>
@@ -498,6 +528,7 @@ export function TeamTrainingsManager({
           }}
         />
       ) : null}
+      {reminding ? <TrainingRemindSheet occurrenceId={reminding} client={client} timezone={timezone} onClose={() => setReminding(null)} onReminded={() => flash("Relance envoyée")} /> : null}
       {confirmDialog}
       {toast ? <Toast message={toast.message} tone={toast.tone} /> : null}
     </div>
