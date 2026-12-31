@@ -1,42 +1,53 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { CalendarPlus, CalendarX2, ChevronRight, Dumbbell, MapPin, Pencil } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { CalendarPlus, CalendarX2, ChevronRight, Dumbbell, Plus } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { cn } from "@/components/ui/cn";
 import { useConfirm } from "@/components/ui/Dialog";
-import { FormMessage, Select } from "@/components/ui/Field";
+import { FormMessage } from "@/components/ui/Field";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
+import { DayList, TimeMark } from "@/features/days/DayList";
 import { groupByDay } from "@/features/days/group-by-day";
-import type { TrainingOccurrenceDto, TrainingSeriesDto } from "@/lib/api/teamLife";
+import { TeamGrid } from "@/features/teams/TeamGrid";
+import { ApiError } from "@/lib/api/client";
+import type { CoachBoardDto, TrainingOccurrenceDto, TrainingSeriesDto } from "@/lib/api/teamLife";
 import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import type { VenueOption } from "./LocationPicker";
+import { AttendanceHistory } from "./AttendanceHistory";
 import { CancelPeriodSheet } from "./CancelPeriodSheet";
-import { CoachCarousel } from "./CoachCarousel";
-import { OccurrenceSheet } from "./OccurrenceSheet";
+import { NextEvents } from "./NextEvents";
+import { OccurrenceView } from "./OccurrenceView";
 import { SeriesEditSheet } from "./SeriesEditSheet";
 import { TrainingPlannerSheet } from "./TrainingPlannerSheet";
-import { countsSummary, dayOf, formatDateKey, locationLabel, seasonEndKey, seriesLabel, timeOf } from "./labels";
+import { countsSummary, formatDateKey, locationLabel, longDay, seasonEndKey, seriesLabel, timeOf } from "./labels";
 import type { TeamLifeClient } from "./team-life-client";
 import { zonedIso } from "@/features/derogation-requests/labels";
 
+type View = "next" | "past" | "slots";
+const VIEW_PARAM: Record<View, string | null> = { next: null, past: "passes", slots: "creneaux" };
+export const viewFromParam = (value: string | null | undefined): View => (value === "passes" ? "past" : value === "creneaux" ? "slots" : "next");
+
 /** Séances affichées : les 4 prochaines semaines. */
 const UPCOMING_DAYS = 28;
-/** Séances passées : les 2 dernières d'abord, puis 10 de plus à chaque appui, pour rattraper un relevé oublié. */
+/** Séances passées : les 5 dernières d'abord, puis 10 de plus à chaque appui, pour rattraper un relevé oublié. */
 const PAST_DAYS = 119; // l'API refuse plus de 120 jours
-const PAST_SHOWN = 2;
+const PAST_SHOWN = 5;
 const PAST_STEP = 10;
 
 /**
  * Entraînements d'une équipe (coach / admin), mêmes écrans dans l'espace
- * club et l'espace public : créneaux de la semaine (planifier, modifier à
- * partir d'une date, arrêter), puis prochaines séances avec les réponses
- * reçues ; une séance s'ouvre en détail (qui vient, annuler, modifier).
+ * club et l'espace public. Trois vues (plan 38) : À venir (le prochain
+ * rendez-vous, puis les séances et leurs réponses), Passés (assiduité, appels
+ * à relever), Créneaux (planifier, modifier à partir d'une date, arrêter). Une
+ * séance ouverte remplace la liste ; le retour du navigateur la referme.
  */
 export function TeamTrainingsManager({
   client,
@@ -45,7 +56,9 @@ export function TeamTrainingsManager({
   loadVenues,
   initialTeamId,
   initialOccurrenceId,
+  initialView,
   matchHref,
+  header,
 }: {
   client: TeamLifeClient;
   teams: { id: string; name: string }[];
@@ -53,8 +66,13 @@ export function TeamTrainingsManager({
   loadVenues: () => Promise<VenueOption[]>;
   initialTeamId?: string | null;
   initialOccurrenceId?: string | null;
+  /** `?vue=` : « passes » ou « creneaux ». */
+  initialView?: string | null;
   matchHref: (matchId: string) => string;
+  /** Titre de la page : laisse la place à la séance ouverte. */
+  header?: ReactNode;
 }) {
+  const [view, setViewState] = useState<View>(() => viewFromParam(initialView));
   const [teamId, setTeamId] = useState(() => (initialTeamId && teams.some((t) => t.id === initialTeamId) ? initialTeamId : (teams[0]?.id ?? "")));
   const [venues, setVenues] = useState<VenueOption[]>([]);
   const [data, setData] = useState<{ teamId: string; series: TrainingSeriesDto[]; trainings: TrainingOccurrenceDto[]; past: TrainingOccurrenceDto[]; error: string | null } | null>(null);
@@ -63,6 +81,7 @@ export function TeamTrainingsManager({
   const [cancellingPeriod, setCancellingPeriod] = useState(false);
   const [pastShown, setPastShown] = useState({ teamId, count: PAST_SHOWN });
   const [boardVersion, setBoardVersion] = useState(0);
+  const [board, setBoard] = useState<{ teamId: string; data: CoachBoardDto | null; hidden: boolean } | null>(null);
   const [editing, setEditing] = useState<TrainingSeriesDto | null>(null);
   const [openOccurrence, setOpenOccurrence] = useState<string | null>(initialOccurrenceId ?? null);
   const [toast, setToast] = useState<string | null>(null);
@@ -100,6 +119,60 @@ export function TeamTrainingsManager({
     };
   }, [client, teamId, timezone, reloadCount]);
 
+  // Prochain rendez-vous et assiduité : l'API refuse qui ne gère pas l'équipe (rien ne s'affiche) ; une panne ne cache pas le reste.
+  useEffect(() => {
+    if (!teamId) return;
+    let cancelled = false;
+    client
+      .coachBoard(teamId)
+      .then((next) => !cancelled && setBoard({ teamId, data: next, hidden: false }))
+      // Une actualisation ratée garde ce qui est déjà affiché.
+      .catch((err: unknown) => !cancelled && setBoard((b) => (b?.teamId === teamId && b.data ? b : { teamId, data: null, hidden: err instanceof ApiError && err.status === 403 })));
+    return () => {
+      cancelled = true;
+    };
+  }, [client, teamId, boardVersion]);
+
+  // Séance ouverte : une étape de l'historique, que le bouton retour referme. `pushed` : ouverte depuis cette page.
+  const pushed = useRef(false);
+  const returnTo = useRef<{ id: string; top: number } | null>(null);
+  const openTraining = (id: string) => {
+    returnTo.current = { id, top: document.documentElement.scrollTop };
+    pushed.current = true;
+    rememberInUrl({ seance: id }, { push: true });
+    setOpenOccurrence(id);
+  };
+  const closeTraining = () => {
+    if (pushed.current) return window.history.back();
+    rememberInUrl({ seance: null });
+    setOpenOccurrence(null);
+  };
+  useEffect(() => {
+    const onPop = () => {
+      pushed.current = false;
+      setOpenOccurrence(new URLSearchParams(window.location.search).get("seance"));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // Séance refermée : la liste là où on l'avait laissée.
+  useEffect(() => {
+    if (openOccurrence || !returnTo.current) return;
+    const { id, top } = returnTo.current;
+    returnTo.current = null;
+    document.documentElement.scrollTop = top;
+    document.querySelector<HTMLElement>(`[data-occurrence="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  }, [openOccurrence]);
+
+  const setView = (next: View) => {
+    setViewState(next);
+    rememberInUrl({ vue: VIEW_PARAM[next] });
+  };
+  const chooseTeam = (id: string) => {
+    setTeamId(id);
+    rememberInUrl({ equipe: id });
+  };
+
   const reload = useCallback(() => {
     setReloadCount((n) => n + 1);
     setBoardVersion((n) => n + 1);
@@ -123,174 +196,226 @@ export function TeamTrainingsManager({
       flash("Créneau arrêté.");
       reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Action impossible.");
+      setActionError(err instanceof Error ? err.message : "Le créneau n'a pas pu être arrêté. Réessaie.");
     }
   }
 
   if (teams.length === 0) {
-    return <EmptyState icon={<Dumbbell />} title="Aucune équipe à gérer" description="Les entraînements se planifient pour les équipes que tu coaches. Un administrateur du club peut t'y associer depuis la liste des joueurs." />;
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <EmptyState icon={<Dumbbell />} title="Aucune équipe à gérer" description="Les entraînements se planifient pour les équipes que tu coaches. Un administrateur du club peut t'y associer depuis la liste des joueurs." />
+      </div>
+    );
   }
 
   const loading = !data || data.teamId !== teamId;
   const upcoming = data?.trainings ?? [];
   const pastCount = pastShown.teamId === teamId ? pastShown.count : PAST_SHOWN;
+  const currentBoard = board?.teamId === teamId ? board : null;
+  const boardError =
+    currentBoard && !currentBoard.data && !currentBoard.hidden ? (
+      <ErrorState
+        title={view === "past" ? "Assiduité indisponible" : "Réponses indisponibles"}
+        description="Le reste de la page fonctionne."
+        action={<Button onClick={() => (setBoard(null), setBoardVersion((n) => n + 1))}>Réessayer</Button>}
+      />
+    ) : null;
+  const cancelPeriodButton = (className: string) => (
+    <Button icon={<CalendarX2 />} className={className} onClick={() => setCancellingPeriod(true)}>
+      Annuler une période
+    </Button>
+  );
+  const nothingPlanned = (
+    <EmptyState
+      icon={<Dumbbell />}
+      title="Aucun entraînement planifié"
+      description="Indique les créneaux de la semaine une fois : les séances de toute la saison sont créées, et les joueurs peuvent répondre."
+      action={
+        <Button variant="primary" icon={<CalendarPlus />} onClick={() => setPlanning(true)}>
+          Planifier les entraînements
+        </Button>
+      }
+    />
+  );
+
+  if (openOccurrence) {
+    return (
+      <>
+        <OccurrenceView
+          key={openOccurrence}
+          occurrenceId={openOccurrence}
+          onClose={closeTraining}
+          client={client}
+          venues={venues}
+          timezone={timezone}
+          onChanged={(updated, silent) => {
+            setData((d) => (d ? { ...d, trainings: d.trainings.map((t) => (t.id === updated.id ? updated : t)), past: d.past.map((t) => (t.id === updated.id ? updated : t)) } : d));
+            setBoardVersion((n) => n + 1);
+            if (!silent) flash(updated.status === "cancelled" ? "Séance annulée." : "Séance mise à jour.");
+          }}
+        />
+        {toast ? <Toast message={toast} /> : null}
+      </>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-8">
-      {teams.length > 1 ? (
-        <Select aria-label="Équipe" value={teamId} onChange={(e) => setTeamId(e.target.value)} className="sm:max-w-xs">
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </Select>
-      ) : null}
+    <div className="flex flex-col gap-6">
+      {header}
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+        <ChoiceSegments
+          label="Vue"
+          value={view}
+          onChange={setView}
+          className="md:w-[22rem]"
+          items={[
+            { value: "next", label: "À venir" },
+            { value: "past", label: "Passés" },
+            { value: "slots", label: "Créneaux" },
+          ]}
+        />
+        <div className="min-w-0 md:flex-1">
+          <FilterBar
+            label={team?.name ?? "Équipe"}
+            resetHref={null}
+            add={
+              <div className="flex shrink-0 items-center gap-2 md:ml-auto">
+                {view === "past" ? null : cancelPeriodButton("max-md:hidden")}
+                <Button variant="primary" className="max-md:size-[50px] max-md:p-0" icon={<Plus />} onClick={() => setPlanning(true)}>
+                  <span className="max-md:sr-only">Ajouter un créneau</span>
+                </Button>
+              </div>
+            }
+          >
+            {(close) => (
+              <div className="flex flex-col gap-5">
+                <TeamGrid
+                  teams={teams.map((t) => ({ id: t.id, label: t.name }))}
+                  selected={[teamId]}
+                  onToggle={(id) => {
+                    close();
+                    chooseTeam(id);
+                  }}
+                />
+              </div>
+            )}
+          </FilterBar>
+        </div>
+      </div>
 
       {loading ? (
-        <ListSkeleton rows={4} />
+        <ListSkeleton rows={5} />
       ) : data.error ? (
-        <ErrorState title="Entraînements indisponibles" description={data.error} />
-      ) : (
+        <ErrorState title="Entraînements indisponibles" description={data.error} action={<Button onClick={() => (setData(null), reload())}>Réessayer</Button>} />
+      ) : view === "next" ? (
         <>
-          <CoachCarousel key={teamId} client={client} teamId={teamId} version={boardVersion} timezone={timezone} matchHref={matchHref} onOpenTraining={setOpenOccurrence} />
-
-          <section aria-labelledby="series-title" className="flex flex-col gap-3">
-            <SectionHeader
-              id="series-title"
-              title="Créneaux de la semaine"
-              description={team ? `Les entraînements habituels de ${team.name}.` : undefined}
-              action={
-                data.series.length ? (
-                  <Button variant="secondary" size="sm" icon={<CalendarPlus />} onClick={() => setPlanning(true)}>
-                    Ajouter
-                  </Button>
-                ) : null
-              }
-            />
-            {data.series.length === 0 ? (
-              <Card className="flex flex-col items-start gap-3">
-                <div>
-                  <p className="text-[15px] font-medium text-foreground">Aucun entraînement planifié</p>
-                  <p className="type-meta mt-0.5">Indique les créneaux de la semaine une fois : les séances de toute la saison sont créées, et les joueurs peuvent répondre.</p>
-                </div>
-                <Button variant="primary" icon={<CalendarPlus />} onClick={() => setPlanning(true)}>
-                  Planifier les entraînements
-                </Button>
-              </Card>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {data.series.map((s) => (
-                  <li key={s.id}>
-                    <Card padded={false} className="flex items-center gap-3 p-3.5">
-                      <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-info-soft text-info [&_svg]:size-[18px]">
-                        <Dumbbell />
+          {boardError ?? (currentBoard?.data ? <NextEvents key={teamId} events={currentBoard.data.events} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
+          <section aria-label="Prochaines séances" className="flex flex-col gap-3">
+            {upcoming.length ? (
+              <DayList
+                groups={groupByDay(upcoming, (t) => t.startsAt, timezone)}
+                itemKey={(t) => t.id}
+                render={(t) => {
+                  const off = t.status === "cancelled";
+                  return (
+                    <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 w-full items-center gap-4 py-3.5 text-left">
+                      <TimeMark start={timeOf(t.startsAt, timezone)} end={timeOf(t.endsAt, timezone)} struck={off} />
+                      <span className="min-w-0 flex-1 @2xl:grid @2xl:grid-cols-2 @2xl:gap-4">
+                        <span className={cn("text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground", off && "text-muted")}>{off ? "Entraînement annulé" : t.counts ? countsSummary(t.counts).replaceAll(" · ", ", ") : "Entraînement"}</span>
+                        <span className="text-reflow block text-sm text-muted @2xl:self-center">{[off ? t.cancelReason : null, locationLabel(t.location)].filter(Boolean).join(", ")}</span>
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="type-numeric text-[15px] font-medium text-foreground">{seriesLabel(s)}</p>
-                        <p className="type-meta truncate">
-                          {locationLabel(s.location) ? `${locationLabel(s.location)} · ` : ""}jusqu&apos;au {formatDateKey(s.endsOn)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 gap-1">
-                        <Button variant="ghost" size="sm" icon={<Pencil />} onClick={() => setEditing(s)}>
-                          <span className="sr-only sm:not-sr-only">Modifier</span>
-                        </Button>
-                        <Button variant="danger-ghost" size="sm" icon={<CalendarX2 />} onClick={() => void stop(s)}>
-                          <span className="sr-only sm:not-sr-only">Arrêter</span>
-                        </Button>
-                      </div>
-                    </Card>
-                  </li>
-                ))}
-              </ul>
+                      {off ? (
+                        <StatusBadge size="sm" tone="danger">
+                          Annulée
+                        </StatusBadge>
+                      ) : t.isModified ? (
+                        <StatusBadge size="sm" tone="warning">
+                          Modifiée
+                        </StatusBadge>
+                      ) : null}
+                      <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
+                    </button>
+                  );
+                }}
+              />
+            ) : data.series.length === 0 ? (
+              nothingPlanned
+            ) : (
+              <p className="surface-card p-5 text-[15px] text-muted">Aucune séance dans les 4 prochaines semaines</p>
             )}
-            {actionError ? <FormMessage tone="danger">{actionError}</FormMessage> : null}
+            {upcoming.length ? cancelPeriodButton("bg-surface-raised md:hidden") : null}
           </section>
-
-          {data.past.length ? (
-            <section aria-labelledby="past-title" className="flex flex-col gap-3">
-              <SectionHeader id="past-title" title="Dernières séances" description="Touchez une séance pour noter les retards et les absents" />
-              <ul className="flex flex-col gap-2">
+        </>
+      ) : view === "past" ? (
+        <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+          {boardError ?? (currentBoard?.data ? <AttendanceHistory key={teamId} history={currentBoard.data.history} timezone={timezone} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={4} />)}
+          <section aria-labelledby="past-title" className="flex flex-col gap-3">
+            <SectionHeader id="past-title" title="Séances passées" />
+            {data.past.length === 0 ? (
+              <p className="surface-card p-5 text-[15px] text-muted">Aucune séance passée depuis 4 mois</p>
+            ) : (
+              <ul className="surface-card divide-y divide-border px-4 sm:px-5">
                 {data.past.slice(0, pastCount).map((t) => (
                   <li key={t.id}>
-                    <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[var(--radius-xl)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-                      <Card variant="interactive" padded={false} className="flex items-center gap-3 p-3.5">
-                        <div className="w-24 shrink-0">
-                          <p className="text-sm font-medium text-foreground">{capitalize(dayOf(t.startsAt, timezone))}</p>
-                          <p className="type-meta type-numeric">{timeOf(t.startsAt, timezone)}</p>
-                        </div>
-                        <p className="min-w-0 flex-1 text-sm font-medium text-foreground">{attendanceText(t.attendance)}</p>
-                        {t.attendance?.recorded ? null : (
-                          <StatusBadge size="sm" tone="warning">
-                            À relever
-                          </StatusBadge>
-                        )}
-                        <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
-                      </Card>
+                    <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 w-full items-center gap-3 py-3 text-left">
+                      <span className="min-w-0 flex-1">
+                        <span className="text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground">{longDay(t.startsAt, timezone)}</span>
+                        <span className="text-reflow block text-sm text-muted">
+                          {timeOf(t.startsAt, timezone)}, {attendanceText(t.attendance)}
+                        </span>
+                      </span>
+                      {t.attendance?.recorded ? null : (
+                        <StatusBadge size="sm" tone="warning">
+                          À relever
+                        </StatusBadge>
+                      )}
+                      <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
                     </button>
                   </li>
                 ))}
               </ul>
-              {data.past.length > pastCount ? (
-                <Button variant="ghost" size="sm" className="self-start" onClick={() => setPastShown({ teamId, count: pastCount + PAST_STEP })}>
-                  Voir les séances précédentes
-                </Button>
-              ) : null}
-            </section>
-          ) : null}
-
-          <section aria-labelledby="sessions-title" className="flex flex-col gap-3">
-            <SectionHeader id="sessions-title" title="Prochaines séances" description="Réponses reçues des joueurs. Touchez une séance pour voir qui vient, l'annuler ou la modifier." />
-            <Button variant="secondary" size="sm" icon={<CalendarX2 />} className="self-start" onClick={() => setCancellingPeriod(true)}>
-              Annuler une période
-            </Button>
-            {upcoming.length === 0 ? (
-              <p className="type-meta">Aucune séance dans les 4 prochaines semaines.</p>
-            ) : (
-              <ol className="flex flex-col gap-5">
-                {groupByDay(upcoming, (t) => t.startsAt, timezone).map((g) => (
-                  <li key={g.key} className="flex flex-col gap-2">
-                    <h3 className="border-b border-border pb-1.5 text-[15px] font-medium text-foreground">{g.label}</h3>
-                    <ul className="flex flex-col gap-2">
-                      {g.items.map((t) => (
-                        <li key={t.id}>
-                          <button type="button" onClick={() => setOpenOccurrence(t.id)} className="block w-full rounded-[var(--radius-xl)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-                            <Card variant="interactive" padded={false} className={cn("flex items-center gap-3 p-3.5", t.status === "cancelled" && "opacity-70")}>
-                              <div className="w-12 shrink-0 text-center">
-                                <p className={cn("type-numeric text-[15px] font-medium text-foreground", t.status === "cancelled" && "line-through")}>{timeOf(t.startsAt, timezone)}</p>
-                                <p className="type-meta type-numeric">{timeOf(t.endsAt, timezone)}</p>
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm font-medium text-foreground">{t.counts ? countsSummary(t.counts) : "Entraînement"}</p>
-                                {locationLabel(t.location) ? (
-                                  <p className="type-meta flex items-center gap-1 truncate [&_svg]:size-3.5">
-                                    <MapPin aria-hidden />
-                                    {locationLabel(t.location)}
-                                  </p>
-                                ) : null}
-                              </div>
-                              {t.status === "cancelled" ? (
-                                <StatusBadge size="sm" tone="danger">
-                                  Annulée
-                                </StatusBadge>
-                              ) : t.isModified ? (
-                                <StatusBadge size="sm" tone="warning">
-                                  Modifiée
-                                </StatusBadge>
-                              ) : null}
-                              <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
-                            </Card>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
             )}
+            {data.past.length > pastCount ? (
+              <Button className="bg-surface-raised sm:self-start" onClick={() => setPastShown({ teamId, count: pastCount + PAST_STEP })}>
+                Voir les séances précédentes
+              </Button>
+            ) : null}
           </section>
-        </>
+        </div>
+      ) : (
+        <section aria-label="Créneaux de la semaine" className="flex flex-col gap-3">
+          {data.series.length === 0 ? (
+            nothingPlanned
+          ) : (
+            <ul className="surface-card @container divide-y divide-border px-4 sm:px-5">
+              {data.series.map((s) => (
+                <li key={s.id} className="flex flex-col gap-3 py-4 @xl:flex-row @xl:items-center">
+                  <div className="text-reflow min-w-0 flex-1">
+                    <p className="text-lg font-semibold tracking-[-0.024em] text-foreground">{seriesLabel(s)}</p>
+                    <p className="text-sm text-muted">
+                      {locationLabel(s.location) ? `${locationLabel(s.location)}, ` : ""}jusqu&apos;au {formatDateKey(s.endsOn)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2 [&>*]:flex-1 @xl:[&>*]:flex-none">
+                    <Button onClick={() => setEditing(s)}>Modifier</Button>
+                    <Button onClick={() => void stop(s)}>Arrêter</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {actionError ? <FormMessage tone="danger">{actionError}</FormMessage> : null}
+          {data.series.length ? (
+            <div className="surface-card flex flex-col gap-3.5 p-5 md:hidden">
+              <div>
+                <p className="text-base font-semibold tracking-[-0.02em] text-foreground">Vacances, gymnase fermé ?</p>
+                <p className="text-sm text-muted">Plusieurs séances d&apos;un coup, une seule notification par personne</p>
+              </div>
+              {cancelPeriodButton("")}
+            </div>
+          ) : null}
+        </section>
       )}
 
       {cancellingPeriod ? (
@@ -335,31 +460,15 @@ export function TeamTrainingsManager({
           }}
         />
       ) : null}
-      {openOccurrence ? (
-        <OccurrenceSheet
-          occurrenceId={openOccurrence}
-          onClose={() => setOpenOccurrence(null)}
-          client={client}
-          venues={venues}
-          timezone={timezone}
-          onChanged={(updated, silent) => {
-            setData((d) => (d ? { ...d, trainings: d.trainings.map((t) => (t.id === updated.id ? updated : t)), past: d.past.map((t) => (t.id === updated.id ? updated : t)) } : d));
-            setBoardVersion((n) => n + 1);
-            if (!silent) flash(updated.status === "cancelled" ? "Séance annulée." : "Séance mise à jour.");
-          }}
-        />
-      ) : null}
       {confirmDialog}
       {toast ? <Toast message={toast} /> : null}
     </div>
   );
 }
 
-/** « 2 absents · 1 retard », « Tout le monde présent » ou « Présence non relevée ». */
+/** « 2 absents, 1 retard », « tout le monde présent » ou « présence non relevée ». */
 function attendanceText(a: TrainingOccurrenceDto["attendance"]): string {
-  if (!a || !a.recorded) return "Présence non relevée";
+  if (!a || !a.recorded) return "présence non relevée";
   const parts = [a.absent ? `${a.absent} absent${a.absent > 1 ? "s" : ""}` : null, a.late ? `${a.late} retard${a.late > 1 ? "s" : ""}` : null].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Tout le monde présent";
+  return parts.length ? parts.join(", ") : "tout le monde présent";
 }
-
-const capitalize = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);

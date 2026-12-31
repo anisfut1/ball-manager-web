@@ -82,6 +82,13 @@ export function countsSummary(counts: { present: number; absent: number; uncerta
   return parts.length ? parts.join(" · ") : "Aucun joueur dans l'effectif";
 }
 
+export const upperFirst = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** « Mardi 5 janvier ». */
+export function longDay(iso: string, timezone: string): string {
+  return upperFirst(new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" }));
+}
+
 /** « U15 (F) » — même règle que ball-manager-back (`formatTeamNameWithGender`). */
 export function teamDisplayName(team: { name: string; sexe: "M" | "F" | null }): string {
   if (team.sexe !== "M" && team.sexe !== "F") return team.name;

@@ -592,6 +592,8 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 | `ActionCenter` | `src/features/team-life/` | Range les actions par jour, garde une réponse donnée à sa place, écrit l'échec sous la ligne |
 | `Podium` | `src/features/tables/Podium.tsx`, `podium.module.css` | Dessiné en CSS, unités relatives à la largeur du cadre ; aucun filtre, donc même rendu dans Safari |
 | `PostTile` | `src/features/tables/TableAssignmentSlot.tsx` | Un poste de table, le même dans les deux espaces |
+| `NextEvents`, `AttendanceHistory`, `OccurrenceView` | `src/features/team-life/` | Page Entraînements : prochain rendez-vous, assiduité, séance et appel. La séance ouverte est dans l'adresse (`rememberInUrl`, `push`) |
+| `CountsRow` | `src/features/team-life/` | Les chiffres d'une séance ou d'un match, côte à côte |
 | `LicensedStage`, `STEP_TEXT` | `src/features/licensed-access/`, `src/features/accounts/AccountAuthForm.tsx` | L'étape remonte à l'écran, qui porte le titre ; dans un panneau, le formulaire écrit son titre lui-même |
 | `CodeInput` | `src/components/ui/` | Six cases dessinées, un seul champ (`one-time-code`) |
 | `ClubSpaceEntry` | `src/components/public/` | L'entrée vers l'espace club, seulement pour qui y a droit ; menu du haut et Mon compte |

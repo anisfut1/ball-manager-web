@@ -72,13 +72,13 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
       open
       onClose={onClose}
       title="Annuler une période"
-      description="Par exemple pour les vacances"
+      description="Vacances, gymnase fermé : une seule notification par personne"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>
             Retour
           </Button>
-          <Button variant="danger" disabled={count === 0} loading={saving} onClick={() => void submit()}>
+          <Button variant="primary" disabled={count === 0} loading={saving} onClick={() => void submit()}>
             {count === 0 ? "Aucune séance à annuler" : `Annuler ${plural(count, "séance")}${selected.length > 1 ? ` de ${selected.length} équipes` : ""}`}
           </Button>
         </div>
@@ -89,7 +89,7 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
           <Field label="Du">{(props) => <Input type="date" {...props} min={today} value={from} onChange={(e) => setFrom(e.target.value)} />}</Field>
           <Field label="Au (inclus)">{(props) => <Input type="date" {...props} min={from || today} value={to} onChange={(e) => setTo(e.target.value)} />}</Field>
         </div>
-        <Field label="Motif" optional hint="Visible par les familles dans le planning">
+        <Field label="Motif" optional hint="Lu par les familles dans le planning">
           {(props) => <Input {...props} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />}
         </Field>
 
@@ -107,7 +107,7 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
                 {allChosen ? "Tout décocher" : "Tout cocher"}
               </Button>
             </div>
-            <ul className="divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised px-3">
+            <ul className="surface-card divide-y divide-border px-4">
               {teams.map((t) => (
                 <li key={t.team.id}>
                   <Checkbox label={t.team.name} description={t.sessions.length ? plural(t.sessions.length, "séance") : "Aucune séance"} checked={chosen.has(t.team.id)} onChange={() => toggle(t.team.id)} />
@@ -118,11 +118,11 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
         ) : count > 0 ? (
           <section aria-label="Séances concernées" className="flex flex-col gap-2">
             <h3 className="text-sm font-medium text-foreground">{plural(count, "séance")} {count > 1 ? "seront annulées" : "sera annulée"}</h3>
-            <ul className="divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
+            <ul className="surface-card divide-y divide-border">
               {selected[0]!.sessions.map((s) => (
                 <li key={s.id} className="flex flex-wrap justify-between gap-x-3 px-3 py-2.5 text-sm text-foreground">
                   <span className="first-letter:uppercase">
-                    {dayOf(s.startsAt, timezone)} · {timeOf(s.startsAt, timezone)}
+                    {dayOf(s.startsAt, timezone)}, {timeOf(s.startsAt, timezone)}
                   </span>
                   {s.responses ? <span className="type-meta">{s.responses > 1 ? `${s.responses} réponses reçues` : "1 réponse reçue"}</span> : null}
                 </li>
@@ -132,7 +132,7 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
         ) : (
           <p className="type-meta">Aucune séance à venir sur cette période.</p>
         )}
-        {count > 0 ? <p className="type-meta">Une seule notification par personne. Chaque séance peut ensuite être rétablie.</p> : null}
+        {count > 0 ? <p className="type-meta">Chaque séance pourra être rétablie.</p> : null}
         {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       </div>
     </Sheet>

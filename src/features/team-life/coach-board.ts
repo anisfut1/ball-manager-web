@@ -4,14 +4,17 @@ export type Answer = CoachBoardEventDto["players"][number]["answer"];
 export type Mark = CoachBoardDto["history"]["players"][number]["marks"][number];
 
 /** Mots d'une vue selon l'étape : [un seul, plusieurs]. Même texte dans l'app. */
-const WORDS: Record<Exclude<CoachBoardEventDto["stage"], "MATCH_NOT_ASKED">, { headline: [string, string]; groups: Record<Answer, [string, string]> }> = {
-  TRAINING: { headline: ["joueur vient", "joueurs viennent"], groups: { YES: ["Vient", "Viennent"], MAYBE: ["Incertain", "Incertains"], NO: ["Absent", "Absents"], NONE: ["Sans réponse", "Sans réponse"] } },
-  MATCH_AVAILABILITY: { headline: ["joueur disponible", "joueurs disponibles"], groups: { YES: ["Disponible", "Disponibles"], MAYBE: ["Incertain", "Incertains"], NO: ["Indisponible", "Indisponibles"], NONE: ["Sans réponse", "Sans réponse"] } },
-  MATCH_CONVOCATION: { headline: ["convocation confirmée", "convocations confirmées"], groups: { YES: ["Confirmé", "Confirmés"], MAYBE: ["Incertain", "Incertains"], NO: ["Ne vient pas", "Ne viennent pas"], NONE: ["En attente", "En attente"] } },
+const WORDS: Record<Exclude<CoachBoardEventDto["stage"], "MATCH_NOT_ASKED">, { headline: [string, string]; groups: Record<Answer, [string, string]>; counts: Record<Answer, [string, string]> }> = {
+  TRAINING: { headline: ["joueur vient", "joueurs viennent"], groups: { YES: ["Vient", "Viennent"], MAYBE: ["Incertain", "Incertains"], NO: ["Absent", "Absents"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["présent", "présents"], MAYBE: ["incertain", "incertains"], NO: ["absent", "absents"], NONE: ["sans réponse", "sans réponse"] } },
+  MATCH_AVAILABILITY: { headline: ["joueur disponible", "joueurs disponibles"], groups: { YES: ["Disponible", "Disponibles"], MAYBE: ["Incertain", "Incertains"], NO: ["Indisponible", "Indisponibles"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["disponible", "disponibles"], MAYBE: ["incertain", "incertains"], NO: ["indisponible", "indisponibles"], NONE: ["sans réponse", "sans réponse"] } },
+  MATCH_CONVOCATION: { headline: ["convocation confirmée", "convocations confirmées"], groups: { YES: ["Confirmé", "Confirmés"], MAYBE: ["Incertain", "Incertains"], NO: ["Ne vient pas", "Ne viennent pas"], NONE: ["En attente", "En attente"] }, counts: { YES: ["confirmé", "confirmés"], MAYBE: ["incertain", "incertains"], NO: ["refus", "refus"], NONE: ["en attente", "en attente"] } },
 };
 
 const plural = ([one, many]: [string, string], n: number) => (n > 1 ? many : one);
 export const ANSWERS: readonly Answer[] = ["YES", "MAYBE", "NO", "NONE"];
+
+/** Ordre des chiffres, le même que dans la séance. */
+const COUNT_ORDER: readonly Answer[] = ["YES", "NO", "MAYBE", "NONE"];
 
 /** Groupes de joueurs non vides, dans l'ordre de lecture ; `null` si rien n'a encore été demandé. */
 export function boardGroups(event: CoachBoardEventDto) {
@@ -22,6 +25,11 @@ export function boardGroups(event: CoachBoardEventDto) {
     yes,
     total: event.players.length,
     headline: `${plural(words.headline, yes)}, sur ${event.players.length}`,
+    /** Toujours les quatre, zéro compris (« Incertain » absent des convocations). */
+    counts: COUNT_ORDER.filter((answer) => answer !== "MAYBE" || event.stage !== "MATCH_CONVOCATION").map((answer) => {
+      const value = event.players.filter((p) => p.answer === answer).length;
+      return { answer, value, label: plural(words.counts[answer], value) };
+    }),
     groups: ANSWERS.map((answer) => ({ answer, players: event.players.filter((p) => p.answer === answer) }))
       .filter((g) => g.players.length > 0)
       .map((g) => ({ ...g, label: plural(words.groups[g.answer], g.players.length) })),
@@ -37,6 +45,3 @@ export function shortNames(people: readonly { id: string; firstName: string; las
 
 /** « 8,6 ». */
 export const decimal = (n: number) => String(n).replace(".", ",");
-
-/** Vue suivante ou précédente, sans fin dans les deux sens. */
-export const wrap = (index: number, count: number) => ((index % count) + count) % count;

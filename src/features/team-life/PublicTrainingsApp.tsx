@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarRange, Lock } from "lucide-react";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
@@ -20,16 +20,17 @@ import { publicTeamLifeClient } from "./team-life-client";
  * équipes cochées sur sa fiche, l'admin du club toutes les équipes. Mêmes
  * écrans que l'espace club.
  */
-export function PublicTrainingsApp({ clubSlug, club, initialTeamId, initialOccurrenceId }: { clubSlug: string; club: { name: string; timezone: string }; initialTeamId?: string | null; initialOccurrenceId?: string | null }) {
+export function PublicTrainingsApp({ clubSlug, club, initialTeamId, initialOccurrenceId, initialView }: { clubSlug: string; club: { name: string; timezone: string }; initialTeamId?: string | null; initialOccurrenceId?: string | null; initialView?: string | null }) {
   const { identity } = usePublicIdentity();
   if (identity === undefined) return <ListSkeleton rows={5} />;
   if (identity === null) return <LicensedAccessGate module="trainings" />;
-  return <Manager key={identity.token} clubSlug={clubSlug} club={club} identity={identity} initialTeamId={initialTeamId} initialOccurrenceId={initialOccurrenceId} />;
+  return <Manager key={identity.token} clubSlug={clubSlug} club={club} identity={identity} initialTeamId={initialTeamId} initialOccurrenceId={initialOccurrenceId} initialView={initialView} />;
 }
 
-function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId }: { clubSlug: string; club: { name: string; timezone: string }; identity: PublicIdentity; initialTeamId?: string | null; initialOccurrenceId?: string | null }) {
+function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId, initialView }: { clubSlug: string; club: { name: string; timezone: string }; identity: PublicIdentity; initialTeamId?: string | null; initialOccurrenceId?: string | null; initialView?: string | null }) {
   const [teams, setTeams] = useState<{ id: string; name: string }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const client = useMemo(() => publicTeamLifeClient(clubSlug, identity.token), [clubSlug, identity.token]);
   const loadVenues = useCallback(() => getPublicDerogationContext(clubSlug, identity.token).then((c) => c.venues.map((v) => ({ id: v.id, name: v.name }))), [clubSlug, identity.token]);
 
@@ -48,28 +49,31 @@ function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId 
     return () => {
       cancelled = true;
     };
-  }, [clubSlug, identity.token]);
+  }, [clubSlug, identity.token, attempt]);
 
-  return (
-    <div className="flex flex-col gap-6">
+  const header = (
       <PageHeader
-       
         title="Entraînements"
-        description="Les créneaux de ton équipe et les réponses des joueurs"
+        description="Séances, présences et créneaux"
         actions={
           <ButtonLink href={`/public/${clubSlug}/planning`} variant="ghost" icon={<CalendarRange />}>
             Planning
           </ButtonLink>
         }
       />
+  );
+  if (teams?.length) {
+    return <TeamTrainingsManager header={header} client={client} teams={teams} timezone={club.timezone} loadVenues={loadVenues} initialTeamId={initialTeamId} initialOccurrenceId={initialOccurrenceId} initialView={initialView} matchHref={(id) => `/public/${clubSlug}/matchs/${id}`} />;
+  }
+  return (
+    <div className="flex flex-col gap-6">
+      {header}
       {error ? (
-        <ErrorState title="Entraînements indisponibles" description={error} />
+        <ErrorState title="Entraînements indisponibles" description={error} action={<Button onClick={() => (setError(null), setAttempt((n) => n + 1))}>Réessayer</Button>} />
       ) : !teams ? (
         <ListSkeleton rows={4} />
-      ) : teams.length === 0 ? (
-        <EmptyState icon={<Lock />} title="Réservé aux coachs" description="Seuls les coachs (pour leurs équipes) et les administrateurs du club planifient les entraînements. Un administrateur peut te désigner coach depuis la liste des joueurs." />
       ) : (
-        <TeamTrainingsManager client={client} teams={teams} timezone={club.timezone} loadVenues={loadVenues} initialTeamId={initialTeamId} initialOccurrenceId={initialOccurrenceId} matchHref={(id) => `/public/${clubSlug}/matchs/${id}`} />
+        <EmptyState icon={<Lock />} title="Réservé aux coachs" description="Seuls les coachs (pour leurs équipes) et les administrateurs du club planifient les entraînements. Un administrateur peut te désigner coach depuis la liste des joueurs." />
       )}
     </div>
   );
