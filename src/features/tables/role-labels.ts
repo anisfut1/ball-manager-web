@@ -14,3 +14,9 @@ export function chooseRolePanelTitle(role: TableAssignmentRole): string {
 }
 
 export const TABLE_ROLES: readonly TableAssignmentRole[] = ["SCORER", "TIMEKEEPER", "CLUB_DELEGATE", "REFEREE"];
+
+/** « Marqueur 3 fois, chronométreur 1 fois ». */
+export function roleTally(byRole: readonly { role: TableAssignmentRole; count: number }[]): string {
+  const text = byRole.map((r) => `${TABLE_ROLE_LABELS[r.role].toLowerCase()} ${r.count} fois`).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

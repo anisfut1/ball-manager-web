@@ -60,9 +60,19 @@ describe("Accueil : rien ne disparaît", () => {
     await show();
     const ticket = screen.getByRole("link", { name: /^Prochain match/ });
     expect(ticket.getAttribute("href")).toBe("/public/demo/matchs/m1");
-    for (const part of ["U13 (F)", "Sète", "14:00", "Domicile", "Gymnase Clavel", "Journée 9", "Départementale féminine"]) expect(ticket.textContent).toContain(part);
-    expect(ticket.textContent).toMatch(/10.janv/i);
+    for (const part of ["U13 (F)", "Sète", "14:00", "à domicile", "Gymnase Clavel", "Journée 9", "Départementale féminine"]) expect(ticket.textContent).toContain(part);
+    expect(ticket.textContent).toMatch(/samedi 10 janvier/i);
     expect(within(ticket).getByRole("timer")).toBeTruthy();
+  });
+
+  it("match reporté : pas de photo ni de compte à rebours, il reste dans l'agenda, barré", async () => {
+    const base = f.homeOf();
+    const first = base.upcoming[0]!;
+    await show({ home: { ...base, upcoming: [{ ...first, match: { ...first.match, status: "postponed" } }, base.upcoming[1]!] } });
+    expect(screen.getByRole("link", { name: /^Prochain match : U13 \(F\) à Agde/ })).toBeTruthy();
+    const agenda = screen.getByRole("heading", { name: "Mon agenda" }).closest("section")!;
+    expect(within(agenda).getByText("U13 (F) contre Sète").className).toContain("line-through");
+    expect(agenda.textContent).toContain("Reporté");
   });
 
   it("joueur venu par un lien personnel : « Crée ton compte »", async () => {
@@ -75,7 +85,7 @@ describe("Accueil : rien ne disparaît", () => {
     api.checklist.mockResolvedValue(f.checklistOf());
     api.setDone.mockResolvedValue(f.checklistOf({ items: f.checklistOf().items.map((i) => ({ ...i, done: true })) }));
     await show({ home: f.COACH_HOME });
-    expect(await screen.findByText("Ma checklist de la semaine")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Ma checklist" })).toBeTruthy();
     for (const part of ["Semaine du", "1 à faire", "Avant vendredi", "En retard", "Ranger le matériel"]) expect(text()).toContain(part);
     fireEvent.click(screen.getByRole("checkbox", { name: /Envoyer la composition/ }));
     expect(await screen.findByText("Tout est fait")).toBeTruthy();
@@ -92,7 +102,7 @@ describe("Accueil : rien ne disparaît", () => {
     await show({ center: f.centerOf({ actions: [f.trainingAction({ training: f.training("e1", f.U13, undefined, { isModified: true }) })] }) });
     const group = screen.getByRole("group", { name: "Réponse pour Lina" });
     expect(within(group).getAllByRole("button")).toHaveLength(3);
-    for (const part of ["Lina, entraînement", "18:30–20:00", "Gymnase Clavel", "Horaire modifié"]) expect(text()).toContain(part);
+    for (const part of ["Entraînement, Lina", "18:30", "20:00", "Gymnase Clavel", "Horaire modifié"]) expect(text()).toContain(part);
     fireEvent.click(within(group).getAllByRole("button")[0]!);
     await waitFor(() => expect(api.respond).toHaveBeenCalledWith("demo", "as:l1", "e1", "PRESENT"));
   });
@@ -107,13 +117,13 @@ describe("Accueil : rien ne disparaît", () => {
 
   it("disponibilité : match, date, côté, gymnase, relance, trois réponses", async () => {
     await show({ center: f.centerOf({ actions: [f.availabilityAction()] }) });
-    for (const part of ["U13 (F) contre Agde", "Extérieur", "Halle d'Agde", "Le coach attend ta réponse", "Lina est disponible pour ce match ?"]) expect(text()).toContain(part);
+    for (const part of ["U13 (F) à Agde", "à l'extérieur", "Halle d'Agde", "Le coach attend ta réponse", "Lina est disponible pour ce match ?"]) expect(text()).toContain(part);
     expect(within(screen.getByRole("group", { name: "Disponibilité de Lina" })).getAllByRole("button")).toHaveLength(3);
   });
 
   it("convocation : rendez-vous, lieu et adresse, message, deux réponses, message complet", async () => {
     await show({ center: f.centerOf({ actions: [f.convocationAction()] }) });
-    for (const part of ["Convocation · Lina", "13:00", "Devant la salle", "Gymnase Clavel", "1 rue du Test", "« Maillots rouges »", "Voir le message complet", "Convocation complète de Lina", "Le coach attend ta réponse"]) expect(text()).toContain(part);
+    for (const part of ["Convocation, Lina", "13:00", "Devant la salle", "Gymnase Clavel", "1 rue du Test", "« Maillots rouges »", "Voir le message complet", "Convocation complète de Lina", "Le coach attend ta réponse"]) expect(text()).toContain(part);
     expect(screen.getByRole("button", { name: /Je confirme/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Lina ne pourra pas venir/ })).toBeTruthy();
   });
@@ -134,14 +144,14 @@ describe("Accueil : rien ne disparaît", () => {
   it("maillots de la famille : match, consigne et « J'ai vu »", async () => {
     api.seen.mockResolvedValue({});
     await show({ center: f.centerOf({ actions: [f.laundryAction()] }) });
-    expect(text()).toContain("Vous êtes en charge du lavage des maillots après le match.");
+    expect(text()).toContain("Tu es en charge du lavage des maillots après le match.");
     fireEvent.click(screen.getByRole("button", { name: /J'ai vu/ }));
     await waitFor(() => expect(api.seen).toHaveBeenCalledWith("demo", "as:l1", "m1"));
   });
 
   it("coach, un match : convocation, table de marque et maillots, chacun avec son lien", async () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], actions: [f.coachMatchAction()] }) });
-    for (const part of ["U13 (F) contre Sète", "Préparer la convocation", "8 disponibles", "3 sans réponse", "Table de marque", "1/3", "postes définis", "Maillots", "Lavage à attribuer"]) expect(text()).toContain(part);
+    for (const part of ["U13 (F) contre Sète", "Préparer la convocation", "8 disponibles", "3 sans réponse", "Table de marque", "1 poste rempli sur 3", "Maillots", "Lavage à attribuer"]) expect(text()).toContain(part);
     expect(href(/Préparer la convocation/)).toEqual(["/public/demo/matchs/m1#vie-equipe"]);
     expect(href(/Table de marque/)).toEqual(["/public/demo/tables"]);
     expect(href(/Maillots/)).toEqual(["/public/demo/matchs/m1#vie-equipe"]);
@@ -165,7 +175,7 @@ describe("Accueil : rien ne disparaît", () => {
   it("coach : réponses au prochain entraînement, avec le lien vers la séance", async () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], actions: [f.coachTrainingAction()] }) });
     expect(text()).toContain("6 présents · 2 absents");
-    expect(href(/U13 \(F\), entraînement/)).toEqual(["/public/demo/entrainements?equipe=t13&seance=e1"]);
+    expect(href(/Entraînement, U13 \(F\)/)).toEqual(["/public/demo/entrainements?equipe=t13&seance=e1"]);
   });
 
   it("ce qui est fait reste visible et modifiable", async () => {
@@ -293,9 +303,9 @@ describe("Accueil : un onglet par personne", () => {
     // Le fournisseur d'identité a changé de personne.
     api.token.value = "as:l2";
     view.rerender(<PublicHomeApp clubSlug="demo" club={CLUB} />);
-    expect(await screen.findByText("contre Ganges")).toBeTruthy();
+    expect(await screen.findByText(/contre Ganges$/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Adam/ }).getAttribute("aria-current")).toBe("page");
-    expect(screen.queryByText("contre Mauguio")).toBeNull();
+    expect(screen.queryByText(/contre Mauguio$/)).toBeNull();
     expect(screen.getByRole("group", { name: "Réponse pour Adam" })).toBeTruthy();
   });
 
@@ -319,6 +329,13 @@ describe("Accueil : bilan de la saison par équipe", () => {
     for (const part of ["U13 (F)", "67 % de victoires", "Plus large victoire +12 contre Jacou", "0 % de victoires"]) expect(content).toContain(part);
     expect(within(section).getByRole("link", { name: "Défaite 30 : 44 contre Lattes" }).getAttribute("href")).toBe("/public/demo/matchs/b");
     expect(api.matches.mock.calls.map((c) => c[1].teamId).sort()).toEqual(["t13", "t15"]);
+  });
+
+  it("deux équipes suivies, une seule a joué : on dit laquelle", async () => {
+    api.matches.mockImplementation((_slug: string, p: { teamId: string }) => Promise.resolve(p.teamId === "t13" ? [f.played("a", f.U13, "Jacou", 50, 38)] : []));
+    await show({ home: f.COACH_HOME });
+    const section = (await screen.findByRole("heading", { name: "Bilan de la saison" })).closest("section")!;
+    expect(within(section).getByRole("heading", { name: "U13 (F)" }).className).not.toContain("sr-only");
   });
 
   it("aucun match joué, ou panne : pas de bilan, le reste de l'accueil s'affiche", async () => {

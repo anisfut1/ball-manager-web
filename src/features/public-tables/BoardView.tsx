@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState } from "@/components/ui/States";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
+import { LeaderboardLink } from "./LeaderboardLink";
 import { MyTables } from "./MyTables";
 import { PublicMatchPosts } from "./PublicMatchPosts";
 import { TableMatchPosts } from "@/features/tables/TableMatchPosts";
@@ -103,6 +104,8 @@ export function BoardView({
           </Button>
         }
       />
+
+      <LeaderboardLink clubSlug={clubSlug} />
 
       {toast ? <Toast message={toast} /> : null}
       {error ? <ErrorState title="Chargement impossible" description={error} /> : null}

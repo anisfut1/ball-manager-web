@@ -1,25 +1,26 @@
 "use client";
 
 import { CoachReminder } from "./CoachReminder";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ClipboardCheck, Dumbbell, MapPin, UserPlus } from "lucide-react";
+import { Check, ChevronRight, UserPlus } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { cn } from "@/components/ui/cn";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
-import { Toast } from "@/components/ui/Toast";
 import { publicTeamLife, type ActionCenterActionDto, type ActionCenterDto, type ConvocationResponseValue, type MatchAvailabilityValue, type TrainingResponseValue } from "@/lib/api/teamLife";
 import { getDeviceTokens, removeDeviceTokens } from "@/lib/publicToken";
-import { countsSummary, locationLabel, relativeDay, timeOf } from "./labels";
+import { DayList } from "@/features/days/DayList";
+import { groupByDay } from "@/features/days/group-by-day";
+import { countsSummary, locationLabel } from "./labels";
 import { actionKey, actionStatus, byUrgency, isAnswerable, type AnswerableAction, type LocalAnswers } from "./action-status";
 import { DoneRow } from "./DoneRow";
 import { AvailabilityCard, CoachMatchCard, ConvocationCard, LaundryDutyCard, type LaundryDutyAction } from "./MatchActionCards";
 import { PollActionCard } from "@/features/polls/PollActionCard";
 import { ResponseButtons } from "./ResponseButtons";
+import { TodoPlace, TodoRow, TodoRowContext, TodoTitle } from "./TodoRow";
 
 type ResponseAction = Extract<ActionCenterActionDto, { type: "TRAINING_RESPONSE" }>;
 type CoachAction = Extract<ActionCenterActionDto, { type: "COACH_TRAINING_SUMMARY" }>;
@@ -97,18 +98,8 @@ export function ActionCenter({
   matchId?: string;
 }) {
   const [saving, setSaving] = useState<Record<string, boolean>>({});
-  const [toast, setToast] = useState<{ tone: "success" | "danger"; message: string } | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => () => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-  }, []);
-
-  const showToast = useCallback((next: { tone: "success" | "danger"; message: string }) => {
-    setToast(next);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 4000);
-  }, []);
+  /** Réponse non partie : dite sous la ligne concernée, jusqu'au prochain essai (REGLES_UI.md §4). */
+  const [failures, setFailures] = useState<Record<string, boolean>>({});
 
   /** Réponse optimiste avec le lien de l'enfant concerné ; retour en arrière + message si l'envoi échoue. */
   const respond = useCallback(
@@ -121,16 +112,17 @@ export function ActionCenter({
       const previous = key in answers ? answers[key]! : action.currentResponse;
       setAnswer(key, value);
       setSaving((s) => ({ ...s, [key]: true }));
+      setFailures((s) => ({ ...s, [key]: false }));
       try {
         await send(token);
       } catch {
         setAnswer(key, previous);
-        showToast({ tone: "danger", message: "Impossible d'enregistrer la réponse." });
+        setFailures((s) => ({ ...s, [key]: true }));
       } finally {
         setSaving((s) => ({ ...s, [key]: false }));
       }
     },
-    [answers, data, setAnswer, showToast, tokens],
+    [answers, data, setAnswer, tokens],
   );
 
   /** « J'ai vu » (maillots) : optimiste, retour en arrière si l'envoi échoue. */
@@ -141,11 +133,12 @@ export function ActionCenter({
     if (!token) return;
     setAnswer(key, "SEEN");
     setSaving((s) => ({ ...s, [key]: true }));
+    setFailures((s) => ({ ...s, [key]: false }));
     try {
       await publicTeamLife.markLaundrySeen(clubSlug, token, action.match.id);
     } catch {
       setAnswer(key, null);
-      showToast({ tone: "danger", message: "Impossible d'enregistrer la réponse." });
+      setFailures((s) => ({ ...s, [key]: true }));
     } finally {
       setSaving((s) => ({ ...s, [key]: false }));
     }
@@ -154,7 +147,7 @@ export function ActionCenter({
   if (failed && !data) {
     // Fiche d'un match : bloc secondaire. Accueil : jamais de vide, on pourrait croire qu'il n'y a rien à confirmer.
     if (matchId) return null;
-    return <ErrorState title="Impossible de charger ce que tu as à faire" description="Tes convocations et tes réponses sont peut-être en attente. Vérifie ta connexion, puis réessaie." action={<Button onClick={reload}>Réessayer</Button>} />;
+    return <ErrorState title="« À faire » indisponible" description="Tes convocations et tes réponses sont peut-être en attente. Vérifie ta connexion, puis réessaie." action={<Button onClick={reload}>Réessayer</Button>} />;
   }
   if (!data) {
     return (
@@ -172,13 +165,17 @@ export function ActionCenter({
   const several = data.people.length > 1;
   const forMatch = (a: ActionCenterActionDto): boolean => !matchId || ((a.type === "MATCH_AVAILABILITY" || a.type === "CONVOCATION_RESPONSE" || a.type === "LAUNDRY_DUTY") && a.match.id === matchId);
   const actions = data.actions.filter(forMatch);
-  // Place décidée au chargement : un élément auquel on vient de répondre passe en vert SUR PLACE et ne rejoint « Déjà fait » qu'au prochain passage.
+  // Place décidée au chargement : un élément auquel on vient de répondre reste SUR PLACE et ne rejoint « Déjà fait » qu'au prochain passage.
   const settled = actions.filter((a) => actionStatus(a) === "done");
-  const open = [
-    ...actions.filter((a) => actionStatus(a) === "todo" || a.type === "COACH_TRAINING_SUMMARY").sort(byUrgency),
-    // À lire seulement (sondage clos, convocation d'un match annulé) : après ce qui attend une réponse.
-    ...actions.filter((a) => actionStatus(a) === "info" && a.type !== "COACH_TRAINING_SUMMARY"),
-  ];
+  // Dans l'ordre du calendrier ; à la même heure, convocation puis disponibilité d'abord. Les sondages n'ont pas de jour : à la fin, ceux qui sont clos en dernier.
+  const open = actions.filter((a) => actionStatus(a) !== "done").sort((a, b) => (dayOfAction(a) ?? "").localeCompare(dayOfAction(b) ?? "") || byUrgency(a, b));
+  const polls = open.filter((a) => a.type === "CLUB_POLL").sort((a, b) => Number(b.open) - Number(a.open));
+  const groups = groupByDay<ActionCenterActionDto>(
+    open.filter((a) => a.type !== "CLUB_POLL"),
+    dayOfAction,
+    timezone,
+  );
+  if (polls.length) groups.push({ key: "polls", label: polls.length > 1 ? "Sondages" : "Sondage", items: polls });
   const remaining = actions.filter((a) => actionStatus(a, answers) === "todo").length;
   const base = `/public/${clubSlug}`;
 
@@ -204,11 +201,31 @@ export function ActionCenter({
 
   if (matchId && actions.length === 0) return null;
 
+  const row = (a: ActionCenterActionDto, dated: boolean) => (
+    <TodoRowContext value={{ done: actionStatus(a, answers) === "done", dated }}>
+      {renderItem(a)}
+      {failures[actionKey(a)] ? (
+        <p role="alert" className="-mt-1 pb-4 text-sm font-medium text-danger @2xl:text-right">
+          Réponse non enregistrée. Vérifie ta connexion, puis réessaie.
+        </p>
+      ) : null}
+    </TodoRowContext>
+  );
+
   return (
-    <section id={matchId ? "convocation" : undefined} aria-labelledby="todo-title" className="flex scroll-mt-24 flex-col gap-4">
+    <section id={matchId ? "convocation" : undefined} aria-labelledby="todo-title" className="flex scroll-mt-24 flex-col gap-3">
       <SectionHeader
         id="todo-title"
-        title={matchId ? "Pour ce match" : remaining > 0 ? `À faire · ${remaining}` : "À faire"}
+        title={
+          matchId ? (
+            "Pour ce match"
+          ) : (
+            <>
+              À faire{" "}
+              {remaining > 0 ? <span className="type-numeric inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] tracking-normal text-accent-ink">{remaining}</span> : null}
+            </>
+          )
+        }
         description={several ? `Pour ${data.people.map((p) => p.firstName).join(", ")}.` : undefined}
         action={
           data.canAddRelative && !matchId && onAddPerson ? (
@@ -220,134 +237,85 @@ export function ActionCenter({
       />
 
       {remaining === 0 ? (
-        <Card className="flex items-center gap-3">
-          <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-success-soft text-success [&_svg]:size-5">
-            <CheckCircle2 />
-          </span>
+        <Card className="flex items-center gap-3 py-4 sm:py-4">
+          <Check aria-hidden className="size-5 shrink-0 text-success" />
           <div className="min-w-0">
-            <p className="text-[15px] font-medium text-foreground">Tout est à jour</p>
+            <p className="text-[15px] font-semibold text-foreground">Tout est à jour</p>
             <p className="type-meta">{actions.length ? "Tout ce qui était demandé est fait." : "Aucune réponse attendue pour le moment."}</p>
           </div>
         </Card>
       ) : null}
 
-      {open.length ? (
-        <ul className="stagger flex flex-col gap-3">
-          {open.map((a) => (
-            <li key={actionKey(a)}>
-              <DoneShell done={actionStatus(a, answers) === "done"}>{renderItem(a)}</DoneShell>
+      {matchId ? (
+        // Fiche d'un match : la carte complète, même déjà répondue (une seule réponse à revoir, rien à replier).
+        <ul className="surface-card @container overflow-hidden px-4 sm:px-5">
+          {[...open, ...settled].map((a) => (
+            <li key={actionKey(a)} className="border-t border-border first:border-t-0">
+              {row(a, true)}
             </li>
           ))}
         </ul>
       ) : null}
 
-      {settled.length ? (
-        matchId ? (
-          // Fiche d'un match : la carte complète, comme avant (une seule réponse à revoir, rien à replier).
-          <ul className="flex flex-col gap-3">
+      {!matchId && groups.length ? <DayList groups={groups} itemKey={actionKey} render={(a) => row(a, false)} /> : null}
+
+      {!matchId && settled.length ? (
+        <div className="mt-3 flex flex-col gap-3">
+          <SectionHeader as="h3" title="Déjà fait" action={<span className="type-meta">{settled.length}</span>} />
+          <ul className="surface-card @container overflow-hidden px-4 sm:px-5">
             {settled.map((a) => (
-              <li key={actionKey(a)}>
-                <DoneShell done>{renderItem(a)}</DoneShell>
+              <li key={actionKey(a)} className="border-t border-border first:border-t-0">
+                <DoneRow action={a} value={isAnswerable(a) ? current(a) : null} timezone={timezone}>
+                  {row(a, true)}
+                </DoneRow>
               </li>
             ))}
           </ul>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium text-success">Déjà fait · {settled.length}</h3>
-            <ul className="surface-card divide-y divide-border overflow-hidden">
-              {settled.map((a) => (
-                <li key={actionKey(a)}>
-                  <DoneRow action={a} value={isAnswerable(a) ? current(a) : null} timezone={timezone}>
-                    {renderItem(a)}
-                  </DoneRow>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
+        </div>
       ) : null}
-
-      {toast ? <Toast tone={toast.tone} message={toast.message} /> : null}
     </section>
   );
 }
 
-/** Fait : bulle verte grisée avec « Fait », le contenu reste utilisable (changer d'avis). */
-function DoneShell({ done, children }: { done: boolean; children: React.ReactNode }) {
-  // Toujours le même conteneur (seul le style change) : la carte n'est jamais remontée, le focus reste en place.
-  return (
-    <div
-      className={cn(
-        "relative rounded-[var(--radius-xl)] transition-[opacity,outline-color] duration-200",
-        done && "opacity-70 outline outline-2 outline-[color-mix(in_oklab,var(--success)_45%,transparent)] hover:opacity-100 focus-within:opacity-100 [&_.surface-card]:bg-success-soft",
-      )}
-    >
-      {done ? (
-        <span className="pointer-events-none absolute -top-2.5 right-4 z-10 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-xs shadow-1 font-medium text-white [&_svg]:size-3.5">
-          <CheckCircle2 aria-hidden /> Fait
-        </span>
-      ) : null}
-      {children}
-    </div>
-  );
+/** Jour auquel une action se range ; un sondage n'en a pas. */
+function dayOfAction(a: ActionCenterActionDto): string | null {
+  if (a.type === "CLUB_POLL") return null;
+  if (a.type === "TRAINING_RESPONSE" || a.type === "COACH_TRAINING_SUMMARY") return a.training.startsAt;
+  return a.type === "CONVOCATION_RESPONSE" ? a.convocation.matchSnapshot.startsAt : a.match.startsAt;
 }
 
-function TrainingResponseCard({ action, timezone, value, saving, showTeam, onRespond, compact }: { action: ResponseAction; timezone: string; value: TrainingResponseValue | null; saving: boolean; showTeam: boolean; onRespond: (v: TrainingResponseValue) => void; compact?: boolean }) {
+function TrainingResponseCard({ action, timezone, value, saving, showTeam, onRespond }: { action: ResponseAction; timezone: string; value: TrainingResponseValue | null; saving: boolean; showTeam: boolean; onRespond: (v: TrainingResponseValue) => void }) {
   const t = action.training;
-  const place = locationLabel(t.location);
-  const Wrapper = compact ? "div" : Card;
   return (
-    <Wrapper className={compact ? "flex flex-col gap-3" : "flex flex-col gap-3.5"}>
-      <div className="flex items-start gap-3">
-        <span aria-hidden className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-surface-muted text-muted [&_svg]:size-5">
-          <Dumbbell />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-reflow text-base font-medium leading-snug text-foreground">
-            {action.firstName}, entraînement {relativeDay(t.startsAt, timezone)} <span className="type-numeric">{timeOf(t.startsAt, timezone)}</span>
-          </p>
-          <p className="type-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            {showTeam ? <span>{t.team.name}</span> : null}
-            <span className="type-numeric">
-              {timeOf(t.startsAt, timezone)}–{timeOf(t.endsAt, timezone)}
-            </span>
-            {place ? (
-              <span className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
-                <MapPin aria-hidden />
-                <span className="truncate">{place}</span>
-              </span>
-            ) : null}
-            {t.isModified ? (
-              <StatusBadge size="sm" tone="warning">
-                Horaire modifié
-              </StatusBadge>
-            ) : null}
-          </p>
-        </div>
+    <TodoRow at={t.startsAt} until={t.endsAt} timezone={timezone} answers={<ResponseButtons value={value} onChange={onRespond} disabled={saving} label={`Réponse pour ${action.firstName}`} />}>
+      <div className="flex flex-col gap-0.5">
+        <TodoTitle>Entraînement, {action.firstName}</TodoTitle>
+        <TodoPlace place={locationLabel(t.location)} details={[showTeam ? t.team.name : null]} />
+        {t.isModified ? (
+          <StatusBadge size="sm" tone="warning">
+            Horaire modifié
+          </StatusBadge>
+        ) : null}
       </div>
       <CoachReminder message={value === null ? action.reminderMessage : null} />
-      <ResponseButtons value={value} onChange={onRespond} disabled={saving} label={`Réponse pour ${action.firstName}`} />
-    </Wrapper>
+    </TodoRow>
   );
 }
 
 function CoachSummaryCard({ action, timezone, href }: { action: CoachAction; timezone: string; href: string }) {
   const t = action.training;
-  const counts = t.counts;
   return (
-    <Link href={href} className="block rounded-[var(--radius-xl)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
-      <Card variant="interactive" className="flex items-center gap-3">
-        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-info-soft text-info [&_svg]:size-5">
-          <ClipboardCheck />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-reflow text-[15px] font-medium text-foreground">
-            {t.team.name}, entraînement {relativeDay(t.startsAt, timezone)} <span className="type-numeric">{timeOf(t.startsAt, timezone)}</span>
-          </p>
-          <p className="type-meta mt-0.5">{counts ? countsSummary(counts) : "Réponses de l'équipe"}</p>
+    <Link href={href} className="row-link block">
+      <TodoRow at={t.startsAt} until={t.endsAt} timezone={timezone}>
+        <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <TodoTitle>Entraînement, {t.team.name}</TodoTitle>
+            <span className="text-sm text-foreground">{t.counts ? countsSummary(t.counts) : "Réponses de l'équipe"}</span>
+            <TodoPlace place={locationLabel(t.location)} />
+          </div>
+          <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
         </div>
-        <ArrowRight aria-hidden className="size-4 shrink-0 text-subtle" />
-      </Card>
+      </TodoRow>
     </Link>
   );
 }

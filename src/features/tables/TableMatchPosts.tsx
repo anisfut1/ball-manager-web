@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useConfirm } from "@/components/ui/Dialog";
+import { Switch } from "@/components/ui/Switch";
 import { ApiError } from "@/lib/api/client";
 import type { TableAssignmentRole, TableAssignmentResultDto, TableAssignmentsForMatchDto } from "@/lib/api/tables";
 import { TableAssignmentSlot } from "./TableAssignmentSlot";
@@ -22,6 +23,8 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
   const [openRole, setOpenRole] = useState<TableAssignmentRole | null>(null);
   const [removingRole, setRemovingRole] = useState<TableAssignmentRole | null>(null);
   const [togglingReferee, setTogglingReferee] = useState(false);
+  /** Dit dans la tuile du poste concerné, jusqu'au prochain essai. */
+  const [error, setError] = useState<{ role: TableAssignmentRole; message: string } | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   const slotByRole = {
@@ -32,26 +35,26 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
   } as const;
 
   async function handleAssigned(role: TableAssignmentRole, result: TableAssignmentResultDto) {
-    onChanged(`${result.assignment.licencie.firstName} ${result.assignment.licencie.lastName} affecté·e comme ${TABLE_ROLE_LABELS[role].toLowerCase()}.`);
+    onChanged(`${result.assignment.licencie.firstName} ${result.assignment.licencie.lastName} affecté·e comme ${TABLE_ROLE_LABELS[role].toLowerCase()}`);
   }
 
   async function handleRemove(role: TableAssignmentRole) {
     const slot = slotByRole[role];
     if (!slot) return;
     const ok = await confirm({
-      title: "Retirer l'affectation ?",
-      description: `Retirer l'affectation de ${slot.licencie.firstName} ${slot.licencie.lastName} ?`,
-      confirmLabel: "Retirer",
-      destructive: true,
+      title: `Retirer ${slot.licencie.firstName} ${slot.licencie.lastName} ?`,
+      description: `Le poste de ${TABLE_ROLE_LABELS[role].toLowerCase()} redevient à pourvoir. Ses autres tables ne changent pas.`,
+      confirmLabel: `Retirer ${slot.licencie.firstName}`,
     });
     if (!ok) return;
 
     setRemovingRole(role);
+    setError(null);
     try {
       await client.unassign(match.match.id, role);
-      onChanged("Affectation retirée, poste remis à « À attribuer ».");
+      onChanged("Poste libéré");
     } catch (error) {
-      onChanged(error instanceof ApiError ? error.message : "Retrait impossible.");
+      setError({ role, message: error instanceof ApiError ? error.message : "Retrait impossible. Réessaie." });
     } finally {
       setRemovingRole(null);
     }
@@ -65,11 +68,12 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
    */
   async function handleToggleRefereeNotNeeded(noRefereeNeeded: boolean) {
     setTogglingReferee(true);
+    setError(null);
     try {
       await client.setRefereeStatus(match.match.id, noRefereeNeeded);
-      onChanged(noRefereeNeeded ? "Marqué « pas besoin d'arbitre »." : "Un arbitre du club est de nouveau nécessaire.");
+      onChanged(noRefereeNeeded ? "Pas besoin d'arbitre pour ce match" : "Un arbitre du club est de nouveau nécessaire");
     } catch (error) {
-      onChanged(error instanceof ApiError ? error.message : "Mise à jour du statut arbitre impossible.");
+      setError({ role: "REFEREE", message: error instanceof ApiError ? error.message : "Changement impossible. Réessaie." });
     } finally {
       setTogglingReferee(false);
     }
@@ -93,19 +97,13 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
             readOnly={calledOff}
             headerExtra={
               role === "REFEREE" && !calledOff ? (
-                <label className="flex min-h-8 cursor-pointer items-center gap-1.5 text-xs text-muted">
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-[var(--club-accent)]"
-                    checked={match.refereeNotNeeded}
-                    disabled={togglingReferee}
-                    onChange={(e) => handleToggleRefereeNotNeeded(e.target.checked)}
-                  />
-                  Pas besoin d&apos;arbitre
-                </label>
+                <div className="border-t border-border pt-1">
+                  <Switch label="Pas besoin d'arbitre" checked={match.refereeNotNeeded} disabled={togglingReferee} onChange={(next) => void handleToggleRefereeNotNeeded(next)} />
+                </div>
               ) : undefined
             }
-            notice={role === "REFEREE" && match.refereeNotNeeded && !calledOff ? "Arbitre officiel FFBB déjà désigné, aucune affectation nécessaire." : undefined}
+            notice={role === "REFEREE" && match.refereeNotNeeded && !calledOff ? "Arbitre officiel FFBB déjà désigné" : undefined}
+            error={error?.role === role ? error.message : null}
           />
         ))}
       </div>

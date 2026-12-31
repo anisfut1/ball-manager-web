@@ -1,0 +1,225 @@
+/*
+ * Podium du classement des tables (plan 38, validé le 31/12/2026) : trois marches en verre teinté, or, argent, cuivre,
+ * sur un fond calme. Aucun filtre ni flou derrière : même rendu partout, Safari compris.
+ * Unité : 1/358 de la largeur du cadre, bornée pour rester lisible à 320 px et avec du texte agrandi.
+ */
+.frame {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #fff, #f3f3f7 55%, #e6e6ed 90%, #f1f1f6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9);
+}
+/* Deux rais de lumière, très pâles, derrière les marches. */
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.75) 30.4%, rgb(255 255 255 / 0.75) 41%, transparent 41.4%),
+    linear-gradient(112deg, transparent 66%, rgb(255 255 255 / 0.6) 66.4%, rgb(255 255 255 / 0.6) 71%, transparent 71.4%);
+}
+.steps {
+  --u: calc(100cqw / 358);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  padding: calc(30 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));
+}
+
+.spot {
+  position: relative;
+  display: flex;
+  flex: 0 1 calc(104 * var(--u));
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border-radius: calc(32 * var(--u));
+  text-align: center;
+  color: #2a1d08;
+}
+.spot[data-rank="1"] {
+  flex-basis: calc(110 * var(--u));
+  --h: 272;
+  --face: 108;
+  --bead: 34;
+  --num: 82;
+  --tint: rgb(255 226 150 / 0.72), rgb(244 186 74 / 0.8) 52%, rgb(226 156 38 / 0.9);
+  --metal: 158 100 4;
+  --glow: 217 150 42;
+}
+.spot[data-rank="2"] {
+  --h: 192;
+  --face: 74;
+  --bead: 27;
+  --num: 50;
+  --tint: rgb(238 242 248 / 0.8), rgb(192 203 219 / 0.82) 55%, rgb(160 173 194 / 0.9);
+  --metal: 104 116 136;
+  --glow: 143 156 176;
+}
+.spot[data-rank="3"] {
+  --h: 166;
+  --face: 74;
+  --bead: 27;
+  --num: 50;
+  --tint: rgb(250 216 191 / 0.78), rgb(228 162 122 / 0.8) 55%, rgb(206 132 88 / 0.88);
+  --metal: 163 88 42;
+  --glow: 189 113 66;
+}
+
+/* La marche : couleur, arête de lumière, reflet du haut, puis sa couleur renvoyée sur le sol. */
+.step {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--h) * var(--u));
+  margin-top: calc(-8 * var(--u));
+  padding: calc(48 * var(--u)) calc(6 * var(--u)) calc(20 * var(--u));
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--tint));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.85),
+    inset 0 0 14px rgb(255 255 255 / 0.65),
+    inset 3px 4px 8px -3px #fff,
+    inset -3px -5px 9px -4px #fff,
+    0 calc(20 * var(--u)) calc(30 * var(--u)) calc(-12 * var(--u)) rgb(var(--glow) / 0.75);
+}
+.spot[data-rank="1"] .step {
+  padding-top: calc(68 * var(--u));
+}
+.step::before {
+  content: "";
+  position: absolute;
+  inset: calc(7 * var(--u));
+  z-index: -1;
+  border-radius: calc(26 * var(--u));
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.08) 26%, transparent 42%, transparent 70%, rgb(255 255 255 / 0.3) 92%);
+  -webkit-mask: linear-gradient(#000, transparent 78%);
+  mask: linear-gradient(#000, transparent 78%);
+}
+.step::after {
+  content: "";
+  position: absolute;
+  inset: auto 14% calc(3 * var(--u));
+  z-index: -1;
+  height: calc(16 * var(--u));
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), transparent);
+}
+
+.face {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--face) * var(--u));
+  height: calc(var(--face) * var(--u));
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #fff;
+  box-shadow:
+    0 0 0 calc(3 * var(--u)) rgb(255 255 255 / 0.95),
+    0 calc(10 * var(--u)) calc(22 * var(--u)) calc(-6 * var(--u)) rgb(60 45 20 / 0.32);
+  font-size: calc(var(--face) * 0.27 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+.bead {
+  position: absolute;
+  bottom: calc(var(--bead) * -0.55 * var(--u));
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--bead) * var(--u));
+  height: calc(var(--bead) * var(--u));
+  margin-left: calc(var(--bead) * -0.5 * var(--u));
+  border-radius: 999px;
+  background: radial-gradient(circle at 42% 8%, rgb(255 255 255 / 0.7), transparent 38%), rgb(var(--metal));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0 0 calc(2.5 * var(--u)) rgb(255 255 255 / 0.8),
+    0 calc(6 * var(--u)) calc(12 * var(--u)) rgb(var(--metal) / 0.4);
+  font-size: max(12px, calc(var(--bead) * 0.5 * var(--u)));
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+
+.name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: max(13px, calc(15 * var(--u)));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.spot[data-rank="1"] .name {
+  font-size: max(14px, calc(17 * var(--u)));
+}
+.count {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(var(--num) * var(--u));
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+.unit {
+  margin-top: calc(4 * var(--u));
+  font-size: max(12px, calc(13 * var(--u)));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+a.spot {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+a.spot:active {
+  transform: scale(0.98);
+}
+
+/* Ouverture, une fois : les marches montent 3, 2, 1, puis portrait et médaille se posent. */
+@media (prefers-reduced-motion: no-preference) {
+  .step {
+    animation: rise 0.9s var(--delay, 0s) cubic-bezier(0.2, 1.2, 0.3, 1) both;
+  }
+  .face {
+    animation: pop 0.6s calc(var(--delay, 0s) + 0.45s) cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .bead {
+    animation: pop 0.5s calc(var(--delay, 0s) + 0.7s) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  .spot[data-rank="1"] {
+    --delay: 0.44s;
+  }
+  .spot[data-rank="2"] {
+    --delay: 0.2s;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(120%);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+}
+@media (forced-colors: active) {
+  .step,
+  .portrait,
+  .bead {
+    border: 1px solid CanvasText;
+  }
+}

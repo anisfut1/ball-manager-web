@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TeamOverviewDto } from "@/lib/api/teamLife";
 import { TeamPageView } from "./TeamPageView";
@@ -53,7 +53,7 @@ afterEach(() => {
 describe("Page Équipe : rien ne disparaît", () => {
   it("nom, nombre de joueurs et de coachs, agenda, trois onglets", async () => {
     await show();
-    expect(screen.getByText("2 joueurs · 1 coach")).toBeTruthy();
+    expect(screen.getByText("2 joueurs, 1 coach")).toBeTruthy();
     expect(screen.getByText("Ajouter à mon agenda")).toBeTruthy();
     expect([href(/^Vue d'ensemble/), href(/^Planning/), href(/^Effectif/)]).toEqual(["/public/demo/equipes/t1", "/public/demo/equipes/t1?vue=planning", "/public/demo/equipes/t1?vue=effectif"]);
   });
@@ -70,7 +70,7 @@ describe("Page Équipe : rien ne disparaît", () => {
 
   it("prochain entraînement : horaires, lieu, réponses, gestion", async () => {
     await show();
-    expect(document.body.textContent).toContain("18:00–19:30");
+    expect(document.body.textContent).toContain("18:00 à 19:30");
     expect(screen.getByText("Salle B")).toBeTruthy();
     expect(document.body.textContent).toContain("8 présents · 2 absents · 1 incertain · 3 sans réponse");
     expect(href(/Gérer les entraînements/)).toBe("/public/demo/entrainements?equipe=t1");
@@ -92,6 +92,9 @@ describe("Page Équipe : rien ne disparaît", () => {
     await show("effectif");
     for (const name of ["Alix Exemple", "Lina Exemple", "Charlie Exemple"]) expect(screen.getByText(name)).toBeTruthy();
     expect(screen.getByText("Coach")).toBeTruthy();
+    // Encadrement d'abord, puis les joueurs.
+    expect(within(screen.getByRole("region", { name: "Encadrement" })).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(screen.getByRole("region", { name: "Joueurs" })).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByText("Assiduité sur les 6 dernières séances relevées.")).toBeTruthy();
     expect(screen.getByText("2 absences · 1 retard")).toBeTruthy();
   });

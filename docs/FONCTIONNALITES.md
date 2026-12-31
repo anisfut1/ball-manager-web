@@ -120,6 +120,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - Filtre « Coupes » : un groupe par coupe, tous tours réunis (type de compétition FFBB).
 - Résultats groupés par équipe/journée, classements FFBB des poules du club (copiés à chaque synchro).
 - Bilan, forme et derniers résultats : un match reporté ne compte jamais ; une égalité ne compte que si le match est joué (la FFBB enregistre parfois 0 – 0). Même règle dans l'API et l'app (`hasResult`).
+- Un seul filtre (une équipe ou les coupes), dans l'adresse. Une équipe : rang et bilan, classement, puis tous les résultats, dans une seule colonne.
 - Écrans : `/resultats` (club et public).
 - API : `GET /clubs/{id}/standings`, `GET /public/clubs/{slug}/standings`.
 
@@ -129,7 +130,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - « **Me positionner quand même** » : un joueur dont l'équipe joue sur le créneau peut s'inscrire ; le conflit reste affiché.
 - Espace public avec lien personnel : se positionner / se retirer ; coachs et admins désignent n'importe qui.
 - Photo de la fiche dans le rond de chaque affectation et suggestion.
-- **Classement** de la saison (tables tenues, ex æquo au même rang), podium du top 3, visible de tous (photos réservées aux membres autorisés).
+- **Classement** de la saison (tables tenues, ex æquo au même rang), podium en verre des trois premiers (la couleur suit le rang, ex æquo compris), visible de tous (photos réservées aux membres autorisés).
 - Écrans : `/tables`, `/tables/classement`, `/tables/public-access` (club) ; `/public/{club}/tables`, `/public/{club}/tables/classement`.
 - API : `GET /clubs/{id}/table-assignments`, `GET …/table-suggestions`, `PUT|DELETE …/table-assignments/{role}`, `PUT …/referee-status`, `…/public-access…`, équivalents publics, `GET /public/clubs/{slug}/table-leaderboard`.
 
@@ -157,9 +158,9 @@ Deux circuits distincts :
 ### 3.11 Vie d'équipe — entraînements, planning, réponses (Lot 1)
 - **Entraînements** : le coach (ou l'admin) indique les créneaux de la semaine en un écran (« Planifier les entraînements », un créneau par ligne, « + Ajouter un créneau ») ; les séances de toute la période sont créées à l'heure locale du club. Modifier un créneau **à partir d'une date** (le passé ne bouge jamais), l'arrêter, annuler ou modifier **une seule séance** (une séance annulée reste visible).
 - **Réponses** : Présent·e / Absent·e / Incertain·e en un clic depuis l'accueil public, modifiable jusqu'au début de la séance. Le coach voit les compteurs et la liste nominative ; un parent ne voit jamais les réponses des autres.
-- **Accueil « À faire »** (espace public) : ce qui attend une réponse, convocations d'abord, avec le nombre restant ; le coach voit une carte par match (convocation, table de marque, maillots) et les réponses au prochain entraînement. « Déjà fait » tient sur une ligne par élément, « Modifier » rouvre la carte. Réponse optimiste, retour en arrière et message si l'envoi échoue ; une panne de chargement est dite, avec « Réessayer ».
+- **Accueil « À faire »** (espace public) : ce qui attend une réponse, dans une seule carte, jour par jour, avec le nombre restant, puis les sondages ; le coach voit un bloc par match (convocation, table de marque, maillots) et les réponses au prochain entraînement. « Déjà fait » tient sur une ligne par élément, « Modifier » rouvre la carte. Réponse optimiste ; si l'envoi échoue, retour en arrière et message sous la ligne concernée ; une panne de chargement est dite, avec « Réessayer ».
 - **Règle « fait » d'un match du coach** (la même sur le site et dans l'app, `action-status.ts`) : convocation envoyée, tout le monde a répondu, aucun refus, match inchangé, table complète et maillots attribués.
-- **Plusieurs personnes** : un lien personnel ou un compte peut suivre plusieurs personnes. L'accueil a alors **un onglet par personne** (prénom, « Coach » ou équipe, nombre de choses à faire) et ne montre que la personne ouverte ; une seule personne, pas d'onglet. Changer d'onglet change la personne active partout. Le planning les réunit. « Ajouter un enfant » n'apparaît que si un autre licencié du club porte le même nom de famille (ou si plusieurs enfants sont déjà sur le téléphone).
+- **Plusieurs personnes** : un lien personnel ou un compte peut suivre plusieurs personnes. L'accueil a alors **une pastille par personne** (prénom, « Coach » ou équipe, nombre de choses à faire) et ne montre que la personne ouverte ; une seule personne, pas d'onglet. Changer d'onglet change la personne active partout. Le planning les réunit. « Ajouter un enfant » n'apparaît que si un autre licencié du club porte le même nom de famille (ou si plusieurs enfants sont déjà sur le téléphone).
 - **Mon agenda** (accueil public) : les matchs à coacher ou à jouer et les entraînements de la personne, une ligne par rendez-vous, jour par jour.
 - **Carrousel du coach** (page Entraînements, site et app ; coachs de l'équipe et admins) : le prochain rendez-vous d'abord, puis les suivants des 7 prochains jours, matchs compris, avec qui vient, qui est absent, qui n'a pas répondu ; enfin les 8 dernières séances relevées, joueur par joueur. Flèches ou glissement, sans fin.
 - **Annuler une période** (vacances) : deux dates, un motif, les équipes à cocher (tout le club pour un admin) ; une seule notification par personne. Toute notification d'entraînement donne le jour et l'heure ; le motif se lit dans le planning, jamais dans la notification.
@@ -198,7 +199,7 @@ Deux circuits distincts :
 
 ### 3.15 Tâches des coachs
 - L'admin crée des tâches pour un coach ou pour tous : une seule fois, chaque semaine, toutes les 2 semaines ou chaque mois. Il voit qui les a cochées, semaine par semaine, et l'historique des coches.
-- Le coach les coche dans « Ma checklist de la semaine », sur son accueil (site et app).
+- Le coach les coche dans « Ma checklist », sur son accueil (site et app).
 - Écrans : `/admin/taches-coachs`, `/public/{club}/taches-coachs` (admin de l'espace public), app mobile (Administration → Tâches coachs).
 - API : `GET|POST /clubs/{id}/coach-tasks`, `PATCH|DELETE …/coach-tasks/{taskId}`, `GET …/coach-tasks/history`, équivalents publics.
 
@@ -398,6 +399,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2026-12-31**
+- **Refonte, familles, lot 2** (plan 38, branche `claude/refonte-da`, pas en ligne) : accueil, résultats, équipe, planning, fiche joueur, tables et podium en verre, réponse à un sondage. Tous les choix du club dans [`design-system/CHOIX.md`](../design-system/CHOIX.md).
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
 - **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.
 - **Refonte, étape 1** (plan 38, branche `claude/refonte-da`, pas en ligne) : nouvelles bases du site. Matchs : filtre unique, plusieurs équipes à la fois (`?team=a,b`), nombre de matchs par équipe. La recherche d'équipe est remplacée par la grille.

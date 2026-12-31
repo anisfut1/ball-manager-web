@@ -1,4 +1,6 @@
 import type { TrainingResponseValue, TrainingSeriesDto } from "@/lib/api/teamLife";
+import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
+import { against } from "@/lib/ui/against";
 
 /** Libellés et dates de la Vie d'équipe (fuseau du club, jamais celui de l'appareil). */
 
@@ -36,10 +38,10 @@ export function dayOf(iso: string, timezone: string): string {
 
 /** « mardi » (aujourd'hui / demain quand c'est le cas). */
 export function relativeDay(iso: string, timezone: string, now: Date = new Date()): string {
-  const key = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-  const target = key(new Date(iso));
-  if (target === key(now)) return "aujourd'hui";
-  if (target === key(new Date(now.getTime() + 86_400_000))) return "demain";
+  const target = todayInTimezone(timezone, new Date(iso));
+  const today = todayInTimezone(timezone, now);
+  if (target === today) return "aujourd'hui";
+  if (target === addDaysToDateString(today, 1)) return "demain";
   return fmt(iso, timezone, { weekday: "long", day: "numeric", month: "short" });
 }
 
@@ -87,9 +89,9 @@ export function teamDisplayName(team: { name: string; sexe: "M" | "F" | null }):
   return `${team.name} (${team.sexe})`;
 }
 
-/** « U15 (F) contre Agde » (adversaire inconnu : l'équipe seule). */
-export function matchTitle(match: { team: { name: string }; opponent: string | null }): string {
-  return match.opponent ? `${match.team.name} contre ${match.opponent}` : match.team.name;
+/** « U15 (F) contre Agde », « U15 (F) à Agde » en déplacement (adversaire inconnu : l'équipe seule). */
+export function matchTitle(match: { team: { name: string }; opponent: string | null; isHome?: boolean | null }): string {
+  return match.opponent ? `${match.team.name} ${against(match.isHome, match.opponent)}` : match.team.name;
 }
 
 /** « Sam. 10 oct. · 18:00 » ; date inconnue : « Date à confirmer ». */

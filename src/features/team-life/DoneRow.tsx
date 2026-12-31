@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import type { ActionCenterActionDto } from "@/lib/api/teamLife";
+import { displayName } from "@/lib/ui/display-name";
 import { matchTitle, responseLabel, shortDateTime, timeOf } from "./labels";
 
 type Tone = "success" | "danger" | "warning";
@@ -37,7 +38,7 @@ export function doneSummary(a: ActionCenterActionDto, value: string | null, time
         extra: [`Jusqu'à ${timeOf(a.training.endsAt, timezone)}`, a.training.location.label, a.training.isModified ? "Horaire modifié" : null].filter(Boolean).join(" · "),
       };
     case "MATCH_AVAILABILITY":
-      return { title: `${a.firstName}, ${matchTitle(a.match)}`, when: shortDateTime(a.match.startsAt, timezone), answer: (value && MATCH_ANSWER[value]) || DONE, extra: a.match.venueName };
+      return { title: `${a.firstName}, ${matchTitle(a.match)}`, when: shortDateTime(a.match.startsAt, timezone), answer: (value && MATCH_ANSWER[value]) || DONE, extra: displayName(a.match.venueName) };
     case "CONVOCATION_RESPONSE": {
       const c = a.convocation;
       return {
@@ -52,7 +53,7 @@ export function doneSummary(a: ActionCenterActionDto, value: string | null, time
     case "CLUB_POLL":
       return { title: `Sondage : ${a.poll.title ?? a.poll.question}`, when: null, answer: { label: "Réponse donnée", tone: "success" }, extra: `Jusqu'au ${shortDateTime(a.poll.closesAt, timezone)}` };
     case "COACH_MATCH":
-      return { title: matchTitle(a.match), when: shortDateTime(a.match.startsAt, timezone), answer: { label: a.tables ? "Convocation, table et maillots faits" : "Convocation et maillots faits", tone: "success" }, extra: a.match.venueName };
+      return { title: matchTitle(a.match), when: shortDateTime(a.match.startsAt, timezone), answer: { label: a.tables ? "Convocation, table et maillots faits" : "Convocation et maillots faits", tone: "success" }, extra: displayName(a.match.venueName) };
     case "COACH_TRAINING_SUMMARY":
       return { title: a.training.team.name, when: shortDateTime(a.training.startsAt, timezone), answer: DONE, extra: null };
   }
@@ -68,7 +69,7 @@ export function DoneRow({ action, value, timezone, children }: { action: ActionC
   }, [open]);
   if (open) {
     return (
-      <div ref={card} tabIndex={-1} className="p-3 focus:outline-none">
+      <div ref={card} tabIndex={-1} className="focus:outline-none">
         {children}
       </div>
     );
@@ -76,19 +77,19 @@ export function DoneRow({ action, value, timezone, children }: { action: ActionC
   const s = doneSummary(action, value, timezone);
   const verb = action.type === "COACH_MATCH" || action.type === "LAUNDRY_DUTY" ? "Voir" : "Modifier";
   return (
-    <button type="button" aria-label={`${verb} : ${s.title}, ${s.answer.label}`} aria-expanded={false} onClick={() => setOpen(true)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40">
-      <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-success-soft text-success [&_svg]:size-4">
+    <button type="button" aria-label={`${verb} : ${s.title}, ${s.answer.label}`} aria-expanded={false} onClick={() => setOpen(true)} className="group flex min-h-14 w-full items-center gap-3 py-3 text-left">
+      <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center text-success [&_svg]:size-5">
         <Check />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="text-reflow block text-sm font-medium text-foreground">{s.title}</span>
+        <span className="text-reflow block text-[15px] font-medium text-foreground">{s.title}</span>
         <span className="block text-[13px] text-muted">
           {s.when ? `${s.when} · ` : null}
           <span className={cn("font-medium", TONE[s.answer.tone])}>{s.answer.label}</span>
         </span>
         {s.extra ? <span className="text-reflow block text-[13px] text-muted">{s.extra}</span> : null}
       </span>
-      <span className="shrink-0 text-[13px] font-medium text-accent-text">{verb}</span>
+      <span className="shrink-0 text-[13px] font-medium text-muted group-hover:text-foreground">{verb}</span>
     </button>
   );
 }

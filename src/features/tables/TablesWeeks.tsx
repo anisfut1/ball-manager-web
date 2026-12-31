@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarX2, Check, ChevronDown, ClipboardList, MapPin, TriangleAlert } from "lucide-react";
+import { Check, ChevronDown, ClipboardList, MapPin } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/States";
@@ -73,7 +74,7 @@ export function TablesWeeks({
   if (weeks.length === 0) return <EmptyState icon={<ClipboardList />} title="Aucun match à domicile sur cette période" description="Les matchs apparaissent ici dès qu'ils sont publiés par la FFBB" />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <div role="group" aria-label="Filtrer les matchs" className="flex flex-wrap gap-2">
         {filters.map((f) => {
           const active = f.key === filter;
@@ -87,7 +88,7 @@ export function TablesWeeks({
                 setFilter(f.key);
                 setSwitched(new Set());
               }}
-              className={cn("focus-ring inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors", active ? "border-foreground bg-foreground text-white" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-muted")}
+              className={cn("focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold tracking-[-0.01em] transition-colors md:min-h-10", active ? "bg-foreground text-white" : "bg-surface-raised text-foreground hover:bg-surface-hover")}
             >
               {f.label}
               {f.count === null ? null : <span className={cn("type-numeric", active ? "opacity-80" : "text-muted")}>{f.count}</span>}
@@ -96,7 +97,7 @@ export function TablesWeeks({
         })}
       </div>
 
-      {shown.length === 0 ? <EmptyState compact icon={<Check />} title={filter === "conflicts" ? "Plus aucun conflit" : "Toutes les tables sont complètes"} description="Touchez « Tous » pour revoir tous les matchs" /> : null}
+      {shown.length === 0 ? <EmptyState compact icon={<Check />} title={filter === "conflicts" ? "Plus aucun conflit" : "Toutes les tables sont complètes"} action={<Button onClick={() => setFilter("all")}>Tout afficher</Button>} /> : null}
 
       {shown.map(({ week, days }) => {
         // Filtrée, chaque semaine montre directement ce qui est cherché.
@@ -105,13 +106,13 @@ export function TablesWeeks({
         const summary = summarizeTables(week.matches);
         const bodyId = `semaine-${week.saturday}`;
         return (
-          <section key={week.saturday} aria-label={week.title} className="surface-card overflow-hidden">
+          <section key={week.saturday} aria-label={week.title} className="flex flex-col gap-3">
             <h2>
-              <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => setSwitched((s) => toggled(s, week.saturday))} className="focus-ring flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface">
+              <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => setSwitched((s) => toggled(s, week.saturday))} className={cn("focus-ring flex min-h-16 w-full items-center gap-3 rounded-[var(--radius-lg)] text-left transition-colors", open ? "px-1 py-1" : "bg-surface-raised px-4 py-3.5 hover:bg-surface-hover sm:px-5")}>
                 {/* Téléphone : les pastilles passent sous le titre, jamais à côté d'un texte écrasé. */}
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <span className="min-w-0">
-                    <span className="type-card block text-foreground">{week.title}</span>
+                    <span className={cn("block text-foreground", open ? "type-section" : "type-card")}>{week.title}</span>
                     <span className="type-meta block font-normal">
                       {plural(summary.matchCount, "match")}
                       {summary.totalSlots ? ` · ${plural(summary.assignedSlots, "poste")} rempli${summary.assignedSlots > 1 ? "s" : ""} sur ${summary.totalSlots}` : ""}
@@ -119,7 +120,7 @@ export function TablesWeeks({
                   </span>
                   <span className="flex flex-wrap gap-1.5">
                     {canManage && summary.conflictSlots ? (
-                      <StatusBadge size="sm" tone="danger" icon={<TriangleAlert />}>
+                      <StatusBadge size="sm" tone="danger">
                         {plural(summary.conflictSlots, "conflit")}
                       </StatusBadge>
                     ) : null}
@@ -130,11 +131,11 @@ export function TablesWeeks({
               </button>
             </h2>
             {open ? (
-              <div id={bodyId}>
+              <div id={bodyId} className="flex flex-col gap-4">
                 {days.map((day) => (
                   <div key={day.label}>
-                    <h3 className="border-t border-border bg-surface-muted px-4 py-2 text-[13px] font-medium text-muted">{day.label}</h3>
-                    <ul className="divide-y divide-border">
+                    <h3 className="mb-2 px-1 text-[15px] font-semibold text-muted">{day.label}</h3>
+                    <ul className="surface-card divide-y divide-border px-4 sm:px-5">
                       {day.matches.map((match) => (
                         <MatchRow key={match.match.id} match={match} timezone={timezone} canManage={canManage} open={openMatches.has(match.match.id)} onToggle={() => setOpenMatches((s) => toggled(s, match.match.id))}>
                           {renderPosts(match)}
@@ -162,7 +163,7 @@ function PostsBadge({ missing }: { missing: number }) {
       {missing} à pourvoir
     </StatusBadge>
   ) : (
-    <StatusBadge size="sm" tone="success" icon={<Check />}>
+    <StatusBadge size="sm" tone="success">
       Complet
     </StatusBadge>
   );
@@ -178,11 +179,11 @@ function MatchRow({ match, timezone, canManage, open, onToggle, children }: { ma
   const bodyId = `postes-${match.match.id}`;
   return (
     <li id={`table-${match.match.id}`} className="scroll-mt-24">
-      <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={onToggle} className="focus-ring flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-3 text-left transition-colors hover:bg-surface">
-        <span className={cn("type-numeric w-12 shrink-0 text-lg font-medium", off ? "text-subtle line-through" : "text-foreground")}>
+      <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={onToggle} className="focus-ring flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 py-3.5 text-left">
+        <span className={cn("type-numeric w-12 shrink-0 text-[17px]", off ? "text-subtle line-through" : "text-foreground")}>
           {match.match.matchDatetime ? new Date(match.match.matchDatetime).toLocaleTimeString("fr-FR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" }) : "--:--"}
         </span>
-        <span className={cn("min-w-0 flex-1 text-[15px] font-medium", off ? "text-muted" : "text-foreground")}>
+        <span className={cn("min-w-0 flex-1 text-[15px] font-semibold", off ? "text-muted line-through" : "text-foreground")}>
           {match.match.teamName ?? "Équipe"} <span className="font-normal text-muted">contre {displayName(match.match.opponentName) || "adversaire à confirmer"}</span>
         </span>
         <span aria-hidden className="hidden -space-x-2 sm:flex">
@@ -193,21 +194,21 @@ function MatchRow({ match, timezone, canManage, open, onToggle, children }: { ma
           ))}
         </span>
         {off ? (
-          <StatusBadge size="sm" tone="neutral" icon={<CalendarX2 />}>
+          <StatusBadge size="sm" tone={match.match.status === "postponed" ? "warning" : "danger"}>
             {off}
           </StatusBadge>
         ) : canManage && match.hasConflict ? (
-          <StatusBadge size="sm" tone="danger" icon={<TriangleAlert />}>
+          <StatusBadge size="sm" tone="danger">
             Conflit
           </StatusBadge>
         ) : (
           <PostsBadge missing={missing.length} />
         )}
         <Chevron open={open} />
-        <span className="type-meta basis-full pl-[60px]">{detail}</span>
+        <span className="basis-full pl-[60px] text-[13px] text-muted">{detail}</span>
       </button>
       {open ? (
-        <div id={bodyId} className="flex flex-col gap-2 border-t border-border bg-surface px-4 pb-4 pt-3">
+        <div id={bodyId} className="flex flex-col gap-2.5 pb-4">
           <p className="type-meta flex items-center gap-1">
             <MapPin aria-hidden className="size-3.5 shrink-0 text-subtle" />
             {venue}

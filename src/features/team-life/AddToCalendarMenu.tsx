@@ -83,7 +83,7 @@ export function AddToCalendarMenu({ clubSlug, clubName, teamId, teamName }: { cl
       <p aria-live="polite" className={copy === "failed" ? "text-[13px] text-danger" : "text-[13px] text-success"}>
         {copy === "copied" ? "Lien copié" : copy === "failed" ? "Copie impossible : le presse-papiers est refusé." : ""}
       </p>
-      <p className="type-meta">La mise à jour peut prendre quelques heures selon votre agenda.</p>
+      <p className="type-meta">La mise à jour peut prendre quelques heures selon ton agenda</p>
     </div>
   );
 }

@@ -5,6 +5,7 @@
 >
 > - **Ici : l'apparence** (couleurs, texte, formes, logo). Les valeurs font foi dans `src/app/globals.css`.
 > - **Les comportements** (modèle de page, filtre, confirmation, messages, mots, dates, états) : [`REGLES_UI.md`](../REGLES_UI.md), pour le site **et** l'application.
+> - **Pourquoi ces choix, et le détail de chaque écran** (essais refusés, podium, mesures) : [`CHOIX.md`](../CHOIX.md), base commune avec l'application.
 > - L'application : `docs/DIRECTION_ARTISTIQUE.md` de `ball-manager-app`, mêmes choix.
 >
 > Refonte en cours sur la branche `claude/refonte-da`, mise en ligne en une fois. Un écran pas encore repris porte les nouvelles couleurs, pas encore la nouvelle disposition.
@@ -29,6 +30,7 @@
 | Texte (police) | Inter, une seule famille. 600 pour les titres, lettres serrées ; chiffres de même largeur. Jamais de capitales | `.type-*` |
 | Formes | Boutons, filtres, barres : tout ronds. Champ 18, menu 22, panneau 32 | `--radius-*` |
 | Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, sélecteur de pages sœurs, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
+| Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière | `podium.module.css` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
 | Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf le gris de chargement | `globals.css` |
 
@@ -54,5 +56,5 @@ couleurs d'un club, ni incliné, ni ombré.
 
 ## 4. À ne pas réintroduire
 
-Bloc bleu nuit, bouton de la couleur du club, bordure autour des cartes, étiquette colorée pour un état, carte qui se soulève au survol,
+La liste des essais refusés, avec leur raison, est dans [`CHOIX.md`](../CHOIX.md) §1 et §2. En bref : Bloc bleu nuit, bouton de la couleur du club, bordure autour des cartes, étiquette colorée pour un état, carte qui se soulève au survol,
 capitales, médaillon d'icône, dégradé de couleur, une deuxième police, une rangée de filtres à faire glisser.

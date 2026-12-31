@@ -1,0 +1,133 @@
+# Les choix de la refonte, et le détail des écrans
+
+**La base commune du site et de l'application** ([plan 38](../design-plans/38-refonte-app-et-site.md)). On y trouve ce qui a été retenu, ce qui a été refusé et pourquoi, puis chaque écran refait avec ses mesures. À lire avant de refaire un écran d'un côté ou de l'autre : une proposition déjà refusée ne revient pas.
+
+| Pour savoir | Lire |
+|---|---|
+| Comment ça se comporte, avec quels mots | [`REGLES_UI.md`](REGLES_UI.md) |
+| Couleurs, texte, formes, logo du site | [`scsb/MASTER.md`](scsb/MASTER.md) |
+| Les mêmes, traduits pour l'application | `docs/DIRECTION_ARTISTIQUE.md` de `ball-manager-app` |
+| **Pourquoi c'est comme ça, et à quoi ressemble chaque écran** | Ici |
+
+Maquettes : [`design-plans/38-maquettes/`](../design-plans/38-maquettes/index.html) (`index.html?k=<clé>`), données fictives.
+
+## 1. Ce que le club aime, ce qu'il refuse
+
+| Retenu | Refusé | Pourquoi |
+|---|---|---|
+| Sobre, clair, élégant, dans l'esprit d'Apple et de Samsung | Tout ce qui fait « page fabriquée par une IA » : slogan, colonnes d'arguments, icônes partout | Le logo et la clarté font l'identité |
+| Beaucoup de blanc, cartes blanches sur blanc cassé | Blocs bleu nuit, grands aplats noirs, bordures | Trop lourd, daté |
+| Bouton principal **noir**, un par bloc | Boutons orange | « Trop d'orange ». La couleur du club devient un signal : on attend ta réponse |
+| Verre pour ce qui flotte | Verre partout | Un effet qui sert à distinguer ne sert plus s'il est partout |
+| Titres en minuscules, Inter | Titres en capitales, deuxième police | Lisibilité |
+| Une carte remplie sur toute sa largeur | Deux colonnes dont l'une reste vide | « Un vide à droite, c'est pas propre », même sur un écran moyen |
+| Une même action, pareille partout | Un style par écran | Chacun doit s'y retrouver |
+| Tout garder : informations, actions, boutons FBI | Retirer pour faire plus propre | « Ne me supprime pas des fonctions sans réfléchir » |
+
+## 2. Les choix, un par un
+
+| Sujet | Essayé | Choisi |
+|---|---|---|
+| Pages sœurs (Matchs, Résultats, Dérogations) | Trait sous le mot ; A, les pages écrites en grand dans le titre | **B** : le titre est la page ouverte, un sélecteur en verre à côté (dessous sur téléphone) |
+| Filtres | Rangées de pastilles à faire glisser | **Un seul bouton de filtre**, qui dit ce qui est choisi ; équipes en grille dans un panneau |
+| Cartes sur ordinateur | Deux ou trois colonnes de cartes | **Une colonne**, une ligne par élément : repère à gauche, texte au milieu, réponse à droite |
+| « À faire » | Une carte par chose à faire | **Une seule carte, jour par jour** ; la date n'est écrite qu'une fois |
+| Fiche de match | Cinq onglets à faire glisser | **Trois vues** : Infos, Équipes, Stats |
+| Score | « 58 à 41 », « 58 – 41 » | **« 58 : 41 »**, perdant en gris, le club qui reçoit à gauche |
+| État d'un match, d'un poste | Étiquettes colorées | **Un point et un mot** |
+| Classement des tables | Liste ; première place en grand ; podium en aluminium (« ça fait cheap ») ; podium en verre clair (« pas assez fancy ») ; verre avec un ballon derrière (« on ne voit pas bien le podium ») | **Podium en verre teinté** or, argent, cuivre, sur fond calme (§4) |
+| Photo | Partout, ou nulle part | **Une seule**, le panier, sur le prochain match de l'accueil |
+| Logo animé | Lecture en boucle | Une fois, à l'ouverture |
+| Compte à rebours | Avec les secondes | **Sans** : « 2 j 20 h 14 min » |
+
+## 3. Les briques communes
+
+| Brique | Site | Application | Mesures |
+|---|---|---|---|
+| Liste jour par jour | `DayList`, `groupByDay` (`src/features/days/`) | Même nom de rôle, à garder identique | Une carte ; jour en 13 px gris 600 ; un filet entre deux jours, un autre entre deux lignes, en retrait |
+| Heure d'une ligne | `TimeMark` | idem | Colonne de 48 ; début 17 px 600, fin 13 px gris dessous ; barrée si annulé ou reporté |
+| Une chose à faire | `TodoRow`, `TodoTitle`, `TodoPlace` | idem | Titre 16 px 600 ; lieu 13 px avec épingle. Réponses : colonne de 312 à droite si la carte dépasse 672, dessous sinon |
+| Réponses | `ChoiceButtons` | idem | Boutons ronds de 44 de haut, gris. Choisi : plein vert, rouge ou ambre, texte blanc. « Je confirme » noir tant que rien n'est répondu |
+| Ligne de match | `TimelineRow` | `MatchRow` | Voir `REGLES_UI.md` §1 |
+| Personne | Rond, nom en 15 px 600, détail en 13 px gris, puis › | idem | Ligne de 64 au moins |
+| Titre d'un bloc | `SectionHeader`, au-dessus de la carte | idem | 22 px 600 ; ce qui va avec est à droite, en gris |
+| Espace | Entre deux blocs 36, entre un titre et sa carte 12 | idem | Page des familles : 1 120 au plus |
+
+« Aujourd'hui » et « Demain » remplacent la date, à l'heure du club.
+
+## 4. Le podium des tables
+
+Trois marches ; la couleur et la hauteur suivent le **rang**, pas la place dans la liste : deux personnes à égalité en tête ont toutes deux une marche dorée. Moins de trois personnes : les marches présentes, centrées.
+
+Unité `u` : largeur du cadre ÷ 358. Le tout grandit et rétrécit ensemble ; le texte ne descend pas sous 12 px.
+
+| | 1re (au centre) | 2e (à gauche) | 3e (à droite) |
+|---|---|---|---|
+| Marche, largeur × hauteur | 110 × 272 | 104 × 192 | 104 × 166 |
+| Coins | 32 | 32 | 32 |
+| Verre, de haut en bas | `255 226 150` 72 %, `244 186 74` 80 %, `226 156 38` 90 % | `238 242 248` 80 %, `192 203 219` 82 %, `160 173 194` 90 % | `250 216 191` 78 %, `228 162 122` 80 %, `206 132 88` 88 % |
+| Couleur renvoyée au sol | `217 150 42` | `143 156 176` | `189 113 66` |
+| Portrait | 108 | 74 | 74 |
+| Médaille | 34, `158 100 4` | 27, `104 116 136` | 27, `163 88 42` |
+| Nombre de tables | 82 px | 50 px | 50 px |
+| Départ de l'animation | 0,44 s | 0,2 s | 0 s |
+
+- **Fond** : blanc vers gris perle (`#FFF`, `#F3F3F7`, `#E6E6ED`, `#F1F1F6`), deux rais de lumière très pâles. **Aucun motif, aucune image** : c'est le podium qu'on regarde.
+- **Verre** : filet blanc de 1,5, lueur blanche intérieure, reflet en haut à gauche, éclat en bas. Le numéro est blanc sur la médaille, assombrie pour rester lisible.
+- **Texte** : `#2A1D08`. « Camille E. », nombre, « tables ». Le nom entier est lu par les lecteurs d'écran.
+- **Ouverture, une fois** : les marches montent 3, 2, 1 (0,9 s, léger rebond), le portrait se pose 0,45 s après sa marche, la médaille 0,25 s plus tard. Rien si l'appareil réduit les animations.
+- **Site** : dessiné sans filtre ni flou, donc pareil dans Safari. **Application** : le verre d'Apple là où l'iPhone le propose, la même marche dessinée ailleurs.
+- Sous le titre : « 38 tables tenues cette saison. Merci à toutes et tous ». Puis la liste à partir de la 4e place : rang, portrait, nom, « Marqueur 3 fois, chronométreur 1 fois, 1 à venir », nombre. Sur ordinateur, le podium (416) à gauche, la liste à droite.
+- Personne sans compte : noms abrégés, aucune ligne ne s'ouvre.
+
+## 5. Les écrans des familles
+
+### Accueil
+1. « Ta semaine au club », puis la personne et ses équipes ; « Mon équipe », « Mon planning » (et « Créer un sondage » pour un coach), gris.
+2. Une pastille par personne suivie : prénom, rôle, nombre à faire sur la couleur du club. La personne ouverte est en noir.
+3. **Prochain match** : photo du panier, « Dans 2 j 20 h 14 min » en haut à gauche ; en bas, une plaque de verre sombre avec la date, l'affiche, le lieu, la journée. Texte blanc à 4,5:1 au moins.
+4. **Ma checklist** (coach) : « Rien à faire cette semaine » si elle est vide.
+5. **À faire**, avec le nombre : une carte, jour par jour, à l'heure de chaque chose. Un sondage n'a pas de jour : à la fin. Une réponse donnée reste en place, avec « Fait » sous l'heure ; elle passe dans « Déjà fait » à la visite suivante. Réponse non partie : dit sous la ligne, et l'ancienne réponse revient.
+6. Derniers matchs, agenda, bilan de la saison, tables de marque, raccourcis.
+
+Sur ordinateur, ce qui est court (3, 4, bilan, tables, raccourcis) va dans une colonne de 340 à droite.
+
+Chaque chose à faire garde tout : convocation (rendez-vous, lieu et adresse, message du coach, message complet), disponibilité, entraînement (« Horaire modifié »), maillots, sondage, et pour le coach un bloc par match avec ses trois lignes (convocation, table, maillots).
+
+### Fiche joueur
+Portrait rond, prénom en gris, nom en grand, équipes jouées puis « coach U9 M ». Quatre chiffres sur une ligne (matchs, points, par match, tables), tirs et temps de jeu dessous. Meilleur match, prochain match, derniers matchs (score, issue en mots, numéro, capitaine, points, minutes), tables. Sur ordinateur, le portrait reste à gauche. Une valeur absente est un tiret.
+
+### Résultats
+Un seul filtre : une équipe, ou « Coupes ». Sans filtre : bilan du club, puis une ligne par équipe. Une équipe : son rang en grand et son bilan, **le classement, puis les résultats, l'un sous l'autre**, dans une seule colonne. La ligne du club est sur fond gris, en gras.
+
+### Équipe
+Nom, « 9 joueurs, 1 coach », « Ajouter à mon agenda ». Trois vues : Vue d'ensemble, Planning, Effectif.
+- Vue d'ensemble : prochain match et prochain entraînement (côte à côte sur ordinateur, toujours présents tous les deux), bilan, sondages (coach), encadrement.
+- Effectif : **Encadrement**, puis **Joueurs**. « Joignable » et l'assiduité seulement pour qui gère l'équipe.
+
+### Planning
+Tout, Matchs, Entraînements ; semaine avec flèches ; une carte, jour par jour. Un match s'ouvre ; une séance seulement pour qui la gère.
+
+### Tables de marque
+Titre, « Classement des tables », « Mes tables », puis les semaines : celle en cours est ouverte, les autres sont une ligne. Un match ouvert montre ses postes en tuiles grises : personne à gauche, actions à droite. « Pas besoin d'arbitre » est un interrupteur. Retirer quelqu'un demande confirmation avec son nom, bouton noir ; un refus est écrit dans la tuile.
+
+### Sondage
+Titre, question, détails, date limite à la couleur du club. « Je réponds pour » si l'on suit plusieurs personnes. Les choix dans une carte, bouton noir « Envoyer la réponse pour Lina ». Qui voit quoi est écrit dessous.
+
+## 6. Écarts assumés, et ce qui reste
+
+| Sujet | Où on en est |
+|---|---|
+| Résultats | Le premier plan prévoyait deux vues ; la maquette validée ensuite les met l'une sous l'autre. C'est la maquette qui est codée |
+| Tables, filtre par équipe et une semaine à la fois | Prévus par le plan, absents de la maquette : à décider à l'étape 4, avec l'espace du club |
+| Checklist du coach sur téléphone | Avant « À faire » (la maquette la met après) : l'ordre de lecture reste celui du clavier et des lecteurs d'écran |
+| Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |
+| Page Entraînements du coach, création et suivi des sondages | Étape 3 |
+| Application, différences voulues | Sondages de l'équipe tout en bas de la page (demande du club du 27/12) ; une séance s'ouvre pour tout le monde (elle a sa page) ; choix d'itinéraire et d'agenda par le menu du téléphone ; petits textes en 14 et titres de bloc en 23 |
+| Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |
+| Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
+| Adresse de la salle dans les listes | L'API ne l'envoie pas |
+
+## Tenir ce document à jour
+
+Un choix fait par le club s'ajoute **dans la même PR** : ce qui a été montré, ce qui a été retenu, sa raison en quelques mots. Un écran refait ajoute ou corrige son paragraphe, des deux côtés s'il existe des deux côtés.

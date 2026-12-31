@@ -3,6 +3,7 @@
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
+import { LeaderboardLink } from "./LeaderboardLink";
 import { BoardView } from "./BoardView";
 
 /**
@@ -15,10 +16,22 @@ import { BoardView } from "./BoardView";
 export function PublicTablesApp({ clubSlug, clubTimezone, focusMatchId }: { clubSlug: string; clubTimezone: string; focusMatchId: string | null }) {
   const { identity, forget, signOut } = usePublicIdentity();
 
-  if (identity === undefined) return <ListSkeleton rows={4} />;
+  if (identity === undefined) {
+    return (
+      <>
+        <LeaderboardLink clubSlug={clubSlug} />
+        <ListSkeleton rows={4} />
+      </>
+    );
+  }
 
   if (identity === null) {
-    return <LicensedAccessGate module="tables" />;
+    return (
+      <>
+        <LeaderboardLink clubSlug={clubSlug} />
+        <LicensedAccessGate module="tables" />
+      </>
+    );
   }
 
   return <BoardView clubSlug={clubSlug} clubTimezone={clubTimezone} token={identity.token} me={identity.licencie} canManage={identity.tables.canManage} onTokenRefused={forget} onSignOut={signOut} focusMatchId={focusMatchId} />;

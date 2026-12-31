@@ -2,13 +2,15 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronRight, Dumbbell, Megaphone, Trophy } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
 import { Notice } from "@/components/ui/Notice";
+import { SectionHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
@@ -63,6 +65,8 @@ export function TeamPageView({
 }) {
   const [state, setState] = useState<{ data: TeamOverviewDto | null; error: Error | null } | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     loadOverview()
@@ -71,10 +75,16 @@ export function TeamPageView({
     return () => {
       cancelled = true;
     };
-  }, [loadOverview]);
+  }, [loadOverview, attempt]);
 
   if (!state) return <ListSkeleton rows={5} />;
-  if (state.error || !state.data) return <ErrorState title="Équipe indisponible" description={state.error?.message ?? "Chargement impossible."} />;
+  if (state.error || !state.data) {
+    const retry = () => {
+      setState(null);
+      setAttempt((n) => n + 1);
+    };
+    return <ErrorState title="Équipe indisponible" description={state.error?.message ?? "Chargement impossible."} action={<Button onClick={retry}>Réessayer</Button>} />;
+  }
   const team = state.data;
   const coaches = team.roster.filter((r) => r.isCoach);
   const players = team.roster.filter((r) => !r.isCoach);
@@ -83,22 +93,19 @@ export function TeamPageView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <p className="type-eyebrow">Équipe</p>
-        <h1 className="type-title">{team.team.name}</h1>
-        <p className="type-meta">
-          {players.length} joueur{players.length > 1 ? "s" : ""}
-          {coaches.length ? ` · ${coaches.length} coach${coaches.length > 1 ? "s" : ""}` : ""}
-        </p>
-        {calendar ? (
-          <div className="mt-2">
-            <AddToCalendarMenu clubSlug={calendar.clubSlug} clubName={calendar.clubName} teamId={team.team.id} teamName={team.team.name} />
-          </div>
-        ) : null}
-      </div>
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="text-reflow">
+          <h1 className="type-title text-foreground">{team.team.name}</h1>
+          <p className="mt-1.5 text-[17px] leading-snug text-muted">
+            {players.length} joueur{players.length > 1 ? "s" : ""}
+            {coaches.length ? `, ${coaches.length} coach${coaches.length > 1 ? "s" : ""}` : ""}
+          </p>
+        </div>
+        {calendar ? <AddToCalendarMenu clubSlug={calendar.clubSlug} clubName={calendar.clubName} teamId={team.team.id} teamName={team.team.name} /> : null}
+      </header>
       <SegmentedControl
         label="Sections de l'équipe"
-        className="w-full sm:w-auto"
+        className="w-full sm:w-auto sm:min-w-[26rem] sm:self-start"
         items={[
           { href: href("apercu"), label: "Vue d'ensemble", active: tab === "apercu" },
           { href: href("planning"), label: "Planning", active: tab === "planning" },
@@ -122,129 +129,158 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
   const coaches = team.roster.filter((r) => r.isCoach);
   const sessionHref = t ? trainingHref?.(t) : null;
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="flex flex-col gap-3">
-        <h2 className="type-eyebrow flex items-center gap-1.5 [&_svg]:size-3.5">
-          <Trophy aria-hidden /> Prochain match
-        </h2>
-        {m ? (
-          <>
-            <div className="flex flex-col gap-1">
-              <p className="text-base font-medium text-foreground">{m.opponent ? `${m.isHome === false ? "À" : "Contre"} ${displayName(m.opponent)}` : "Adversaire à confirmer"}</p>
-              <p className="type-meta type-numeric">{shortDateTime(m.startsAt, timezone)}</p>
-              <div className="type-meta flex flex-wrap items-center gap-2">
-                {m.isHome === null ? null : <StatusBadge size="sm">{m.isHome ? "Domicile" : "Extérieur"}</StatusBadge>}
-                {m.venueName || m.venueAddress?.trim() ? (
-                  <div className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
-                    <GymAddressLink label={displayName(m.venueName)} address={m.venueAddress} className="truncate" />
+    <div className="flex flex-col gap-9">
+      <div className="grid gap-x-6 gap-y-9 lg:grid-cols-2">
+        <Block id="prochain-match" title="Prochain match">
+          {m ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <p className="text-reflow text-xl font-semibold leading-tight tracking-[-0.03em] text-foreground">{m.opponent ? `${m.isHome === false ? "À" : "Contre"} ${displayName(m.opponent)}` : "Adversaire à confirmer"}</p>
+                <p className="text-[15px] text-foreground">{shortDateTime(m.startsAt, timezone)}</p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                  {m.isHome === null ? null : <span>{m.isHome ? "Domicile" : "Extérieur"}</span>}
+                  {m.venueName || m.venueAddress?.trim() ? (
+                    <div className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
+                      <GymAddressLink label={displayName(m.venueName)} address={m.venueAddress} className="truncate" />
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              {m.convocation ? (
+                <p className="border-t border-border pt-3 text-sm text-foreground">
+                  {m.convocation.sent ? (
+                    <>Convocation envoyée : {convocationSummary(m.convocation)}</>
+                  ) : m.availability?.open ? (
+                    <>Disponibilités demandées{m.availability.noResponse ? ` · ${m.availability.noResponse} sans réponse` : " · tout le monde a répondu"}, convocation à préparer</>
+                  ) : (
+                    <>Disponibilités pas encore demandées</>
+                  )}
+                </p>
+              ) : null}
+              <div className="mt-auto flex pt-1">
+                <ButtonLink href={`${matchHref(m.id)}${team.canManage ? "#vie-equipe" : ""}`} className="flex-1">
+                  {team.canManage ? "Gérer le match" : "Voir le match"}
+                </ButtonLink>
+              </div>
+            </>
+          ) : (
+            <p className="type-meta">Aucun match programmé</p>
+          )}
+        </Block>
+
+        <Block id="prochain-entrainement" title="Prochain entraînement">
+          {t ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <p className="text-xl font-semibold leading-tight tracking-[-0.03em] text-foreground first-letter:uppercase">{relativeDay(t.startsAt, timezone)}</p>
+                <p className="text-[15px] text-foreground">
+                  {timeOf(t.startsAt, timezone)} à {timeOf(t.endsAt, timezone)}
+                </p>
+                {locationLabel(t.location) ? (
+                  <div className="inline-flex min-w-0 items-center gap-1 text-sm text-muted [&_svg]:size-3.5">
+                    <GymAddressLink label={t.location.label} address={t.location.address} className="truncate" />
                   </div>
                 ) : null}
               </div>
-            </div>
-            {m.convocation ? (
-              <p className="rounded-[var(--radius-md)] bg-surface-muted px-3 py-2 text-sm text-foreground">
-                {m.convocation.sent ? (
-                  <>Convocation envoyée : {convocationSummary(m.convocation)}</>
-                ) : m.availability?.open ? (
-                  <>Disponibilités demandées{m.availability.noResponse ? ` · ${m.availability.noResponse} sans réponse` : " · tout le monde a répondu"}, convocation à préparer</>
-                ) : (
-                  <>Disponibilités pas encore demandées</>
-                )}
-              </p>
-            ) : null}
-            <Link href={`${matchHref(m.id)}${team.canManage ? "#vie-equipe" : ""}`} className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
-              {team.canManage ? "Gérer le match" : "Voir le match"} <ArrowRight aria-hidden />
-            </Link>
-          </>
-        ) : (
-          <p className="type-meta">Aucun match programmé.</p>
-        )}
-      </Card>
-
-      <Card className="flex flex-col gap-3">
-        <h2 className="type-eyebrow flex items-center gap-1.5 [&_svg]:size-3.5">
-          <Dumbbell aria-hidden /> Prochain entraînement
-        </h2>
-        {t ? (
-          <>
-            <div className="flex flex-col gap-1">
-              <p className="text-base font-medium text-foreground first-letter:uppercase">{relativeDay(t.startsAt, timezone)}</p>
-              <p className="type-meta type-numeric">
-                {timeOf(t.startsAt, timezone)}–{timeOf(t.endsAt, timezone)}
-              </p>
-              {locationLabel(t.location) ? (
-                <div className="type-meta inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
-                  <GymAddressLink label={t.location.label} address={t.location.address} className="truncate" />
-                </div>
+              {t.counts ? (
+                <p className="border-t border-border pt-3 text-sm text-foreground">
+                  {t.counts.present} présent{t.counts.present > 1 ? "s" : ""} · {t.counts.absent} absent{t.counts.absent > 1 ? "s" : ""}
+                  {t.counts.uncertain ? ` · ${t.counts.uncertain} incertain${t.counts.uncertain > 1 ? "s" : ""}` : ""}
+                  {t.counts.noResponse ? ` · ${t.counts.noResponse} sans réponse` : ""}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="type-meta">Aucun entraînement prévu dans les 30 prochains jours</p>
+          )}
+          {sessionHref || manageTrainingsHref ? (
+            <div className="mt-auto flex flex-wrap gap-2 pt-1">
+              {sessionHref ? (
+                <ButtonLink href={sessionHref} className="flex-1">
+                  Voir la séance
+                </ButtonLink>
+              ) : null}
+              {manageTrainingsHref ? (
+                <ButtonLink href={manageTrainingsHref} aria-label="Gérer les entraînements" className="flex-1">
+                  Gérer
+                </ButtonLink>
               ) : null}
             </div>
-            {t.counts ? (
-              <p className="rounded-[var(--radius-md)] bg-surface-muted px-3 py-2 text-sm text-foreground">
-                {t.counts.present} présent{t.counts.present > 1 ? "s" : ""} · {t.counts.absent} absent{t.counts.absent > 1 ? "s" : ""}
-                {t.counts.uncertain ? ` · ${t.counts.uncertain} incertain${t.counts.uncertain > 1 ? "s" : ""}` : ""}
-                {t.counts.noResponse ? ` · ${t.counts.noResponse} sans réponse` : ""}
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <p className="type-meta">Aucun entraînement prévu dans les 30 prochains jours.</p>
-        )}
-        {sessionHref || manageTrainingsHref ? (
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {sessionHref ? (
-              <Link href={sessionHref} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
-                Voir la séance <ArrowRight aria-hidden />
-              </Link>
-            ) : null}
-            {manageTrainingsHref ? (
-              <Link href={manageTrainingsHref} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
-                Gérer les entraînements <ArrowRight aria-hidden />
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
-      </Card>
+          ) : null}
+        </Block>
+      </div>
 
       {resultsSection}
 
       {pollsSection}
 
-      <Card className="flex flex-col gap-3 lg:col-span-2">
-        <h2 className="type-eyebrow flex items-center gap-1.5 [&_svg]:size-3.5">
-          <Megaphone aria-hidden /> Encadrement
-        </h2>
-        {coaches.length ? (
-          <ul className="flex flex-wrap gap-3">
-            {coaches.map((c) => (
-              <li key={c.licencie.id}>
-                <PersonLink href={playerHref?.(c.licencie.id)} className="flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] pr-2">
-                  <PersonAvatar name={`${c.licencie.firstName} ${c.licencie.lastName}`} src={c.licencie.photoUrl} />
-                  <span className="text-sm font-medium text-foreground">
-                    {c.licencie.firstName} {c.licencie.lastName}
-                  </span>
-                </PersonLink>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="type-meta">Aucun coach rattaché à cette équipe (liste des joueurs).</p>
-        )}
-        <Link href={effectifHref} scroll={false} className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent-text hover:underline [&_svg]:size-4">
-          Voir l&apos;effectif <ArrowRight aria-hidden />
-        </Link>
-      </Card>
+      <section aria-labelledby="encadrement" className="flex flex-col gap-3">
+        <SectionHeader
+          id="encadrement"
+          title="Encadrement"
+          action={
+            <Link href={effectifHref} scroll={false} className="row-link -mb-2.5 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
+              Voir l&apos;effectif <Chevron />
+            </Link>
+          }
+        />
+        {coaches.length ? <PeopleList people={coaches} playerHref={playerHref} /> : <p className="surface-card type-meta p-5">Aucun coach rattaché à cette équipe (liste des joueurs)</p>}
+      </section>
     </div>
   );
 }
 
-/** La ligne d'une personne ouvre sa fiche quand l'écran sait où elle se trouve. */
-function PersonLink({ href, className, children }: { href?: string; className: string; children: ReactNode }) {
-  return href ? (
-    <Link href={href} className={cn(className, "transition-colors hover:bg-surface-muted")}>
-      {children}
-    </Link>
-  ) : (
-    <div className={className}>{children}</div>
+const Chevron = () => <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />;
+
+function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
+      <SectionHeader id={id} title={title} />
+      <Card className="flex flex-1 flex-col gap-3">{children}</Card>
+    </section>
+  );
+}
+
+type Member = TeamOverviewDto["roster"][number];
+
+/** Une ligne par personne ; elle ouvre sa fiche quand l'écran sait où elle se trouve. */
+function PeopleList({ people, playerHref }: { people: Member[]; playerHref?: (licencieId: string) => string }) {
+  return (
+    <ul className="surface-card divide-y divide-border px-4 sm:px-5">
+      {people.map((r) => {
+        const name = `${r.licencie.firstName} ${r.licencie.lastName}`;
+        const href = playerHref?.(r.licencie.id);
+        const content = (
+          <>
+            <PersonAvatar name={name} src={r.licencie.photoUrl} />
+            <span className="min-w-0 flex-1">
+              <span className="text-reflow block text-[15px] font-semibold text-foreground">{name}</span>
+              {r.isCoach ? <span className="block text-[13px] text-muted">Coach</span> : null}
+              {r.attendance && r.attendance.sessions > 0 && !r.isCoach ? <span className={cn("block text-[13px]", r.attendance.absent >= 3 ? "text-danger" : "text-muted")}>{attendanceLabel(r.attendance)}</span> : null}
+            </span>
+            {/* Coach joignable : rien à signaler, le nom garde la place. */}
+            {r.reachable == null || (r.isCoach && r.reachable) ? null : (
+              <StatusBadge size="sm" tone={r.reachable ? "success" : "warning"}>
+                {r.reachable ? "Joignable" : "Pas connecté"}
+              </StatusBadge>
+            )}
+            {href ? <Chevron /> : null}
+          </>
+        );
+        const row = "flex min-h-16 items-center gap-3 py-2.5";
+        return (
+          <li key={r.licencie.id}>
+            {href ? (
+              <Link href={href} className={cn("row-link", row)}>
+                {content}
+              </Link>
+            ) : (
+              <div className={row}>{content}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -256,11 +292,13 @@ export function attendanceLabel(a: { absent: number; late: number }): string {
 
 function RosterTab({ team, playerHref }: { team: TeamOverviewDto; playerHref?: (licencieId: string) => string }) {
   if (!team.roster.length) return <EmptyState title="Effectif vide" description="Aucun licencié actif n'est rattaché à cette équipe (liste des joueurs)" />;
+  const coaches = team.roster.filter((r) => r.isCoach);
+  const players = team.roster.filter((r) => !r.isCoach);
   const reach = reachSummary(team.roster);
   // Assiduité (coach / admin) : séances où le coach a relevé la présence, les plus récentes.
   const sessions = team.roster.find((r) => r.attendance)?.attendance?.sessions ?? null;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       {reach?.detail ? (
         <Notice tone="warning" title={reach.title}>
           {reach.detail}
@@ -275,39 +313,18 @@ function RosterTab({ team, playerHref }: { team: TeamOverviewDto; playerHref?: (
             : `Assiduité sur ${sessions === 1 ? "la dernière séance relevée" : `les ${sessions} dernières séances relevées`}.`}
         </p>
       ) : null}
-      <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised">
-        {team.roster.map((r) => (
-          <li key={r.licencie.id}>
-            <PersonLink href={playerHref?.(r.licencie.id)} className="flex min-h-14 items-center gap-3 px-3.5 py-2.5">
-            <PersonAvatar name={`${r.licencie.firstName} ${r.licencie.lastName}`} src={r.licencie.photoUrl} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-medium text-foreground">
-                {r.licencie.firstName} {r.licencie.lastName}
-              </p>
-              {r.attendance && r.attendance.sessions > 0 && !r.isCoach ? (
-                <p className={cn("type-meta type-numeric", r.attendance.absent >= 3 ? "text-danger" : "")}>{attendanceLabel(r.attendance)}</p>
-              ) : null}
-            </div>
-            {r.isCoach ? (
-              <StatusBadge size="sm" tone="info" icon={<Megaphone />}>
-                Coach
-              </StatusBadge>
-            ) : null}
-            {/* Coach joignable : son badge suffit, le nom garde la place. */}
-            {r.reachable == null || (r.isCoach && r.reachable) ? null : r.reachable ? (
-              <StatusBadge size="sm" tone="success" icon={<Check />}>
-                Joignable
-              </StatusBadge>
-            ) : (
-              <StatusBadge size="sm" tone="neutral">
-                Pas connecté
-              </StatusBadge>
-            )}
-              {playerHref ? <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" /> : null}
-            </PersonLink>
-          </li>
-        ))}
-      </ul>
+      {coaches.length ? (
+        <section aria-labelledby="effectif-coachs" className="flex flex-col gap-3">
+          <SectionHeader id="effectif-coachs" title="Encadrement" />
+          <PeopleList people={coaches} playerHref={playerHref} />
+        </section>
+      ) : null}
+      {players.length ? (
+        <section aria-labelledby="effectif-joueurs" className="flex flex-col gap-3">
+          <SectionHeader id="effectif-joueurs" title="Joueurs" />
+          <PeopleList people={players} playerHref={playerHref} />
+        </section>
+      ) : null}
     </div>
   );
 }

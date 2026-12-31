@@ -53,6 +53,7 @@
 15. [Points techniques à sécuriser dès le début](#15-points-techniques-à-sécuriser-dès-le-début)
 16. [Découpage en phases de développement](#16-découpage-en-phases-de-développement)
 17. [Page d'accueil publique](#17-page-daccueil-publique)
+18. [Écrans des familles](#18-écrans-des-familles-refonte-plan-38)
 
 ---
 
@@ -581,3 +582,16 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 - **Logo animé.** `logo-motion.ts` calcule l'image à chaque instant, sans DOM, donc testable ; `AnimatedLogo.tsx` l'applique au SVG. Le serveur envoie le logo terminé, montré après 3 secondes même sans JavaScript. L'app a sa propre version, une image animée faite des mêmes tracés ([sa documentation](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md)).
 - **Google.** `/` est en tête du plan du site ; `/login` est en `noindex`.
 - **Direction artistique** : [`MASTER.md`](design-system/scsb/MASTER.md), §3.
+
+## 18. Écrans des familles (refonte, plan 38)
+
+| Brique | Où | Rôle |
+|---|---|---|
+| `DayList`, `TimeMark`, `groupByDay` | `src/features/days/` | Toute liste datée : une carte, jour par jour (accueil, agenda, planning) |
+| `TodoRow`, `TodoRowContext` | `src/features/team-life/TodoRow.tsx` | Une chose à faire. Le contexte dit si elle vient d'être faite, et si sa date doit être écrite (hors de son jour) |
+| `ActionCenter` | `src/features/team-life/` | Range les actions par jour, garde une réponse donnée à sa place, écrit l'échec sous la ligne |
+| `Podium` | `src/features/tables/Podium.tsx`, `podium.module.css` | Dessiné en CSS, unités relatives à la largeur du cadre ; aucun filtre, donc même rendu dans Safari |
+| `PostTile` | `src/features/tables/TableAssignmentSlot.tsx` | Un poste de table, le même dans les deux espaces |
+| `ResultsFilter` | `src/features/results/` | Le bouton de filtre commun ; le choix est dans l'adresse |
+
+Les lignes s'adaptent à la largeur de leur **carte** (`@container`), pas à celle de l'écran. Mesures et choix : [`CHOIX.md`](design-system/CHOIX.md).

@@ -1,4 +1,4 @@
-import { ClipboardList } from "lucide-react";
+import { SectionHeader } from "@/components/ui/PageHeader";
 import { TABLE_ROLES, TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
 import { calledOffLabel, slotOf } from "@/features/tables/table-weeks";
 import type { TableAssignmentsForMatchDto } from "@/lib/api/tables";
@@ -11,28 +11,21 @@ export function MyTables({ matches, meId, timezone, now }: { matches: TableAssig
     .flatMap((m) => TABLE_ROLES.filter((role) => slotOf(m, role)?.licencie.id === meId).map((role) => ({ match: m.match, role })));
   if (duties.length === 0) return null;
   return (
-    <section aria-labelledby="mes-tables" className="surface-card p-4">
-      <h2 id="mes-tables" className="type-card text-foreground">
-        Mes tables
-      </h2>
-      <ul className="mt-2 flex flex-col gap-3">
+    <section aria-labelledby="mes-tables" className="flex flex-col gap-3">
+      <SectionHeader id="mes-tables" title="Mes tables" />
+      <ul className="surface-card divide-y divide-border px-4 sm:px-5">
         {duties.map(({ match, role }) => {
           const date = new Date(match.matchDatetime!);
           const day = date.toLocaleDateString("fr-FR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" });
           const time = date.toLocaleTimeString("fr-FR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" });
           return (
-            <li key={`${match.id}:${role}`} className="flex items-start gap-3">
-              <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text [&_svg]:size-4">
-                <ClipboardList />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-foreground">
-                  {TABLE_ROLE_LABELS[role]}, {day} à {time}
-                </span>
-                <span className="type-meta block">
-                  {match.teamName ?? "Équipe"} contre {displayName(match.opponentName) || "adversaire à confirmer"} · {displayName(match.venueLabel) || "Lieu à confirmer"}
-                </span>
-              </span>
+            <li key={`${match.id}:${role}`} className="py-3.5">
+              <p className="text-reflow text-[15px] font-semibold text-foreground">
+                {TABLE_ROLE_LABELS[role]}, {match.teamName ?? "Équipe"} contre {displayName(match.opponentName) || "adversaire à confirmer"}
+              </p>
+              <p className="text-reflow text-sm text-muted">
+                <span className="inline-block first-letter:uppercase">{day}</span>, {time}, {displayName(match.venueLabel) || "lieu à confirmer"}
+              </p>
             </li>
           );
         })}

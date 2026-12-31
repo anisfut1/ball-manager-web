@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { clubSideLabel, matchOutcome, outcomeWord } from "@/features/matches/match-display";
 import { RecordsBoard } from "@/features/public-home/TeamRecords";
 import { clubStandingRow, groupKey, ordinal } from "@/features/results/result-groups";
@@ -53,16 +53,21 @@ export function TeamResults({ clubSlug, clubName, team, base }: { clubSlug: stri
   const away = last.isHome === false;
   // Le club qui reçoit est à gauche : dire l'issue, sinon « 35 : 41 » gagné à l'extérieur se lit comme une défaite.
   const score = `${outcomeWord(matchOutcome(last)) ?? "score"} ${last.scoreHome} : ${last.scoreAway}`;
-  const link = "inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-accent-text hover:underline [&_svg]:size-4 [&_svg]:shrink-0";
+  const link = "row-link flex min-h-12 items-center gap-3 py-3 text-[15px] font-medium text-foreground";
+  const chevron = <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />;
   return (
-    <div className="flex flex-col gap-2 lg:col-span-2">
+    <div className="flex flex-col gap-3">
       <RecordsBoard rows={[{ team, record: results.record }]} base={base} />
-      <div className="flex flex-col px-1 sm:flex-row sm:flex-wrap sm:gap-x-8">
+      <div className="surface-card divide-y divide-border px-4 sm:px-5">
         <Link href={`${base}/matchs/${last.id}`} className={link}>
-          Dernier match, {score} {away ? "à" : "contre"} {displayName(last.opponentName)} <ArrowRight aria-hidden />
+          <span className="text-reflow flex-1">
+            Dernier match, {score} {away ? "à" : "contre"} {displayName(last.opponentName)}
+          </span>
+          {chevron}
         </Link>
         <Link href={`${base}/resultats?equipe=${results.key}`} className={link}>
-          {results.rank ? `${ordinal(results.rank.position)} sur ${results.rank.of} de sa poule, classement et tous les résultats` : "Classement et tous les résultats"} <ArrowRight aria-hidden />
+          <span className="text-reflow flex-1">{results.rank ? `${ordinal(results.rank.position)} sur ${results.rank.of} de sa poule, classement et tous les résultats` : "Classement et tous les résultats"}</span>
+          {chevron}
         </Link>
       </div>
     </div>
