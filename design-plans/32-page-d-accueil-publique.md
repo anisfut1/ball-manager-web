@@ -112,6 +112,6 @@ Rien ne bloque : la protection (29/12) et le lot Google (30/12) sont en ligne.
 
 ## Après relecture (31/12/2026)
 
-- Le ballon de la photo porte le logo BM comme un marquage d'origine : argenté, creusé dans le cuir, sur le panneau gauche.
+- Le ballon de la photo porte le logo BM comme un marquage d'origine : encre noire des coutures, grain du cuir visible, sur le panneau gauche.
 - « Se connecter » est aussi en bas de page.
 - Le licencié reconnu n'est envoyé chez lui que si son club est encore actif.
