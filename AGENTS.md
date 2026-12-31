@@ -10,4 +10,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Ce projet
 
-Lire `docs/SUIVI.md` avant de commencer : état des chantiers, décisions à respecter, liens avec l'API et l'app. Le tenir à jour dans la même PR que le travail. Ce dépôt est public : aucun nom, email, secret ni faille non corrigée.
+Lire `docs/SUIVI.md` avant de commencer : état des chantiers, décisions à respecter, liens avec l'API et l'app. Le tenir à jour dans la même PR que le travail.
+
+**La documentation fait partie de chaque chantier, sans attendre qu'on la demande.** Dans la même PR, mettre à jour ou créer :
+- la partie technique : `ARCHITECTURE.md`, `docs/FONCTIONNALITES.md`, ou le document du sujet ;
+- la direction artistique, dès qu'un écran, une couleur, un texte ou un mouvement change : `design-system/scsb/MASTER.md` ;
+- le suivi : `docs/SUIVI.md` (état, décisions, reste à faire) et le statut du plan.
+
+Chaque document est propre à ce dépôt et renvoie vers l'API et l'app quand le sujet les touche.
+
+Ce dépôt est public : aucun nom, email, secret ni faille non corrigée.

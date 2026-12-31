@@ -52,6 +52,7 @@
 14. [Tâches cron / workers](#14-tâches-cron--workers)
 15. [Points techniques à sécuriser dès le début](#15-points-techniques-à-sécuriser-dès-le-début)
 16. [Découpage en phases de développement](#16-découpage-en-phases-de-développement)
+17. [Page d'accueil publique](#17-page-daccueil-publique)
 
 ---
 
@@ -560,3 +561,23 @@ Détection en cascade post-sync (§12), alertes, suggestions de remplacement.
 PWA (installation mobile), notifications (push ou email), classements FFBB si pertinent, polish UI/UX, tableau de bord global.
 
 Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà un usage manuel du calendrier FFBB), ce qui permet d'avancer feature par feature sans dépendre d'un "big bang" final.
+
+---
+
+## 17. Page d'accueil publique
+
+`/` a trois réponses, décidées dans `src/app/page.tsx` :
+
+| Visiteur | Réponse |
+|---|---|
+| Connecté | `ConnectedHome` (`src/app/connected-home.tsx`) : son espace, ou le choix du club |
+| Licencié déjà reconnu ici (cookie `bm-home-club`), club encore actif | Redirection vers `/public/{club}/accueil` |
+| Les autres | `Landing` (`src/features/landing/`) |
+
+- **Accès.** `src/proxy.ts` ouvre `/` **à l'identique**. L'ajouter à `PUBLIC_PATHS`, comparé au début de l'adresse, ouvrirait tout le site.
+- **`bm-home-club`** : l'identifiant public du club (celui de son adresse), jamais un jeton ni un droit. Posé et effacé par `known-cookie.ts` ; la page du club revérifie tout.
+- **Clubs.** `GET /v1/public/clubs`, 2,5 secondes au plus : au-delà ou en panne, la page s'affiche sans la liste. Le club de démonstration est retiré. La recherche se fait dans le navigateur, sans appel.
+- **Pas de `loading.tsx` à la racine** : il cacherait la page tant que le JavaScript n'est pas là. L'écran de chargement reste pour les personnes connectées, par `Suspense`.
+- **Logo animé.** `logo-motion.ts` calcule l'image à chaque instant, sans DOM, donc testable ; `AnimatedLogo.tsx` l'applique au SVG. Le serveur envoie le logo terminé, montré après 3 secondes même sans JavaScript. L'app a sa propre version, une image animée faite des mêmes tracés ([sa documentation](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md)).
+- **Google.** `/` est en tête du plan du site ; `/login` est en `noindex`.
+- **Direction artistique** : [`MASTER.md`](design-system/scsb/MASTER.md), §3.

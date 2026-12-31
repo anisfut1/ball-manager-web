@@ -41,10 +41,29 @@
 | Mouvement | `cubic-bezier(0.22, 1, 0.36, 1)`, 120/160/320 ms. Rien ne boucle. Entrée = fondu + 8 px, une fois |
 | Copy | Le titre nomme le contexte (date, page), pas de salutation. Pas de `!`, pas de tiret cadratin, pas de point final sur titres, boutons, libellés. Tutoiement côté licenciés, vouvoiement côté club |
 
-## 3. À ne pas réintroduire
+## 3. Le logo BM et la page d'accueil publique
 
-> **Exception, décidée avec le club le 31/12/2026 :** la page d'accueil publique (`src/features/landing/`) a son propre
-> style : verre, police Inter, halo orange, logo animé. Il ne sort pas de cette page.
+Décidé le 31/12/2026 (plans [32](../../design-plans/32-page-d-accueil-publique.md) et [37](../../design-plans/37-logo-anime-app.md)).
+
+**Le logo.** Les traits orange du B sont ceux d'un ballon de basket ; l'animation le raconte. Orange `#FF6A1A` pour le logo
+seulement (l'accent de l'interface reste `#B8460F`). Lettres `#1D1D1F` sur clair, blanches sur `#111111`. Jamais recoloré aux
+couleurs d'un club, ni incliné, ni ombré.
+
+**La page d'accueil** (`src/features/landing/`) a son style à elle, qui n'en sort pas :
+
+| Sujet | Règle |
+|---|---|
+| Intention | Sobre et haut de gamme : beaucoup de blanc, une idée par écran. Ne doit pas ressembler à une page fabriquée par une IA |
+| Couleurs | Fond `#FBFBFD` vers `#F5F5F7`, texte `#1D1D1F`, secondaire `#6E6E73`. L'orange : le logo, une lueur derrière le club, et l'exemple d'écran de l'app dans le téléphone |
+| Texte | Inter, 600 pour les titres, lettres serrées. Titres en minuscules, terminés par un point. Vouvoiement |
+| Verre | Barre, capsule du club, légende de la photo. Clair sur fond clair ; sombre (`rgb(18 15 13 / .58)`) sur photo, pour un texte à 4,5:1 au moins. Opaque si l'appareil réduit la transparence |
+| Photo | Une seule, un vrai terrain. Le ballon porte le BM à l'encre noire des coutures, grain du cuir visible : jamais un autocollant |
+| Mouvement | Le logo, une fois par visite, rejoué si on le touche. Rien d'autre ne bouge |
+| Écarté | Trop d'orange, grands aplats noirs, titres en capitales, trois colonnes d'arguments, scores et résultats |
+
+## 4. À ne pas réintroduire
+
+Hors page d'accueil publique (§3) :
 
 Glow, halos, orbes, bulles « verre », motif de terrain, dégradés de couleur, `backdrop-blur`,
 sur-titres en capitales, médaillons d'icône, cartes qui se soulèvent au survol, shimmer, cobalt `#2F5BFF`.

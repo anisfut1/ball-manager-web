@@ -5,7 +5,7 @@ import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { PwaRegister } from "@/features/pwa/PwaRegister";
 import "./globals.css";
 
-/** Interface et chiffres : une seule famille variable (graisse et largeur). design-system/scsb/MASTER.md §4. */
+/** Interface et chiffres : une seule famille variable (graisse et largeur). design-system/scsb/MASTER.md, en-tête. */
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
