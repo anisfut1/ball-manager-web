@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 
-/** Repli plateforme quand un club n'a pas (ou a une mauvaise) couleur — voir design-system/scsb/MASTER.md §3.3. */
+/** Repli plateforme quand un club n'a pas (ou a une mauvaise) couleur. */
 export const FALLBACK_ACCENT = "#B8460F";
 
-/** Fond d'application le plus foncé des neutres clairs (`--surface-muted`). */
-const DARKEST_LIGHT_SURFACE = "#ECEEF2";
-const INK_DARK = "#0B1220";
+/** Fond d'application le plus foncé des neutres clairs (`--surface-sunken`). */
+const DARKEST_LIGHT_SURFACE = "#E9E9ED";
+const INK_DARK = "#1D1D1F";
 const INK_LIGHT = "#FFFFFF";
 
 type Rgb = [number, number, number];
@@ -49,7 +49,7 @@ export interface ClubAccent {
 /**
  * Dérive, à partir de N'IMPORTE QUELLE couleur de club (rouge, jaune, vert…),
  * les trois teintes dont l'interface a besoin :
- * - `accent` : la couleur telle quelle (fond du bouton primaire, puces actives) ;
+ * - `accent` : la couleur telle quelle (blason, pastille de nombre, lueur) ;
  * - `ink` : blanc ou graphite, celui qui contraste le mieux sur `accent` ;
  * - `text` : `accent` assombri jusqu'à ≥ 4.5:1 sur la surface la plus foncée
  *   des neutres clairs — un club jaune garde une identité jaune, mais ses

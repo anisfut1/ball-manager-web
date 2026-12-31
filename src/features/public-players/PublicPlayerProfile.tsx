@@ -27,13 +27,13 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
   return (
     <div className="flex flex-col gap-8">
       {/* En-tête : photo plein cadre sur fond sombre, nom en grand. */}
-      <header className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-night text-white shadow-2">
+      <header className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface-raised text-foreground shadow-2">
         <div className="flex flex-col items-center gap-5 px-5 pb-6 pt-8 text-center sm:flex-row sm:items-end sm:gap-6 sm:px-8 sm:pb-8 sm:text-left">
           <Portrait name={fullName} src={player.photoUrl} />
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-xs font-medium text-white/65">{clubName}</p>
+            <p className="text-xs font-medium text-muted">{clubName}</p>
             <h1 className="leading-tight">
-              <span className="block text-lg font-medium text-white/85">{player.firstName}</span>
+              <span className="block text-lg font-medium text-muted">{player.firstName}</span>
               <span className="block break-words text-[2rem] font-medium sm:text-[2.5rem]">{player.lastName}</span>
             </h1>
             <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
@@ -159,14 +159,14 @@ export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { prof
 }
 
 function Portrait({ name, src }: { name: string; src: string | null }) {
-  const box = "size-32 shrink-0 rounded-[28px] border-2 border-white/15 shadow-2 sm:size-36";
+  const box = "size-32 shrink-0 rounded-[28px] border-2 border-border shadow-2 sm:size-36";
   return (
     <PhotoWithFallback
       src={src}
       alt={`Photo de ${name}`}
       className={cn(box, "object-cover")}
       fallback={
-        <span aria-hidden className={cn(box, "flex items-center justify-center bg-white/10 text-4xl font-medium text-white/70")}>
+        <span aria-hidden className={cn(box, "flex items-center justify-center bg-surface-muted text-4xl font-medium text-muted")}>
           {monogram(name)}
         </span>
       }
@@ -176,7 +176,7 @@ function Portrait({ name, src }: { name: string; src: string | null }) {
 
 function HeroChip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 text-xs font-medium text-white [&_svg]:size-3.5">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 text-xs font-medium text-foreground [&_svg]:size-3.5">
       {icon}
       {children}
     </span>

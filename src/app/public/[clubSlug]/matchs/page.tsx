@@ -5,8 +5,8 @@ import { metadataWithoutData, searchRobots, shareMetadata } from "@/features/sha
 import { listPublicMatches, listPublicTeams } from "@/lib/api/publicMatches";
 import { ApiError } from "@/lib/api/client";
 import { currentSeasonStart } from "@/lib/season";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { PublicMatchHeader } from "@/components/public/PublicMatchHeader";
 import { MatchesView } from "@/features/matches/MatchesView";
 import { parseMatchFilters } from "@/features/matches/match-filters";
 import { loadMatchesForView } from "@/features/matches/load-matches";
@@ -69,8 +69,7 @@ export default async function PublicMatchsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Matchs de la saison" description="Horaires, salles et résultats, mis à jour automatiquement" />
-      <PublicMatchTabs clubSlug={clubSlug} active="matchs" />
+      <PublicMatchHeader clubSlug={clubSlug} active="matchs" description="Horaires, salles et résultats, mis à jour automatiquement" />
       <MatchesView all={matches} teams={teams} filters={filters} basePath={`/public/${clubSlug}/matchs`} club={{ name: club.name, logoUrl: club.logoUrl }} publicClubSlug={clubSlug} />
     </PageContainer>
   );

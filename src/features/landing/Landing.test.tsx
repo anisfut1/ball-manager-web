@@ -3,7 +3,6 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: () => null }));
-vi.mock("next/font/google", () => ({ Inter: () => ({ className: "" }) }));
 vi.mock("@/components/brand/StoreBadges", () => ({ StoreBadges: () => null }));
 vi.mock("./AnimatedLogo", () => ({ AnimatedLogo: () => null }));
 const { Landing } = await import("./Landing");

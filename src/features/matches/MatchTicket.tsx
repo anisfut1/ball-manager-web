@@ -49,12 +49,12 @@ export function MatchTicket({ match, href, club, eyebrow = "Prochain match", now
     >
       <div className="board-muted flex items-center justify-between gap-3 text-[13px]">
         <p className="min-w-0 truncate">
-          <span className="font-medium text-white">{eyebrow}</span>
+          <span className="font-medium text-foreground">{eyebrow}</span>
           {when ? <span> · {when}</span> : null}
         </p>
         <span className="flex shrink-0 items-center gap-1.5">
           <span className="capitalize">{parts ? `${parts.weekday} ${parts.day} ${parts.month}` : "Date à fixer"}</span>
-          <ArrowUpRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 group-hover:text-white" />
+          <ArrowUpRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 group-hover:text-foreground" />
         </span>
       </div>
 
@@ -62,11 +62,11 @@ export function MatchTicket({ match, href, club, eyebrow = "Prochain match", now
         {sides.map((side, i) => (
           <div key={i} className={cn("flex min-w-0 flex-col items-center gap-2.5 text-center", i === 1 && "order-3")}>
             <TeamLogo name={side.logoName} src={side.logoUrl} size="lg" accent={side.accent} />
-            <p className={cn("team-caps line-clamp-2 max-w-full text-balance text-[15px] [overflow-wrap:break-word] sm:text-2xl", side.accent ? "text-white" : "board-muted")}>{side.name}</p>
+            <p className={cn("font-semibold tracking-[-0.02em] line-clamp-2 max-w-full text-balance text-[15px] [overflow-wrap:break-word] sm:text-2xl", side.accent ? "text-foreground" : "board-muted")}>{side.name}</p>
           </div>
         ))}
         <div className="order-2 flex flex-col items-center gap-1.5">
-          <p className="type-numeric text-5xl leading-none text-white sm:text-7xl">{parts?.time ?? "--:--"}</p>
+          <p className="type-numeric text-5xl leading-none text-foreground sm:text-7xl">{parts?.time ?? "--:--"}</p>
           <p className="board-muted text-[13px]">{home ? "Domicile" : "Extérieur"}</p>
         </div>
       </div>

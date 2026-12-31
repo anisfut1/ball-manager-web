@@ -15,7 +15,8 @@ export type SideFilter = "all" | "home" | "away";
 export interface MatchFiltersState {
   when: WhenFilter;
   side: SideFilter;
-  team: string | null;
+  /** Équipes choisies ; vide : toutes. `?team=a,b` dans l'adresse, un lien partagé avec une seule équipe marche toujours. */
+  teams: readonly string[];
   /**
    * Journée choisie (samedi YYYY-MM-DD) quand `when === "weekend"` — `null` =
    * la journée en cours/à venir. Retour du club, 2026-10-01 : « faut un
@@ -39,9 +40,9 @@ export const SIDE_OPTIONS: { value: SideFilter; label: string }[] = [
 export function parseMatchFilters(searchParams: Record<string, string | string[] | undefined>): MatchFiltersState {
   const when: WhenFilter = searchParams.when === "upcoming" || searchParams.when === "past" ? searchParams.when : "weekend";
   const side: SideFilter = searchParams.side === "home" || searchParams.side === "away" ? searchParams.side : "all";
-  const team = typeof searchParams.team === "string" ? searchParams.team : null;
+  const teams = typeof searchParams.team === "string" ? [...new Set(searchParams.team.split(",").filter(Boolean))] : [];
   const weekend = when === "weekend" && typeof searchParams.weekend === "string" && isSaturday(searchParams.weekend) ? searchParams.weekend : null;
-  return { when, side, team, weekend };
+  return { when, side, teams, weekend };
 }
 
 function isSaturday(value: string): boolean {
@@ -70,15 +71,15 @@ export function buildFilterHref(basePath: string, current: MatchFiltersState, ch
   if (next.when !== "weekend") search.set("when", next.when);
   if (next.when === "weekend" && next.weekend) search.set("weekend", next.weekend);
   if (next.side !== "all") search.set("side", next.side);
-  if (next.team) search.set("team", next.team);
-  const query = search.toString();
+  if (next.teams.length > 0) search.set("team", next.teams.join(","));
+  const query = search.toString().replaceAll("%2C", ",");
   return query ? `${basePath}?${query}` : basePath;
 }
 
 /** Équipes proposées au filtre : actives, ou inactives avec un match cette saison (sinon le filtre ne donnerait rien). */
-export function teamOptions(teams: readonly TeamDto[], all: readonly MatchListItemDto[], selected: string | null = null): { id: string; label: string }[] {
+export function teamOptions(teams: readonly TeamDto[], all: readonly MatchListItemDto[], selected: readonly string[] = []): { id: string; label: string }[] {
   const playing = new Set(all.map((m) => m.teamName));
-  return teams.map((t) => ({ id: t.id, label: teamDisplayName(t), active: t.active })).filter((t) => t.active || t.id === selected || playing.has(t.label)).map(({ id, label }) => ({ id, label }));
+  return teams.map((t) => ({ id: t.id, label: teamDisplayName(t), active: t.active })).filter((t) => t.active || selected.includes(t.id) || playing.has(t.label)).map(({ id, label }) => ({ id, label }));
 }
 
 /** « 1 match reporté, 2 matchs annulés » ; `null` si tous les matchs sont maintenus. */
@@ -91,12 +92,9 @@ export function calledOffSummary(matches: readonly Pick<MatchListItemDto, "statu
 
 export function applyMatchFilters(all: MatchListItemDto[], teams: TeamDto[], filters: MatchFiltersState, now: Date = new Date()): MatchListItemDto[] {
   let matches = all;
-  if (filters.team) {
-    // L'API nomme l'équipe d'un match avec son genre (« SM (M) ») : on compare le même nom, jamais le nom brut.
-    const team = teams.find((t) => t.id === filters.team);
-    const teamName = team ? teamDisplayName(team) : null;
-    matches = teamName ? matches.filter((m) => m.teamName === teamName) : matches;
-  }
+  // L'API nomme l'équipe d'un match avec son genre (« SM (M) ») : on compare le même nom, jamais le nom brut. Équipe inconnue : ignorée.
+  const names = new Set(teams.filter((t) => filters.teams.includes(t.id)).map(teamDisplayName));
+  if (names.size > 0) matches = matches.filter((m) => m.teamName !== null && names.has(m.teamName));
   if (filters.side !== "all") matches = matches.filter((m) => m.isHome === (filters.side === "home"));
 
   if (filters.when === "weekend") {
@@ -113,6 +111,19 @@ export function applyMatchFilters(all: MatchListItemDto[], teams: TeamDto[], fil
     const bTime = b.matchDatetime ? new Date(b.matchDatetime).getTime() : 0;
     return filters.when === "past" ? bTime - aTime : aTime - bTime;
   });
+}
+
+export interface PeriodCounts {
+  all: number;
+  home: number;
+  away: number;
+}
+
+/** Matchs de la période affichée, au total et par équipe, avant les filtres équipe et lieu : écrits dans le panneau. */
+export function periodCounts(all: MatchListItemDto[], teams: readonly TeamDto[], filters: MatchFiltersState, now: Date = new Date()): { total: PeriodCounts; byTeam: Record<string, PeriodCounts> } {
+  const period = applyMatchFilters(all, [], { ...filters, side: "all", teams: [] }, now);
+  const count = (list: MatchListItemDto[]): PeriodCounts => ({ all: list.length, home: list.filter((m) => m.isHome === true).length, away: list.filter((m) => m.isHome === false).length });
+  return { total: count(period), byTeam: Object.fromEntries(teams.map((t) => [t.id, count(period.filter((m) => m.teamName === teamDisplayName(t)))])) };
 }
 
 export interface WeekendGroup {

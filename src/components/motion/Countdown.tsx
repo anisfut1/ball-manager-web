@@ -44,7 +44,7 @@ export function Countdown({ to, className, inline = false }: { to: string; class
           return (
             <div key={unit.key} className="board-cell flex flex-col items-center px-1 pb-2 pt-2.5">
               {/* la clé change avec la valeur : l'animation rejoue à chaque changement */}
-              <span key={value ?? "x"} className="tick type-numeric text-2xl leading-none text-white">
+              <span key={value ?? "x"} className="tick type-numeric text-2xl leading-none text-foreground">
                 {value ?? "–"}
               </span>
               <span className="board-muted mt-1 text-[11px]">{unit.label}</span>

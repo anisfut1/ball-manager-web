@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { Check, House, LayoutGrid, LogOut, Menu, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { setIgnoreClubSession } from "@/lib/account/client";
 import { SignOutEverywhereSheet } from "@/features/session/SignOutEverywhereSheet";
@@ -10,7 +10,6 @@ import { Sheet } from "@/components/ui/Sheet";
 import { ClubLogo } from "@/components/ui/Logo";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/components/ui/cn";
-import { TabIndicator } from "@/components/motion/TabIndicator";
 import { SignOutForm } from "@/features/session/SignOutForm";
 import { NAV_ICONS } from "./icons";
 import { isActive, type NavItem, type NavSection } from "./nav";
@@ -47,16 +46,15 @@ export function MobileChrome({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [everywhere, setEverywhere] = useState(false);
-  const navRef = useRef<HTMLUListElement>(null);
   const close = useCallback(() => setMenuOpen(false), []);
   const primaryActive = primary.some((item) => isActive(pathname, item));
 
   return (
     <>
-      <header style={{ viewTransitionName: "site-header" }} className="surface-glass sticky top-0 z-30 border-b border-border lg:hidden">
+      <header style={{ viewTransitionName: "site-header" }} className="surface-glass sticky top-0 z-30 lg:hidden">
         <div className="flex h-[var(--topbar-height)] items-center gap-3 px-4 sm:px-6">
           {current ? <ClubLogo name={current.name} src={current.logoUrl} size="sm" /> : <BrandMark />}
-          <p className="min-w-0 flex-1 truncate text-[15px] font-medium text-foreground">{current?.name ?? platformLabel}</p>
+          <p className="min-w-0 flex-1 truncate text-base font-semibold tracking-[-0.02em] text-foreground">{current?.name ?? platformLabel}</p>
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -68,8 +66,8 @@ export function MobileChrome({
         </div>
       </header>
 
-      <nav aria-label="Navigation principale" style={{ viewTransitionName: "bottom-nav" }} className="surface-glass pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border lg:hidden">
-        <ul ref={navRef} className="relative mx-auto flex h-[var(--bottom-nav-height)] max-w-xl items-stretch px-2">
+      <nav aria-label="Navigation principale" style={{ viewTransitionName: "bottom-nav" }} className="surface-glass surface-floating dock lg:hidden">
+        <ul className="mx-auto flex h-[66px] items-stretch px-1">
           {primary.map((item) => {
             const Icon = NAV_ICONS[item.icon];
             const active = isActive(pathname, item);
@@ -79,9 +77,9 @@ export function MobileChrome({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   data-press
-                  className={cn("group relative flex h-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", active ? "font-medium text-foreground" : "text-muted")}
+                  className={cn("dock-item relative flex h-full flex-col items-center justify-center gap-1 text-[11.5px] transition-colors duration-[var(--duration-base)]", active ? "font-semibold text-foreground" : "font-medium text-muted")}
                 >
-                  <Icon aria-hidden strokeWidth={1.5} className="size-5" />
+                  <Icon aria-hidden strokeWidth={1.8} className="size-[22px]" />
                   <span className="max-w-full truncate px-1">{shortLabel(item.label)}</span>
                 </Link>
               </li>
@@ -93,14 +91,13 @@ export function MobileChrome({
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-haspopup="dialog"
-              className={cn("group relative flex h-full w-full flex-col items-center justify-center gap-1 text-xs transition-colors duration-[var(--duration-base)]", !primaryActive || menuOpen ? "font-medium text-foreground" : "text-muted")}
+              data-current={!primaryActive || menuOpen}
+              className={cn("dock-item relative flex h-full w-full flex-col items-center justify-center gap-1 text-[11.5px] transition-colors duration-[var(--duration-base)]", !primaryActive || menuOpen ? "font-semibold text-foreground" : "font-medium text-muted")}
             >
-              <span aria-hidden className={cn("absolute inset-x-4 top-0 h-0.5 bg-accent", !primaryActive ? "opacity-100" : "opacity-0")} />
-              <Menu aria-hidden strokeWidth={1.5} className="size-5" />
-              Menu
+              <Menu aria-hidden strokeWidth={1.8} className="size-[22px]" />
+              <span>Menu</span>
             </button>
           </li>
-          <TabIndicator containerRef={navRef} edge="top" inset={16} className="bg-accent" />
         </ul>
       </nav>
 

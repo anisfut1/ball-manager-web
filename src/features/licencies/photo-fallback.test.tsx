@@ -30,7 +30,7 @@ describe("photo de licencié illisible : initiales", () => {
 
   it("PlayerStatCards : carte du top 3 et ligne de la liste", () => {
     const rows = [{ licencieId: "id-1", firstName: "Lina", lastName: "Martin", photoUrl: URL_PHOTO, points: 12, jerseyNumber: 7, secondsPlayed: 600 }] as unknown as MatchDetailsDto["stats"];
-    const { container } = render(<PlayerStatCards rows={rows} accent={false} />);
+    const { container } = render(<PlayerStatCards rows={rows} />);
     expect(container.querySelectorAll("img")).toHaveLength(2);
     failImages(container);
     expect(container.querySelector("article")!.textContent).toContain("LM");

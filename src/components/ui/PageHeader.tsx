@@ -31,7 +31,7 @@ export function PageHeader({
         <div className="text-reflow flex flex-col gap-2">
           {eyebrow ? <p className="type-eyebrow">{eyebrow}</p> : null}
           <h1 className="type-title text-foreground">{title}</h1>
-          {description ? <p className="max-w-2xl text-[15px] text-muted">{description}</p> : null}
+          {description ? <p className="max-w-2xl text-[17px] leading-snug text-muted">{description}</p> : null}
           {meta ? <div className="mt-1 flex flex-wrap items-center gap-2">{meta}</div> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">{actions}</div> : null}
@@ -81,7 +81,7 @@ export function BackButton({ href, label, className }: { href: string; label: st
     <Link
       href={href}
       className={cn(
-        "group -ml-2 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[13px] font-medium text-muted transition-colors duration-150 hover:text-foreground sm:min-h-9",
+        "group -ml-2 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[15px] font-medium text-muted transition-colors duration-150 hover:text-foreground",
         className,
       )}
     >

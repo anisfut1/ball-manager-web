@@ -109,7 +109,7 @@ function StatsTable({ team, rows, playerBasePath }: { team: ScoreboardTeam; rows
         <TeamLogo name={team.logoName} src={team.logoUrl} size="sm" accent={team.isClub} />
         <h3 className="type-card text-foreground">{team.name}</h3>
       </div>
-      <PlayerStatCards rows={rows} accent={team.isClub} playerBasePath={playerBasePath} />
+      <PlayerStatCards rows={rows} playerBasePath={playerBasePath} />
       <details className="group [&_summary::-webkit-details-marker]:hidden">
         <summary className="type-meta flex cursor-pointer list-none items-center gap-1.5 hover:text-foreground">
           <Table2 aria-hidden className="size-3.5" />

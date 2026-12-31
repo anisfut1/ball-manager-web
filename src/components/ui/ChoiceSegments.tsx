@@ -1,14 +1,14 @@
 "use client";
 
-import { cn } from "@/components/ui/cn";
+import { cn } from "./cn";
 
 /**
- * Contrôle segmenté en boutons (état local d'un formulaire). Même apparence que
+ * Contrôle segmenté en boutons (état local : formulaire, panneau de filtre), deux ou trois choix. Même apparence que
  * `SegmentedControl`, qui lui est piloté par l'URL (liens).
  */
 export function ChoiceSegments<T extends string>({ label, value, items, onChange, className }: { label: string; value: T; items: readonly { value: T; label: string }[]; onChange: (next: T) => void; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("flex w-full gap-0.5 overflow-x-auto rounded-full bg-surface-muted p-1 scrollbar-none", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("flex w-full rounded-full bg-surface-sunken p-1", className)}>
       {items.map((item) => {
         const active = item.value === value;
         return (
@@ -19,8 +19,8 @@ export function ChoiceSegments<T extends string>({ label, value, items, onChange
             aria-checked={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              "h-10 flex-1 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-[var(--duration-spring)] ease-[var(--ease-spring)] active:scale-[0.94] sm:h-9",
-              active ? "bg-foreground text-surface-raised" : "text-muted hover:text-foreground",
+              "min-h-[38px] min-w-0 flex-1 rounded-full px-2 text-[15px] font-medium leading-tight transition-[background-color,color] duration-[var(--duration-base)]",
+              active ? "bg-surface-raised font-semibold text-foreground shadow-2" : "text-muted hover:text-foreground",
             )}
           >
             {item.label}

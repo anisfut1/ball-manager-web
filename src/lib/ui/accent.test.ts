@@ -20,7 +20,7 @@ describe("deriveClubAccent", () => {
   );
 
   it("picks a dark ink on light accents and a white ink on dark accents", () => {
-    expect(deriveClubAccent("#FFD500").ink).toBe("#0B1220");
+    expect(deriveClubAccent("#FFD500").ink).toBe("#1D1D1F");
     expect(deriveClubAccent("#1B2A6B").ink).toBe("#FFFFFF");
   });
 });

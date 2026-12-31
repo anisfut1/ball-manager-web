@@ -4,8 +4,9 @@ import { DEROGATION_REQUEST_ROLES, isClubAdmin } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { ListHeader } from "@/components/ui/ListHeader";
+import { sectionTabs } from "@/components/shell/club-sections";
 import { EmptyState } from "@/components/ui/States";
 import { RequestSections } from "@/features/derogation-requests/RequestList";
 import { NO_COORDINATOR_MESSAGE } from "@/features/derogation-requests/RequestWizard";
@@ -25,9 +26,9 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
 
   return (
     <PageContainer width="wide" className="gap-6">
-      <PageHeader
-       
-        title="Dérogations"
+      <ListHeader
+        title="Matchs"
+        tabs={sectionTabs(clubSlug, "matchs", "derogations", club.roles)}
         description={
           manager
             ? "Les demandes de changement de date envoyées par les coachs. Tu t'occupes des démarches officielles, la conversation garde la trace de tout."
@@ -41,7 +42,6 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
           ) : null
         }
       />
-      <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="derogations" roles={club.roles} />
 
       {!context.coordinatorsConfigured ? (
         <Notice

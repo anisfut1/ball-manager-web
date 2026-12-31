@@ -4,13 +4,13 @@ import { cn } from "./cn";
 type CardVariant = "default" | "interactive" | "glow" | "muted";
 
 /**
- * Carte : papier blanc, filet, ombre d'un pixel (design-system/scsb/MASTER.md).
+ * Carte blanche, sans bordure ni ombre (design-system/scsb/MASTER.md).
  * `interactive` = fond qui s'éclaircit au survol ; `glow` = mise en avant par un filet net.
  */
 export function Card({ variant = "default", padded = true, className, children, ...props }: { variant?: CardVariant; padded?: boolean } & ComponentProps<"div">) {
   if (variant === "muted") {
     return (
-      <div className={cn("surface-panel", padded && "p-4 sm:p-5", className)} {...props}>
+      <div className={cn("surface-panel", padded && "p-5 sm:p-6", className)} {...props}>
         {children}
       </div>
     );
@@ -19,7 +19,7 @@ export function Card({ variant = "default", padded = true, className, children, 
     <div
       data-interactive={variant === "interactive" || undefined}
       data-glow={variant === "glow" || undefined}
-      className={cn("surface-card", padded && "p-4 sm:p-5", className)}
+      className={cn("surface-card", padded && "p-5 sm:p-6", className)}
       {...props}
     >
       {children}

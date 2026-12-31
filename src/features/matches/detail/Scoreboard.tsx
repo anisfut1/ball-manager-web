@@ -22,7 +22,7 @@ function TeamColumn({ team, align, sideLabel, dim }: { team: ScoreboardTeam; ali
       <TeamLogo name={team.logoName} src={team.logoUrl} size="lg" accent={team.isClub} className="sm:size-16" />
       <div className="flex min-w-0 max-w-full flex-col gap-1 [overflow-wrap:break-word]">
         <p className="board-dim hidden text-[13px] sm:block">{sideLabel}</p>
-        <p className={cn("team-caps text-balance text-[13px] sm:text-2xl", dim ? "board-muted" : "text-white")}>{team.name}</p>
+        <p className={cn("font-semibold tracking-[-0.02em] text-balance text-[13px] sm:text-2xl", dim ? "board-muted" : "text-foreground")}>{team.name}</p>
       </div>
     </div>
   );
@@ -31,7 +31,7 @@ function TeamColumn({ team, align, sideLabel, dim }: { team: ScoreboardTeam; ali
 function Score({ value, lead }: { value: number; lead: boolean }) {
   return (
     <span className="relative inline-flex flex-col items-center">
-      <CountUp value={value} className={lead ? "text-white" : "board-dim"} />
+      <CountUp value={value} className={lead ? "text-foreground" : "board-dim"} />
       {/* Le trait sous le score gagnant : la flèche de possession du tableau */}
       <span aria-hidden className={cn("enter mt-2 h-1 w-8 rounded-full sm:w-12", lead ? "bg-accent" : "bg-transparent")} />
     </span>
@@ -56,7 +56,7 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
 
   return (
     <section aria-label="Tableau de marque" className="board enter overflow-hidden" style={{ viewTransitionName: `match-${match.id}` }}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-night-line px-4 py-3 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-8">
         <p className="board-muted min-w-0 truncate text-[13px]">{[match.competitionName, journee, match.numero ? `Rencontre n° ${match.numero}` : null].filter(Boolean).join(" · ") || "Rencontre"}</p>
         <div className="board-muted flex items-center gap-3 text-[13px]">
           {side ? <span>{side.label}</span> : null}
@@ -75,14 +75,14 @@ export function Scoreboard({ match, home, away }: { match: MatchDetailsDto; home
               <Score value={match.scoreAway ?? 0} lead={awayWon || !homeWon} />
             </p>
           ) : (
-            <p className="type-numeric text-5xl leading-none text-white sm:text-8xl">{parts?.time ?? "--:--"}</p>
+            <p className="type-numeric text-5xl leading-none text-foreground sm:text-8xl">{parts?.time ?? "--:--"}</p>
           )}
           <p className="board-muted text-[13px]">{played ? (hasResult(match) ? "Score final" : "Sans résultat") : parts ? "Heure du match" : "Horaire à confirmer"}</p>
         </div>
         <TeamColumn team={away} align="end" sideLabel="Extérieur" dim={homeWon} />
       </div>
 
-      <div className="board-muted flex flex-col gap-2 border-t border-night-line px-4 py-3 text-[13px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-8">
+      <div className="board-muted flex flex-col gap-2 border-t border-border px-4 py-3 text-[13px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:px-8">
         <span className="flex items-center gap-2">
           <CalendarDays aria-hidden strokeWidth={1.5} className="size-4" />
           <span className="first-letter:uppercase">{longDate ?? "Date à confirmer"}</span>

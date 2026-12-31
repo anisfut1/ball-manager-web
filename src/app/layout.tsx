@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { PLATFORM_NAME, SITE_URL } from "@/config/site";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { PwaRegister } from "@/features/pwa/PwaRegister";
 import "./globals.css";
 
-/** Interface et chiffres : une seule famille variable (graisse et largeur). design-system/scsb/MASTER.md, en-tête. */
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
+/** Une seule famille pour tout le site, chiffres compris (design-system/scsb/MASTER.md). */
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], axes: ["opsz"] });
 
 /** Codes et identifiants (rare). */
 const plexMono = IBM_Plex_Mono({
@@ -35,14 +31,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f3f4f7",
+  themeColor: "#f5f5f7",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Toute page est rendue à la requête : fabriquée à l'avance, ses scripts n'auraient pas le nonce de la CSP et seraient bloqués.
   await connection();
   return (
-    <html lang="fr" className={`${archivo.variable} ${plexMono.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <PwaRegister />

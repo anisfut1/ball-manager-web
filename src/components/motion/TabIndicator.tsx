@@ -8,7 +8,7 @@ import { cn } from "@/components/ui/cn";
  * disparaître puis réapparaître. Il suit l'élément `[aria-current="page"]`
  * du conteneur. Pas d'animation au premier rendu, seulement aux changements.
  */
-export function TabIndicator({ containerRef, className, inset = 12, edge = "bottom" }: { containerRef: RefObject<HTMLElement | null>; className?: string; inset?: number; edge?: "bottom" | "top" }) {
+export function TabIndicator({ containerRef, className, inset = 12 }: { containerRef: RefObject<HTMLElement | null>; className?: string; inset?: number }) {
   const [pos, setPos] = useState<{ x: number; w: number } | null>(null);
   const ready = useRef(false);
   const [animate, setAnimate] = useState(false);
@@ -49,7 +49,7 @@ export function TabIndicator({ containerRef, className, inset = 12, edge = "bott
     <span
       aria-hidden
       data-ready={animate ? "true" : undefined}
-      className={cn("tab-indicator", edge === "bottom" ? "-bottom-px" : "top-0", className)}
+      className={cn("tab-indicator -bottom-px", className)}
       style={{ ["--ind-x" as string]: `${pos.x}px`, ["--ind-w" as string]: String(pos.w) }}
     />
   );

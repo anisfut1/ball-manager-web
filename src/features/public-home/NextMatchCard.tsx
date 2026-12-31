@@ -29,24 +29,24 @@ export function NextMatchCard({ match, href, club }: { match: MatchListItemDto; 
     >
       <span className="board-muted flex items-baseline justify-between gap-3 text-[13px]">
         <span>
-          <span className="font-medium text-white">Prochain match</span> · <span className="capitalize">{parts ? `${parts.weekday} ${parts.day} ${parts.month}` : "Date à fixer"}</span>
+          <span className="font-medium text-foreground">Prochain match</span> · <span className="capitalize">{parts ? `${parts.weekday} ${parts.day} ${parts.month}` : "Date à fixer"}</span>
         </span>
         {match.matchDatetime ? <Countdown inline to={match.matchDatetime} className="type-numeric shrink-0 tabular-nums" /> : null}
       </span>
       <span className="mt-3 flex items-center gap-4">
         <span className="shrink-0 text-center">
-          <span className="type-numeric block text-4xl leading-none text-white">{parts?.time ?? "--:--"}</span>
+          <span className="type-numeric block text-4xl leading-none text-foreground">{parts?.time ?? "--:--"}</span>
           {match.isHome === null ? null : <span className="mt-1 block text-[13px]">{match.isHome ? "Domicile" : "Extérieur"}</span>}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
           {sides.map((side) => (
             <span key={side.accent ? "us" : "them"} className="flex min-w-0 items-center gap-2">
               <TeamLogo name={side.logoName} src={side.logoUrl} size="xs" accent={side.accent} />
-              <span className={cn("truncate text-[15px] font-medium", side.accent ? "text-white" : "board-muted")}>{side.name}</span>
+              <span className={cn("truncate text-[15px] font-medium", side.accent ? "text-foreground" : "board-muted")}>{side.name}</span>
             </span>
           ))}
         </span>
-        <ArrowRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 shrink-0 text-white" />
+        <ArrowRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 shrink-0 text-foreground" />
       </span>
       <span className="board-muted text-reflow mt-3 block text-[13px]">{place}</span>
     </Link>
