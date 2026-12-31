@@ -96,7 +96,7 @@ Statut : **validé le 31/12/2026, avec les onglets B**. Codé en trois lots : 1.
 | Réponse à un sondage | Choix dans une seule carte, bouton noir | `e6` |
 | Fiche de match | **Trois vues au lieu de cinq onglets à faire glisser** : Infos, Équipes, Stats. Officiels et feuille e-Marque passent en bas d'Infos ; rien n'est retiré, les anciennes adresses ouvrent la bonne vue | `e9`, `e10`, `e11`, `w-fiche` |
 | Fiche joueur | Plus de bloc nuit ; chiffres sur une ligne | `e7`, `w-joueur` |
-| Classement des tables | **À choisir** : A, podium avec médailles, **préféré par le club, en plus travaillé** : `pa` podium en aluminium (conseillé) ou `pb` cartes avec photo, sur ordinateur `w-pa`, `w-pb` ; B, première place en grand (`cb`) ; C, une liste avec sa propre place (`cc`). Sur ordinateur : `w-ca`, `w-cb`, `w-cc` | `ca`, `cb`, `cc` (remplacent `e8`) |
+| Classement des tables | **À choisir** : A, podium avec médailles, **préféré par le club, en plus travaillé** : aluminium (`pa`) écarté, « fait cheap » ; restent `v1` podium en verre (conseillé) et `v3` podium mat, sur ordinateur `w-v1`, `w-v3` ; B, première place en grand (`cb`) ; C, une liste avec sa propre place (`cc`). Sur ordinateur : `w-ca`, `w-cb`, `w-cc` | `ca`, `cb`, `cc` (remplacent `e8`) |
 | Effectif de l'équipe | Encadrement, puis joueurs | `e12` |
 | « À faire », sur ordinateur et téléphone | Voir ci-dessous | `w-afaire`, `e13` |
 

@@ -154,3 +154,19 @@ const podC=(m=1)=>`<div class=f style="align-items:flex-end;gap:10px;padding:26p
 P.pb=()=>bk("")+`<h1 style="font-size:34px">Classement des tables</h1><div style="margin-bottom:8px">${intro}</div>${podC()}${listP}`+bar("Tables");
 W.pa=()=>ch(two(podP(1.14),listP.replace("margin-top:14px","margin:0"),"480px 1fr"));
 W.pb=()=>ch(two(podC(1.35),listP.replace("margin-top:14px","margin:26px 0 0"),"480px 1fr"));
+
+/* Podium, matières sans faux métal (retour du club : l'aluminium fait bon marché) : verre, photo, mat */
+const HU={1:"#d8a32c",2:"#9aa3ae",3:"#b9774a"};
+const dot=(r,z=28,o="")=>`<span style="width:${z}px;height:${z}px;border-radius:50%;display:grid;place-items:center;font-size:${z*.46}px;font-weight:650;color:#fff;background:${HU[r]};box-shadow:0 0 0 3px ${o||"#fff"}">${r}</span>`;
+const face=(r,a,z,rim)=>`<span style="display:block;position:relative;width:${z}px;margin:auto"><span class=av style="width:${z}px;height:${z}px;font-size:${z*.27}px;color:#3a3a3f;background:#fff;box-shadow:0 0 0 ${rim||"4px #fff"},0 14px 30px -6px rgb(40 30 20/.28)">${a}</span><span style="position:absolute;left:50%;bottom:-11px;transform:translateX(-50%)">${dot(r,z>90?30:26,rim&&"transparent")}</span></span>`;
+const stage=(wrap,step,o={})=>`<div style="${wrap}">${o.bg||""}<div class=f style="position:relative;align-items:flex-end;gap:${o.gap??8}px">${[[1,72,120],[0,106,176],[2,72,92]].map(([j,z,h])=>{const [r,a,n,k]=TB[j];return `<div style="flex:${r===1?1.14:1};min-width:0;text-align:center;color:${o.ink||"inherit"}">${face(r,a,z,o.rim)}<div class=s style="margin-top:20px;opacity:.7">${first(n)}</div><b class=tt style="display:block;font-size:${r===1?20:16.5}px;margin-bottom:14px">${ln(n)}</b><div style="height:${h}px;${step(r)}"><div class=num style="font-size:${r===1?62:42}px;padding-top:${r===1?24:20}px;letter-spacing:-.06em">${k}</div><div class=xs style="margin-top:4px;opacity:.65">tables</div></div></div>`}).join("")}</div></div>`;
+/* 1. Verre clair : des lumières colorées derrière, la marche les laisse passer */
+const orb=(x,y,z,c,o)=>`<i style="position:absolute;left:${x};top:${y};width:${z}px;height:${z}px;margin:-${z/2}px 0 0 -${z/2}px;border-radius:50%;background:radial-gradient(closest-side,${c},transparent);opacity:${o}"></i>`;
+const glassStep=r=>`position:relative;border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgb(255 255 255/${r===1?.62:.5}),rgb(255 255 255/.16) 70%,rgb(255 255 255/.05));backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1.5px 1px #fff,inset 1.5px 0 1px rgb(255 255 255/.75),inset -1.5px 0 1px rgb(255 255 255/.55),0 -10px 34px rgb(120 80 20/${r===1?.1:.05})`;
+const v1=()=>stage("position:relative;border-radius:32px;padding:34px 14px 0;overflow:hidden;background:#fcfbf9",glassStep,{bg:orb("50%","82%",400,"#efcf86",.62)+orb("10%","94%",300,"#c3cedd",.8)+orb("91%","98%",290,"#e3b596",.66)+orb("50%","4%",420,"#fff",1)});
+/* 2. Mat : blanc sur blanc, une ombre juste, de grands chiffres */
+const v3=()=>stage("position:relative;padding:20px 4px 0",r=>`border-radius:26px 26px 0 0;background:linear-gradient(#fff,#fff 40%,rgb(255 255 255/0));box-shadow:0 -14px 40px -14px rgb(30 25 20/${r===1?.16:.09})`,{gap:10});
+const scr=v=>bk("")+`<h1 style="font-size:34px">Classement des tables</h1><div style="margin-bottom:22px">${intro}</div>${v}${listP}`+bar("Tables");
+P.v1=()=>scr(v1());P.v3=()=>scr(v3());
+W.v1=()=>ch(two(v1(),listP.replace("margin-top:14px","margin:0"),"480px 1fr"));
+W.v3=()=>ch(two(v3(),listP.replace("margin-top:14px","margin:0"),"480px 1fr"));
