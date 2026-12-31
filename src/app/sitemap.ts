@@ -6,7 +6,7 @@ import { listPublicClubs } from "@/lib/api/publicTables";
 /** À la demande : les équipes et les dates viennent de l'API, injoignable pendant le build. */
 export const dynamic = "force-dynamic";
 
-/** Pages à montrer dans Google : résultats, matchs et chaque équipe, pour chaque club actif. Rien d'autre. */
+/** Pages à montrer dans Google : accueil, aide, résultats, matchs et chaque équipe, pour chaque club actif. Rien d'autre. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const clubs = (await listPublicClubs()).filter(({ slug }) => isClubSearchable(slug));
   const pages = await Promise.all(
@@ -19,5 +19,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [{ url: `${base}/resultats`, lastModified: latest }, { url: `${base}/matchs` }, ...teams];
     }),
   );
-  return [{ url: `${SITE_URL}/support` }, ...pages.flat()];
+  return [{ url: `${SITE_URL}/` }, { url: `${SITE_URL}/support` }, ...pages.flat()];
 }

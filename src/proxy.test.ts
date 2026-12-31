@@ -59,6 +59,13 @@ describe("proxy (garde d'authentification)", () => {
     }
   });
 
+  it("/ s'ouvre sans session, et lui seul : toute autre adresse privée redirige encore", async () => {
+    getClaims.mockResolvedValue({ data: null, error: { message: "no session" } });
+    expect((await proxy(request("/"))).headers.get("location")).toBeNull();
+    expect((await proxy(request("/?utm_source=x"))).headers.get("location")).toBeNull();
+    for (const path of ["/c", "/c/sete", "/platform/clubs", "/index", "/nimporte"]) expect((await proxy(request(path))).headers.get("location"), path).toContain("/login");
+  });
+
   it("une seule vérification d'auth par requête, sans getUser() direct", async () => {
     getClaims.mockResolvedValue({ data: { claims: { sub: "user-1" } }, error: null });
 
