@@ -84,6 +84,32 @@ Le site d'abord dans une copie d'essai, pour ne jamais mélanger les deux styles
 | 4 | Club et administration : tableau de bord, licenciés, tables, suivi, réglages, intégrations ; plateforme |
 | 5 | Emails, images de partage, captures des stores |
 
+### Étape 2 en détail : les familles
+
+Statut : **maquettes à valider**. Déjà dessinés et validés : accueil, matchs, fiche de match (Informations), résultats, tables, équipe, planning, profil. Nouveaux écrans ci-dessous.
+
+| Écran | Ce qui change | Maquette |
+|---|---|---|
+| Choix du club | Plus de bandeau orange. Logo BM, clubs à leur couleur, recherche si la liste est longue | `e1` |
+| Retrouver son nom, créer son compte, code | Un seul titre, une carte, le nom choisi rappelé en haut. Six cases pour le code | `e2`, `e3`, `e4`, `w-connexion` |
+| Séance d'entraînement | Une carte par personne à suivre, réponse visible d'un coup d'œil | `e5` |
+| Réponse à un sondage | Choix dans une seule carte, bouton noir | `e6` |
+| Fiche de match | **Trois vues au lieu de cinq onglets à faire glisser** : Infos, Équipes, Stats. Officiels et feuille e-Marque passent en bas d'Infos ; rien n'est retiré, les anciennes adresses ouvrent la bonne vue | `e9`, `e10`, `e11`, `w-fiche` |
+| Fiche joueur | Plus de bloc nuit ; chiffres sur une ligne | `e7`, `w-joueur` |
+| Classement des tables | Podium clair, sans or, argent ni bronze | `e8` |
+| Effectif de l'équipe | Encadrement, puis joueurs | `e12` |
+| « À faire », sur ordinateur et téléphone | Voir ci-dessous | `w-afaire`, `e13` |
+
+**Cartes sur ordinateur (retour du club du 31/12 : « un vide à droite »).** Une carte ne laisse jamais une moitié vide :
+- une ligne remplit sa largeur : heure à gauche, texte au milieu, **réponses à droite** ;
+- les choses à faire sont dans une seule carte, jour par jour, au lieu d'une carte chacune ;
+- ce qui est court (checklist, prochain match) va dans une colonne étroite à droite ;
+- la page ne dépasse pas 1 120 px de large, même sur un grand écran.
+
+**Onglets Matchs, Résultats, Dérogations (retour du club du 31/12).** Le trait sous le mot disparaît. Deux propositions : A, les pages sont le titre (déjà codé à l'étape 1, `w-ongletsa`) ; B, un titre et un sélecteur en verre à droite (`w-ongletsb`). Conseillé : A, une seule forme de bouton par écran et le même dessin que sur téléphone.
+
+Partout : score « 58 : 41 », le club qui reçoit à gauche.
+
 ### L'administration, page par page (étape 4)
 
 Aucune n'est laissée dans l'ancien style. Les bases de l'étape 1 les habillent déjà ; chacune est ensuite reprise une par une.
