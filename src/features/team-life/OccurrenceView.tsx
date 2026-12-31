@@ -17,7 +17,7 @@ import { GymAddressLink } from "@/features/directions/GymAddressLink";
 import { CountsRow } from "./CountsRow";
 import { LocationPicker, locationBody, type LocationValue, type VenueOption } from "./LocationPicker";
 import { countsSummary, dateKeyOf, dayOf, locationLabel, longDay, responseLabel, timeOf } from "./labels";
-import { RemindBlock } from "./RemindBlock";
+import { RemindBlock, trainingReminderText } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
 
 type Marks = Record<string, TrainingAttendanceValue | null>;
@@ -238,14 +238,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                   ]}
                 />
                 {t.canManage && scheduled && !started && t.counts.noResponse > 0 && quota ? (
-                  <RemindBlock
-                    text={`Rappel : merci de répondre pour l'entraînement ${t.team.name} du ${dayOf(t.startsAt, timezone)} à ${timeOf(t.startsAt, timezone)} sur Ball Manager. En attente : ${waiting(detail).join(", ")}.`}
-                    firstNames={waiting(detail)}
-                    remindedAt={quota.history.reduce<string | null>((latest, h) => (!latest || Date.parse(h.at) > Date.parse(latest) ? h.at : latest), null)}
-                    reminders={quota}
-                    timezone={timezone}
-                    onRemind={remindTraining}
-                  />
+                  <RemindBlock kind="training" team={t.team.name} primary text={trainingReminderText(t.team.name, dayOf(t.startsAt, timezone), timeOf(t.startsAt, timezone), waiting(detail))} firstNames={waiting(detail)} reminders={quota} timezone={timezone} onRemind={remindTraining} />
                 ) : null}
               </div>
             ) : null}
@@ -329,7 +322,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
               {scheduled ? (
                 <>
                   <ActionLine icon={<CalendarClock />} title="Modifier cette séance" detail="Date, heures ou lieu, pour ce jour seulement" onClick={startEdit} />
-                  <ActionLine icon={<Ban />} title="Annuler la séance" detail="Elle reste visible, les familles sont prévenues" onClick={() => (setError(null), setMode("cancel"))} />
+                  <ActionLine icon={<Ban />} title="Annuler la séance" detail="Elle reste visible, l'équipe est prévenue" onClick={() => (setError(null), setMode("cancel"))} />
                 </>
               ) : (
                 <ActionLine icon={<RotateCcw />} title="Rétablir la séance" detail="Les joueurs peuvent de nouveau répondre" busy={busy} onClick={() => void run(() => client.restore(t.id))} />
@@ -378,7 +371,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
           open={mode === "cancel"}
           onClose={() => setMode("view")}
           title="Annuler la séance ?"
-          description="Elle reste visible, marquée « annulée ». Plus personne ne pourra y répondre, et les familles sont prévenues."
+          description="Elle reste visible, marquée « annulée ». Plus personne ne pourra y répondre, et l'équipe est prévenue."
           side="bottom"
           footer={
             <Footer onBack={() => setMode("view")}>
@@ -389,7 +382,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
           }
         >
           <div className="flex flex-col gap-4">
-            <Field label="Motif" optional hint="Lu par les familles dans le planning, par exemple « gymnase indisponible »">
+            <Field label="Motif" optional hint="Se lit dans le planning, par exemple « gymnase indisponible »">
               {(props) => <Input {...props} value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />}
             </Field>
             {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
@@ -438,7 +431,7 @@ function marksSummary(values: TrainingAttendanceValue[]): string {
 }
 
 /** Prénoms des joueurs sans réponse (effectif de la séance). */
-function waiting(detail: TrainingOccurrenceDetailDto): string[] {
+export function waiting(detail: TrainingOccurrenceDetailDto): string[] {
   return detail.roster.filter((r) => r.response === null).map((r) => r.licencie.firstName);
 }
 

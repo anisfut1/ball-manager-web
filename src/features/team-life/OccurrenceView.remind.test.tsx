@@ -29,19 +29,19 @@ function open(data: TrainingOccurrenceDetailDto) {
 describe("Fiche séance — relance des sans réponse", () => {
   it("coach, séance à venir avec des sans-réponse : le bloc nomme les absents de réponse", async () => {
     open(detail());
-    expect(await screen.findByRole("button", { name: "Relancer (2)" })).toBeTruthy();
-    expect(screen.getByText("2 sans réponse").parentElement!.textContent).toBe("2 sans réponse : Lina, Emma");
+    expect(await screen.findByRole("button", { name: "Relancer" })).toBeTruthy();
+    expect(screen.getByText("Lina et Emma")).toBeTruthy();
   });
 
-  it("la relance appelle remindTraining avec le message, puis affiche « Relance 2 sur 3 » et l'historique", async () => {
+  it("la relance appelle remindTraining avec le message, puis la ligne dit la suite et l'historique", async () => {
     const client = open(detail());
-    fireEvent.click(await screen.findByText("Ajouter un message"));
-    fireEvent.change(screen.getByLabelText("Message (facultatif)"), { target: { value: "Merci" } });
-    fireEvent.click(screen.getByRole("button", { name: "Relancer (2)" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Relancer" }));
+    fireEvent.change(screen.getByLabelText(/Message/), { target: { value: "Merci" } });
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     await waitFor(() => expect(client.remindTraining).toHaveBeenCalledWith("t1", "Merci"));
-    expect(await screen.findByText("Relance 2 sur 3")).toBeTruthy();
+    expect(await screen.findByText(/^Relance 1 sur 3 envoyée/)).toBeTruthy();
     expect(screen.getByText("Voir les relances")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Prochaine relance le/ })).toBeTruthy();
+    expect(screen.getByText(/^Prochaine relance le/)).toBeTruthy();
   });
 
   it.each([
@@ -60,21 +60,18 @@ describe("Fiche séance — relance des sans réponse", () => {
 describe("Fiche séance — quota de relances à l'ouverture", () => {
   const history = [{ id: "r", at: "2099-10-01T10:00:00.000Z", automatic: false, by: { kind: "licencie" as const, firstName: "Sam" }, count: 2, message: null }];
 
-  it("séance déjà relancée deux fois : « Relance 3 sur 3 » dès l'ouverture", async () => {
+  it("séance déjà relancée deux fois : dit dès l'ouverture", async () => {
     open(detail({ reminders: { used: 2, history } }));
-    expect(await screen.findByText("Relance 3 sur 3")).toBeTruthy();
+    expect(await screen.findByText(/^Relance 2 sur 3 envoyée/)).toBeTruthy();
     expect(screen.getByText("Voir les relances")).toBeTruthy();
   });
 
-  it("prochaine relance dans le futur : bouton désactivé avec la date", async () => {
-    open(detail({ reminders: { used: 1, nextAllowedAt: "2099-10-12T08:00:00.000Z", history } }));
-    const button = await screen.findByRole("button", { name: /^Prochaine relance le/ });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it("trois relances utilisées : « Limite de 3 relances atteinte »", async () => {
-    open(detail({ reminders: { used: 3, history } }));
-    const button = await screen.findByRole("button", { name: "Limite de 3 relances atteinte" });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+  it.each([
+    ["prochaine relance dans le futur", { used: 1, nextAllowedAt: "2099-10-12T08:00:00.000Z", history }, /^Prochaine relance le/],
+    ["trois relances utilisées", { used: 3, history }, /^Limite de 3 relances atteinte$/],
+  ])("%s : la raison, pas de bouton", async (_label, reminders, reason) => {
+    open(detail({ reminders }));
+    expect(await screen.findByText(reason)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Relancer" })).toBeNull();
   });
 });

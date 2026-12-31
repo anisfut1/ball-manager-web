@@ -7,7 +7,7 @@ export type Mark = CoachBoardDto["history"]["players"][number]["marks"][number];
 const WORDS: Record<Exclude<CoachBoardEventDto["stage"], "MATCH_NOT_ASKED">, { groups: Record<Answer, [string, string]>; counts: Record<Answer, [string, string]> }> = {
   TRAINING: { groups: { YES: ["Vient", "Viennent"], MAYBE: ["Incertain", "Incertains"], NO: ["Absent", "Absents"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["présent", "présents"], MAYBE: ["incertain", "incertains"], NO: ["absent", "absents"], NONE: ["sans réponse", "sans réponse"] } },
   MATCH_AVAILABILITY: { groups: { YES: ["Disponible", "Disponibles"], MAYBE: ["Incertain", "Incertains"], NO: ["Indisponible", "Indisponibles"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["disponible", "disponibles"], MAYBE: ["incertain", "incertains"], NO: ["indisponible", "indisponibles"], NONE: ["sans réponse", "sans réponse"] } },
-  MATCH_CONVOCATION: { groups: { YES: ["Confirmé", "Confirmés"], MAYBE: ["Incertain", "Incertains"], NO: ["Ne vient pas", "Ne viennent pas"], NONE: ["En attente", "En attente"] }, counts: { YES: ["confirmé", "confirmés"], MAYBE: ["incertain", "incertains"], NO: ["refus", "refus"], NONE: ["en attente", "en attente"] } },
+  MATCH_CONVOCATION: { groups: { YES: ["Confirmé", "Confirmés"], MAYBE: ["Incertain", "Incertains"], NO: ["Refus", "Refus"], NONE: ["En attente", "En attente"] }, counts: { YES: ["confirmé", "confirmés"], MAYBE: ["incertain", "incertains"], NO: ["refus", "refus"], NONE: ["en attente", "en attente"] } },
 };
 
 const plural = ([one, many]: [string, string], n: number) => (n > 1 ? many : one);

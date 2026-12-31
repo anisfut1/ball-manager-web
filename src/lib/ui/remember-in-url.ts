@@ -6,5 +6,5 @@ export function rememberInUrl(changes: Record<string, string | null>, { push = f
     else params.delete(key);
   }
   const query = params.toString();
-  window.history[push ? "pushState" : "replaceState"](null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  window.history[push ? "pushState" : "replaceState"](null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
 }

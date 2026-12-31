@@ -593,6 +593,8 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 | `Podium` | `src/features/tables/Podium.tsx`, `podium.module.css` | Dessiné en CSS, unités relatives à la largeur du cadre ; aucun filtre, donc même rendu dans Safari |
 | `PostTile` | `src/features/tables/TableAssignmentSlot.tsx` | Un poste de table, le même dans les deux espaces |
 | `NextEvents`, `AttendanceHistory`, `OccurrenceView` | `src/features/team-life/` | Page Entraînements : prochain rendez-vous, assiduité, séance et appel. La séance ouverte est dans l'adresse (`rememberInUrl`, `push`) |
+| `RemindSheet` | `src/features/reminders/` | Le panneau de relance de toute l'application ; `RemindBlock` (match, séance), `RemindButton` (sondage) et `TrainingRemindSheet` (depuis la liste) l'ouvrent |
+| `ConvocationEditor` | `src/features/team-life/` | Page de convocation : brouillon enregistré 0,5 s après la dernière frappe, un envoi à la fois, aperçu de l'API relu ensuite ; « Envoyer » reste fermé tant que l'aperçu ne correspond pas |
 | `CountsRow` | `src/features/team-life/` | Les chiffres d'une séance ou d'un match, côte à côte |
 | `LicensedStage`, `STEP_TEXT` | `src/features/licensed-access/`, `src/features/accounts/AccountAuthForm.tsx` | L'étape remonte à l'écran, qui porte le titre ; dans un panneau, le formulaire écrit son titre lui-même |
 | `CodeInput` | `src/components/ui/` | Six cases dessinées, un seul champ (`one-time-code`) |

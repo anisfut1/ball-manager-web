@@ -205,7 +205,7 @@ describe("suivre les réponses", () => {
     await open();
     click("Relancer les 3 sans réponse");
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Merci !" } });
-    await confirmWith("Relancer");
+    await confirmWith("Envoyer la relance");
     await waitFor(() => expect(api.remind).toHaveBeenCalledWith("demo", TOKENS, "p1", { message: "Merci !" }));
     await waitFor(() => expect(api.results).toHaveBeenCalledTimes(2));
     expect(api.refresh).not.toHaveBeenCalled();
@@ -215,7 +215,7 @@ describe("suivre les réponses", () => {
     api.remind.mockRejectedValue(new ApiError(409, "REMIND_TOO_SOON", "", { nextAllowedAt: "2099-12-26T06:00:00.000Z" }));
     await open();
     click("Relancer les 3 sans réponse");
-    await confirmWith("Relancer");
+    await confirmWith("Envoyer la relance");
     expect(await screen.findByText(/Prochaine possible le 26 déc., 07:00/)).toBeTruthy();
   });
 

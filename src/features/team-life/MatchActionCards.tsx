@@ -167,7 +167,7 @@ export function CoachMatchCard({ action: a, timezone, base }: { action: CoachMat
       ) : null}
       {/* Étroit : sous l'heure aussi, pour garder la largeur. */}
       <ul className="-mb-2 -ml-15 @2xl:ml-0">
-        <CoachRow done={isConvocationSettled(a)} title={STAGE[a.stage].title} detail={convocationDetail(a)} cta={STAGE[a.stage].cta} href={sheet} />
+        <CoachRow done={isConvocationSettled(a)} title={STAGE[a.stage].title} detail={convocationDetail(a)} cta={STAGE[a.stage].cta} href={a.stage === "PREPARE_CONVOCATION" ? `${base}/matchs/${a.match.id}/convocation` : sheet} />
         {a.tables ? <CoachRow done={areTablesFilled(a)} title="Table de marque" detail={a.tables.filled ? `${a.tables.filled} poste${a.tables.filled > 1 ? "s" : ""} rempli${a.tables.filled > 1 ? "s" : ""} sur ${a.tables.total}` : `Aucun poste rempli sur ${a.tables.total}`} cta="Voir" href={`${base}/tables`} /> : null}
         <CoachRow done={a.laundryAssigned} title="Maillots" detail={a.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"} cta="Choisir" href={sheet} />
       </ul>

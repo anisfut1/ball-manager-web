@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from "react";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { getDeviceTokens } from "@/lib/publicToken";
 import { ActionCenter, useActionCenter } from "./ActionCenter";
 import { MatchTeamLifePanel } from "./MatchTeamLifePanel";
-import { clubTeamLifeClient, publicTeamLifeClient } from "./team-life-client";
+import { clubTeamLifeClient, publicTeamLifeClient, type TeamLifeClient } from "./team-life-client";
 
 /** Fiche match, espace club : coach de l'équipe / admin (sinon l'API répond 403 et le bloc n'apparaît pas). */
-export function ClubMatchTeamLifeBlock({ clubId, matchId, timezone }: { clubId: string; matchId: string; timezone: string }) {
+export function ClubMatchTeamLifeBlock({ clubId, matchId, timezone, matchHref }: { clubId: string; matchId: string; timezone: string; matchHref: string }) {
   const client = useMemo(() => clubTeamLifeClient(clubId), [clubId]);
-  return <MatchTeamLifePanel client={client} matchId={matchId} timezone={timezone} />;
+  return <MatchTeamLifePanel client={client} matchId={matchId} timezone={timezone} matchHref={matchHref} />;
 }
 
 /**
@@ -19,20 +19,25 @@ export function ClubMatchTeamLifeBlock({ clubId, matchId, timezone }: { clubId: 
  * peut être celui d'un enfant : les autres personnes sont essayées ensuite,
  * pour qu'un coach qui est aussi parent retrouve toujours son bloc.
  */
-export function PublicMatchTeamLifeBlock({ clubSlug, matchId, timezone }: { clubSlug: string; matchId: string; timezone: string }) {
+export function PublicMatchTeamLifeBlock({ clubSlug, matchId, timezone, matchHref }: { clubSlug: string; matchId: string; timezone: string; matchHref: string }) {
   const { identity } = usePublicIdentity();
   if (!identity) return null;
-  return <CoachPanel key={`${identity.token}:${matchId}`} clubSlug={clubSlug} matchId={matchId} timezone={timezone} activeToken={identity.token} />;
+  return (
+    <CoachOnly key={`${identity.token}:${matchId}`} clubSlug={clubSlug} activeToken={identity.token}>
+      {(client, onHidden) => <MatchTeamLifePanel client={client} matchId={matchId} timezone={timezone} matchHref={matchHref} onHidden={onHidden} />}
+    </CoachOnly>
+  );
 }
 
-function CoachPanel({ clubSlug, matchId, timezone, activeToken }: { clubSlug: string; matchId: string; timezone: string; activeToken: string }) {
+/** Essaie chaque personne de l'appareil jusqu'à celle que l'API accepte ; `fallback` si aucune n'est coach. */
+export function CoachOnly({ clubSlug, activeToken, fallback = null, children }: { clubSlug: string; activeToken: string; fallback?: ReactNode; children: (client: TeamLifeClient, onHidden: () => void) => ReactNode }) {
   const [tokens] = useState(() => [...new Set([activeToken, ...getDeviceTokens(clubSlug)])]);
   const [index, setIndex] = useState(0);
   const token = tokens[index];
   const client = useMemo(() => (token ? publicTeamLifeClient(clubSlug, token) : null), [clubSlug, token]);
   const next = useCallback(() => setIndex((i) => i + 1), []);
-  if (!client) return null;
-  return <MatchTeamLifePanel key={token} client={client} matchId={matchId} timezone={timezone} onHidden={next} />;
+  if (!client) return fallback;
+  return <Fragment key={token}>{children(client, next)}</Fragment>;
 }
 
 /**
