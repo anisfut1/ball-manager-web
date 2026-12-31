@@ -10,7 +10,8 @@ import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { MatchDetailView } from "@/features/matches/detail/MatchDetailView";
 import { PageViewer } from "@/features/public/PageViewer";
-import { parseMatchTab } from "@/features/matches/detail/labels";
+import { EmarqueSection } from "@/features/matches/detail/EmarqueSection";
+import { parseMatchSection, parseMatchTab } from "@/features/matches/detail/labels";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { PublicMatchRequestBlock } from "@/features/public-derogations/PublicMatchRequestBlock";
 import { PublicOfficialDerogationBlock } from "@/features/public-derogations/PublicOfficialDerogationBlock";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ clubSlug:
 
 /**
  * Fiche match PUBLIQUE (retour du club, 2026-09-29 : "toutes les infos en
- * vue directe... sans les fonctions admin, et sans compte"). Mêmes onglets
+ * vue directe... sans les fonctions admin, et sans compte"). Mêmes vues
  * que la vue authentifiée (MatchDetailView en `mode="public"`) : aucun
  * bouton d'action pour un simple visiteur — voir ball-manager-back/docs/PUBLIC_MATCHES.md.
  * Seule exception : un coach reconnu par son lien personnel peut demander une
@@ -52,7 +53,8 @@ export default async function PublicMatchDetailPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { clubSlug, id } = await params;
-  const tab = parseMatchTab((await searchParams).tab);
+  const query = await searchParams;
+  const tab = parseMatchTab(query.tab);
 
   const { viewer } = await getPublicVisit(clubSlug);
   let club;
@@ -65,8 +67,6 @@ export default async function PublicMatchDetailPage({
     throw error;
   }
 
-  const documents = tab === "emarque" ? await listPublicMatchDocuments(clubSlug, id) : null;
-
   return (
     <PageContainer width="wide" className="gap-6">
       <BackButton href={`/public/${clubSlug}/matchs`} label="Retour aux matchs" />
@@ -74,23 +74,27 @@ export default async function PublicMatchDetailPage({
       <MatchDetailView
         match={match}
         derogation={null}
-        documents={documents}
         tab={tab}
+        section={parseMatchSection(query.tab)}
         basePath={`/public/${clubSlug}/matchs`}
         club={{ name: club.name, logoUrl: club.logoUrl }}
         derogationClubId={club.slug}
         mode="public"
         isAdmin={false}
         playerBasePath={`/public/${clubSlug}/joueurs`}
+        // Famille : disponibilité, convocation, maillots de CE match (destination des liens de convocation, web et app iOS).
+        personal={<PublicMatchFamilyBlock clubSlug={clubSlug} matchId={id} timezone={club.timezone} />}
+        // Rien pour un simple visiteur : coach de l'équipe ou admin reconnu (vie d'équipe, demande de dérogation, puis
+        // dérogation officielle FBI pour l'admin et le coordinateur).
+        staff={
+          <>
+            <PublicMatchTeamLifeBlock clubSlug={clubSlug} matchId={id} timezone={club.timezone} />
+            <PublicMatchRequestBlock clubSlug={clubSlug} matchId={id} />
+            <PublicOfficialDerogationBlock clubSlug={clubSlug} matchId={id} />
+          </>
+        }
+        emarque={<EmarqueSection match={match} mode="public" isAdmin={false} clubId={club.slug} load={async () => ({ documents: await listPublicMatchDocuments(clubSlug, id), previousSheets: [] })} />}
       />
-      {/* Famille : disponibilité / convocation / maillots de CE match (destination des liens de convocation, web et app iOS). */}
-      {tab === "informations" ? <PublicMatchFamilyBlock clubSlug={clubSlug} matchId={id} timezone={club.timezone} /> : null}
-      {/* Vie d'équipe (Lot 2) : disponibilités et convocation, coach de l'équipe / admin reconnu par son lien. */}
-      {tab === "informations" ? <PublicMatchTeamLifeBlock clubSlug={clubSlug} matchId={id} timezone={club.timezone} /> : null}
-      {/* Coach reconnu par son lien personnel : demande de dérogation depuis la fiche (rien pour les autres visiteurs). */}
-      {tab === "informations" ? <PublicMatchRequestBlock clubSlug={clubSlug} matchId={id} /> : null}
-      {/* Admin du club ou coordinateur : dérogation officielle FBI directement depuis la fiche (2026-10-02). */}
-      {tab === "informations" ? <PublicOfficialDerogationBlock clubSlug={clubSlug} matchId={id} /> : null}
     </PageContainer>
   );
 }

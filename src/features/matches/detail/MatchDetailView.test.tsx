@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MatchDetailsDto } from "@/lib/api/matches";
+import { parseMatchSection, parseMatchTab } from "./labels";
 import { MatchDetailView } from "./MatchDetailView";
 import { expectValidHtmlNesting, expectValidHtmlNestingWithMenus } from "@/features/directions/expect-valid-html-nesting";
 
@@ -32,23 +33,61 @@ const match = (over: Partial<MatchDetailsDto>): MatchDetailsDto => ({
   ...over,
 });
 
-function view(m: MatchDetailsDto, mode: "club" | "public") {
+function view(m: MatchDetailsDto, mode: "club" | "public", over: Partial<Parameters<typeof MatchDetailView>[0]> = {}) {
   return render(
     <MatchDetailView
       match={m}
       derogation={null}
-      documents={null}
       tab="informations"
       basePath="/x"
       club={{ name: "Club", logoUrl: null }}
       derogationClubId="c"
       mode={mode}
       isAdmin={false}
+      emarque={<p>Bloc e-Marque</p>}
+      {...over}
     />,
   );
 }
 
 const pins = () => document.querySelectorAll("svg.lucide-map-pin");
+
+describe("Fiche en trois vues (plan 38)", () => {
+  it("Infos, Équipes, Stats ; Infos garde les officiels et la feuille e-Marque, après la convocation et les outils du coach", () => {
+    view(match({}), "public", { personal: <p>Ma convocation</p>, staff: <p>Outils du coach</p> });
+    expect(screen.getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+      ["Infos", "/x/m1?tab=informations"],
+      ["Équipes", "/x/m1?tab=composition"],
+      ["Stats", "/x/m1?tab=statistiques"],
+    ]);
+    expect(document.body.textContent).toMatch(/Ma convocation.*Informations.*Outils du coach.*Officiels pas encore disponibles.*Bloc e-Marque/);
+  });
+
+  it.each(["emarque", "officiels"] as const)("ancienne adresse ?tab=%s : Infos, à la hauteur du bloc", (old) => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    expect(parseMatchTab(old)).toBe("informations");
+    view(match({}), "public", { section: parseMatchSection(old) });
+    expect((scroll.mock.contexts[0] as HTMLElement).id).toBe(old);
+  });
+
+  it("forfait avec score : le statut et l'issue ; côté inconnu : « Score final »", () => {
+    view(match({ scoreHome: 20, scoreAway: 0, status: "forfeit" }), "public");
+    const board = () => screen.getByRole("region", { name: "Tableau de marque" }).textContent;
+    expect(board()).toMatch(/Forfait.*Victoire/);
+    cleanup();
+    view(match({ isHome: null, scoreHome: 58, scoreAway: 41, status: "played" }), "public");
+    expect(board()).toContain("Score final");
+  });
+
+  it("score : le club qui reçoit à gauche, « Victoire » en toutes lettres", () => {
+    view(match({ isHome: false, scoreHome: 41, scoreAway: 58, status: "played" }), "public");
+    const board = screen.getByRole("region", { name: "Tableau de marque" });
+    expect(board.textContent).toMatch(/AgdeDomicile.*Victoire.*U15Extérieur/);
+    expect(screen.getByLabelText("41 à 58")).toBeTruthy();
+  });
+});
 
 describe("Détail d'un match — lieu", () => {
   it.each(["club", "public"] as const)("avec adresse (%s) : le lieu est un bouton d'itinéraire (en-tête et Informations)", (mode) => {

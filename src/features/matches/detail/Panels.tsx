@@ -16,6 +16,7 @@ import { MatchSheetManager } from "@/features/match-sheets/MatchSheetManager";
 import { DocumentDownloadButton } from "./DocumentDownloadButton";
 import type { ScoreboardTeam } from "./Scoreboard";
 import { PlayerStatCards } from "./PlayerStatCards";
+import { QuietCard } from "./QuietCard";
 
 export function InformationsPanel({ match, home, away }: { match: MatchDetailsDto; home: ScoreboardTeam; away: ScoreboardTeam }) {
   return (
@@ -27,7 +28,7 @@ export function InformationsPanel({ match, home, away }: { match: MatchDetailsDt
           { label: "Rencontre", value: `N° ${match.numero ?? "?"}` },
           { label: "Journée", value: match.journee ?? "—" },
           { label: "Lieu", value: displayName(match.venueLabel) || match.venueAddress?.trim() ? <GymAddressLink label={displayName(match.venueLabel)} address={match.venueAddress} /> : "À confirmer" },
-          { label: "Score", value: match.scoreHome !== null && match.scoreAway !== null ? `${home.name} ${match.scoreHome} - ${match.scoreAway} ${away.name}` : "Non disponible" },
+          { label: "Score", value: match.scoreHome !== null && match.scoreAway !== null ? `${home.name} ${match.scoreHome} : ${match.scoreAway} ${away.name}` : "Non disponible" },
           { label: "Statut", value: MATCH_STATUS_LABELS[match.status] ?? match.status },
         ]}
       />
@@ -66,19 +67,14 @@ export function CompositionPanel({ match, home, away }: { match: MatchDetailsDto
           <ul className="flex flex-col">
             {bySide[side].map((p) => (
               <li key={p.id} className="flex min-h-11 items-center gap-3 border-b border-border py-1.5 last:border-b-0">
-                <span className="type-numeric inline-flex h-8 min-w-8 items-center justify-center rounded-[var(--radius-sm)] border border-border bg-surface px-1.5 text-sm font-medium text-foreground">{p.jerseyNumber ?? "?"}</span>
-                <span className="text-reflow flex-1 text-sm text-foreground">{personName(p)}</span>
-                <span className="flex shrink-0 gap-1">
+                <span className="type-numeric inline-flex h-8 min-w-8 items-center justify-center rounded-[12px] bg-surface-muted px-1.5 text-sm font-semibold text-foreground">{p.jerseyNumber ?? "?"}</span>
+                <span className="text-reflow flex-1 text-[15px] font-medium text-foreground">{personName(p)}</span>
+                <span className="flex shrink-0">
                   {p.isCaptain ? (
-                    <StatusBadge size="sm" dot={false}>
-                      <span aria-hidden>C</span>
-                      <span className="sr-only">Capitaine</span>
-                    </StatusBadge>
+                    <span className="text-sm text-muted">Capitaine</span>
                   ) : null}
                   {p.isStarter ? (
-                    <StatusBadge tone="neutral" size="sm">
-                      Titulaire
-                    </StatusBadge>
+                    <span className="text-sm text-muted">{p.isCaptain ? ", titulaire" : "Titulaire"}</span>
                   ) : null}
                 </span>
               </li>
@@ -104,8 +100,8 @@ export function CompositionPanel({ match, home, away }: { match: MatchDetailsDto
 
 function StatsTable({ team, rows, playerBasePath }: { team: ScoreboardTeam; rows: MatchDetailsDto["stats"]; playerBasePath?: string }) {
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5">
+    <section className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-center gap-2.5 px-1">
         <TeamLogo name={team.logoName} src={team.logoUrl} size="sm" accent={team.isClub} />
         <h3 className="type-card text-foreground">{team.name}</h3>
       </div>
@@ -194,11 +190,11 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
   const bySide = { home: stats.filter((row) => row.teamSide === "home"), away: stats.filter((row) => row.teamSide === "away") };
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-2 xl:gap-7">
         <StatsTable team={home} rows={bySide.home} playerBasePath={playerBasePath} />
         <StatsTable team={away} rows={bySide.away} playerBasePath={playerBasePath} />
       </div>
-      <p className="type-meta">«, » signifie une donnée non lue avec certitude sur le document, jamais une valeur nulle supposée.</p>
+      <p className="type-meta">« — » signifie une donnée non lue avec certitude sur le document, jamais une valeur nulle supposée.</p>
     </div>
   );
 }
@@ -206,7 +202,7 @@ export function StatsPanel({ match, home, away, playerBasePath }: { match: Match
 export function OfficialsPanel({ match }: { match: MatchDetailsDto }) {
   const { officials, tableOfficials } = match;
   if (officials.length === 0 && tableOfficials.length === 0) {
-    return <EmptyState icon={<Flag />} title="Officiels pas encore disponibles" description="Ils sont lus sur la feuille e-Marque une fois celle-ci importée" />;
+    return <QuietCard icon={<Flag />} title="Officiels pas encore disponibles" description="Ils sont lus sur la feuille e-Marque une fois celle-ci importée" />;
   }
   const lists = [
     { title: "Arbitres", icon: <Scale />, rows: officials.map((o) => ({ role: REFEREE_ROLE_LABELS[o.role] ?? o.role, name: personName(o) })) },

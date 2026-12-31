@@ -216,7 +216,7 @@ describe("Accueil : rien ne disparaît", () => {
   it("derniers matchs : résultat, équipe, adversaire, score, lien", async () => {
     await show();
     const row = screen.getAllByRole("link").find((l) => l.getAttribute("href") === "/public/demo/matchs/r1")!;
-    for (const part of ["Victoire", "U13 (F)", "contre Mauguio", "41–35"]) expect(row.textContent).toContain(part);
+    for (const part of ["Victoire", "U13 (F)", "contre Mauguio", "41 à 35"]) expect(row.textContent).toContain(part);
     expect(screen.getAllByRole("link").some((l) => l.getAttribute("href") === "/public/demo/matchs/r2" && l.textContent?.includes("Défaite"))).toBe(true);
   });
 
@@ -317,7 +317,7 @@ describe("Accueil : bilan de la saison par équipe", () => {
     await waitFor(() => expect(within(section).getByText("U15 (M)")).toBeTruthy());
     const content = (section.textContent ?? "").replace(/\s+/g, " ");
     for (const part of ["U13 (F)", "67 % de victoires", "Plus large victoire +12 contre Jacou", "0 % de victoires"]) expect(content).toContain(part);
-    expect(within(section).getByRole("link", { name: "Défaite 30–44 contre Lattes" }).getAttribute("href")).toBe("/public/demo/matchs/b");
+    expect(within(section).getByRole("link", { name: "Défaite 30 : 44 contre Lattes" }).getAttribute("href")).toBe("/public/demo/matchs/b");
     expect(api.matches.mock.calls.map((c) => c[1].teamId).sort()).toEqual(["t13", "t15"]);
   });
 

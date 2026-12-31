@@ -1,15 +1,15 @@
-import { CalendarSearch, Route } from "lucide-react";
+import { CalendarSearch } from "lucide-react";
 import type { TeamDto } from "@/lib/api/clubs";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { EmptyState } from "@/components/ui/States";
 import { ButtonLink } from "@/components/ui/Button";
-import { AgendaColumn, HomeMatchesAgenda } from "./HomeMatchesAgenda";
+import { AgendaGroup, HomeMatchesAgenda } from "./HomeMatchesAgenda";
 import type { MatchCardClub } from "./MatchCard";
 import { MatchFilterPanel, PublicMatchFilterPanel } from "./MatchFilterPanel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { WHEN_OPTIONS, applyMatchFilters, buildFilterHref, calledOffSummary, defaultWeekend, groupMatchesByWeekend, periodCounts, teamOptions, weekendOptions, type MatchFiltersState, type WeekendGroup } from "./match-filters";
 import { JourneePicker, type JourneeOption } from "./JourneePicker";
-import { formatWeekendLabel } from "@/lib/timezone";
+import { formatWeekendLabel, shortWeekendLabel } from "@/lib/timezone";
 
 /**
  * Liste des matchs filtrée (vue club ET vue publique — même rendu, seules
@@ -109,52 +109,33 @@ export function MatchesView({
   );
 }
 
-/**
- * Une journée (week-end) : en-tête daté, puis matchs à domicile par salle
- * ("Pour les matchs à domicile, faut faire 2 colonnes car là il y a 2
- * gymnases pour le club de sète" — demande du club, 2026-09-28, voir
- * HomeMatchesAgenda) et matchs à l'extérieur.
- */
+/** Une journée (week-end) : ses dates, puis un groupe par gymnase à domicile, puis les matchs à l'extérieur. */
 function WeekendSection({ group, basePath, club, showHeader }: { group: WeekendGroup; basePath: string; club: MatchCardClub; showHeader: boolean }) {
   const homeMatches = group.matches.filter((m) => m.isHome === true);
   const otherMatches = group.matches.filter((m) => m.isHome !== true);
   const titleId = `journee-${group.saturday}`;
+  // Un seul match : son nombre est déjà écrit à côté des dates, ou de la journée choisie.
+  const showCount = group.matches.length > 1;
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-6">
+    <section aria-labelledby={titleId} className="flex flex-col gap-7">
       {showHeader ? (
-      <div className="flex items-baseline justify-between gap-3 px-1">
-        <h2 id={titleId} className="type-section flex items-center gap-2 text-foreground">
-          <span className="first-letter:uppercase">{group.label}</span>
-        </h2>
-        <span className="type-numeric shrink-0 text-sm font-normal text-muted">
-          {group.matches.length} match{group.matches.length > 1 ? "s" : ""}
-          {homeMatches.length > 0 ? ` · ${homeMatches.length} à domicile` : ""}
-        </span>
-      </div>
+        <div className="flex items-baseline justify-between gap-3 px-1">
+          <h2 id={titleId} className="text-[1.75rem] font-semibold leading-tight tracking-[-0.036em] text-foreground">
+            {shortWeekendLabel(group.label)}
+          </h2>
+          <span className="type-numeric shrink-0 text-[15px] text-muted">
+            {group.matches.length} match{group.matches.length > 1 ? "s" : ""}
+            {showCount && homeMatches.length > 0 ? `, ${homeMatches.length} à domicile` : ""}
+          </span>
+        </div>
       ) : (
-        <h2 id={titleId} className="sr-only">{group.label}</h2>
+        <h2 id={titleId} className="sr-only">
+          {group.label}
+        </h2>
       )}
-
-      {homeMatches.length > 0 ? (
-        <div className="stagger flex flex-col gap-3">
-          <h3 className="type-section flex items-baseline gap-2 px-1 text-foreground">
-            À domicile <span className="type-numeric text-[15px] font-normal text-muted">{homeMatches.length}</span>
-          </h3>
-          <HomeMatchesAgenda matches={homeMatches} basePath={basePath} club={club} />
-        </div>
-      ) : null}
-
-      {otherMatches.length > 0 ? (
-        <div className="stagger flex flex-col gap-3">
-          <h3 className="type-section flex items-baseline gap-2 px-1 text-foreground">
-            À l&apos;extérieur <span className="type-numeric text-[15px] font-normal text-muted">{otherMatches.length}</span>
-          </h3>
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            <AgendaColumn label="Sur la route" icon={<Route strokeWidth={1.5} />} matches={otherMatches} basePath={basePath} club={club} showVenue />
-          </div>
-        </div>
-      ) : null}
+      {homeMatches.length > 0 ? <HomeMatchesAgenda matches={homeMatches} basePath={basePath} club={club} showCount={showCount} /> : null}
+      {otherMatches.length > 0 ? <AgendaGroup label="À l'extérieur" matches={otherMatches} basePath={basePath} club={club} showVenue showCount={showCount} /> : null}
     </section>
   );
 }

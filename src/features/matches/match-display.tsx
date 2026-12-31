@@ -117,6 +117,11 @@ export function matchOutcome(match: Pick<MatchListItemDto, "scoreHome" | "scoreA
   return "draw";
 }
 
+/** « victoire », « défaite » ou « match nul » : à dire avec un score, dont l'ordre suit le terrain et non le club. */
+export function outcomeWord(outcome: MatchOutcome | null): string | null {
+  return outcome === "win" ? "victoire" : outcome === "loss" ? "défaite" : outcome === "draw" ? "match nul" : null;
+}
+
 /** « 5 » → « Journée 5 » ; libellé brut conservé sinon. */
 export function journeeLabel(journee: string | null): string | null {
   if (!journee) return null;

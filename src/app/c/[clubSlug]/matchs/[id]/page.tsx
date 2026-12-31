@@ -6,7 +6,8 @@ import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permiss
 import { getShellIdentity } from "@/components/shell/session";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { MatchDetailView } from "@/features/matches/detail/MatchDetailView";
-import { parseMatchTab } from "@/features/matches/detail/labels";
+import { EmarqueSection } from "@/features/matches/detail/EmarqueSection";
+import { parseMatchSection, parseMatchTab } from "@/features/matches/detail/labels";
 import { MatchRequestCard } from "@/features/derogation-requests/MatchRequestCard";
 import type { DerogationStatusDto, MatchDetailsDto } from "@/lib/api/matches";
 import { ClubMatchTeamLifeBlock } from "@/features/team-life/MatchTeamLifeBlocks";
@@ -32,7 +33,8 @@ export default async function MatchDetailPage({
   const isAdmin = isClubAdmin(club.roles);
   // Dérogations : club_admin ou platform_admin uniquement (jamais chargées sinon).
   const canSeeDerogation = isAdmin || (await getShellIdentity()).isPlatformAdmin;
-  const tab = parseMatchTab((await searchParams).tab);
+  const query = await searchParams;
+  const tab = parseMatchTab(query.tab);
 
   let match: MatchDetailsDto;
   let derogation: DerogationStatusDto | null;
@@ -52,18 +54,14 @@ export default async function MatchDetailPage({
 
   const internalCanCreate = internal ? internal[1].canCreate && internal[1].eligibleMatches.some((m) => m.id === id) : false;
 
-  // Documents chargés uniquement pour l'onglet e-Marque (comme avant).
-  const sheets = tab === "emarque" ? await api.matches.documents(club.id, id) : null;
-
   return (
     <PageContainer width="wide" className="gap-6">
       <BackButton href={`/c/${clubSlug}/matchs`} label="Retour aux matchs" />
       <MatchDetailView
         match={match}
         derogation={derogation}
-        documents={sheets?.documents ?? null}
-        previousSheets={sheets?.previousSheets}
         tab={tab}
+        section={parseMatchSection(query.tab)}
         basePath={`/c/${clubSlug}/matchs`}
         club={{ name: club.name, logoUrl: club.logoUrl }}
         derogationClubId={club.id}
@@ -82,9 +80,10 @@ export default async function MatchDetailPage({
             />
           ) : null
         }
+        // Vie d'équipe (Lot 2) : disponibilités et convocation, coach de l'équipe ou admin.
+        staff={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES) ? <ClubMatchTeamLifeBlock clubId={club.id} matchId={id} timezone={club.timezone} /> : null}
+        emarque={<EmarqueSection match={match} mode="club" isAdmin={isAdmin} clubId={club.id} load={() => api.matches.documents(club.id, id)} />}
       />
-      {/* Vie d'équipe (Lot 2) : disponibilités et convocation, coach de l'équipe / admin. */}
-      {tab === "informations" && hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES) ? <ClubMatchTeamLifeBlock clubId={club.id} matchId={id} timezone={club.timezone} /> : null}
     </PageContainer>
   );
 }

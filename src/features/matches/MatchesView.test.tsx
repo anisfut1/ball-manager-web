@@ -135,14 +135,14 @@ describe("Matchs : rien ne disparaît", () => {
     const clavel = screen.getByRole("region", { name: "Gymnase Maurice Clavel" });
     expect((clavel.textContent ?? "").replace(/\s+/g, " ")).toMatch(/2 matchs.*Samedi 26 décembre.*14:00.*U13 F.*Agde.*Dimanche 27 décembre.*11:00.*U15 M.*Lunel/);
     expect(screen.getByRole("region", { name: /Complexe sportif du Lido/i }).textContent).toContain("1 match");
-    expect(text()).toContain("À domicile 3");
+    expect(clavel.textContent).toContain("Domicile, 2 matchs");
   });
 
-  it("à l'extérieur : « Sur la route », « à … » et la salle de chaque match", () => {
+  it("à l'extérieur : « à … » et la salle de chaque match", () => {
     show();
-    const road = screen.getByRole("region", { name: "Sur la route" });
+    const road = screen.getByRole("region", { name: "À l'extérieur" });
     for (const part of ["16:00", "U15 M", "à Ganges", "Halle de Ganges"]) expect(road.textContent).toContain(part);
-    expect(text()).toContain("À l'extérieur 1");
+    expect(road.textContent).toContain("1 match");
   });
 
   it("chaque ligne ouvre le match, avec un nom complet pour les lecteurs d'écran", () => {
@@ -150,21 +150,26 @@ describe("Matchs : rien ne disparaît", () => {
     expect(row("a").getAttribute("aria-label")).toContain("U13 F contre Agde à 14:00");
   });
 
-  it("matchs passés : les plus récents d'abord, score du club d'abord, V, D ou N, nombre", () => {
+  it("matchs passés : les plus récents d'abord, le club qui reçoit à gauche, V, D ou N, nombre", () => {
     show({ when: "past" });
     expect(text()).toContain("2 matchs · passés");
-    expect(text()).toContain("Week-end du 12 au 13 décembre");
-    expect(text()).toContain("2 matchs · 1 à domicile");
-    expect(row("p").textContent).toContain("41–35");
+    expect(text()).toContain("12 et 13 décembre");
+    expect(text()).toContain("2 matchs, 1 à domicile");
+    expect(row("p").textContent).toContain("41 à 35");
     expect(row("p").textContent).toContain("Victoire");
-    expect(row("q").textContent).toContain("52–60");
+    expect(row("q").textContent).toContain("60 à 52");
     expect(row("q").textContent).toContain("Défaite");
+  });
+
+  it("un seul match : son nombre n'est écrit qu'une fois", () => {
+    show({ when: "upcoming" }, { all: ALL.filter((m) => m.id === "n") });
+    expect(text().match(/1 match(?! )/g)).toHaveLength(1);
   });
 
   it("à venir : un titre par week-end", () => {
     show({ when: "upcoming" });
     expect(text()).toContain("5 matchs · à venir");
-    expect(text()).toMatch(/Week-end du 26 au 27 décembre.*Week-end du 9 au 10 janvier/);
+    expect(text()).toMatch(/26 et 27 décembre.*9 et 10 janvier/);
   });
 
   it("filtre par équipe, par plusieurs équipes et par lieu", () => {

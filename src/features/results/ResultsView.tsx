@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/ui/States";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { cn } from "@/components/ui/cn";
 import { MatchCard, OutcomeBox, type MatchCardClub } from "@/features/matches/MatchCard";
+import { MatchScore } from "@/features/matches/MatchScore";
 import { matchOutcome } from "@/features/matches/match-display";
 import { StandingsTable } from "./StandingsTable";
 import { FormStrip, SeasonBoard } from "./SeasonBoard";
@@ -114,8 +115,6 @@ function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: strin
           const ours = pool ? clubStandingRow(pool) : null;
           const last = group.results[0] ?? null;
           const outcome = last ? matchOutcome(last) : null;
-          const ourScore = last ? (last.isHome === false ? last.scoreAway : last.scoreHome) : null;
-          const theirScore = last ? (last.isHome === false ? last.scoreHome : last.scoreAway) : null;
           return (
             <li key={group.key}>
               <Link
@@ -148,9 +147,7 @@ function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: strin
                       <span className="min-w-0 flex-1 truncate text-muted">
                         {last.isHome === false ? "à" : "contre"} {displayName(last.opponentName) || "adversaire inconnu"}
                       </span>
-                      <span className="type-numeric shrink-0 text-[15px] text-foreground">
-                        {ourScore}–{theirScore}
-                      </span>
+                      <MatchScore home={last.scoreHome} away={last.scoreAway} className="shrink-0 text-[15px]" />
                     </>
                   ) : (
                     <span className="text-muted">Pas encore de résultat</span>

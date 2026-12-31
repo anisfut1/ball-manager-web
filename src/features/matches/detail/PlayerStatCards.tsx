@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { cn } from "@/components/ui/cn";
-import { PhotoWithFallback } from "@/components/ui/PhotoWithFallback";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { formatSecondsPlayed } from "./labels";
 
@@ -12,7 +11,7 @@ type StatRow = MatchDetailsDto["stats"][number];
  * Stats d'une équipe, pensées mobile d'abord (retour du club, 2026-10-08 :
  * "plutôt des cartes avec la photo du joueur", puis "un truc UX friendly,
  * vue d'ensemble, natif mobile, simple") :
- *  - top 3 marqueurs en cartes photo ;
+ *  - top 3 marqueurs, photo et points ;
  *  - toute l'équipe en liste, meilleur marqueur d'abord : photo, nom, points
  *    en grand, le reste en une ligne — lisible d'un coup d'œil, sans
  *    défilement horizontal.
@@ -26,30 +25,30 @@ export function PlayerStatCards({ rows, playerBasePath }: { rows: StatRow[]; pla
   const highlights = sorted
     .filter((r) => (r.points ?? 0) > 0)
     .slice(0, 3)
-    .map((row, index) => ({ label: `${index + 1}${index === 0 ? "er" : "e"} marqueur`, row, value: `${row.points} pts` }));
+    .map((row, index) => ({ label: `${index + 1}${index === 0 ? "er" : "e"} marqueur`, row }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <dl className="grid grid-cols-3 gap-2 rounded-[var(--radius-lg)] border border-border bg-surface-raised p-3 text-center shadow-1">
-        <TeamTotal label="Points" value={total((r) => r.points)} />
-        <TeamTotal label="Tirs à 3 pts" value={total((r) => r.threePointsMade)} />
-        <TeamTotal label="Lancers francs" value={total((r) => r.freeThrowsMade)} />
+    <div className="flex flex-col gap-3">
+      <dl className="surface-card grid grid-cols-3 divide-x divide-border py-5 text-center">
+        <TeamTotal label="points" value={total((r) => r.points)} />
+        <TeamTotal label="tirs à 3 points" value={total((r) => r.threePointsMade)} />
+        <TeamTotal label="lancers francs" value={total((r) => r.freeThrowsMade)} />
       </dl>
 
       {highlights.length > 0 ? (
-        <section aria-label="Top 3 marqueurs" className="flex flex-col gap-2">
-          <p className="type-eyebrow">Top 3 marqueurs</p>
-          <ul className="grid max-w-lg grid-cols-3 gap-2">
+        <section aria-label="Top 3 marqueurs" className="surface-card flex flex-col gap-3.5 px-3.5 pb-3.5 pt-5">
+          <h4 className="px-1.5 text-lg font-semibold tracking-[-0.024em] text-foreground">Top 3 marqueurs</h4>
+          <ul className="grid grid-cols-3 gap-2">
             {highlights.map((h) => (
-              <li key={h.label}>
-                <Highlight label={h.label} row={h.row} value={h.value} href={linkFor(h.row, playerBasePath)} />
+              <li key={h.label} className="min-w-0">
+                <Highlight label={h.label} row={h.row} href={linkFor(h.row, playerBasePath)} />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-raised shadow-1" aria-label="Statistiques par joueur">
+      <ul className="surface-card divide-y divide-border overflow-hidden" aria-label="Statistiques par joueur">
         {sorted.map((row) => (
           <li key={row.participantId}>
             <PlayerRow row={row} href={linkFor(row, playerBasePath)} />
@@ -70,78 +69,57 @@ function displayName(row: StatRow): string {
 
 function TeamTotal({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col">
-      <dd className="type-numeric text-xl font-medium text-foreground">{value}</dd>
-      <dt className="type-meta text-xs">{label}</dt>
+    <div className="flex flex-col-reverse gap-1 px-1">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className="type-numeric text-[2.125rem] font-semibold leading-none tracking-[-0.05em] text-foreground">{value}</dd>
     </div>
   );
 }
 
-function Highlight({ label, row, value, href }: { label: string; row: StatRow; value: string; href: string | null }) {
+/** Un des trois meilleurs marqueurs : la photo, les points, le nom. */
+function Highlight({ label, row, href }: { label: string; row: StatRow; href: string | null }) {
   const name = displayName(row);
+  const className = "flex h-full flex-col items-center rounded-[20px] bg-surface-muted px-2 pb-3.5 pt-4 text-center";
   const body = (
-    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-photo shadow-1">
-      <PhotoWithFallback
-        src={row.photoUrl}
-        alt=""
-        loading="lazy"
-        className="absolute inset-0 -z-10 size-full object-cover"
-        fallback={
-          <span
-            aria-hidden
-            className={cn(
-              "absolute inset-0 -z-10 flex items-start justify-center pt-[22%] text-[32px] font-medium text-white/25",
-              "bg-photo",
-            )}
-          >
-            {initials(name)}
-          </span>
-        }
-      />
-      <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-      {href ? <ChevronRight aria-hidden className="absolute right-1.5 top-1.5 size-4 text-white/80" /> : null}
-      <div className="flex flex-col gap-0.5 p-2 text-white">
-        <span className="text-[11px] font-medium text-white/70">{label}</span>
-        <span className="type-numeric text-[15px] font-medium leading-tight">{value}</span>
-        <span className="truncate text-xs text-white/85">
-          #{row.jerseyNumber ?? "?"} {row.lastName ?? name}
-        </span>
-      </div>
-    </article>
+    <>
+      <span className="sr-only">{label} : </span>
+      <PersonAvatar name={name} src={row.photoUrl} size="xl" />
+      <span className="type-numeric mt-2.5 text-[1.625rem] font-semibold leading-none tracking-[-0.05em] text-foreground">{row.points}</span>
+      <span className="mt-1 text-[13px] text-muted">points</span>
+      <span className="mt-1.5 max-w-full truncate text-sm font-semibold text-foreground">
+        <span className="sr-only">n° {row.jerseyNumber ?? "?"} </span>
+        {row.firstName?.trim() || name}
+      </span>
+    </>
   );
   return href ? (
-    <Link href={href} className="block rounded-[var(--radius-md)]">
+    <Link href={href} className={cn(className, "transition-colors hover:bg-surface-sunken")}>
       {body}
     </Link>
   ) : (
-    body
+    <article className={className}>{body}</article>
   );
 }
 
 function PlayerRow({ row, href }: { row: StatRow; href: string | null }) {
   const name = displayName(row);
   const content = (
-    <div className={cn("flex min-h-16 items-center gap-3 px-3 py-2.5", href && "transition-colors hover:bg-surface-muted")}>
+    <div className={cn("flex min-h-16 items-center gap-3 px-4 py-3 sm:px-5", href && "transition-colors hover:bg-surface-hover")}>
       <PersonAvatar name={name} src={row.photoUrl} size="md" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium text-foreground">
-          <span className="type-numeric mr-1.5 text-muted">#{row.jerseyNumber ?? "?"}</span>
-          {href ? <span className="underline decoration-border-strong underline-offset-4">{name}</span> : name}
+        <p className="truncate text-[15px] font-semibold text-foreground">
+          <span className="type-numeric mr-1.5 font-normal text-muted">{row.jerseyNumber ?? "?"}</span>
+          {name}
         </p>
-        <p className="type-meta type-numeric truncate text-[13px]">
-          {formatSecondsPlayed(row.secondsPlayed)} · {row.threePointsMade ?? "—"}×3 pts · {row.twoPointsInteriorMade ?? "—"} int · {row.twoPointsExteriorMade ?? "—"} ext · {row.freeThrowsMade ?? "—"} LF · {row.foulsCommitted ?? "—"} f.
+        <p className="type-numeric text-[13px] text-muted">
+          {formatSecondsPlayed(row.secondsPlayed)}, {row.threePointsMade ?? "—"} × 3 pts, {row.twoPointsInteriorMade ?? "—"} int., {row.twoPointsExteriorMade ?? "—"} ext., {row.freeThrowsMade ?? "—"} LF, {row.foulsCommitted ?? "—"} f.
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end">
-        <span className="type-numeric text-2xl font-medium leading-none text-foreground">{row.points ?? "—"}</span>
-        <span className="type-meta text-xs">pts</span>
+        <span className="type-numeric text-xl font-semibold leading-none text-foreground">{row.points ?? "—"}</span>
+        <span className="mt-1 text-[13px] text-muted">pts</span>
       </div>
-      {href ? (
-        <span className="type-meta flex shrink-0 items-center text-xs text-accent-text">
-          Fiche
-          <ChevronRight aria-hidden className="size-4" />
-        </span>
-      ) : null}
+      {href ? <ChevronRight aria-hidden strokeWidth={1.8} className="size-4 shrink-0 text-subtle" /> : null}
     </div>
   );
   return href ? (
@@ -151,13 +129,4 @@ function PlayerRow({ row, href }: { row: StatRow; href: string | null }) {
   ) : (
     content
   );
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
 }
