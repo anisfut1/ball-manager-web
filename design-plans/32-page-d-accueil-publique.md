@@ -1,6 +1,6 @@
 # 32. Une page d'accueil publique pour www.ball-manager.fr
 
-Statut : **à valider, avec ses maquettes** (version 4 du 31/12/2026). Rien n'est codé. Le plan 33 (« Inscrire mon club ») est dans `ball-manager-back`, `docs/plans/`.
+Statut : **validé et codé le 31/12/2026** (version 4). Le plan 33 (« Inscrire mon club ») est dans `ball-manager-back`, `docs/plans/`.
 
 ## Constat
 
@@ -49,7 +49,7 @@ Demande du club (31/12) : créer le B avec les traits du ballon, sur le site et 
 
 - Partout : `backdrop-filter` (flou, saturation), reflets en `box-shadow`. Fond assombri sous le texte blanc : 4,5:1 au moins, mesuré sur la partie la plus claire du ballon.
 - Légende sur la photo du panier : verre sombre (`rgb(18 15 13 / 0.58)`, flou 26 px), photo assombrie en bas, titre 33 px et texte 20 px (28 et 18,5 px sur téléphone). Retour du club : le premier verre, trop clair, ne se lisait pas.
-- Chrome et Edge en plus : bord qui courbe l'arrière-plan (filtre SVG `feDisplacementMap`). Safari et iPhone gardent le verre sans cette déformation.
+- Pas de bord qui courbe l'arrière-plan (essayé en maquette, Chrome seulement) : depuis que le logo a remplacé la photo du ballon, il n'y a plus rien à courber derrière le verre.
 - `prefers-reduced-transparency` : panneaux opaques. `prefers-reduced-motion` : aucune animation.
 - Police Inter, servie par le site, pour cette page seulement.
 
@@ -79,6 +79,7 @@ Unsplash (licence gratuite, usage commercial), marques effacées, servies par le
 | `/` avec un compte : club, choix ou plateforme | Identique |
 | Lien vers une page du club sans être connecté | Identique : connexion, puis retour à la page demandée |
 | Raccourci installé sur le téléphone, connecté | Identique |
+| Licencié reconnu sur ce navigateur, sans session d'espace club : écran de connexion | L'accueil de son club (repère `bm-home-club`, le nom du club et rien d'autre, effacé à la déconnexion) |
 | Raccourci installé, déconnecté : écran de connexion | Page d'accueil, puis « Se connecter » : un geste de plus |
 | Se déconnecter de l'espace club : écran de connexion | Identique |
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie`, aide, confidentialité | Identiques |

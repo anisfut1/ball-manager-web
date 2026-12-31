@@ -43,5 +43,8 @@
 
 ## 3. À ne pas réintroduire
 
+> **Exception, décidée avec le club le 31/12/2026 :** la page d'accueil publique (`src/features/landing/`) a son propre
+> style : verre, police Inter, halo orange, logo animé. Il ne sort pas de cette page.
+
 Glow, halos, orbes, bulles « verre », motif de terrain, dégradés de couleur, `backdrop-blur`,
 sur-titres en capitales, médaillons d'icône, cartes qui se soulèvent au survol, shimmer, cobalt `#2F5BFF`.

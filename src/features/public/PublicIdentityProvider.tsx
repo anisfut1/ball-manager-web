@@ -5,7 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import { getPublicMe } from "@/lib/api/publicTables";
 import { clearDeviceTokens, clearStoredPublicToken, consumePublicTokenFromUrl, getDeviceTokens, removeDeviceTokens, resetConsumedPublicToken, setSessionDeviceTokens } from "@/lib/publicToken";
 import { dropSessionTokens, fetchSessionTokens, saveSessionTokens } from "@/lib/public-session/client";
-import { KNOWN_COOKIE } from "./known-cookie";
+import { setKnownCookie } from "./known-cookie";
 import { isPersonalLinksEnded } from "@/lib/links-end";
 import { accountSessionFailure, accountToken, forgetCachedAccount, getAccountAccessToken, isAccountToken, licencieIdOfAccountToken, onAccountChange, setAccountClubSlug, setIgnoreClubSession, signOutAccount } from "@/lib/account/client";
 import { getAccount, type AccountDto } from "@/lib/api/accounts";
@@ -51,20 +51,6 @@ export function hasDerogationAccess(identity: PublicIdentity): boolean {
 
 /** `undefined` = résolution en cours, `null` = aucun lien reconnu, sinon identité résolue. */
 export type PublicIdentityState = PublicIdentity | null | undefined;
-
-/**
- * Marqueur « déjà reconnu sur ce navigateur » (jamais le jeton) lu côté
- * serveur par `/public/{slug}` : accueil pour un licencié reconnu, pages
- * publiques pour tous les autres — robots d'indexation compris.
- */
-
-function setKnownCookie(clubSlug: string, known: boolean): void {
-  try {
-    document.cookie = `${KNOWN_COOKIE}=${known ? "1" : ""}; Path=/public/${clubSlug}; Max-Age=${known ? 60 * 60 * 24 * 365 : 0}; SameSite=Lax`;
-  } catch {
-    // Cookies bloqués : l'entrée retombe simplement sur les pages publiques.
-  }
-}
 
 export interface PublicClubInfo {
   name: string;

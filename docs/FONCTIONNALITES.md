@@ -68,6 +68,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.1 Compte et connexion
 - **État de connexion toujours affiché** (plan 34) : en-tête public avec le nom et un menu, ou « Se connecter ». L'en-tête et les pages lisent la même décision, `GET /public/clubs/{slug}/viewer`. Pages aux noms abrégés : la raison est écrite.
+- **Page d'accueil** (`/`, plan 32) pour une personne non connectée : logo BM animé (une fois par visite, rejoué si on le touche, immobile si l'appareil limite les animations), « Trouvez votre club » (un club : un bouton ; jusqu'à 6 : une liste ; au-delà : une recherche sur le début des mots, sans accents), convocation d'exemple, logos des stores. Le club de démonstration n'y est jamais ; API en panne : la page s'affiche sans les clubs. Un licencié déjà reconnu sur ce navigateur va droit à l'accueil de son club. Personne connectée : rien ne change.
 - **`/login` sert à tout le monde** (plan 36). Avec un espace club : l'espace club. Sinon, l'accueil de licencié du club où le compte suit une fiche (choix s'il y en a plusieurs, même en attente de validation). Rien du tout : « Aucun club pour l'instant », avec le chemin à suivre.
 - **« Mon espace licencié »** : menu du compte de l'espace club, seulement si une fiche validée est suivie.
 - **« Se déconnecter partout »** : menu du compte (espace club), Mon compte (licencié), Profil (app). Après confirmation, ferme toutes les sessions du compte et arrête leurs notifications. Non confirmé par l'API : on le dit et on reste connecté. Ne concerne pas les anciens liens personnels.
@@ -263,7 +264,8 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feui
 ### Plateforme, compte, public
 | Page | Appels au chargement |
 |---|---|
-| `/` (aiguillage) | `GET /clubs`, `GET /platform/clubs` (détecte le platform_admin), `GET /me` (sans espace club) |
+| `/` sans compte (page d'accueil) | `GET /public/clubs` |
+| `/` (aiguillage, connecté) | `GET /clubs`, `GET /platform/clubs` (détecte le platform_admin), `GET /me` (sans espace club) |
 | `/platform/clubs` | `GET /platform/clubs` |
 | `/platform/clubs/{id}` | `GET /platform/clubs/{id}/members` |
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie` | aucun (Supabase Auth / `POST /account/password-reset` à l'envoi) |
@@ -397,6 +399,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 **2026-12-31**
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
 - **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.
+- **Page d'accueil publique** (plan 32) avec le logo BM animé. Elle remplace la connexion dans Google (`/login` passe en `noindex`).
 - **Fin de la connexion unique** (plan 36) : `/login` amène aussi les licenciés chez eux ; « Mon espace licencié » dans le menu du club ; « Se déconnecter partout ». « Mon compte » ne colle plus aux bords de l'écran sur téléphone.
 - L'API passe à Hono 5, le site à Next 16.5.3. Une nouvelle version d'un outil attend désormais 14 jours, sauf correctif de sécurité.
 - L'ancienne API sur Vercel est supprimée ; tout passe par Railway depuis le 24.

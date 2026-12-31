@@ -68,7 +68,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 
 | Plan | Sujet | État |
 |---|---|---|
-| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr` | **À valider**, version 4 avec maquettes (31/12) |
+| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr`, logo BM animé | **Codé** ; reste l'animation à l'ouverture de l'app (plan à écrire, nouvelle version sur les stores) |
 | 33 | « Inscrire mon club » | **En attente** ; surtout de l'API, rangé dans son dépôt (`docs/plans/`) |
 | [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **En ligne** ; lot 2 fait par le plan 36 |
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
@@ -88,6 +88,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 | Les boutons FBI restent tous affichés | L'ordinateur du club les exécute |
 | Les anciens liens personnels s'arrêtent le 31 janvier 2027 | Chacun crée un compte |
 | On ne coupe pas ses notifications une par une | Proposé puis abandonné le 26/12 |
+| La page d'accueil ne ressemble pas à une page fabriquée par une IA | Ni slogan, ni colonnes d'arguments, ni titres en majuscules ; le logo animé fait l'identité. Style à part (verre, police Inter), pour cette page seulement |
 | Le site ne propose plus de s'ajouter à l'écran d'accueil | L'app des stores le remplace ; les raccourcis existants marchent |
 | Une nouvelle version d'un outil attend 14 jours | Sauf correctif de sécurité (`.github/dependabot.yml`) |
 
@@ -98,7 +99,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**
-- Plan 32, page d'accueil publique, puis plan 33.
+- Plan 33, « Inscrire mon club » : la page d'accueil (plan 32) lui réserve sa place.
 - Après le 31 janvier : retirer le code des anciens liens personnels.
 - Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.
 

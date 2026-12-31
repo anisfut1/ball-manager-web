@@ -1,4 +1,5 @@
 import { signOutAccount } from "@/lib/account/client";
+import { forgetHomeClub } from "@/features/public/known-cookie";
 import { dropSessionTokens } from "@/lib/public-session/client";
 import { clearDeviceTokens, clearStoredPublicToken } from "@/lib/publicToken";
 import { closeBrowserSession } from "@/lib/api/auth.browser";
@@ -19,6 +20,7 @@ export async function closeLicenseeSessions(clubSlugs: readonly string[]): Promi
     clearStoredPublicToken(slug);
     clearDeviceTokens(slug);
   }
+  forgetHomeClub();
   await Promise.all([signOutAccount(clubSlugs[0] ?? "club"), ...clubSlugs.map((slug) => dropSessionTokens(slug))]);
 }
 
