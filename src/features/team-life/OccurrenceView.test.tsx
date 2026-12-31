@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TrainingOccurrenceDetailDto } from "@/lib/api/teamLife";
-import { OccurrenceSheet } from "./OccurrenceSheet";
+import { OccurrenceView } from "./OccurrenceView";
 import type { TeamLifeClient } from "./team-life-client";
 import { expectValidHtmlNesting, expectValidHtmlNestingWithMenus } from "@/features/directions/expect-valid-html-nesting";
 
@@ -29,7 +29,7 @@ const detail: TrainingOccurrenceDetailDto = {
 
 function renderSheet(data: TrainingOccurrenceDetailDto) {
   const client = { detail: vi.fn().mockResolvedValue(data) } as unknown as TeamLifeClient;
-  render(<OccurrenceSheet occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} />);
+  render(<OccurrenceView occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} onFailure={vi.fn()} />);
 }
 
 describe("Fiche séance — lieu", () => {
@@ -54,10 +54,10 @@ describe("Fiche séance — lieu", () => {
     expect(document.querySelectorAll("svg.lucide-map-pin")).toHaveLength(1);
   });
 
-  it("Échap avec le menu ouvert ferme le menu, pas la fiche ; un second Échap ferme la fiche", async () => {
+  it("Échap avec le menu ouvert ferme le menu, pas la séance ; « Entraînements » ramène à la liste", async () => {
     const onClose = vi.fn();
     const client = { detail: vi.fn().mockResolvedValue(detail) } as unknown as TeamLifeClient;
-    render(<OccurrenceSheet occurrenceId="t1" onClose={onClose} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} />);
+    render(<OccurrenceView occurrenceId="t1" onClose={onClose} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} onFailure={vi.fn()} />);
 
     const trigger = await screen.findByRole("button", { name: "Itinéraire vers Salle B" });
     fireEvent.click(trigger);
@@ -67,7 +67,7 @@ describe("Fiche séance — lieu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.keyDown(trigger, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Entraînements" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

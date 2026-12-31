@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TrainingOccurrenceDetailDto } from "@/lib/api/teamLife";
-import { OccurrenceSheet } from "./OccurrenceSheet";
+import { OccurrenceView } from "./OccurrenceView";
 import type { TeamLifeClient } from "./team-life-client";
 
 afterEach(cleanup);
@@ -22,7 +22,7 @@ function detail(over: { training?: Record<string, unknown>; roster?: ReturnType<
 
 function open(data: TrainingOccurrenceDetailDto) {
   const client = { detail: vi.fn().mockResolvedValue(data), remindTraining: vi.fn().mockResolvedValue({ reminded: 2, reminders: { used: 1, max: 3, nextAllowedAt: "2099-10-14T00:00:00.000Z", history: [{ id: "r", at: "2099-10-01T10:00:00.000Z", automatic: false, by: { kind: "licencie", firstName: "Sam" }, count: 2, message: "Merci" }] } }) } as unknown as TeamLifeClient;
-  render(<OccurrenceSheet occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} />);
+  render(<OccurrenceView occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} onFailure={vi.fn()} />);
   return client;
 }
 

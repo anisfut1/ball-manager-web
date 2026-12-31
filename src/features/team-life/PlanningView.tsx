@@ -20,20 +20,10 @@ import type { PlanningDto, PlanningEventDto } from "@/lib/api/teamLife";
 import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import { formatDateKey, timeOf } from "./labels";
 
 type KindFilter = "ALL" | "MATCH" | "TRAINING";
-
-/** Semaine et filtres gardés dans l'adresse : revenir d'un match ramène où l'on était. */
-function rememberInUrl(changes: Record<string, string | null>) {
-  const params = new URLSearchParams(window.location.search);
-  for (const [key, value] of Object.entries(changes)) {
-    if (value) params.set(key, value);
-    else params.delete(key);
-  }
-  const query = params.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-}
 
 /** Lundi de la semaine demandée par l'adresse ; `null` si ce n'est pas une date. */
 function weekFromUrl(value: string | null | undefined): string | null {
