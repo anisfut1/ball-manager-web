@@ -6,6 +6,8 @@ import { LicensedSearchCard } from "./LicensedSearchCard";
 import { LicensedAccessGate } from "./LicensedAccessGate";
 
 const search = vi.fn();
+const routerRefresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: routerRefresh }) }));
 vi.mock("@/lib/api/publicTables", () => ({
   searchPublicLicencies: (...args: unknown[]) => search(...args),
   sendAccessRequest: vi.fn(),
@@ -13,9 +15,10 @@ vi.mock("@/lib/api/publicTables", () => ({
 let linkExpired = false;
 let linksEnded = false;
 let account: { id: string; email: string; people: unknown[] } | null = null;
+let accountUnreachable = false;
 const refresh = vi.fn();
 vi.mock("@/features/public/PublicIdentityProvider", () => ({
-  usePublicIdentity: () => ({ clubSlug: "club-demo", club: { name: "Club Démo", logoUrl: null }, linkExpired, linksEnded, account, refresh }),
+  usePublicIdentity: () => ({ clubSlug: "club-demo", club: { name: "Club Démo", logoUrl: null }, linkExpired, linksEnded, account, accountUnreachable, refresh }),
 }));
 const signUp = vi.fn();
 const verify = vi.fn();
@@ -44,6 +47,7 @@ beforeEach(() => {
   linkExpired = false;
   linksEnded = false;
   account = null;
+  accountUnreachable = false;
   refresh.mockReset();
   signUp.mockReset();
   verify.mockReset();
@@ -145,5 +149,32 @@ describe("LicensedAccessGate — lien expiré", () => {
   it("aucune alerte pour un visiteur sans lien", () => {
     render(<LicensedAccessGate module="home" />);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("LicensedAccessGate : jamais de seconde connexion (plan 34)", () => {
+  const signInButton = () => screen.queryByRole("button", { name: "Se connecter" });
+
+  it("visiteur : il peut se connecter", () => {
+    render(<LicensedAccessGate module="home" />);
+    expect(signInButton()).not.toBeNull();
+  });
+
+  it("connecté sans fiche : on cherche la fiche, rien ne parle de créer un compte ni de se connecter", () => {
+    account = { id: "u1", email: "camille@exemple.test", people: [] };
+    render(<LicensedAccessGate module="home" />);
+    expect(screen.getByText("Il ne manque que ta fiche")).toBeTruthy();
+    expect(screen.getByLabelText("Ton prénom et ton nom")).toBeTruthy();
+    expect(signInButton()).toBeNull();
+    expect(screen.queryByText(/Crée ton compte/)).toBeNull();
+  });
+
+  it("connecté, API en panne : « Réessayer », pas « Se connecter »", () => {
+    accountUnreachable = true;
+    render(<LicensedAccessGate module="home" />);
+    expect(signInButton()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(routerRefresh).toHaveBeenCalledTimes(1);
   });
 });

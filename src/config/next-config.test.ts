@@ -11,6 +11,6 @@ describe("next.config", () => {
     const rules = (await nextConfig.headers?.()) ?? [];
     const all = rules.find((r) => r.source === "/(.*)");
     const keys = (all?.headers ?? []).map((h) => h.key);
-    expect(keys).toEqual(expect.arrayContaining(["X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy", "Content-Security-Policy"]));
+    expect(keys).toEqual(expect.arrayContaining(["X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]));
   });
 });

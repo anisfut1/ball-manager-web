@@ -90,7 +90,7 @@ export function Sidebar({
         <NavSections sections={sections} />
       </nav>
       <div className="border-t border-border p-3">
-        <UserMenu user={user} isPlatformAdmin={isPlatformAdmin} platformActive={variant === "platform"} />
+        <UserMenu user={user} clubSlugs={workspaces.map((w) => w.slug)} isPlatformAdmin={isPlatformAdmin} platformActive={variant === "platform"} />
       </div>
     </aside>
   );

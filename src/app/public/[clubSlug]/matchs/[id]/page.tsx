@@ -1,11 +1,15 @@
+import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublicClub } from "@/lib/api/publicTables";
-import { getPublicMatch, listPublicMatchDocuments } from "@/lib/api/publicMatches";
-import { getPublicViewerProof } from "@/lib/api/publicViewer";
+import { loadPublicClub, loadPublicMatch } from "@/lib/api/publicPages";
+import { matchShare } from "@/features/share/share-text";
+import { shareMetadata } from "@/features/share/share-metadata";
+import { listPublicMatchDocuments } from "@/lib/api/publicMatches";
+import { getPublicVisit } from "@/lib/api/publicViewer";
 import { ApiError } from "@/lib/api/client";
 import { PageContainer, BackButton } from "@/components/ui/PageHeader";
 import { MatchDetailView } from "@/features/matches/detail/MatchDetailView";
+import { PageViewer } from "@/features/public/PageViewer";
 import { parseMatchTab } from "@/features/matches/detail/labels";
 import type { MatchDetailsDto } from "@/lib/api/matches";
 import { PublicMatchRequestBlock } from "@/features/public-derogations/PublicMatchRequestBlock";
@@ -13,7 +17,24 @@ import { PublicOfficialDerogationBlock } from "@/features/public-derogations/Pub
 import { PublicMatchFamilyBlock, PublicMatchTeamLifeBlock } from "@/features/team-life/MatchTeamLifeBlocks";
 
 /** Page de personnes : ni indexée ni suivie (pas de Disallow dans robots.txt, sinon les robots ne liraient pas ce noindex). */
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+const NOT_INDEXED: Metadata = { robots: { index: false, follow: false } };
+
+/** L'affiche ou le score, pour l'onglet et l'aperçu d'un lien partagé. Aucun nom de personne (share-text.ts). */
+export async function generateMetadata({ params }: { params: Promise<{ clubSlug: string; id: string }> }): Promise<Metadata> {
+  const { clubSlug, id } = await params;
+  try {
+    const [club, match] = await Promise.all([loadPublicClub(clubSlug), loadPublicMatch(clubSlug, id)]);
+    const share = matchShare(match, club);
+    const { title, description } = share;
+    const url = `/public/${club.slug}/matchs/${match.id}`;
+    // `v` change avec tout ce que l'image montre (score, date, gymnase) : les robots reviennent alors la chercher.
+    const version = createHash("sha256").update(JSON.stringify([share.context, share.center, share.day, share.venue])).digest("hex").slice(0, 8);
+    return { ...NOT_INDEXED, title: { absolute: title }, ...shareMetadata({ title, description, url, image: `${url}/partage?v=${version}` }) };
+  } catch {
+    // Match introuvable ou API en panne : la page elle-même le dit.
+    return NOT_INDEXED;
+  }
+}
 
 /**
  * Fiche match PUBLIQUE (retour du club, 2026-09-29 : "toutes les infos en
@@ -33,12 +54,12 @@ export default async function PublicMatchDetailPage({
   const { clubSlug, id } = await params;
   const tab = parseMatchTab((await searchParams).tab);
 
-  const viewer = await getPublicViewerProof(clubSlug);
+  const { viewer } = await getPublicVisit(clubSlug);
   let club;
   let match: MatchDetailsDto;
   try {
     // Aucune dérogation en vue publique (retour du club, 2026-10-01) : jamais chargée ici.
-    [club, match] = await Promise.all([getPublicClub(clubSlug), getPublicMatch(clubSlug, id, viewer)]);
+    [club, match] = await Promise.all([loadPublicClub(clubSlug), loadPublicMatch(clubSlug, id)]);
   } catch (error) {
     if (error instanceof ApiError && error.isNotFound) notFound();
     throw error;
@@ -49,6 +70,7 @@ export default async function PublicMatchDetailPage({
   return (
     <PageContainer width="wide" className="gap-6">
       <BackButton href={`/public/${clubSlug}/matchs`} label="Retour aux matchs" />
+      <PageViewer viewer={viewer} showNote={tab === "composition" || tab === "statistiques"} />
       <MatchDetailView
         match={match}
         derogation={null}

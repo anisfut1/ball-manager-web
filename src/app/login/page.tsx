@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PLATFORM_NAME } from "@/config/site";
+import { StoreBadges } from "@/components/brand/StoreBadges";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { SheetPreview } from "@/components/brand/SheetPreview";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { safeRedirectPath } from "@/lib/auth/redirect";
+
+export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: `Connexion à l'espace club de ${PLATFORM_NAME} : matchs, équipes, convocations et tables de marque.` };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();
@@ -30,6 +34,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
 
+        <div className="mb-6 flex flex-col gap-3">
+          <p className="text-[13px] font-medium text-foreground">L&apos;application Ball Manager</p>
+          <StoreBadges />
+        </div>
         <p className="text-[13px] text-muted">Pas encore de compte : demandez à l&apos;administrateur de votre club</p>
       </section>
 

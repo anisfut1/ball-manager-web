@@ -35,7 +35,7 @@ import { ApiError } from "@/lib/api/client";
  * `isClubAdmin` ne sert ici qu'à choisir l'écran.
  */
 export function PublicDerogationsApp({ clubSlug, clubName }: { clubSlug: string; clubName: string }) {
-  const { identity, forget } = usePublicIdentity();
+  const { identity, forget, signOut } = usePublicIdentity();
 
   if (identity === undefined) return <ListSkeleton rows={4} />;
 
@@ -45,11 +45,11 @@ export function PublicDerogationsApp({ clubSlug, clubName }: { clubSlug: string;
     );
   }
 
-  if (!hasDerogationAccess(identity)) return <RestrictedAccess identity={identity} onForget={forget} />;
+  if (!hasDerogationAccess(identity)) return <RestrictedAccess identity={identity} onForget={signOut} />;
 
   return (
     <div className="flex flex-col gap-10">
-      <PublicRequestsHome clubSlug={clubSlug} clubName={clubName} identity={identity} onForget={forget} />
+      <PublicRequestsHome clubSlug={clubSlug} clubName={clubName} identity={identity} onForget={forget} onSignOut={signOut} />
       {canManageOfficialDerogations(identity) ? <AdminDerogations clubSlug={clubSlug} identity={identity} /> : null}
     </div>
   );
@@ -65,7 +65,7 @@ export function canManageOfficialDerogations(identity: PublicIdentity): boolean 
  * public — retour du club, 2026-10-01 : coachs et coordinateur désignés
  * depuis /joueurs, sans compte. Mêmes écrans que l'espace club.
  */
-function PublicRequestsHome({ clubSlug, identity, onForget }: { clubSlug: string; clubName: string; identity: PublicIdentity; onForget: () => void }) {
+function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubSlug: string; clubName: string; identity: PublicIdentity; onForget: () => void; onSignOut: () => void }) {
   const source = useMemo<DerogationSource>(() => ({ kind: "public", clubSlug, token: identity.token }), [clubSlug, identity.token]);
   const [data, setData] = useState<{ context: DerogationContextDto; requests: DerogationRequestSummaryDto[] } | null>(null);
   const [error, setError] = useState<ApiError | Error | null>(null);
@@ -89,7 +89,7 @@ function PublicRequestsHome({ clubSlug, identity, onForget }: { clubSlug: string
   if (error instanceof ApiError && error.isUnauthorized) {
     return <ErrorState title="Lien personnel expiré" description="Ton lien a été remplacé ou révoqué. Demande un nouveau lien depuis cet onglet." action={<Button onClick={onForget}>Demander un nouveau lien</Button>} />;
   }
-  if (error instanceof ApiError && error.isForbidden) return <RestrictedAccess identity={identity} onForget={onForget} />;
+  if (error instanceof ApiError && error.isForbidden) return <RestrictedAccess identity={identity} onForget={onSignOut} />;
 
   const manager = data?.context.canManage ?? identity.derogationRequests.canManage;
   return (

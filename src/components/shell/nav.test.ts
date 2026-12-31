@@ -81,7 +81,7 @@ describe("Administration — 3 entrées", () => {
     expect(sections.flatMap((s) => s.items).filter((i) => i.label === "Équipes")).toHaveLength(1);
   });
 
-  it.each(["admin/issues", "admin/derogations", "admin/sync", "admin/stats"])("Suivi est actif sur %s", (path) => {
+  it.each(["admin/issues", "admin/derogations", "admin/sync", "admin/feuilles", "admin/stats"])("Suivi est actif sur %s", (path) => {
     expect(isActive(`/c/demo/${path}`, entry("Suivi"))).toBe(true);
   });
 

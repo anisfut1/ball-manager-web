@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { getPublicClub } from "@/lib/api/publicTables";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { PublicHomeApp } from "@/features/public-home/PublicHomeApp";
+
+export const metadata: Metadata = { title: "Accueil" };
 
 /**
  * Accueil personnel de l'espace public (retour du club, 2026-10-01) : le

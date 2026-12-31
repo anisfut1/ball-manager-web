@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { PLATFORM_NAME } from "@/config/site";
+import { connection } from "next/server";
+import { PLATFORM_NAME, SITE_URL } from "@/config/site";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { PwaRegister } from "@/features/pwa/PwaRegister";
 import "./globals.css";
@@ -19,6 +20,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   // Icônes : conventions de fichiers Next (src/app/favicon.ico, icon.png, apple-icon.png).
   title: PLATFORM_NAME,
   description: "Plateforme de gestion sportive multi-clubs (calendrier, feuilles de match, statistiques)",
@@ -36,7 +38,9 @@ export const viewport: Viewport = {
   themeColor: "#f3f4f7",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Toute page est rendue à la requête : fabriquée à l'avance, ses scripts n'auraient pas le nonce de la CSP et seraient bloqués.
+  await connection();
   return (
     <html lang="fr" className={`${archivo.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">

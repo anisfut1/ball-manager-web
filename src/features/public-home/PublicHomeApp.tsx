@@ -35,6 +35,7 @@ import { NextMatchCard } from "./NextMatchCard";
 import { PersonTabs } from "./PersonTabs";
 import { RecentMatches } from "./RecentMatches";
 import { TeamRecords } from "./TeamRecords";
+import { AdoptLinksNotice } from "@/features/accounts/AdoptLinksNotice";
 
 interface HomeClub {
   name: string;
@@ -125,6 +126,7 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
   return (
     <div className="flex flex-col gap-7">
       <LinkEndNotice clubSlug={clubSlug} endsOn={home?.personalLinkEndsOn} />
+      <AdoptLinksNotice />
       <header className="enter flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="text-reflow flex flex-col gap-3">
           <p className="text-[15px] text-muted">

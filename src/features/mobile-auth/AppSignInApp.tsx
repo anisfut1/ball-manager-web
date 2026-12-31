@@ -9,6 +9,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { deviceAuth } from "@/lib/api/deviceAuth";
+import { isAccountToken } from "@/lib/account/client";
 import { getDeviceTokens } from "@/lib/publicToken";
 import { callbackUrl, type SsoRequest } from "./sso-request";
 
@@ -20,7 +21,7 @@ import { callbackUrl, type SsoRequest } from "./sso-request";
  * email, qui ouvrira directement l'app.
  */
 export function AppSignInApp({ clubSlug, clubName, request }: { clubSlug: string; clubName: string; request: SsoRequest | null }) {
-  const { identity } = usePublicIdentity();
+  const { identity, account } = usePublicIdentity();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,6 +33,18 @@ export function AppSignInApp({ clubSlug, clubName, request }: { clubSlug: string
         <Notice tone="info">Ouvre le lien reçu par e-mail sur ce téléphone : l&apos;application se connectera toute seule.</Notice>
         <LicensedAccessGate module="app" />
       </div>
+    );
+  }
+
+  // L'app ne reçoit par ici que l'accès d'un lien personnel : un compte s'y connecte avec son mot de passe.
+  if (isAccountToken(identity.token)) {
+    return (
+      <Card className="mx-auto flex w-full max-w-md flex-col gap-5">
+        <Notice tone="info" title="Connecte-toi dans l'application">
+          Utilise ton adresse {account?.email ?? "email"} et ton mot de passe, directement dans l&apos;application.
+        </Notice>
+        <Button onClick={() => (window.location.href = callbackUrl({ error: "cancelled", state: request.state }))}>Revenir à l&apos;application</Button>
+      </Card>
     );
   }
 

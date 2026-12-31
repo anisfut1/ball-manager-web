@@ -44,6 +44,7 @@ export const EMARQUE_STATUS: Record<string, { label: string; tone: BadgeTone }> 
   error: { label: "Erreur de traitement", tone: "danger" },
   needs_review: { label: "En cours de vérification", tone: "warning" },
   not_available: { label: "Pas de feuille e-Marque", tone: "neutral" },
+  received: { label: "Feuille reçue", tone: "success" },
 };
 
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {

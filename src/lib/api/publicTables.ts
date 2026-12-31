@@ -43,6 +43,11 @@ export interface PublicTableAssignmentsListDto {
   matches: PublicTableAssignmentsForMatchDto[];
 }
 
+/** GET /v1/public/clubs : clubs actifs (plan du site). */
+export async function listPublicClubs(): Promise<components["schemas"]["PublicClubListDto"]["clubs"]> {
+  return (await apiFetch<components["schemas"]["PublicClubListDto"]>("/v1/public/clubs")).clubs;
+}
+
 /** GET /v1/public/clubs/:clubSlug — infos club minimales, aucune session requise. */
 export async function getPublicClub(clubSlug: string): Promise<PublicClubDto> {
   return apiFetch<PublicClubDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}`);

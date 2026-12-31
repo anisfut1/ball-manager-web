@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronsUpDown, LogOut, ShieldCheck } from "lucide-react";
-import { signOutAction } from "@/server/actions/auth";
+import { SignOutForm } from "@/features/session/SignOutForm";
 import { monogram } from "@/lib/ui/accent";
 import { Popover, menuItemClass } from "@/components/ui/Popover";
 import type { ShellUser } from "./types";
@@ -16,7 +16,7 @@ export function UserAvatar({ name, className = "size-8 text-xs" }: { name: strin
 }
 
 /** Bas de sidebar : identité + menu (plateforme si autorisé, déconnexion). */
-export function UserMenu({ user, isPlatformAdmin, platformActive }: { user: ShellUser; isPlatformAdmin: boolean; platformActive: boolean }) {
+export function UserMenu({ user, clubSlugs, isPlatformAdmin, platformActive }: { user: ShellUser; clubSlugs: readonly string[]; isPlatformAdmin: boolean; platformActive: boolean }) {
   return (
     <Popover
       label="Menu du compte"
@@ -42,12 +42,12 @@ export function UserMenu({ user, isPlatformAdmin, platformActive }: { user: Shel
               Administration plateforme
             </Link>
           ) : null}
-          <form action={signOutAction}>
+          <SignOutForm clubSlugs={clubSlugs}>
             <button type="submit" role="menuitem" className={menuItemClass}>
               <LogOut aria-hidden />
               Se déconnecter
             </button>
-          </form>
+          </SignOutForm>
         </>
       )}
     </Popover>
