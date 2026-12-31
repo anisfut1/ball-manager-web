@@ -1,6 +1,6 @@
 # 34. Une seule connexion sur tout le site
 
-Statut : **lot 1 validé le 28/12/2026 et codé**, avec la seconde connexion supprimée (retour du club, 28/12). Reste du lot 2 à faire. Retour du club (28/12) : « si je suis connecté, je dois le savoir ».
+Statut : **lot 1 validé le 28/12/2026 et en ligne le 31/12**, avec la seconde connexion supprimée (retour du club, 28/12). Reste du lot 2 à faire. Retour du club (28/12) : « si je suis connecté, je dois le savoir ».
 
 ## Constat
 
@@ -35,7 +35,7 @@ Un compte (email et mot de passe) est le même partout, mais le site garde deux 
 - Déconnecter tous les appareils (téléphone perdu).
 - `/login` avec un compte de licencié : arrivée dans son espace licencié. Avec les deux : espace club, comme aujourd'hui.
 - Les personnes déjà connectées le restent : leur session est reprise à la visite suivante.
-- Session de l'espace club en cookie `HttpOnly`, comme celle des licenciés. D'ici là, elle reste lisible par le code de la page, comme aujourd'hui ; celle d'un simple licencié ne l'est jamais.
+- Le volet technique de la session est suivi dans `ball-manager-back`, `docs/SUIVI.md`.
 
 ## Rien ne disparaît
 

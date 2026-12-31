@@ -1,6 +1,6 @@
 # Plan 11 : mettre les rappels en pause depuis l'app
 
-Dépôt : `ball-manager-app` (4a20e23). Statut : **validé par Rida le 25/12/2026.**
+Dépôt : `ball-manager-app` (4a20e23). Statut : **validé par le club le 25/12/2026, en ligne.**
 
 ## Constat
 
@@ -56,7 +56,7 @@ Les rappels repartent ce jour-là
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert
-- Manuel, par Rida, sur téléphone : poser une pause dans l'app, la voir sur le site, la retirer sur le site, la voir disparaître dans l'app après actualisation
+- Manuel, par le club, sur téléphone : poser une pause dans l'app, la voir sur le site, la retirer sur le site, la voir disparaître dans l'app après actualisation
 
 ## Livraison
 

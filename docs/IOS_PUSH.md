@@ -78,7 +78,7 @@ En-têtes APNs :
 - **Au moins un appareil atteint** : la notification est « envoyée ». On ne réessaie pas pour les autres appareils, ce qui provoquerait des doublons.
 - **Jeton refusé définitivement** (410, `Unregistered`, `BadDeviceToken`, `DeviceTokenNotForTopic`) : il est révoqué et n'est plus jamais utilisé.
 
-## Configuration (API, variables Vercel)
+## Configuration (API, variables Railway)
 
 | Variable | Valeur |
 |---|---|

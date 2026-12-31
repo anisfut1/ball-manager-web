@@ -19,7 +19,7 @@ import type { TeamLifeClient } from "./team-life-client";
 const upper = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 
 /**
- * Carrousel du coach (demande de Rida, plan 25) : le prochain rendez-vous
+ * Carrousel du coach (demande du club, plan 25) : le prochain rendez-vous
  * d'abord, puis les suivants des 7 prochains jours, enfin les dernières
  * présences. L'API choisit les vues et refuse qui ne gère pas l'équipe :
  * dans ce cas rien ne s'affiche. Une panne ne cache jamais le reste de la page.

@@ -1,6 +1,6 @@
 # Plan 29 : Tables de marque, voir ce qui manque et n'oublier aucun match
 
-Dépôts : `ball-manager-back` (b764a2f), `ball-manager-web` (76098cd), `ball-manager-app` (f00de82). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (b764a2f), `ball-manager-web` (76098cd), `ball-manager-app` (f00de82). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 Espace club, espace public et app. Constats lus dans le code.
 
@@ -91,4 +91,4 @@ Ordre : API, site, app.
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, données fictives : responsable et joueur sur téléphone, responsable sur ordinateur, coach et joueur dans l'app. Sur l'exemple, téléphone du responsable, la page passe de 3 600 à 1 600 pixels en montrant un match et trois semaines de plus.
+Envoyées au club le 25/12/2026, données fictives : responsable et joueur sur téléphone, responsable sur ordinateur, coach et joueur dans l'app. Sur l'exemple, téléphone du responsable, la page passe de 3 600 à 1 600 pixels en montrant un match et trois semaines de plus.

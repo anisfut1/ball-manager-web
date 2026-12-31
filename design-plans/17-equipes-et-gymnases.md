@@ -1,6 +1,6 @@
 # Plan 17 : Équipes et Gymnases, et une synchro FFBB qu'un doublon ne casse plus
 
-Dépôts : `ball-manager-back` (e55cc85), `ball-manager-web` (ff88c53), `ball-manager-app` (9e38d8b). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (e55cc85), `ball-manager-web` (ff88c53), `ball-manager-app` (9e38d8b). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 ## Constat
 
@@ -41,7 +41,7 @@ Dépôts : `ball-manager-back` (e55cc85), `ball-manager-web` (ff88c53), `ball-ma
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les trois dépôts ; captures comparées aux maquettes, à 1280 et 390 px
-- Manuel, par Rida : essayer de créer une équipe identique à une autre, lire le refus
+- Manuel, par le club : essayer de créer une équipe identique à une autre, lire le refus
 
 ## Livraison
 

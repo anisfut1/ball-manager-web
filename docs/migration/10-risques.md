@@ -29,7 +29,7 @@
 - Hors périmètre : historique de `ball-manager-back`, secrets non commités (`.env.local`).
 
 ## Acceptation de risque R-013 (TRT-001)
-- **Énoncé** : « Risque accepté par Rida le 2026-10-07 : l'annuaire public reste ouvert jusqu'à la livraison du LOT-02, sans mesure conservatoire. »
+- **Énoncé** : « Risque accepté par le club le 2026-10-07 : l'annuaire public reste ouvert jusqu'à la livraison du LOT-02, sans mesure conservatoire. »
 - **Périmètre** : `GET /v1/public/clubs/:slug/licencies` (liste `id`, prénom, nom, `claimed`), consommé par `src/features/public/IdentifyView.tsx:66-87` et `src/lib/api/publicTables.ts:51`.
 - **Date de révision obligatoire** : **au plus tard à la livraison du LOT-02, et en tout cas au prochain point 🛑 de Phase 4**, selon l'événement qui survient en premier. À cette échéance l'acceptation expire ; elle doit être renouvelée explicitement ou le risque traité.
 - **Conséquence au plan** : LOT-02 passe **en tête** des lots de Phase 4 (`03-plan-migration.md`).

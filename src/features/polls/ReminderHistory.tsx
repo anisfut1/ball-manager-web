@@ -4,7 +4,7 @@ import { formatDateTime, plural } from "./format";
 
 type Entry = NonNullable<PollResultsDto["reminders"]["history"]>[number];
 
-/** « 8 janv., 18:02 · Rida », « … · automatique », ou la date seule si l'auteur n'a pas de prénom. */
+/** « 8 janv., 18:02 · Camille », « … · automatique », ou la date seule si l'auteur n'a pas de prénom. */
 export function entryTitle(entry: Entry, timezone: string): string {
   const when = formatDateTime(entry.at, timezone);
   if (entry.automatic) return `${when} · automatique`;

@@ -1,6 +1,6 @@
 # Plan 12 : envoyer les rappels à l'heure
 
-Dépôt : `ball-manager-back` (2ae710f). Statut : **validé par Rida le 25/12/2026.**
+Dépôt : `ball-manager-back` (2ae710f). Statut : **validé par le club le 25/12/2026, en ligne.**
 
 > Précisions à la réalisation : la synchro FFBB d'un club a lieu au plus une fois par heure (réglage existant), et l'horloge ne la lance pas entre 22 h et 7 h, pour ne pas notifier un score la nuit.
 
@@ -61,7 +61,7 @@ Ce sont des estimations, pas un comptage des envois réels, que seule la base co
 
 - Exclude : **tout ce qui contacte FBI** (dérogations, feuilles e-Marque), qui garde son rythme actuel : l'accélérer pourrait faire bloquer l'accès par la FFBB ; textes et fenêtres des rappels ; crons Vercel
 
-## À vérifier par Rida dans Railway
+## À vérifier par le club dans Railway
 
 - Mise en veille automatique (« Serverless » ou « App Sleeping ») **désactivée** : sinon l'horloge s'arrête avec l'API
 - Un seul exemplaire du service (« Replicas : 1 »)
@@ -69,7 +69,7 @@ Ce sont des estimations, pas un comptage des envois réels, que seule la base co
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert ; image Railway construite et démarrée par la CI
-- En production, à partir du 4 janvier : une ligne de journal par passage qui envoie quelque chose ; Rida confirme un rappel de séance reçu à l'heure
+- En production, à partir du 4 janvier : une ligne de journal par passage qui envoie quelque chose ; le club confirme un rappel de séance reçu à l'heure
 
 ## Stop conditions
 

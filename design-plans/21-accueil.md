@@ -1,6 +1,6 @@
 # Plan 21 : Accueil, voir tout de suite ce qu'il y a à faire
 
-Dépôts : `ball-manager-web` (9356d55), `ball-manager-app` (6e8fc6c). Aucun changement d'API. Statut : **version 4 validée par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-web` (9356d55), `ball-manager-app` (6e8fc6c). Aucun changement d'API. Statut : **version 4 validée par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 Écran concerné : l'accueil personnel des coachs, joueurs et familles (`/public/{club}/accueil` et premier onglet de l'app). L'accueil de l'espace club (administrateurs) ne change pas.
 
@@ -22,7 +22,7 @@ Les points 5 à 8 sont lus dans le code, pas constatés en production.
 
 ## Design decision
 
-### Retours de Rida sur la version 1
+### Retours du club sur la version 1
 
 - Un coach a forcément un compte : le message « Crée ton compte » disparaît pour lui, et les **résultats de ses équipes** prennent sa place.
 - **Un onglet par personne** au lieu de deux accueils mélangés.
@@ -79,7 +79,7 @@ Un match du coach est à faire tant qu'il reste une réponse en attente, un refu
 | Nom, équipes et rôles, « Ta semaine au club » | Identiques |
 | Boutons « Fiche équipe » ou « Mon équipe », « Mon planning » | Identiques |
 | Prochain match : logos, équipes, date, heure, côté, gymnase, journée, compétition, compte à rebours, lien | Tout est gardé, en plus compact |
-| « Crée ton compte » (site) | Retiré pour un coach, à la demande de Rida ; gardé pour les autres, après « À faire » |
+| « Crée ton compte » (site) | Retiré pour un coach, à la demande du club ; gardé pour les autres, après « À faire » |
 | Invitation aux notifications (app) | Identique |
 | Checklist du coach : semaine, nombre à faire, cases, notes, « En retard », « Tout est fait » | Identique |
 | « Ajouter un enfant » | Gardé, au bout des onglets |
@@ -120,9 +120,9 @@ Le site et l'app filtrent les réponses déjà reçues ; aucun changement d'API.
 
 ## Stop conditions
 
-- Une ligne du relevé ne peut pas être tenue : demander à Rida avant de continuer.
+- Une ligne du relevé ne peut pas être tenue : demander au club avant de continuer.
 - Un changement d'API devient nécessaire.
 
 ## Maquettes
 
-Version 4 envoyée à Rida le 25/12/2026, faite avec les vrais composants et des noms fictifs : coach sans enfant rattaché (téléphone et ordinateur), parent de deux enfants, coach qui a aussi un enfant, et l'app. Elles ne montrent pas les messages de panne ni le lot 3.
+Version 4 envoyée au club le 25/12/2026, faite avec les vrais composants et des noms fictifs : coach sans enfant rattaché (téléphone et ordinateur), parent de deux enfants, coach qui a aussi un enfant, et l'app. Elles ne montrent pas les messages de panne ni le lot 3.

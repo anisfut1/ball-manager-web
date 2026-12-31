@@ -1,6 +1,6 @@
 # Plan 20 : Dérogations FBI, répondre d'un coup d'œil et savoir si la réponse est partie
 
-Dépôts : `ball-manager-back` (6b89adf), `ball-manager-web` (96ed35b), `ball-manager-app` (3cc8c36). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (6b89adf), `ball-manager-web` (96ed35b), `ball-manager-app` (3cc8c36). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 ## Constat
 
@@ -14,7 +14,7 @@ Lu dans le code, pas constaté en production.
 
 ## Design decision
 
-### L'ordinateur du club est une solution temporaire (Rida, 25/12/2026)
+### L'ordinateur du club est une solution temporaire (demande du club, 25/12/2026)
 
 - **Aucun bouton ne disparaît**, sur le site ni dans l'app : « Vérifier sur FBI », Accepter, Refuser, filtres.
 - Les écrans ne supposent jamais que l'ordinateur du club existe. Si l'API répond tout de suite, le résultat s'affiche tout de suite, comme aujourd'hui. Le suivi « en attente » n'apparaît que si un envoi est réellement en file.
@@ -78,7 +78,7 @@ Un test par ligne de ce tableau, écrit **avant** de toucher à l'écran et pass
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les trois dépôts ; captures comparées aux maquettes, à 1280 et 390 px
 - **Aucun essai contre le vrai FBI** : tout est vérifié avec un faux
-- Manuel, par Rida : lire la page ; à la prochaine vraie demande, vérifier l'état de la réponse
+- Manuel, par le club : lire la page ; à la prochaine vraie demande, vérifier l'état de la réponse
 
 ## Livraison
 

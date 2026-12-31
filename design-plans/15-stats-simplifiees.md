@@ -1,6 +1,6 @@
 # Plan 15 : Suivi → Stats, voir d'abord ce qui demande une action
 
-Dépôts : `ball-manager-web` (c04d608) et `ball-manager-app` (13d0b19). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-web` (c04d608) et `ball-manager-app` (13d0b19). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 > Précisions à la réalisation : le résultat du dernier essai reste affiché sous chaque match, car la fiche du match ne le montre pas ; « Relancer » reste possible partout où il l'était, donc aussi en attente et publiées.
 

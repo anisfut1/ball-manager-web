@@ -15,7 +15,7 @@
 | Q-009 | Vitest + jsdom + Testing Library en devDependencies : **accepté** 2026-10-07. **Installé le 2026-10-07** (jsdom, Testing Library ; environnement déclaré par fichier). | ✅ Résolue |
 | Q-010 | Volumétrie : placeholder non renseigné → « garde tes estimations » appliqué ; toute estimation reste marquée « estimé » dans `08`. | ✅ Résolue (par défaut) |
 
-| D-3 | **TRT-001 : option B, risque accepté** par Rida le 2026-10-07 (voir R-013, `10-risques.md`). Révision obligatoire : au plus tard à la livraison du LOT-02 et, en tout cas, au prochain point 🛑 de Phase 4. LOT-02 en tête des lots de Phase 4. | ✅ Résolue 2026-10-07 |
+| D-3 | **TRT-001 : option B, risque accepté** par le club le 2026-10-07 (voir R-013, `10-risques.md`). Révision obligatoire : au plus tard à la livraison du LOT-02 et, en tout cas, au prochain point 🛑 de Phase 4. LOT-02 en tête des lots de Phase 4. | ✅ Résolue 2026-10-07 |
 | Q-011 | **S3 : coexistence puis remplacement progressif** (décision 2026-10-07). ADR-005 « Acceptée » pour S3 ; le mécanisme de routage est révisé (plus de reverse proxy VPS commun, voir Q-012, Q-016). | ✅ Résolue |
 | Q-012 | **Le nouveau back sera hébergé sur Railway** (décision 2026-10-07 ; le front est sur Vercel, pas sur un VPS, voir Q-017). ADR-007, ADR-003 et ADR-004 révisés ; ADR-002 (TypeScript + Hono) reste « Proposée ». | ✅ Résolue (hébergement) |
 | Q-013 | Configuration « du VPS » : **déduite du dépôt** (`01` §8) puis **caduque** : le propriétaire a confirmé (Q-017) que le front est sur Vercel, ce que le dépôt documentait. Aucun VPS dans le projet. | ✅ Résolue (caduque) |

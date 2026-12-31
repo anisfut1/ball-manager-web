@@ -1,6 +1,6 @@
 # Plan 09 : compléter les notifications des tâches de coachs
 
-Dépôt concerné : `anisfut1/ball-manager-back`. Written against: b0e51d8. Statut : **validé par Rida, réalisé dans l'API (ball-manager-back#127).**
+Dépôt concerné : `anisfut1/ball-manager-back`. Written against: b0e51d8. Statut : **validé par le club, réalisé dans l'API (ball-manager-back#127).**
 
 ## Correction de départ
 
@@ -60,7 +60,7 @@ Clés d'idempotence : `coach-task:{id}` reste valable pour la première annonce 
 - Tâche cochée le vendredi avant 18 h : pas de rappel ; deux passages du cron : un seul rappel
 - Réattribuée A → B → A : A n'est pas prévenu deux fois
 - `npm run lint`, `npm run typecheck`, `npm test` au vert, nombre de tests avant et après
-- Manuel, par Rida : donner une tâche d'essai à un coach qui a l'app, puis la donner à un autre
+- Manuel, par le club : donner une tâche d'essai à un coach qui a l'app, puis la donner à un autre
 
 ## À savoir
 

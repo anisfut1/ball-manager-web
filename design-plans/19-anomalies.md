@@ -1,6 +1,6 @@
 # Plan 19 : Anomalies, des boutons qui marchent et rien de caché
 
-Dépôts : `ball-manager-back` (a4074e7), `ball-manager-web` (f037333), `ball-manager-app` (042d117). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (a4074e7), `ball-manager-web` (f037333), `ball-manager-app` (042d117). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 ## Constat
 
@@ -52,7 +52,7 @@ Tout ce que la page permet aujourd'hui reste possible : ouvrir chaque match, app
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les trois dépôts ; retrait et fermetures rejoués sur PostgreSQL ; captures comparées aux maquettes
-- Manuel, par Rida : retirer une anomalie, la remettre
+- Manuel, par le club : retirer une anomalie, la remettre
 
 ## Livraison
 

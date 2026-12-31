@@ -79,7 +79,7 @@ L'audit n'a pas pu être fait directement : aucun accès Vercel depuis cette ses
 - `https://github.com/anisfut1/SCSB`
 - `https://github.com/anisfut1/club-manager-api`
 
-À mettre à jour après le renommage, avec `git remote set-url`. Le partenaire (Rida) devra faire de même sur ses clones.
+À mettre à jour après le renommage, avec `git remote set-url`. Le partenaire devra faire de même sur ses clones.
 
 ## Supabase
 

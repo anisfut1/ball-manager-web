@@ -1,6 +1,6 @@
 # Plan 23 : page Matchs, voir les reports et trouver son équipe
 
-Dépôts : `ball-manager-web` (7d35b2e), `ball-manager-app` (8f17807). Aucun changement d'API. Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-web` (7d35b2e), `ball-manager-app` (8f17807). Aucun changement d'API. Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
 Écran : la liste des matchs, sur le site (`/public/{club}/matchs` et `/c/{club}/matchs`) et l'onglet Matchs de l'app. La fiche d'un match n'est pas concernée.
 
@@ -85,9 +85,9 @@ Dépôts : `ball-manager-web` (7d35b2e), `ball-manager-app` (8f17807). Aucun cha
 
 ## Stop conditions
 
-- Une ligne du relevé ne peut pas être tenue : demander à Rida.
+- Une ligne du relevé ne peut pas être tenue : demander au club.
 - Deux gymnases réels finissent sous le même titre.
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, faites avec les vrais écrans et des matchs fictifs : téléphone, app et ordinateur, avant et après. Elles ne montrent pas la liste des journées ouverte dans l'app, ni le badge de dérogation.
+Envoyées au club le 25/12/2026, faites avec les vrais écrans et des matchs fictifs : téléphone, app et ordinateur, avant et après. Elles ne montrent pas la liste des journées ouverte dans l'app, ni le badge de dérogation.

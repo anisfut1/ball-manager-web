@@ -1,6 +1,6 @@
 # Plan 08 : des messages d'erreur compréhensibles depuis l'API
 
-Dépôt concerné : `anisfut1/ball-manager-back`. Written against: 804f0a5. Statut : **à valider par Rida, rien n'est codé.**
+Dépôt concerné : `anisfut1/ball-manager-back`. Written against: 804f0a5. Statut : **validé le 25/12/2026, en ligne.**
 
 ## Evidence chain
 
@@ -90,7 +90,7 @@ Dépôt concerné : `anisfut1/ball-manager-back`. Written against: 804f0a5. Stat
 
 - `npm run lint`, `npm run typecheck`, `npm test` : au vert, nombre de tests avant et après
 - OpenAPI inchangée, donc types du site et de l'app inchangés
-- Manuel, par Rida : Intégrations avec un mauvais mot de passe FBI d'essai, puis Synchronisation. **Ne pas tester l'envoi d'une dérogation**, c'est une action réelle auprès de la FFBB
+- Manuel, par le club : Intégrations avec un mauvais mot de passe FBI d'essai, puis Synchronisation. **Ne pas tester l'envoi d'une dérogation**, c'est une action réelle auprès de la FFBB
 
 ## Stop conditions
 

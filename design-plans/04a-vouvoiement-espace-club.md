@@ -1,6 +1,6 @@
 # Vouvoyer partout dans Suivi, Réglages et Tâches coachs
 
-Written against: 8bd238d (`main`)
+Written against: 8bd238d (`main`). Statut : validé par le club, en ligne.
 
 ## Evidence chain
 
@@ -56,7 +56,7 @@ Remplacer uniquement les mots indiqués. Les numéros de ligne valent pour 8bd23
 
 - Inherit : espace club ; espace licencié pour les deux composants partagés, en tournure neutre
 - Verify : `/public/{club}/derogations` et la gestion des tâches coachs de l'espace public
-- Exclude : tout autre texte de `/public/*`, `features/polls`, `features/team-life` (tutoiement voulu) ; textes techniques (plan 06) ; contradiction FFBB / FBI sur la source du calendrier (décision de Rida attendue)
+- Exclude : tout autre texte de `/public/*`, `features/polls`, `features/team-life` (tutoiement voulu) ; textes techniques (plan 06) ; contradiction FFBB / FBI sur la source du calendrier (décision du club attendue)
 
 ## Validation
 

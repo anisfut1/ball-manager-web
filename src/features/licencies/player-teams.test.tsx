@@ -6,7 +6,7 @@ import type { LicencieDto } from "@/lib/api/licencies";
 import { movedTeams } from "./player-teams";
 import { RosterBoard } from "./RosterBoard";
 
-/** Un joueur dans plusieurs équipes (Rida, 2026-12-26). Données fictives. */
+/** Un joueur dans plusieurs équipes (demande du club, 2026-12-26). Données fictives. */
 const api = vi.hoisted(() => ({ updateProfile: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: api.refresh }) }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { licencies: api } }));

@@ -1,6 +1,6 @@
 # Ball Manager — Référentiel des fonctionnalités
 
-**Dernière mise à jour : 2026-12-28** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
+**Dernière mise à jour : 2026-12-31** pour les pages du club, l'administration et le journal ; le reste date du 2026-10-08. État constaté dans le code (`ball-manager-web` branche `main`, `ball-manager-back` branche `main`) et dans la base Supabase de production.
 
 Ce document est la **référence fonctionnelle** : ce que fait l'application, pour qui, avec quels écrans, quels appels API, quelles données et quelles tâches automatiques. Il complète, sans les remplacer :
 
@@ -30,7 +30,7 @@ Sommaire :
 | Brique | Techno | Hébergement | Rôle |
 |---|---|---|---|
 | Site (`ball-manager-web`) | Next.js 16, React 19 | Vercel, région `dub1` (Dublin) | Affichage, formulaires. Aucune règle métier, aucune requête métier Supabase (seule l'authentification passe par Supabase Auth) |
-| API (`ball-manager-back`) | Hono, TypeScript | Vercel, région `dub1` | Toute la logique métier, les droits, les intégrations |
+| API (`ball-manager-back`) | Hono, TypeScript | Railway, Amsterdam | Toute la logique métier, les droits, les intégrations |
 | Base de données | Supabase Postgres 17 | `eu-west-1` (Irlande) | 46 tables, RLS activée partout ; photos dans le stockage `licencie-photos` |
 | Worker FBI local | Node + Chromium (Playwright) | Mac du club (`ops/fbi-local-worker`) | Connexion FBI depuis une IP acceptée par la FFBB : feuilles e-Marque, dérogations, calendrier |
 | Emails | Resend | Domaine `ball-manager.fr` (SPF, DKIM, DMARC) | Invitations, codes d'inscription, mot de passe oublié |
@@ -177,7 +177,7 @@ Deux circuits distincts :
 ### 3.13 Vie d'équipe — lavage des maillots (Lot 3)
 - Seule tâche gérée, matchs officiels uniquement. **Le logiciel suggère, le coach décide** (rien n'est attribué automatiquement).
 - Fiche match (coach / admin) : bloc « 3. Maillots » → « Choisir » : SUGGÉRÉS (convocation confirmée, convoqués, ou disponibles), puis AUTRES (non convoqués, refus, indisponibles en dernier) ; à situation égale, moins de lavages cette saison d'abord, et on évite la personne du match précédent.
-- Libellé : « Parent de Lina Martin » (mineur) ou « Anis Abed » (majeur), jamais de nom de famille inventé. Compteur « 1er lavage cette saison ».
+- Libellé : « Parent de Lina Martin » (mineur) ou « Sam Essai » (majeur), jamais de nom de famille inventé. Compteur « 1er lavage cette saison ».
 - Famille désignée : carte « Maillots — Vous êtes en charge du lavage des maillots après le match » sur l'accueil, bouton « J'ai vu » ; ligne ajoutée à SA convocation si l'attribution est faite avant l'envoi.
 - Coach : « Maillots à attribuer » dans « À faire » pour chaque match des 14 prochains jours (« Fait » une fois attribué).
 - API (préfixe `…/team-life`) : `GET /matches/{id}/laundry/suggestions` (lecture seule), `PUT|DELETE /matches/{id}/laundry`, public `POST /matches/{id}/laundry/seen`.
@@ -199,7 +199,7 @@ Deux circuits distincts :
 
 ### 3.10 Espace public et accueil personnel
 - Sans compte : matchs, résultats, classements, fiches joueurs, classement des tables.
-- Identification : la personne tape son **prénom et son nom** (ordre libre, fautes tolérées : « ansi abde meriuam » retrouve Anis) ; l'API propose au plus 5 fiches au format « Anis A. », jamais la liste du club. Puis **lien personnel** par email (adresse masquée affichée, rappel « regarde dans tes indésirables »).
+- Identification : la personne tape son **prénom et son nom** (ordre libre, fautes tolérées : « exmple camile » retrouve Camille Exemple) ; l'API propose au plus 5 fiches au format « Camille E. », jamais la liste du club. Puis **lien personnel** par email (adresse masquée affichée, rappel « regarde dans tes indésirables »).
 - Introuvable : « **Prévenir le club** » (nom, email, message) envoie un email aux administrateurs du club, « Répondre » écrit directement à la personne.
 - Accueil personnel : ses équipes (jouées et coachées), prochain match, bilan de la saison (une ligne par équipe, mêmes calculs que la page Résultats), derniers matchs, à faire, ses tables à venir, agenda. « Crée ton compte » n'est montré qu'aux joueurs et parents venus par un lien personnel.
 - API : `GET /public/clubs/{slug}`, `POST …/licencies/search`, `POST …/access-requests`, `POST …/licencies/{lid}/request-link`, `GET …/me`, `GET …/home`. L'ancien annuaire `GET …/licencies` répond `410` depuis le 2026-10-08.
@@ -298,13 +298,12 @@ Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feui
 
 | Quoi | Où | Fréquence | Effet |
 |---|---|---|---|
-| `fbi-frequent-sync.yml` | GitHub Actions (API) | toutes les 15 min | Synchro FFBB, joignabilité FBI, empile les jobs FBI récurrents, traite la file et lit les e-Marque |
-| `/internal/cron/ffbb` | Vercel Cron | 03:00 UTC | Synchro FFBB complète |
-| `/internal/cron/fbi-enqueue` | Vercel Cron | 03:15 UTC | Empile les jobs FBI (e-Marque, dérogations, calendrier) |
-| `/internal/cron/fbi-jobs` | Vercel Cron | 03:30 UTC | Traite la file FBI |
-| `/internal/cron/emarque-parse` | Vercel Cron | 03:45 UTC | Lit les feuilles téléchargées |
-| `/internal/cron/fbi-reachability` | appelée par le workflow GitHub | 15 min | Mesure si FBI répond depuis l'API |
-| Worker FBI local | Mac du club (`npm run fbi:local-worker`) | en continu, passes espacées | Exécute les jobs FBI avec une seule session ; tient un verrou (`fbi_paused_until`) pour que Vercel ne se connecte pas en parallèle |
+| Rappels et notifications en attente | horloge de l'API (Railway) | 5 min | Rappels à l'heure, reprise des envois en échec |
+| Synchro FFBB | horloge de l'API | 15 min, rien de 22 h à 7 h | Clubs dus, au plus une fois par heure chacun ; laissée à l'ordinateur du club quand il tourne |
+| Lecture des feuilles e-Marque | horloge de l'API | 10 min | Feuilles déjà reçues |
+| `fbi-frequent-sync.yml` | GitHub Actions (API) | demandé toutes les 15 min, 5 à 13 h en réalité | Tâches FBI (empiler, traiter) ; rappelle les trois ci-dessus en secours |
+| `/internal/cron/fbi-reachability` | appelée par le workflow GitHub | à chaque passage | Mesure si FBI répond depuis l'API |
+| Worker FBI local | Mac du club (`npm run fbi:local-worker`) | en continu, passes espacées | Traite la file FBI ; fait aussi la synchro FFBB quand il tourne, l'API s'abstient alors |
 
 Types de jobs FBI (`src/jobs/`) : découverte/téléchargement e-Marque, vérification d'une dérogation, vérification de toutes les dérogations, rapprochement du calendrier, test de connexion.
 
@@ -312,7 +311,7 @@ Types de jobs FBI (`src/jobs/`) : découverte/téléchargement e-Marque, vérifi
 
 ## 6. Données
 
-46 tables (schéma `public`, RLS partout), 78 migrations (`ball-manager-back/supabase/migrations`). Volumes approximatifs au 2026-10-08.
+Schéma `public`, RLS partout ; les migrations de `ball-manager-back/supabase/migrations` font foi. Relevé du 2026-10-08 : 46 tables, davantage depuis (sondages, feuilles déposées, pause des rappels).
 
 | Domaine | Tables |
 |---|---|
@@ -353,7 +352,7 @@ Variables : `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_REPLY_TO` (facultative), `P
 | A-2 | Gestion des membres et rôles côté club : API sans écran dédié | Info | **Couvert** : les rôles du quotidien se posent dans la liste Joueurs (décision du 2026-10-08) |
 | A-3 | Routes sans appelant dans le site : `GET /clubs/{id}/emarque-imports`, `POST /clubs/{id}/matches/{mid}/derogation/respond` (doublon de `/derogations/{did}/respond`) | Faible | Garder (outil) ou retirer après vérification |
 | A-4 | Nom d'expéditeur des emails de compte affiché « noreply@… » dans Gmail malgré `Ball Manager <…>` dans le code | Moyen | En cours : relire l'en-tête `From:` d'un email reçu |
-| A-5 | Accès FBI dépendant du Mac du club (IP Vercel bloquée par FBI) | Élevé | Worker dédié toujours allumé (mini-PC / VPS dont l'IP est acceptée), supervision |
+| A-5 | Accès FBI dépendant du Mac du club (FBI bloque les adresses des hébergeurs) | Élevé | Worker dédié toujours allumé (mini-PC / VPS dont l'IP est acceptée), supervision |
 | A-6 | Anti-rafale « mot de passe oublié » en mémoire, par instance | Faible | Limiteur partagé (table ou Redis) si abus constaté |
 | A-7 | Recherche d'un compte par email en parcourant les comptes (`listUsers`) | Faible | Fonction SQL dédiée quand le nombre de comptes grandira |
 | A-8 | Photos de licenciés, joueurs souvent mineurs | Info | **Accès restreint** (lot P-4) : photos réservées aux membres du club autorisés, jamais à un visiteur non connecté ; celle d'un mineur, ou d'une fiche sans date de naissance, à son équipe, ses coachs, les admins du club et les comptes rattachés à sa fiche ; URL signées valables 1 h |
@@ -369,6 +368,8 @@ Variables : `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_REPLY_TO` (facultative), `P
 ## 9. Feuille de route
 
 Le chantier de migration front → back et ses lots (LOT-02 à LOT-13) sont suivis dans [`docs/migration/00-suivi-progression.md`](migration/00-suivi-progression.md) ; ils ne sont pas répétés ici.
+
+L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md).
 
 **Maintenant**
 - A-4 : nom d'expéditeur « Ball Manager » dans Gmail.
@@ -392,6 +393,19 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 
 **2026-12-31**
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
+- **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.
+- L'API passe à Hono 5, le site à Next 16.5.3. Une nouvelle version d'un outil attend désormais 14 jours, sauf correctif de sécurité.
+- L'ancienne API sur Vercel est supprimée ; tout passe par Railway depuis le 24.
+
+**2026-12-30**
+- Google : le club de démonstration n'est jamais proposé. Plan du site déclaré dans Google Search Console.
+- Site installé sur le téléphone : « Me reconnaître » n'apparaît que sur les pages ouvertes à tous.
+
+**2026-12-29**
+- **Feuilles à récupérer** (Suivi, admins) : matchs joués sans feuille, par semaine, avec le code de division et le numéro à copier dans FBI ; dépôt groupé des ZIP, chacun rangé tout seul ; une feuille remplacée se reprend pendant 30 jours. Le site n'envoie rien à FBI. Championnats et coupes de la saison en cours seulement.
+- Fiche du match, admins : score final et score de chaque période lus sur la feuille.
+- Résultats : filtre « Coupes », tous les tours d'une coupe réunis.
+- Sécurité : seuls les scripts du site s'exécutent (politique posée à chaque page par `src/proxy.ts`). Marche arrière : `CSP_REPORT_ONLY=1`.
 
 **2026-12-28**
 - **Une seule connexion, lot 1** (plan 34) : l'en-tête public montre toujours si on est connecté ; « Se déconnecter » ferme tout le site sur ce navigateur ; les pages aux noms abrégés disent pourquoi. Une seule connexion pour l'espace club et l'espace licencié : `GET /public/{slug}/compte/session` rend aussi la session de l'espace club.
@@ -414,6 +428,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Réglages, onglet Club : pause des rappels automatiques pendant les vacances.
 
 **2026-12-24**
+- **L'API passe de Vercel à Railway.** Elle lance elle-même rappels, synchro FFBB et lecture des feuilles depuis le 25.
 - Réglages, onglet Club : raccourcis « Membres et accès ».
 - Administration du club : menu réduit de 9 à 3 entrées (Suivi, Tâches coachs, Réglages) ; les autres pages deviennent des onglets, à la même adresse.
 - Compteurs de « Suivi » (admin) : pastille dans le menu (anomalies + dérogations FBI à répondre) et chiffres sur les onglets Anomalies et Dérogations FBI. Rien à zéro ni si l'API échoue.
@@ -469,7 +484,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - Espace public : « retrouve ton nom » par prénom + nom (fautes et ordre tolérés), « Prévenir le club » si introuvable ; annuaire public fermé (R-013).
 - Comptes de A à Z : emails Ball Manager (invitation, nouvel accès, mot de passe oublié), pages `/bienvenue` et `/mot-de-passe-oublie`.
 - Plateforme : arrivée sur Clubs, page par club pour nommer/retirer les administrateurs.
-- Performance : fonctions Vercel à Dublin (à côté de la base), pages déjà vues gardées 30 s.
+- Performance : API à Dublin (à côté de la base ; sur Vercel à l'époque), pages déjà vues gardées 30 s.
 - Emails : délivrabilité (contenu, lien vers le domaine officiel, Reply-To), rappel « indésirables » dans l'espace public.
 - Tables de marque : classement de la saison (podium), photo dans les affectations, « se positionner quand même ».
 - Joueurs : photo depuis un fichier (compressée), fiche joueur publique, lien vers la fiche depuis les stats.
@@ -493,5 +508,6 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 
 - **Nouvelle route API** : `npm run docs:routes` dans `ball-manager-back` (régénère `docs/API_ROUTES.md` et liste les écarts code/contrat), puis régénérer les types du site (`scripts/generate-api-types.ts`).
 - **Nouvelle page ou fonctionnalité** : ajouter une ligne en §3 et §4, une entrée datée en §10.
-- **Décision ou dette** : §8 (constat) puis §9 (feuille de route) ; pour la migration front → back, `docs/migration/`.
-- Ne jamais écrire de secret, d'adresse email ou de donnée de licencié dans ces documents : le dépôt de l'API est public.
+- **Fin d'un chantier, décision, reste à faire** : [`SUIVI.md`](SUIVI.md), et celui des autres dépôts touchés.
+- **Constat ou dette** : §8 puis §9 (feuille de route) ; pour la migration front → back, `docs/migration/`.
+- Ne jamais écrire de secret, d'adresse email ou de donnée de licencié dans ces documents : **le dépôt du site est public** ; ceux de l'API et de l'app sont privés.

@@ -1,7 +1,7 @@
 # Plan 05 : l'administration de l'app mobile rangée comme le site
 
 Dépôt concerné : `anisfut1/ball-manager-app` (ce plan est rangé dans `ball-manager-web`, avec les autres).
-Written against: aa10158 (`ball-manager-app`, `main`). Statut : validé par Rida et réalisé (`ball-manager-app`, PR 74). Reste le test sur téléphone et la publication sur les stores.
+Written against: aa10158 (`ball-manager-app`, `main`). Statut : validé par le club et réalisé (`ball-manager-app`, PR 74). Publié avec l'app 1.0.11.
 
 ## Evidence chain
 
@@ -67,13 +67,13 @@ Puis, à part, « Ouvrir l'administration sur le site ». « Organisation » n'e
 ## Livraison
 
 - Il faut l'accès en écriture à `ball-manager-app`, limité à la branche `feat/admin-mobile` : deux commits (un par lot), une PR, pas de fusion sans accord.
-- **Nouvelle version sur les stores.** `expo-updates` n'est pas installé : les utilisateurs verront le changement seulement après une build EAS et une publication App Store / Google Play, faites par Rida. Le numéro de version n'est pas modifié dans ce plan.
+- **Nouvelle version sur les stores.** `expo-updates` n'est pas installé : les utilisateurs verront le changement seulement après une build EAS et une publication App Store / Google Play, faites par le club. Le numéro de version n'est pas modifié dans ce plan.
 
 ## Validation
 
 - `npm run lint`, `npm run typecheck`, `npm test` : 0 erreur, nombre de tests avant et après
 - Documentation Expo 57 consultée avant d'écrire du code (règle de `AGENTS.md`), si le réseau de la session le permet
-- Manuel, par Rida, sur iPhone et Android : les trois blocs, les compteurs comparés au site, Tâches coachs, texte agrandi dans les réglages du téléphone
+- Manuel, par le club, sur iPhone et Android : les trois blocs, les compteurs comparés au site, Tâches coachs, texte agrandi dans les réglages du téléphone
 
 ## Stop conditions
 

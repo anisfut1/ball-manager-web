@@ -1,8 +1,8 @@
 # Plan 27 : des menus plus courts, selon les droits de chacun
 
-Dépôts : `ball-manager-back` (3710a00), `ball-manager-web` (5353eea), `ball-manager-app` (2fc9536). Statut : **validé par Rida le 25/12/2026, avec ses maquettes.**
+Dépôts : `ball-manager-back` (3710a00), `ball-manager-web` (5353eea), `ball-manager-app` (2fc9536). Statut : **validé par le club le 25/12/2026, avec ses maquettes, en ligne.**
 
-Demandes de Rida : moins d'entrées dans les menus, et ne jamais montrer une entrée à qui n'y a pas droit.
+Demandes du club : moins d'entrées dans les menus, et ne jamais montrer une entrée à qui n'y a pas droit.
 
 ## Constat
 
@@ -70,8 +70,8 @@ Demandes de Rida : moins d'entrées dans les menus, et ne jamais montrer une ent
 
 ## Stop conditions
 
-- Une page ne serait plus atteignable pour un rôle qui y a droit : demander à Rida.
+- Une page ne serait plus atteignable pour un rôle qui y a droit : demander au club.
 
 ## Maquettes
 
-Envoyées à Rida le 25/12/2026, données fictives : menu du bas du site (famille, coach, visiteur), de l'app (famille, coach), menu de gauche de l'espace club. La barre du bas de l'app et le menu de l'espace club sont redessinés avec les mêmes icônes. La barre du bas de l'espace club n'y figure pas.
+Envoyées au club le 25/12/2026, données fictives : menu du bas du site (famille, coach, visiteur), de l'app (famille, coach), menu de gauche de l'espace club. La barre du bas de l'app et le menu de l'espace club sont redessinés avec les mêmes icônes. La barre du bas de l'espace club n'y figure pas.

@@ -1,6 +1,6 @@
 # Nommer les onglets de Suivi par leur vrai nom dans les renvois
 
-Written against: 8bd238d (`main`). À exécuter après `04a-vouvoiement-espace-club.md` (même paragraphe de la page FBI).
+Written against: 8bd238d (`main`). Statut : validé par le club, en ligne. À exécuter après `04a-vouvoiement-espace-club.md` (même paragraphe de la page FBI).
 
 ## Evidence chain
 

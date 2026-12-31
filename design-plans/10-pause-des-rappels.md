@@ -1,6 +1,6 @@
 # Plan 10 : mettre les rappels en pause pendant les vacances
 
-Dépôts : `ball-manager-back` (b0e51d8), puis `ball-manager-web` (520c630). Statut : **validé par Rida le 25/12/2026.**
+Dépôts : `ball-manager-back` (b0e51d8), puis `ball-manager-web` (520c630). Statut : **validé par le club le 25/12/2026, en ligne.**
 
 > Écart à la réalisation : une table `club_reminder_pauses` et une route `/v1/clubs/{clubId}/reminders-pause`, au lieu de deux colonnes dans `clubs` et d'un champ dans `ClubDto`. La connexion et l'app actuelle ne dépendent ainsi ni de la migration ni d'un nouveau champ.
 
@@ -61,9 +61,9 @@ Dépôts : `ball-manager-back` (b0e51d8), puis `ball-manager-web` (520c630). Sta
 
 ## Ordre de mise en service
 
-1. **Rida applique la migration** sur Supabase. Je n'ai pas accès à la base.
+1. **Le propriétaire applique la migration** sur Supabase. Je n'ai pas accès à la base.
 2. Fusion de l'API, puis du site.
-3. Rida pose la pause : reprise le 4 janvier.
+3. Le club pose la pause : reprise le 4 janvier.
 4. Fusion de la PR 127 (rappel du vendredi), adaptée à la pause.
 
 **D'ici là, les rappels actuels continuent de partir**, s'il y a des matchs ou des entraînements au calendrier. La PR 127 reste ouverte, donc aucun rappel de tâche ne part ce soir.
@@ -72,7 +72,7 @@ Dépôts : `ball-manager-back` (b0e51d8), puis `ball-manager-web` (520c630). Sta
 
 - `npm run lint`, `npm run typecheck`, `npm test` au vert dans les deux dépôts
 - L'API démarre et répond même si la pause est vide ; l'app actuelle, qui ignore ce champ, n'est pas touchée
-- Manuel, par Rida : poser une pause, vérifier le bandeau, la retirer
+- Manuel, par le club : poser une pause, vérifier le bandeau, la retirer
 
 ## Stop conditions
 
