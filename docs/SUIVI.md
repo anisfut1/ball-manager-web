@@ -72,6 +72,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | 33 | « Inscrire mon club » | **En attente** ; surtout de l'API, rangé dans son dépôt (`docs/plans/`) |
 | [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **Lot 1 en ligne** ; reste le lot 2 |
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
+| [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **À valider** |
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).
 
