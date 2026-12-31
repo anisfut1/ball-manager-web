@@ -36,6 +36,17 @@ export function boardGroups(event: CoachBoardEventDto) {
   };
 }
 
+/** Les `size` dernières séances relevées : absences et moyenne recomptées sur elles, les plus absents d'abord. Même calcul dans l'app. */
+export function lastSessions(history: CoachBoardDto["history"], size: number) {
+  if (history.sessions.length <= size) return { sessions: history.sessions, players: history.players, average: history.average ?? 0 };
+  const sessions = history.sessions.slice(-size);
+  const players = history.players
+    .map((p) => ({ ...p, marks: p.marks.slice(-size) }))
+    .map((p) => ({ ...p, absent: p.marks.filter((m) => m === "ABSENT").length }))
+    .sort((a, b) => b.absent - a.absent);
+  return { sessions, players, average: Math.round((sessions.reduce((n, s) => n + s.present, 0) / size) * 10) / 10 };
+}
+
 /** Prénom seul ; avec l'initiale du nom si deux joueurs ont le même. */
 export function shortNames(people: readonly { id: string; firstName: string; lastName: string }[]): Map<string, string> {
   const seen = new Map<string, number>();

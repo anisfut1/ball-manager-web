@@ -166,8 +166,8 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                 <GymAddressLink label={t.location.label} address={t.location.address} />
               </div>
             ) : null}
-            {scheduled ? null : <StatusBadge tone="danger">Annulée{t.cancelReason ? `, ${t.cancelReason}` : ""}</StatusBadge>}
-            {t.isModified ? <StatusBadge tone="warning">Modifiée</StatusBadge> : null}
+            {scheduled ? null : <StatusBadge tone="danger">Annulé{t.cancelReason ? `, ${t.cancelReason}` : ""}</StatusBadge>}
+            {t.isModified ? <StatusBadge tone="warning">Modifié</StatusBadge> : null}
             {past ? <StatusBadge tone="neutral">Terminée</StatusBadge> : null}
           </div>
         ) : null}

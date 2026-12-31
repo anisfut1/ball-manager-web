@@ -210,9 +210,11 @@ export function TeamTrainingsManager({
   }
 
   const loading = !data || data.teamId !== teamId;
-  const upcoming = data?.trainings ?? [];
   const pastCount = pastShown.teamId === teamId ? pastShown.count : PAST_SHOWN;
   const currentBoard = board?.teamId === teamId ? board : null;
+  // La séance en tête n'est pas répétée dessous.
+  const first = currentBoard?.data?.events[0];
+  const upcoming = (data?.trainings ?? []).filter((t) => first?.stage !== "TRAINING" || t.id !== first.id);
   const boardError =
     currentBoard && !currentBoard.data && !currentBoard.hidden ? (
       <ErrorState
@@ -327,11 +329,11 @@ export function TeamTrainingsManager({
                       </span>
                       {off ? (
                         <StatusBadge size="sm" tone="danger">
-                          Annulée
+                          Annulé
                         </StatusBadge>
                       ) : t.isModified ? (
                         <StatusBadge size="sm" tone="warning">
-                          Modifiée
+                          Modifié
                         </StatusBadge>
                       ) : null}
                       <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
@@ -339,12 +341,12 @@ export function TeamTrainingsManager({
                   );
                 }}
               />
-            ) : data.series.length === 0 ? (
+            ) : data.series.length === 0 && !first ? (
               nothingPlanned
             ) : (
-              <p className="surface-card p-5 text-[15px] text-muted">Aucune séance dans les 4 prochaines semaines</p>
+              <p className="surface-card p-5 text-[15px] text-muted">{first?.stage === "TRAINING" ? "Aucune autre séance" : "Aucune séance"} dans les 4 prochaines semaines</p>
             )}
-            {upcoming.length ? cancelPeriodButton("bg-surface-raised md:hidden") : null}
+            {data.trainings.length ? cancelPeriodButton("bg-surface-raised md:hidden") : null}
           </section>
         </>
       ) : view === "past" ? (

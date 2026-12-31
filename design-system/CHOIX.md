@@ -124,9 +124,9 @@ Logo BM (76), « Choisis ton club », une phrase, la recherche au-delà de sept 
 
 ### Entraînements (coachs)
 Trois vues, une équipe à la fois. « + » ajoute un créneau.
-- **À venir** : une carte pour le prochain rendez-vous (séance ou match), avec quatre chiffres, les visages de ceux qui viennent, les prénoms de ceux qui manquent, « Relancer les 4 » en noir et « Ouvrir ». Les flèches montrent les suivants, sans boucler. Dessous, les séances jour par jour.
-- **Passés** : assiduité (cinq séances, ou toutes ; les plus absents d'abord ; ✓ noir, R ambre, A rouge, ? vide), puis les séances, « À relever » en ambre. Côte à côte sur ordinateur.
-- **Créneaux** : « Modifier » et « Arrêter » en toutes lettres ; « Annuler une période ».
+- **À venir** : une carte pour le prochain rendez-vous (séance ou match), avec quatre chiffres, les visages de ceux qui viennent, les prénoms de ceux qui manquent, « Relancer les 4 » en noir et « Ouvrir ». Les flèches montrent les suivants, sans boucler. Dessous, les autres séances jour par jour.
+- **Passés** : assiduité (cinq séances, ou toutes ; les plus absents d'abord, comptés sur les séances montrées ; ✓ noir, R ambre, A rouge, ? vide), puis les séances, « À relever » en ambre. Côte à côte sur ordinateur.
+- **Créneaux** : « Modifier » et « Arrêter » en toutes lettres ; « Annuler une période ». « Arrêter le créneau » est rouge dans sa confirmation : on ne le rétablit pas.
 
 ### Séance et appel
 La séance est une **page**, plus un panneau : le retour du navigateur ramène à la liste, au même endroit. Avant : quatre chiffres, la relance, puis les réponses, **sans réponse en premier**. Dès le début, elle devient « L'appel » : une ligne par joueur, « Avait dit présent·e », un sélecteur gris (mot ambre pour Retard, rouge pour Absent·e), et « Valider les présences » toujours visible avec le total. « Annuler la séance » est noir, pas rouge : elle peut être rétablie.

@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import type { CoachBoardDto } from "@/lib/api/teamLife";
-import { decimal, shortNames, type Mark } from "./coach-board";
+import { decimal, lastSessions, shortNames, type Mark } from "./coach-board";
 import { dayOf } from "./labels";
 
 /** Séances montrées d'abord : lisibles sur un petit téléphone. */
@@ -20,11 +20,9 @@ const MARK: Record<"PRESENT" | "LATE" | "ABSENT", { cell: string; word: string }
 /** Assiduité : joueur par joueur, les plus absents d'abord. Une date ouvre la séance. */
 export function AttendanceHistory({ history, timezone, onOpenTraining }: { history: CoachBoardDto["history"]; timezone: string; onOpenTraining: (occurrenceId: string) => void }) {
   const [all, setAll] = useState(false);
-  const { players, average } = history;
-  const names = shortNames(players.map((p) => p.licencie));
   const total = history.sessions.length;
-  const from = all ? 0 : Math.max(0, total - SHOWN);
-  const sessions = history.sessions.slice(from);
+  const { sessions, players, average } = lastSessions(history, all ? total : SHOWN);
+  const names = shortNames(players.map((p) => p.licencie));
   const shortDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, day: "numeric", month: "numeric" });
 
   return (
@@ -36,14 +34,14 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
           </h2>
           {total ? <p className="text-sm text-muted">{sessions.length > 1 ? `${sessions.length} dernières séances` : "Dernière séance"}, les plus absents d&apos;abord</p> : null}
         </div>
-        {total && average !== null ? (
+        {total && history.average !== null ? (
           <p className="shrink-0 text-right">
             <span className="type-numeric block text-3xl font-semibold leading-none tracking-[-0.045em] text-foreground">{decimal(average)}</span>
             <span className="whitespace-nowrap text-[13px] text-muted">en moyenne, sur {players.length}</span>
           </p>
         ) : null}
       </div>
-      {total === 0 || average === null ? (
+      {total === 0 || history.average === null ? (
         <p className="text-[15px] text-muted">Les présences d&apos;une séance, une fois validées, donneront ce bilan.</p>
       ) : (
         <>
@@ -68,7 +66,7 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
                   </th>
                 ))}
                 <th scope="col" className="w-10 text-right text-xs font-normal text-muted">
-                  <abbr title={`absences sur ${total} séances`} className="no-underline">
+                  <abbr title="absences" className="no-underline">
                     abs.
                   </abbr>
                 </th>
@@ -80,7 +78,7 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
                   <th scope="row" className="truncate py-2 text-left text-[15px] font-semibold tracking-[-0.02em] text-foreground">
                     {names.get(p.licencie.id)}
                   </th>
-                  {p.marks.slice(from).map((m, i) => (
+                  {p.marks.map((m, i) => (
                     <Cell key={sessions[i]!.id} mark={m} small={all} />
                   ))}
                   <td className={cn("type-numeric text-right text-[15px]", p.absent ? "font-semibold text-foreground" : "text-subtle")}>{p.absent}</td>
@@ -101,7 +99,7 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
               </tr>
             </tfoot>
           </table>
-          <p className="text-[13px] text-muted">R en retard, A absent, ? non relevé. À droite, les absences{total > 1 ? ` sur ${total} séances` : ""}</p>
+          <p className="text-[13px] text-muted">R en retard, A absent, ? non relevé</p>
           {total > SHOWN ? (
             <Button className="self-start" aria-expanded={all} onClick={() => setAll(!all)}>
               {all ? `Voir les ${SHOWN} dernières` : `Voir les ${total} séances`}

@@ -51,6 +51,7 @@ function makeClient(over: Partial<TeamLifeClient> = {}) {
     ...over,
   } as unknown as TeamLifeClient & Record<string, ReturnType<typeof vi.fn>>;
 }
+const NO_BOARD = { coachBoard: vi.fn().mockRejectedValue(new ApiError(403, "TEAM_MANAGER_REQUIRED", "Réservé.")) };
 const show = (client = makeClient(), teams = TEAMS) => {
   render(<TeamTrainingsManager client={client} teams={teams} timezone="Europe/Paris" loadVenues={() => Promise.resolve([])} matchHref={(id) => `/matchs/${id}`} />);
   return client;
@@ -102,7 +103,7 @@ describe("Entraînements : rien ne disparaît", () => {
   });
 
   it("aucun créneau : « Planifier les entraînements », aussi dans À venir quand rien n'est prévu", async () => {
-    show(makeClient({ listSeries: vi.fn().mockResolvedValue({ series: [] }), listTrainings: vi.fn().mockResolvedValue({ trainings: [] }) }));
+    show(makeClient({ ...NO_BOARD, listSeries: vi.fn().mockResolvedValue({ series: [] }), listTrainings: vi.fn().mockResolvedValue({ trainings: [] }) }));
     expect(await screen.findByText("Aucun entraînement planifié")).toBeTruthy();
     open("Créneaux");
     expect(screen.getByRole("button", { name: "Planifier les entraînements" })).toBeTruthy();
@@ -118,15 +119,21 @@ describe("Entraînements : rien ne disparaît", () => {
     expect(text(rows[1])).toMatch(/Mardi 15 décembre.*18:00, 2 absents, 1 retard/);
   });
 
-  it("à venir : jour, heures, réponses, lieu, annulée, modifiée", async () => {
+  it("la séance en tête n'est pas répétée dans la liste", async () => {
     show();
+    await screen.findByRole("region", { name: "Prochains rendez-vous" });
+    expect(text(screen.getByRole("region", { name: "Prochaines séances" }))).not.toMatch(/Demain/);
+  });
+
+  it("à venir : jour, heures, réponses, lieu, annulé, modifié", async () => {
+    show(makeClient(NO_BOARD));
     const all = text(await screen.findByRole("region", { name: "Prochaines séances" }));
     expect(all).toMatch(/Demain.*18:00.*19:30.*5 présents, 1 absent, 4 sans réponse.*Gymnase Clavel/);
-    expect(all).toMatch(/Vendredi 1 janvier.*Entraînement annulé.*Annulée.*Mardi 5 janvier.*Modifiée/);
+    expect(all).toMatch(/Vendredi 1 janvier.*Entraînement annulé.*Annulé.*Mardi 5 janvier.*Modifié/);
   });
 
   it("une séance : réponses, relance, annuler avec un motif, modifier", async () => {
-    const client = show();
+    const client = show(makeClient(NO_BOARD));
     fireEvent.click((await region("Prochaines séances")).getAllByRole("button", { name: /5 présents/ })[0]!);
     const page = await opened("Mardi 29 décembre");
     // Qui relancer d'abord, puis les absents.
@@ -142,12 +149,12 @@ describe("Entraînements : rien ne disparaît", () => {
     expect(client.cancel).not.toHaveBeenCalled();
     fireEvent.click(cancel.getByRole("button", { name: "Annuler la séance" }));
     await waitFor(() => expect(client.cancel).toHaveBeenCalledWith("u1", "Gymnase fermé"));
-    expect(await screen.findByText("Annulée, Gymnase fermé")).toBeTruthy();
+    expect(await screen.findByText("Annulé, Gymnase fermé")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Rétablir la séance" })).toBeTruthy();
   });
 
   it("la séance ouverte est dans l'adresse ; le retour du navigateur ramène à la liste", async () => {
-    show();
+    show(makeClient(NO_BOARD));
     fireEvent.click((await region("Prochaines séances")).getAllByRole("button", { name: /5 présents/ })[0]!);
     await opened("Mardi 29 décembre");
     expect(window.location.search).toBe("?seance=u1");
@@ -165,7 +172,7 @@ describe("Entraînements : rien ne disparaît", () => {
     expect(screen.queryByRole("button", { name: /Modifier|Annuler/ })).toBeNull();
     cleanup();
     window.history.replaceState(null, "", "/entrainements");
-    show(makeClient({ detail: vi.fn().mockRejectedValueOnce(new Error("Service en panne.")).mockResolvedValue(detailOf(UPCOMING[0]!)) }));
+    show(makeClient({ ...NO_BOARD, detail: vi.fn().mockRejectedValueOnce(new Error("Service en panne.")).mockResolvedValue(detailOf(UPCOMING[0]!)) }));
     fireEvent.click((await region("Prochaines séances")).getAllByRole("button", { name: /5 présents/ })[0]!);
     fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
     await opened("Mardi 29 décembre");
@@ -263,10 +270,12 @@ describe("Assiduité", () => {
     open("Passés");
     const s = await region("Assiduité");
     expect(s.getAllByRole("button", { name: /Ouvrir la séance/ })).toHaveLength(5);
-    // L'absence d'une séance pas montrée compte toujours.
-    expect(text(within(s.getByRole("table")).getAllByRole("row")[1])).toMatch(/1$/);
+    // Absences et moyenne : celles des séances montrées.
+    expect(text(within(s.getByRole("table")).getAllByRole("row")[1])).toMatch(/0$/);
+    expect(s.getByText("en moyenne, sur 1").previousElementSibling?.textContent).toBe("5");
     fireEvent.click(s.getByRole("button", { name: "Voir les 8 séances" }));
     expect(s.getAllByRole("button", { name: /Ouvrir la séance/ })).toHaveLength(8);
+    expect(text(within(s.getByRole("table")).getAllByRole("row")[1])).toMatch(/1$/);
     cleanup();
     show(makeClient({ coachBoard: vi.fn().mockResolvedValue({ ...BOARD, events: [], history: { sessions: [], average: null, players: [] } }) }));
     open("Passés");
