@@ -54,7 +54,7 @@ couleurs d'un club, ni incliné, ni ombré.
 | Sujet | Règle |
 |---|---|
 | Intention | Sobre et haut de gamme : beaucoup de blanc, une idée par écran. Ne doit pas ressembler à une page fabriquée par une IA |
-| Couleurs | Fond `#FBFBFD` vers `#F5F5F7`, texte `#1D1D1F`, secondaire `#6E6E73`. L'orange vient du logo et d'une lueur derrière le club, rien d'autre |
+| Couleurs | Fond `#FBFBFD` vers `#F5F5F7`, texte `#1D1D1F`, secondaire `#6E6E73`. L'orange : le logo, une lueur derrière le club, et l'exemple d'écran de l'app dans le téléphone |
 | Texte | Inter, 600 pour les titres, lettres serrées. Titres en minuscules, terminés par un point. Vouvoiement |
 | Verre | Barre, capsule du club, légende de la photo. Clair sur fond clair ; sombre (`rgb(18 15 13 / .58)`) sur photo, pour un texte à 4,5:1 au moins. Opaque si l'appareil réduit la transparence |
 | Photo | Une seule, un vrai terrain. Le ballon porte le BM à l'encre noire des coutures, grain du cuir visible : jamais un autocollant |

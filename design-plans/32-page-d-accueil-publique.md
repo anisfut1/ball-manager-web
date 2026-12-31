@@ -43,7 +43,7 @@ Demande du club (31/12) : créer le B avec les traits du ballon, sur le site et 
 
 - Site : une fois par visite, rejouée si on touche le logo. Tracé SVG, sans bibliothèque ni vidéo.
 - Mouvement réduit demandé par l'appareil : logo final tout de suite. Le texte et le club sont utilisables dès le départ, sans attendre la fin.
-- App : même animation à l'ouverture, B et M blancs sur noir, seulement au premier lancement de la journée et sans jamais retarder l'accueil. **Dans un second temps**, plan à part dans `ball-manager-app` : le dessin vectoriel animé demande un module natif (`react-native-svg` n'y est pas), donc une nouvelle version sur les stores.
+- App : à l'ouverture, dans une version à elle. Voir le [plan 37](37-logo-anime-app.md).
 
 ### Le verre
 

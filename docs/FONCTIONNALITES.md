@@ -399,6 +399,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 **2026-12-31**
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
 - **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.
+- **Application : logo BM animé à l'ouverture** (plan 37), codé, à essayer avant l'envoi. Rien ne change sur le site.
 - **Page d'accueil publique** (plan 32) avec le logo BM animé. Elle remplace la connexion dans Google (`/login` passe en `noindex`).
 - **Fin de la connexion unique** (plan 36) : `/login` amène aussi les licenciés chez eux ; « Mon espace licencié » dans le menu du club ; « Se déconnecter partout ». « Mon compte » ne colle plus aux bords de l'écran sur téléphone.
 - L'API passe à Hono 5, le site à Next 16.5.3. Une nouvelle version d'un outil attend désormais 14 jours, sauf correctif de sécurité.

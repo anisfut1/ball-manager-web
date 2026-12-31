@@ -29,10 +29,11 @@ Ce n'est pas l'animation du site : là-bas le ballon tombe du haut. Ici, il aura
 | Retour dans l'application déjà ouverte | Comme aujourd'hui |
 | Ouverture par une notification ou un lien | Comme aujourd'hui : la personne vient pour quelque chose de précis |
 | « Réduire les animations » activé sur le téléphone | Comme aujourd'hui |
+| Lecteur d'écran (VoiceOver, TalkBack) actif | Comme aujourd'hui |
 | On touche l'écran pendant l'animation | Elle s'arrête, l'application apparaît |
-| L'image ne se charge pas en une demi-seconde | Comme aujourd'hui |
+| L'image ne se charge pas en une demi-seconde | Comme aujourd'hui, et on ne réessaie pas avant le lendemain |
 
-**Le temps d'attente.** L'application se charge derrière l'animation. Une fois par jour, une personne attend donc au plus deux secondes de plus. Une animation ne doit jamais bloquer l'ouverture : une limite de temps la ferme dans tous les cas.
+**Le temps d'attente.** L'application se charge derrière l'animation. Une fois par jour, une personne attend donc deux à trois secondes de plus au maximum, et un toucher les passe. Une animation ne doit jamais bloquer l'ouverture : une limite de temps la ferme dans tous les cas.
 
 ## Rien ne disparaît
 

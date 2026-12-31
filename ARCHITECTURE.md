@@ -575,7 +575,7 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 | Les autres | `Landing` (`src/features/landing/`) |
 
 - **Accès.** `src/proxy.ts` ouvre `/` **à l'identique**. L'ajouter à `PUBLIC_PATHS`, comparé au début de l'adresse, ouvrirait tout le site.
-- **`bm-home-club`** : le nom du club, jamais un jeton ni un droit. Posé et effacé par `known-cookie.ts` ; la page du club revérifie tout.
+- **`bm-home-club`** : l'identifiant public du club (celui de son adresse), jamais un jeton ni un droit. Posé et effacé par `known-cookie.ts` ; la page du club revérifie tout.
 - **Clubs.** `GET /v1/public/clubs`, 2,5 secondes au plus : au-delà ou en panne, la page s'affiche sans la liste. Le club de démonstration est retiré. La recherche se fait dans le navigateur, sans appel.
 - **Pas de `loading.tsx` à la racine** : il cacherait la page tant que le JavaScript n'est pas là. L'écran de chargement reste pour les personnes connectées, par `Suspense`.
 - **Logo animé.** `logo-motion.ts` calcule l'image à chaque instant, sans DOM, donc testable ; `AnimatedLogo.tsx` l'applique au SVG. Le serveur envoie le logo terminé, montré après 3 secondes même sans JavaScript. L'app a sa propre version, une image animée faite des mêmes tracés ([sa documentation](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md)).
