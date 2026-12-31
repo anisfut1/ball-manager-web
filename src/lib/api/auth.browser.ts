@@ -1,21 +1,36 @@
 "use client";
 
-import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+import { CSRF_HEADER } from "@/lib/public-session/policy";
+import { ApiUnreachableError } from "./errors";
 
-/** Jeton d'accès Supabase courant, pour un appel ball-manager-back depuis un Client Component (§7 de la demande). */
-export async function getBrowserAccessToken(): Promise<string | null> {
-  const supabase = createBrowserSupabaseClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return session?.access_token ?? null;
+/** Une seule demande à la fois : les appels partis ensemble partagent la réponse. Rien n'est gardé après, pour ne jamais servir la session d'un compte précédent. */
+let pending: Promise<string | null> | null = null;
+
+/**
+ * Jeton d'accès de l'espace club, pour un appel ball-manager-back depuis un Client Component. Demandé au site
+ * (`/api/session`), qui renouvelle la session au passage si besoin. `null` : plus de session. Site injoignable : erreur,
+ * jamais prise pour une déconnexion.
+ */
+export function getBrowserAccessToken(): Promise<string | null> {
+  pending ??= request().finally(() => {
+    pending = null;
+  });
+  return pending;
 }
 
-/** Rafraîchit la session Supabase et renvoie le nouveau jeton — utilisé UNE fois après un 401 (§42 de la demande : jamais de boucle de retry). */
-export async function refreshBrowserAccessToken(): Promise<string | null> {
-  const supabase = createBrowserSupabaseClient();
-  const {
-    data: { session },
-  } = await supabase.auth.refreshSession();
-  return session?.access_token ?? null;
+async function request(): Promise<string | null> {
+  let response: Response;
+  try {
+    response = await fetch("/api/session", { headers: { [CSRF_HEADER]: "1" }, credentials: "same-origin", cache: "no-store" });
+    if (response.ok) return ((await response.json()) as { accessToken: string }).accessToken;
+  } catch (error) {
+    throw new ApiUnreachableError(error);
+  }
+  if (response.status === 401) return null;
+  throw new ApiUnreachableError(new Error(`/api/session : ${response.status}`));
+}
+
+/** Ferme la session de l'espace club de ce navigateur. */
+export async function closeBrowserSession(): Promise<void> {
+  await fetch("/api/session", { method: "DELETE", headers: { [CSRF_HEADER]: "1" }, credentials: "same-origin" });
 }

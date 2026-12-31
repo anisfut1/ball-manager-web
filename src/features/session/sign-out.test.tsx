@@ -5,7 +5,7 @@ import { SignOutForm } from "./SignOutForm";
 import { onSignOutElsewhere } from "./sign-out-channel";
 
 const calls = vi.hoisted(() => ({ order: [] as string[], fail: false }));
-vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(async () => void calls.order.push("page de connexion")), closeClubSessionAction: vi.fn(async () => void calls.order.push("session club")) }));
+vi.mock("@/lib/api/auth.browser", () => ({ closeBrowserSession: vi.fn(async () => void calls.order.push("session club")) }));
 vi.mock("@/lib/account/client", () => ({
   signOutAccount: vi.fn(async (slug: string) => {
     if (calls.fail) throw new Error("réseau");
@@ -14,8 +14,14 @@ vi.mock("@/lib/account/client", () => ({
 }));
 vi.mock("@/lib/public-session/client", () => ({ dropSessionTokens: vi.fn(async (slug: string) => void calls.order.push(`liens:${slug}`)) }));
 
-beforeEach(() => Object.assign(calls, { order: [], fail: false }));
-afterEach(cleanup);
+beforeEach(() => {
+  Object.assign(calls, { order: [], fail: false });
+  vi.stubGlobal("location", { assign: (path: string) => void calls.order.push(`page ${path}`) });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const submit = (slugs: string[]) => {
   render(
     <SignOutForm clubSlugs={slugs}>
@@ -27,15 +33,15 @@ const submit = (slugs: string[]) => {
 
 it("espace club : ferme le compte licencié, les liens de chaque club, puis la session du club", async () => {
   submit(["demo", "autre"]);
-  await waitFor(() => expect(calls.order).toContain("page de connexion"));
-  expect(calls.order.slice(-2)).toEqual(["session club", "page de connexion"]);
+  await waitFor(() => expect(calls.order).toContain("page /login"));
+  expect(calls.order.slice(-2)).toEqual(["session club", "page /login"]);
   expect(calls.order.slice(0, -2).sort()).toEqual(["compte:demo", "liens:autre", "liens:demo"]);
 });
 
 it("espace licencié injoignable : l'espace club est quand même fermé", async () => {
   calls.fail = true;
   submit([]);
-  await waitFor(() => expect(calls.order).toEqual(["session club", "page de connexion"]));
+  await waitFor(() => expect(calls.order).toEqual(["session club", "page /login"]));
 });
 
 it("les AUTRES onglets sont prévenus, pas celui-ci", async () => {

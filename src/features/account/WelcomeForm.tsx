@@ -5,10 +5,10 @@ import { ArrowRight, MailWarning } from "lucide-react";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+import { PASSWORD_MIN_LENGTH as MIN_LENGTH } from "@/lib/auth/password";
+import type { ChoosePasswordResult } from "@/lib/auth/service";
+import { choosePasswordAction } from "@/server/actions/auth";
 import { PasswordField } from "./PasswordField";
-
-const MIN_LENGTH = 8;
 
 /**
  * Choix du mot de passe depuis le lien de l'email (invitation ou mot de passe
@@ -34,25 +34,24 @@ export function WelcomeForm({ tokenHash, type, next, submitLabel }: { tokenHash:
     if (password !== confirmation) return setError("Les deux mots de passe ne sont pas identiques.");
 
     setPending(true);
-    const supabase = createBrowserSupabaseClient();
-    if (!verified) {
-      const { error: otpError } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-      if (otpError) {
-        setPending(false);
-        setExpired(true);
-        return;
-      }
-      setVerified(true);
-    }
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    if (updateError) {
+    let result: ChoosePasswordResult;
+    try {
+      result = await choosePasswordAction({ tokenHash, type, password, verified, closeAfter: next.startsWith("/public/") });
+    } catch {
       setPending(false);
-      setError(updateError.message.toLowerCase().includes("different") ? "Choisis un mot de passe différent de l'ancien." : "Ce mot de passe n'a pas pu être enregistré. Essaie-en un autre.");
+      return setError("Service temporairement indisponible. Réessaie dans un instant.");
+    }
+    if (result.status === "expired") {
+      setPending(false);
+      setExpired(true);
       return;
     }
-    // Licencié : sa session doit vivre dans `bm_account` (HttpOnly), pas dans celle ouverte par le lien de l'email, lisible
-    // par la page. On ferme celle-ci ; il se connecte ensuite avec son nouveau mot de passe.
-    if (next.startsWith("/public/")) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    if (result.status === "refused") {
+      setPending(false);
+      setVerified(true);
+      setError(result.reason === "same" ? "Choisis un mot de passe différent de l'ancien." : "Ce mot de passe n'a pas pu être enregistré. Essaie-en un autre.");
+      return;
+    }
     // Rechargement complet : les pages serveur relisent la nouvelle session.
     window.location.assign(next);
   }

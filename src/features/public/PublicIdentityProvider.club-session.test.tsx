@@ -10,7 +10,7 @@ import { resetRefreshOnce } from "./refresh-once";
 
 const ctx = vi.hoisted(() => ({ me: vi.fn(), account: vi.fn(), links: [] as string[], drop: vi.fn(), club: null as string | null, refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: ctx.refresh }) }));
-vi.mock("@/server/actions/auth", () => ({ closeClubSessionAction: async () => undefined }));
+vi.mock("@/lib/api/auth.browser", () => ({ closeBrowserSession: async () => undefined }));
 vi.mock("@/lib/api/publicTables", () => ({ getPublicMe: ctx.me }));
 vi.mock("@/lib/api/accounts", () => ({ getAccount: ctx.account, closeAccountSession: async () => undefined, refreshAccount: vi.fn() }));
 vi.mock("@/lib/public-session/client", () => ({

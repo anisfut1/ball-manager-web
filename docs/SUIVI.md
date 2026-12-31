@@ -70,8 +70,9 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 |---|---|---|
 | [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr` | **En attente**, à valider avant de coder |
 | 33 | « Inscrire mon club » | **En attente** ; surtout de l'API, rangé dans son dépôt (`docs/plans/`) |
-| [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **Lot 1 en ligne** ; reste le lot 2 |
+| [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **En ligne** ; lot 2 fait par le plan 36 |
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
+| [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).
 
@@ -93,7 +94,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 ## Ce qui reste à faire
 
 **D'abord**
-1. **Lot 2 de la connexion unique** (plan 34) : un licencié qui passe par `/login` arrive dans son espace, au lieu de « Aucun club pour l'instant » ; « Mon espace licencié » dans le menu du club ; déconnecter tous les appareils ; reprendre les sessions déjà ouvertes sans déconnecter personne. Demande un ajout dans l'API.
+1. **Dernière étape du plan 36** (volet technique, suivi dans le dépôt de l'API), trois jours au moins après la mise en ligne du site.
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**

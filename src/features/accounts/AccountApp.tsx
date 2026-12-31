@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Hourglass, Loader2, LogOut, Share2, Trash2, UserMinus, UserPlus } from "lucide-react";
+import { Check, Copy, Hourglass, Loader2, LogOut, MonitorSmartphone, Share2, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
@@ -16,7 +16,7 @@ import { AccountAuthForm } from "./AccountAuthForm";
 import { AccountUnreachable } from "./AccountUnreachable";
 import { AdoptLinksNotice } from "./AdoptLinksNotice";
 import { getAccountAccessToken } from "@/lib/account/client";
-import { createInvite, deleteAccount, unlinkLicencie, type AccountInviteDto, type AccountPersonDto } from "@/lib/api/accounts";
+import { closeEverySession, createInvite, deleteAccount, unlinkLicencie, type AccountInviteDto, type AccountPersonDto } from "@/lib/api/accounts";
 import { accountErrorMessage } from "./messages";
 
 /**
@@ -33,6 +33,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmEverywhere, setConfirmEverywhere] = useState(false);
 
   if (account === undefined) {
     return (
@@ -45,7 +46,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
 
   if (account === null) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-6 sm:px-6">
         <PageHeader title="Mon compte" description="Un compte par personne : chaque parent peut avoir le sien, et suivre plusieurs enfants" />
         <Card className="p-5 sm:p-7">
           {accountUnreachable ? <AccountUnreachable onRetry={refresh} /> : <AccountAuthForm clubSlug={clubSlug} onAuthenticated={refresh} />}
@@ -96,6 +97,17 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
     refresh();
   }
 
+  async function leaveEverywhere() {
+    const done = await withToken("everywhere", async (t) => {
+      await closeEverySession(t);
+      return true;
+    });
+    if (done) {
+      await signOut();
+      router.replace(`/public/${clubSlug}/connexion`);
+    }
+  }
+
   async function removeAccount() {
     const done = await withToken("delete", async (t) => {
       await deleteAccount(clubSlug, t);
@@ -108,7 +120,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 py-2">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:px-6">
       <PageHeader title="Mon compte" description={account.email ?? undefined} />
       <AdoptLinksNotice />
 
@@ -154,6 +166,26 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
         <Button variant="secondary" icon={<LogOut />} className="self-start" onClick={() => void signOut().then(() => router.replace(`/public/${clubSlug}/connexion`))}>
           Me déconnecter de cet appareil
         </Button>
+        {confirmEverywhere ? (
+          <div className="flex flex-col gap-3">
+            <Notice tone="warning">Tous tes appareils seront déconnectés, celui-ci compris, et ne recevront plus de notifications jusqu&apos;à ta prochaine connexion. Appareil volé ? Change aussi ton mot de passe.</Notice>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="danger" icon={<MonitorSmartphone />} loading={busy === "everywhere"} onClick={() => void leaveEverywhere()}>
+                Oui, déconnecter tous mes appareils
+              </Button>
+              <Button variant="ghost" onClick={() => setConfirmEverywhere(false)}>
+                Annuler
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <Button variant="secondary" icon={<MonitorSmartphone />} className="self-start" onClick={() => setConfirmEverywhere(true)}>
+              Me déconnecter partout
+            </Button>
+            <p className="type-meta">Téléphone perdu ou prêté : ferme ton compte sur tous les appareils, application comprise</p>
+          </>
+        )}
       </section>
 
       <section aria-labelledby="delete-title" className="flex flex-col gap-3">

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { requireClubContext, listUserClubs } from "@/lib/tenancy/club-context";
 import { AppShell } from "@/components/shell/AppShell";
 import { buildClubNav } from "@/components/shell/nav";
-import { getShellIdentity } from "@/components/shell/session";
+import { getShellIdentity, licenseeHref } from "@/components/shell/session";
 import { SuiviCount } from "@/features/admin/SuiviCount";
 
 /**
@@ -33,6 +33,7 @@ export default async function ClubLayout({ children, params }: { children: React
       user={identity.user}
       isPlatformAdmin={identity.isPlatformAdmin}
       accentColor={club.accentColor}
+      licenseeHref={licenseeHref(identity, club.slug)}
       publicHref={`/public/${club.slug}/matchs`}
     >
       {children}

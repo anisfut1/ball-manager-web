@@ -12,7 +12,7 @@ const ctx = vi.hoisted(() => ({ path: "/public/demo/tables/classement", identity
 vi.mock("next/navigation", () => ({ usePathname: () => ctx.path, useRouter: () => ({ refresh: ctx.refresh }) }));
 vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: () => ({ ...ctx, clubSlug: "demo" }) }));
 vi.mock("@/lib/account/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/account/client")>()), getAccountAccessToken: ctx.renew }));
-vi.mock("@/server/actions/auth", () => ({ signOutAction: vi.fn(), closeClubSessionAction: vi.fn(), openClubSpaceAction: ctx.openClub }));
+vi.mock("@/server/actions/auth", () => ({ openClubSpaceAction: ctx.openClub }));
 
 const who = (over: Partial<PublicIdentity> = {}): PublicIdentity => ({ token: "as:l1", licencie: { id: "l1", firstName: "Camille", lastName: "Exemple" }, isClubAdmin: false, derogationRequests: { canCreate: false, canManage: false }, tables: { canManage: false }, ...over });
 const ADMIN: PublicViewer = { isMember: true, account: { name: "Camille Exemple", email: "camille@exemple.test" }, isPending: false, clubAccess: true, isClubAdmin: true, clubSession: true };

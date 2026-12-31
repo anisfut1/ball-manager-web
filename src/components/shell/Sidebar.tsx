@@ -61,6 +61,7 @@ export function Sidebar({
   isPlatformAdmin,
   platformLabel,
   variant,
+  licenseeHref,
 }: {
   sections: NavSection[];
   current: ShellWorkspace | null;
@@ -69,6 +70,7 @@ export function Sidebar({
   isPlatformAdmin: boolean;
   platformLabel: string;
   variant: "club" | "platform";
+  licenseeHref?: string;
 }) {
   return (
     <aside style={{ viewTransitionName: "app-sidebar" }} className="fixed inset-y-0 left-0 z-30 night-scope hidden w-[var(--sidebar-width)] flex-col lg:flex">
@@ -90,7 +92,7 @@ export function Sidebar({
         <NavSections sections={sections} />
       </nav>
       <div className="border-t border-border p-3">
-        <UserMenu user={user} clubSlugs={workspaces.map((w) => w.slug)} isPlatformAdmin={isPlatformAdmin} platformActive={variant === "platform"} />
+        <UserMenu user={user} clubSlugs={workspaces.map((w) => w.slug)} isPlatformAdmin={isPlatformAdmin} platformActive={variant === "platform"} licenseeHref={licenseeHref} />
       </div>
     </aside>
   );
