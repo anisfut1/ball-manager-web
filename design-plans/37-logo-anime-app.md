@@ -1,6 +1,6 @@
 # 37. Le logo BM s'anime à l'ouverture de l'application
 
-Statut : **à valider, avec sa maquette** (31/12/2026). Rien n'est codé. Le code ira dans `ball-manager-app`.
+Statut : **validé et codé le 31/12/2026**, dans [`ball-manager-app`](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md). Reste l'essai sur de vrais appareils.
 Maquette à jouer : [`37-ouverture-app.html`](37-ouverture-app.html) (toucher pour rejouer).
 
 ## Constat
@@ -11,7 +11,7 @@ Maquette à jouer : [`37-ouverture-app.html`](37-ouverture-app.html) (toucher po
 
 ## Ce qui change
 
-L'animation **part du logo fixe**, sans coupure. Elle dure 1,9 seconde, puis l'application apparaît en 0,3 seconde.
+L'animation **part du logo fixe**, sans coupure. Elle dure 2 secondes, puis l'application apparaît en 0,3 seconde.
 
 1. Le M rentre derrière le B, et le B redevient un ballon.
 2. Le ballon rebondit une fois en tournant sur lui-même.
@@ -40,13 +40,13 @@ Mêmes écrans, même connexion, même écran « Mets l'app à jour ». Le logo 
 
 ## Comment c'est fait
 
-- **Une image animée** (WebP, environ 600 Ko), fabriquée image par image à partir des tracés du logo, lue par `expo-image`, déjà dans l'application.
+- **Une image animée** (WebP, environ 650 Ko), fabriquée image par image à partir des tracés du logo, lue par `expo-image`, déjà dans l'application.
 - **Donc par mise à jour à distance**, sans passer par les stores. Aucun module ajouté, `app.config.ts` et `package-lock.json` inchangés. Elle atteint les téléphones en version 1.0.11 ; elle se télécharge à une ouverture et se voit à la suivante.
 - Écarté : dessiner le logo en direct (`react-native-svg`). Il faudrait une nouvelle version sur les stores pour le même résultat à l'écran.
 
 ### Changements (`ball-manager-app`)
 
-1. `assets/images/ouverture.webp`, et `scripts/` : de quoi la refabriquer.
+1. `assets/images/opening-logo.webp`, et `scripts/opening-logo/` : de quoi la refabriquer.
 2. `src/features/opening/` : `OpeningLogo` (l'image par-dessus l'application, sur le même noir `#111111`, à la taille exacte du logo fixe), `should-play.ts` (les règles du tableau, calcul pur) et le jour de la dernière lecture.
 3. `src/app/_layout.tsx` : le logo fixe s'efface quand la première image animée est affichée, pas avant.
 4. L'animation est ignorée des lecteurs d'écran, et la barre d'état reste lisible sur le noir.
