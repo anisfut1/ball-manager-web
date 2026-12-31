@@ -15,7 +15,7 @@ Direction retenue avec le club (31/12), après plusieurs essais écartés : **é
 Une personne **non connectée** voit, sur `/`, dans cet ordre :
 
 1. **Barre flottante en verre** : la marque et « Se connecter ».
-2. **« Trouvez votre club. »**, « Matchs, convocations et entraînements, au même endroit. », et un vrai ballon photographié, détouré. Le ou les clubs sont posés dessus, dans un panneau de verre.
+2. **« Trouvez votre club. »**, « Matchs, convocations et entraînements, au même endroit. », précédés du **logo BM animé** (ci-dessous). Le ou les clubs viennent dessous, dans un panneau de verre.
 3. **« Une convocation arrive, vous répondez. »** : une convocation dans un téléphone (joueurs et parents) ; une photo de panier avec légende en verre (coachs et dirigeants).
 4. **« Aussi sur votre téléphone. »** : logos des stores (plan 35).
 5. **Pied de page** : aide, confidentialité, suppression de compte, « indépendant de la FFBB ».
@@ -32,6 +32,18 @@ Une personne **connectée** ne voit aucune différence. `/login` : « la page de
 
 Recherche sur le nom, sans accents ni majuscules, dans la liste déjà reçue ; nombre de résultats annoncé aux lecteurs d'écran ; sinon « Aucun club à ce nom ».
 
+### Le logo animé, identité de BM
+
+Demande du club (31/12) : créer le B avec les traits du ballon, sur le site et dans l'app. Maquette jouable : [`32-logo-anime.html`](32-logo-anime.html).
+
+1. Un ballon dessiné en trait orange tombe, rebondit deux fois et tourne (vraies lignes d'un ballon, calculées en 3D).
+2. Il s'arrête. Le bord, un méridien et l'équateur glissent chacun à leur place dans le logo ; les autres lignes s'effacent.
+3. Le noir du B se remplit de gauche à droite, puis le M sort de derrière. 3,4 secondes en tout.
+
+- Site : une fois par visite, rejouée si on touche le logo. Tracé SVG, sans bibliothèque ni vidéo.
+- Mouvement réduit demandé par l'appareil : logo final tout de suite. Le texte et le club sont utilisables dès le départ, sans attendre la fin.
+- App : même animation à l'ouverture, B et M blancs sur noir, seulement au premier lancement de la journée et sans jamais retarder l'accueil. **Dans un second temps**, plan à part dans `ball-manager-app` : le dessin vectoriel animé demande un module natif (`react-native-svg` n'y est pas), donc une nouvelle version sur les stores.
+
 ### Le verre
 
 - Partout : `backdrop-filter` (flou, saturation), reflets en `box-shadow`. Fond assombri sous le texte blanc : 4,5:1 au moins, mesuré sur la partie la plus claire du ballon.
@@ -41,7 +53,7 @@ Recherche sur le nom, sans accents ni majuscules, dans la liste déjà reçue ; 
 
 ### Images
 
-Unsplash (licence gratuite, usage commercial), marques effacées, servies par le site en WebP ou AVIF : `photo-1521412644187-c49fa049e84d` (ballon), `photo-1628779238951-be2c9f2a59f4` (panier). Aucune personne reconnaissable. Remplaçables par des photos du club.
+Unsplash (licence gratuite, usage commercial), marques effacées, servies par le site en WebP ou AVIF : `photo-1628779238951-be2c9f2a59f4` (panier). Aucune personne reconnaissable. Remplaçables par des photos du club.
 
 ## Google et partage
 
