@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
@@ -25,6 +25,9 @@ export const STEP_TEXT: Record<AccountAuthStep, { title: string; lead: (email: s
   "forgot-sent": { title: "Regarde tes emails", lead: (email) => `Si un compte existe pour ${email}, un lien pour choisir un nouveau mot de passe vient de partir` },
 };
 
+const SUBMIT_LABEL = { "sign-in": "Se connecter", "sign-up": "Créer mon compte", code: "Valider le code", forgot: "Envoyer le lien" };
+const BUSY_LABEL = { "sign-in": "Connexion…", "sign-up": "Création…", code: "Vérification…", forgot: "Envoi…" };
+
 function messageOf(err: unknown, fallback: string): string {
   return err instanceof ApiError && err.status < 500 ? err.message : fallback;
 }
@@ -40,15 +43,28 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
+  // Fermé pendant un envoi : la réponse tardive ne change plus le titre de l'écran.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const moveTo = (next: AccountAuthStep) => {
+    if (!mounted.current) return;
+    if (next === "code") setCode("");
     setStep(next);
     onStep?.(next, email.trim());
   };
 
   function go(next: AccountAuthStep) {
+    if (busy) return;
     setError(null);
     setInfo(null);
     moveTo(next);
@@ -88,6 +104,8 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
         moveTo("forgot-sent");
       }
     } catch (err) {
+      // Code refusé : les cases se vident pour le suivant. Panne : il reste.
+      if (step === "code" && err instanceof ApiError && err.status < 500) setCode("");
       setError(messageOf(err, "Impossible pour le moment. Réessaie dans un instant."));
     } finally {
       setBusy(false);
@@ -95,13 +113,18 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
   }
 
   async function resend() {
+    if (busy || resending) return;
+    setResending(true);
     setError(null);
     setInfo(null);
     try {
       await resendSignUpCode(email.trim(), clubSlug);
+      setCode("");
       setInfo("Nouveau code envoyé. Pense à regarder dans les indésirables.");
     } catch (err) {
       setError(messageOf(err, "Le code n'a pas pu être envoyé. Réessaie dans un instant."));
+    } finally {
+      setResending(false);
     }
   }
 
@@ -189,7 +212,7 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
       ) : null}
 
       <Button type="submit" variant="primary" size="lg" loading={busy} className="mt-1 w-full" disabled={step === "code" ? code.length !== 6 : step === "forgot" ? !email.trim() : !email.trim() || !password}>
-        {step === "sign-in" ? "Se connecter" : step === "sign-up" ? "Créer mon compte" : step === "code" ? "Valider le code" : "Envoyer le lien"}
+        {(busy ? BUSY_LABEL : SUBMIT_LABEL)[step]}
       </Button>
 
       {step === "sign-in" ? (
@@ -203,8 +226,8 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
             <button type="button" onClick={() => go("sign-up")} className={link}>
               Changer d&apos;adresse
             </button>
-            <button type="button" onClick={() => void resend()} className={link}>
-              Renvoyer le code
+            <button type="button" onClick={() => void resend()} disabled={resending} className={link}>
+              {resending ? "Envoi…" : "Renvoyer le code"}
             </button>
           </div>
           <p className="text-center text-sm text-muted">Rien reçu ? Pense à regarder dans les indésirables</p>

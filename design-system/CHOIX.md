@@ -134,12 +134,12 @@ Logo BM (76), « Choisis ton club », une phrase, la recherche au-delà de sept 
 | Introuvable | « Prévenir le club » | Nom, email, message facultatif |
 | Fini | « Demande envoyée », « Le club doit valider » | Ce qui se passe maintenant, et « Voir les matchs du club » : personne ne reste bloqué |
 
-Les trois étapes numérotées restent à gauche sur ordinateur (celle en cours en noir, les autres cochées) ; sur téléphone, seulement à la recherche. « Déjà un compte ? » est dans sa propre carte. Champs : fond gris, 54 de haut, sans filet, sur carte blanche.
+Les trois étapes numérotées restent à gauche sur ordinateur (dès la deuxième : celle en cours en noir, les précédentes cochées) ; sur téléphone, seulement à la recherche. « Déjà un compte ? » est dans sa propre carte. Champs : fond gris, 54 de haut, sans filet, sur carte blanche.
 
 ### Profil
-Rond, nom, email, rôles en une ligne. Puis : **Licenciés suivis** (état ou « Afficher », deux boutons gris, « Ajouter un licencié » en noir), club(s), notifications (application), **Connexion** (cet appareil, tous mes appareils), **Compte** (supprimer). Sur ordinateur, l'identité reste à gauche et chaque action est à droite de sa ligne. Un échec s'écrit dans le bloc de l'action.
+Rond, nom, email. Les rôles vont avec la fiche affichée, pas avec le compte. Puis : **Licenciés suivis** (état ou « Afficher », deux boutons gris, « Ajouter un licencié » en noir), club(s), notifications (application), **Connexion** (cet appareil, tous mes appareils), **Compte** (supprimer). Sur ordinateur, l'identité reste à gauche et chaque action est à droite de sa ligne. Un échec s'écrit dans le bloc de l'action.
 
-« En attente du club » en ambre, « Refusé par le club » en rouge : ces personnes ne s'affichent pas et n'invitent personne.
+« En attente du club » en ambre : cette personne ne s'affiche pas et n'invite personne. L'espace club n'est proposé qu'à qui y a droit.
 
 ### Connexion commune (`/login`) et liens reçus par email
 Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui sert aussi aux dirigeants.
@@ -155,6 +155,7 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |
 | Page Entraînements du coach, création et suivi des sondages | Étape 3 |
 | Application, différences voulues | Sondages de l'équipe tout en bas de la page (demande du club du 27/12) ; une séance s'ouvre pour tout le monde (elle a sa page) ; choix d'itinéraire et d'agenda par le menu du téléphone ; petits textes en 14 et titres de bloc en 23 |
+| « Refusé par le club » dans le profil | L'API ne renvoie pas les demandes refusées : la ligne disparaît sans explication. À ajouter à l'API |
 | Couleur de chaque club dans « Choisis ton club » | La liste publique de l'API ne la donne pas : orange pâle pour tous, sauf un club déjà ouvert sur le téléphone. À ajouter à l'API |
 | Profil de l'application | Le nom affiché est celui de la personne ouverte, l'email dit « Connecté avec » ; la suppression garde sa page détaillée (ce qui est effacé, ce qui reste) |
 | Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |

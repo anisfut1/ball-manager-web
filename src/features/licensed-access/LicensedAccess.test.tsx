@@ -186,6 +186,18 @@ describe("LicensedAccessGate : jamais de seconde connexion (plan 34)", () => {
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(routerRefresh).toHaveBeenCalledTimes(1);
   });
+
+  it("compte illisible juste après « Se connecter » : le titre ne demande pas de se connecter", () => {
+    const { rerender } = render(<LicensedAccessGate module="home" />);
+    fireEvent.click(signInButton()!);
+    accountUnreachable = true;
+    rerender(<LicensedAccessGate module="home" />);
+    expect(screen.queryByRole("heading", { name: "Connecte-toi" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    accountUnreachable = false;
+    rerender(<LicensedAccessGate module="home" />);
+    expect(screen.getByLabelText("Ton prénom et ton nom")).toBeTruthy();
+  });
 });
 
 describe("LicensedAccessGate : un titre par étape (plan 38, lot 3)", () => {

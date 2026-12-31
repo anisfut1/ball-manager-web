@@ -111,6 +111,8 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**
+- **Étape 4** : l'astérisque des champs obligatoires a disparu partout ; écrire « (facultatif) » sur les champs d'administration qui le sont (`TeamSheet`, `ClubSettingsForm`, `ClubAppearanceForm`, `CreateClubForm`…).
+- **API** : couleur des clubs dans la liste publique, demandes refusées dans `accountPeople` (`CHOIX.md` §6).
 - **Après la refonte (demande du 31/12) : les animations de chargement**, site et application, en repartant du logo BM animé de la page d'accueil (plans 32 et 37). Maquettes animées à valider avant de coder. Jusque-là : la forme de la page en gris (`REGLES_UI.md` §5).
 - Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).
 - Après le 31 janvier : retirer le code des anciens liens personnels.

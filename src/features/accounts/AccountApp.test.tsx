@@ -28,7 +28,7 @@ beforeEach(() => {
     account: { id: "u", email: "camille@exemple.test", people: [person("l1", "Camille"), person("l2", "Lina"), person("l3", "Adam", "pending")] },
     accountUnreachable: false,
     club: { name: "Club Démo", logoUrl: null },
-    identity: { token: "as:l1", licencie: { id: "l1", firstName: "Camille", lastName: "Exemple" }, isClubAdmin: true, derogationRequests: { canCreate: true, canManage: false }, tables: { canManage: false } },
+    identity: { token: "as:l1", licencie: { id: "l1", firstName: "Camille", lastName: "Exemple" }, isClubAdmin: false, derogationRequests: { canCreate: true, canManage: false }, tables: { canManage: true } },
     viewer: { isMember: true, account: { name: "Camille Exemple", email: "camille@exemple.test" }, isPending: false, clubAccess: true, isClubAdmin: true, clubSession: true },
     refresh,
     signOut,
@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const row = (name: string) => within(screen.getByRole("region", { name: "Licenciés suivis" })).getByText(name).closest("li")!;
+const row = (name: string) => within(screen.getByRole("region", { name: "Licenciés suivis" })).getByText((_, el) => el?.tagName === "P" && (el.textContent ?? "").startsWith(name)).closest("li")!;
 const click = (name: string | RegExp, scope: HTMLElement = document.body) => fireEvent.click(within(scope).getByRole("button", { name }));
 const accept = async (label: string) => fireEvent.click(within(await screen.findByRole("alertdialog")).getAllByRole("button", { name: label }).at(-1)!);
 
@@ -45,11 +45,24 @@ describe("Mon compte : rien ne disparaît", () => {
   it("nom, adresse, rôles, personnes et leur état, ancien lien à ajouter", () => {
     render(<AccountApp clubSlug="demo" />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Camille Exemple");
-    for (const part of ["camille@exemple.test", "Coach, administration du club", "Fiche à ajouter"]) expect(screen.getByText(part)).toBeTruthy();
+    for (const part of ["camille@exemple.test", "Fiche à ajouter"]) expect(screen.getByText(part)).toBeTruthy();
+    // Les rôles sont ceux de la fiche affichée, sur sa ligne.
+    expect(row("Camille Exemple").textContent).toContain("Coach, Tables de marque");
     expect(row("Camille Exemple").textContent).toContain("Affiché");
     expect(row("Adam Exemple").textContent).toContain("En attente du club");
     // Une demande en attente se retire, mais n'invite personne.
     expect(within(row("Adam Exemple")).getAllByRole("button").map((b) => b.textContent)).toEqual(["Ne plus suivre"]);
+  });
+
+  it("administrateur : l'API lui ouvre tout, on ne le dit pas « coach » ; pendant le chargement, ni « Affiché » ni « Afficher »", () => {
+    ctx.value = { ...ctx.value, identity: { ...(ctx.value.identity as object), isClubAdmin: true, derogationRequests: { canCreate: true, canManage: true } } };
+    const { rerender } = render(<AccountApp clubSlug="demo" />);
+    expect(row("Camille Exemple").textContent).toContain("Administration du club");
+    expect(screen.queryByText(/Coach/)).toBeNull();
+    ctx.value = { ...ctx.value, identity: undefined };
+    rerender(<AccountApp clubSlug="demo" />);
+    expect(screen.queryByText("Affiché")).toBeNull();
+    expect(screen.queryByText("Afficher")).toBeNull();
   });
 
   it("« Afficher » change la personne ouverte partout", () => {
@@ -60,11 +73,11 @@ describe("Mon compte : rien ne disparaît", () => {
 
   it("espace du club : seulement pour qui y a droit", () => {
     render(<AccountApp clubSlug="demo" />);
-    expect(screen.getByRole("link", { name: /Espace du club/ }).getAttribute("href")).toBe("/c/demo/dashboard");
+    expect(screen.getByRole("link", { name: /Espace club/ }).getAttribute("href")).toBe("/c/demo/dashboard");
     cleanup();
     ctx.value = { ...ctx.value, viewer: { ...(ctx.value.viewer as object), clubAccess: false } };
     render(<AccountApp clubSlug="demo" />);
-    expect(screen.queryByText("Espace du club")).toBeNull();
+    expect(screen.queryByText("Espace club")).toBeNull();
   });
 
   it("inviter : le lien, sa durée", async () => {

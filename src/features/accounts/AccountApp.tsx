@@ -166,7 +166,8 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   }
 
   const name = viewer?.account?.name ?? null;
-  const roles = identity ? [identity.derogationRequests.canCreate ? "coach" : null, identity.derogationRequests.canManage ? "dérogations" : null, identity.tables.canManage ? "tables de marque" : null, identity.isClubAdmin ? "administration du club" : null].filter(Boolean).join(", ") : "";
+  // Les droits sont ceux de la fiche affichée, pas du compte. L'administration les ouvre tous : la nommer suffit.
+  const roles = !identity ? "" : identity.isClubAdmin ? "Administration du club" : [identity.derogationRequests.canCreate ? "Coach" : null, identity.derogationRequests.canManage ? "Dérogations" : null, identity.tables.canManage ? "Tables de marque" : null].filter(Boolean).join(", ");
   const failure = (where: Block) =>
     error?.where === where ? (
       <Notice tone="danger" live>
@@ -182,7 +183,6 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
         </span>
         <h1 className="type-title text-reflow mt-4 text-foreground">{name ?? "Mon compte"}</h1>
         {account.email ? <p className="text-reflow mt-1 text-[17px] text-muted">{account.email}</p> : null}
-        {roles ? <p className="mt-1 text-sm text-muted">{roles.charAt(0).toUpperCase() + roles.slice(1)}</p> : null}
       </header>
 
       <div className="flex min-w-0 flex-col gap-9">
@@ -201,7 +201,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
           />
           {failure("people")}
           {account.people.length === 0 ? (
-            <p className="surface-card p-5 text-[15px] text-muted">Ton compte ne suit encore personne dans ce club</p>
+            <p className="surface-card p-5 text-[15px] text-muted">Ton compte ne suit encore personne dans ce club : ajoute-toi, ou ajoute ton enfant</p>
           ) : (
             <ul className="surface-card @container divide-y divide-border px-4 sm:px-5">
               {account.people.map((person) => {
@@ -212,6 +212,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
                       <PersonAvatar name={`${person.firstName} ${person.lastName}`} size="md" />
                       <p className="text-reflow min-w-0 flex-1 text-base font-semibold text-foreground">
                         {person.firstName} {person.lastName}
+                        {shown && roles ? <span className="block text-[13px] font-normal text-muted">{roles}</span> : null}
                       </p>
                       {person.status === "pending" ? (
                         <StatusBadge size="sm" tone="warning">
@@ -225,7 +226,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
                         <span className="inline-flex items-center gap-1 text-sm font-semibold text-foreground">
                           <Check aria-hidden className="size-4" /> Affiché
                         </span>
-                      ) : (
+                      ) : identity === undefined ? null : (
                         <button type="button" onClick={() => switchTo(accountToken(person.licencieId))} aria-label={`Afficher l'espace de ${person.firstName}`} className="min-h-11 px-1 text-sm font-medium text-muted hover:text-foreground">
                           Afficher
                         </button>
@@ -258,7 +259,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
               <ClubSpaceEntry viewer={viewer} clubSlug={clubSlug} className="row-link flex min-h-16 w-full items-center gap-3 py-3 text-left">
                 <ClubLogo name={club.name} src={club.logoUrl} size="sm" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold text-foreground">Espace du club</span>
+                  <span className="block text-[15px] font-semibold text-foreground">Espace club</span>
                   <span className="block text-[13px] text-muted">{club.name}</span>
                 </span>
                 <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />

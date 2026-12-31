@@ -3,7 +3,7 @@ import { cn } from "@/components/ui/cn";
 
 const STEPS = ["Retrouve ta fiche avec ton nom", "Crée ton compte ou connecte-toi", "Confirme avec le code reçu"];
 
-/** Le parcours en trois lignes ; l'étape en cours est en noir, celles déjà faites sont cochées. */
+/** Le parcours en trois lignes ; dès la deuxième, l'étape en cours est en noir et les précédentes sont cochées. */
 export function LicensedAccessSteps({ current, className }: { current: 1 | 2 | 3; className?: string }) {
   return (
     <ol aria-label="Comment ça marche" className={cn("flex flex-col gap-3 text-[15px]", className)}>

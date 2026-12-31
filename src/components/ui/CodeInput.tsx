@@ -26,8 +26,16 @@ export function CodeInput({ value, onChange, length = 6, className, ...props }: 
         autoComplete="one-time-code"
         pattern={`\\d{${length}}`}
         value={value}
-        // Un code collé avec des espaces ou un tiret : seuls les chiffres comptent.
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, length))}
+        // Un code collé avec des espaces ou un tiret : seuls les chiffres comptent. Collé derrière un code complet, il le remplace.
+        onChange={(e) => {
+          const digits = e.target.value.replace(/\D/g, "");
+          onChange(digits.length >= 2 * length ? digits.slice(length, 2 * length) : digits.slice(0, length));
+        }}
+        // Curseur invisible : il reste derrière le dernier chiffre, là où le cadre le montre. Tout sélectionner reste possible.
+        onSelect={(e) => {
+          const { selectionStart, selectionEnd, value: text } = e.currentTarget;
+          if (selectionStart === selectionEnd && selectionEnd !== text.length) e.currentTarget.setSelectionRange(text.length, text.length);
+        }}
         onFocus={(e) => {
           setFocused(true);
           props.onFocus?.(e);
@@ -36,7 +44,7 @@ export function CodeInput({ value, onChange, length = 6, className, ...props }: 
           setFocused(false);
           props.onBlur?.(e);
         }}
-        className="absolute inset-0 size-full rounded-2xl bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
+        className="absolute inset-0 size-full rounded-2xl bg-transparent text-transparent caret-transparent outline-none [-webkit-text-fill-color:transparent] selection:bg-transparent autofill:[transition:background-color_99999s]"
       />
     </span>
   );

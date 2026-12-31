@@ -51,7 +51,7 @@ function searchErrorMessage(err: unknown): string {
  * Chaque parent peut avoir son propre compte sur le même licencié.
  * Introuvable : « Prévenir le club » écrit aux administrateurs.
  *
- * `variant="bare"` : sans carte, pour une feuille (« Ajouter un enfant »).
+ * `variant="bare"` : sans carte, posé dans une feuille (« Ajouter un enfant »).
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `returnTo` : gardé pour les appelants (modules), la connexion par compte ramène sur la page courante.
 export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "card", autoFocus = true, onStage }: { clubSlug: string; clubName: string; returnTo: PublicLinkTarget; variant?: "card" | "bare"; autoFocus?: boolean; onStage?: (stage: LicensedStage) => void }) {
@@ -63,8 +63,11 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
   const [hint, setHint] = useState<string | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [step, setStepState] = useState<Step>({ kind: "search" });
+  /** La fiche à l'écran : une réponse tardive ne rattache pas une personne abandonnée entre-temps. */
+  const chosen = useRef<string | null>(null);
   const setStep = (next: Step) => {
     setStepState(next);
+    chosen.current = next.kind === "confirm" ? next.licencie.id : null;
     if (next.kind === "confirm") onStage?.({ kind: "account", firstName: next.licencie.firstName, auth: account ? null : "sign-up", email: "" });
     else onStage?.({ kind: next.kind === "search" || next.kind === "request" ? next.kind : "done" });
   };
@@ -178,7 +181,7 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
               clubSlug={clubSlug}
               intro={page ? undefined : `Pour suivre ${licencie.firstName}. Parents : chacun peut avoir son propre compte.`}
               onStep={onStage ? (auth, email) => onStage({ kind: "account", firstName: licencie.firstName, auth, email }) : undefined}
-              onAuthenticated={() => link(licencie)}
+              onAuthenticated={() => (chosen.current === licencie.id ? link(licencie) : refresh())}
             />
             {feedback ? (
               <Notice tone={feedback.tone} live>
@@ -286,9 +289,11 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
     );
   }
 
-  if (variant === "bare") return <div ref={outcomeRef} className="flex scroll-mt-24 flex-col gap-4">{body}</div>;
+  const ended = step.kind === "pending" || step.kind === "request-sent";
+  // Une feuille a le fond de la page : la carte blanche y porte aussi les champs gris.
+  if (variant === "bare") return <div ref={outcomeRef} className={cn("scroll-mt-24", ended ? null : "surface-card p-5")}>{body}</div>;
   return (
-    <div ref={outcomeRef} className={cn("relative w-full scroll-mt-24 scroll-mb-28", page && (step.kind === "pending" || step.kind === "request-sent") ? null : "rounded-[var(--radius-xl)] bg-surface-raised p-5 sm:p-7")}>
+    <div ref={outcomeRef} className={cn("relative w-full scroll-mt-24 scroll-mb-28", page && ended ? null : "rounded-[var(--radius-xl)] bg-surface-raised p-5 sm:p-7")}>
       {body}
     </div>
   );

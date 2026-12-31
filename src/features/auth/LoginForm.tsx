@@ -14,6 +14,8 @@ const initialState: AuthActionResult = { error: null };
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(signInAction, initialState);
+  // Gardés après un refus : React vide un formulaire envoyé.
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   return (
@@ -23,7 +25,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       }} className="flex w-full flex-col gap-4">
       {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
       <Field label="Adresse email" required>
-        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" variant="soft" />}
+        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" value={email} onChange={(e) => setEmail(e.target.value)} variant="soft" />}
       </Field>
 
       <PasswordField label="Mot de passe" name="password" value={password} onChange={setPassword} autoComplete="current-password" />

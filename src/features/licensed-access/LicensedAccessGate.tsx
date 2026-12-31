@@ -27,8 +27,8 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
   const { clubSlug, club, linkExpired, linksEnded, account, accountUnreachable, refresh } = usePublicIdentity();
   const [signingIn, setSigningIn] = useState(false);
   const [asked, setStage] = useState<LicensedStage>({ kind: "search" });
-  // Connecté par « Se connecter », mais sans fiche ici : on revient à la recherche de son nom.
-  const stage: LicensedStage = account && asked.kind === "account" && !asked.firstName ? { kind: "search" } : asked;
+  // Connecté par « Se connecter », mais sans fiche ici : on revient à la recherche de son nom. En panne, le titre redevient celui de la page.
+  const stage: LicensedStage = accountUnreachable ? { kind: "search" } : account && asked.kind === "account" && !asked.firstName ? { kind: "search" } : asked;
   const pendingOnly = account ? account.people.length > 0 && account.people.every((p) => p.status === "pending") : false;
   const config = licensedAccessModules[module];
   const titleId = useId();
@@ -83,7 +83,13 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             </Notice>
           ) : null}
           {accountUnreachable ? (
-            <AccountUnreachable onRetry={refresh} />
+            <AccountUnreachable
+              onRetry={() => {
+                setSigningIn(false);
+                setStage({ kind: "search" });
+                refresh();
+              }}
+            />
           ) : signingIn && !account ? (
             <div className="w-full rounded-[var(--radius-xl)] bg-surface-raised p-5 sm:p-7">
               <AccountAuthForm clubSlug={clubSlug} initialMode="sign-in" onAuthenticated={refresh} onStep={(auth, email) => setStage({ kind: "account", firstName: "", auth, email })} />
@@ -92,7 +98,7 @@ export function LicensedAccessGate({ module, description, notice }: { module: Li
             <LicensedSearchCard clubSlug={clubSlug} clubName={club.name} returnTo={config.returnTo} onStage={setStage} />
           )}
           {/* Un nom choisi : « J'ai un compte » est déjà dans le formulaire. */}
-          {!account && !accountUnreachable && (signingIn || stage.kind === "search") ? (
+          {!account && !accountUnreachable && (signingIn || stage.kind === "search" || stage.kind === "request") ? (
             <div className="surface-card flex w-full items-center justify-between gap-3 p-5">
               <span className="type-card text-foreground">{signingIn ? "Pas encore de compte\u00a0?" : "Déjà un compte\u00a0?"}</span>
               <Button

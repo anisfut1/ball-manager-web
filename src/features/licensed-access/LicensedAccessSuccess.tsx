@@ -47,7 +47,7 @@ export function LicensedRequestSent({ email, ...props }: DoneProps & { email: st
 export function LicensedAccountPending({ firstName, ...props }: DoneProps & { firstName: string }) {
   return (
     <Panel icon={<Clock3 />} title="Le club doit valider" backLabel="Chercher un autre nom" {...props}>
-      Pour protéger le profil de {firstName}, un administrateur de {props.clubName} confirme ce rattachement. Ton espace s&apos;ouvre dès qu&apos;il accepte, avec ton email et ton mot de passe.
+      Ton compte est prêt. Pour protéger le profil de {firstName}, un administrateur de {props.clubName} confirme ce rattachement. Ton espace s&apos;ouvre dès qu&apos;il accepte, avec ton email et ton mot de passe.
     </Panel>
   );
 }
