@@ -1,172 +1,125 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarDays, ChevronRight, ClipboardList, Flame, Megaphone, Shirt, Trophy } from "lucide-react";
-import { StatusBadge } from "@/components/ui/Badge";
+import { CalendarDays, ChevronRight, ClipboardList, Trophy } from "lucide-react";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { PhotoWithFallback } from "@/components/ui/PhotoWithFallback";
 import { cn } from "@/components/ui/cn";
-import { TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
+import { TimeMark } from "@/features/days/DayList";
+import { MatchScore } from "@/features/matches/MatchScore";
+import { outcomeWord, type MatchOutcome } from "@/features/matches/match-display";
+import { roleTally } from "@/features/tables/role-labels";
 import type { PublicPlayerMatchDto, PublicPlayerProfileDto } from "@/lib/api/publicMatches";
 import { monogram } from "@/lib/ui/accent";
+import { displayName } from "@/lib/ui/display-name";
 
 /**
  * Fiche joueur PUBLIQUE (retour du club, 2026-10-08 : « nom, prénom, photo,
  * derniers matchs, équipes, nombre de tables effectuées et autres infos
- * publiques stylées, pense à l'UX »). Mobile d'abord : en-tête photo, chiffres
- * clés en 4 tuiles, prochain match, derniers matchs en liste tapable,
- * tables de marque. Uniquement des valeurs réelles de l'API — un tiret
+ * publiques stylées, pense à l'UX »). Portrait puis cartes ; sur ordinateur, le
+ * portrait reste à gauche (plan 38). Uniquement des valeurs réelles de l'API : un tiret
  * quand une donnée manque, jamais une valeur inventée.
  */
 export function PublicPlayerProfile({ profile, clubName, matchBasePath }: { profile: PublicPlayerProfileDto; clubName: string; matchBasePath: string }) {
   const { player, season, recentMatches, tables, nextMatch, teams } = profile;
   const fullName = `${player.firstName} ${player.lastName}`;
-  const playerTeams = teams.filter((t) => t.relation === "PLAYER");
-  const coachTeams = teams.filter((t) => t.relation === "COACH");
+  const playerTeams = teams.filter((t) => t.relation === "PLAYER").map((t) => t.name);
+  const coachTeams = teams.filter((t) => t.relation === "COACH").map((t) => `coach ${t.name}`);
+  const roles = [...(playerTeams.length > 0 ? playerTeams : player.categoryLabel ? [player.categoryLabel] : []), ...coachTeams].join(", ");
   const bestMatch = season.bestPointsMatchId ? recentMatches.find((m) => m.matchId === season.bestPointsMatchId) : undefined;
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* En-tête : photo plein cadre sur fond sombre, nom en grand. */}
-      <header className="relative isolate overflow-hidden rounded-[var(--radius-xl)] bg-surface-raised text-foreground">
-        <div className="flex flex-col items-center gap-5 px-5 pb-6 pt-8 text-center sm:flex-row sm:items-end sm:gap-6 sm:px-8 sm:pb-8 sm:text-left">
-          <Portrait name={fullName} src={player.photoUrl} />
-          <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-xs font-medium text-muted">{clubName}</p>
-            <h1 className="leading-tight">
-              <span className="block text-lg font-medium text-muted">{player.firstName}</span>
-              <span className="block break-words text-[2rem] font-medium sm:text-[2.5rem]">{player.lastName}</span>
-            </h1>
-            <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
-              {playerTeams.map((t) => (
-                <HeroChip key={`p-${t.id}`} icon={<Shirt />}>
-                  {t.name}
-                </HeroChip>
-              ))}
-              {coachTeams.map((t) => (
-                <HeroChip key={`c-${t.id}`} icon={<Megaphone />}>
-                  Coach {t.name}
-                </HeroChip>
-              ))}
-              {playerTeams.length === 0 && player.categoryLabel ? <HeroChip icon={<Shirt />}>{player.categoryLabel}</HeroChip> : null}
-            </div>
-          </div>
-        </div>
+    <div className="flex flex-col gap-9 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      <header className="flex flex-col items-center text-center lg:sticky lg:top-24 lg:pt-4">
+        <Portrait name={fullName} src={player.photoUrl} />
+        <h1 className="mt-5 max-w-full">
+          <span className="block text-lg text-muted">{player.firstName}</span>
+          <span className="type-title text-reflow block text-foreground">{player.lastName}</span>
+        </h1>
+        <p className="text-reflow mt-2 text-[17px] leading-snug text-muted">{roles ? roles.charAt(0).toUpperCase() + roles.slice(1) : clubName}</p>
+        {roles ? <p className="mt-0.5 text-sm text-muted">{clubName}</p> : null}
       </header>
 
-      {/* Chiffres clés de la saison. */}
-      <section aria-labelledby="saison-title" className="flex flex-col gap-3">
-        <SectionHeader id="saison-title" title="Cette saison" description={season.matchesPlayed > 0 ? seasonRecord(season.wins, season.losses) : undefined} />
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <KeyFigure label="Matchs joués" value={season.matchesPlayed} />
-          <KeyFigure label="Points" value={season.matchesWithStats > 0 ? season.totalPoints : null} />
-          <KeyFigure label="Moy. / match" value={season.pointsPerMatch !== null ? season.pointsPerMatch.toLocaleString("fr-FR") : null} />
-          <KeyFigure label="Tables faites" value={tables.done} />
-        </dl>
-        {season.matchesWithStats > 0 ? (
-          <p className="type-meta">
-            {season.threePointsMade} tir{season.threePointsMade > 1 ? "s" : ""} à 3 pts · {season.freeThrowsMade} lancer{season.freeThrowsMade > 1 ? "s" : ""} franc{season.freeThrowsMade > 1 ? "s" : ""} ·{" "}
-            {formatMinutes(season.secondsPlayed)} de jeu
-          </p>
-        ) : null}
-        {season.bestPoints !== null && season.bestPoints > 0 ? (
-          <Link
-            href={`${matchBasePath}/${season.bestPointsMatchId}?tab=statistiques`}
-            className="surface-card group flex items-center gap-3 p-3 transition-colors hover:bg-surface-muted"
-          >
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted">
-              <Flame aria-hidden className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="type-eyebrow block">Meilleur match</span>
-              <span className="block truncate text-[15px] font-medium text-foreground">
-                <span className="type-numeric">{season.bestPoints} pts</span>
-                {bestMatch ? ` · ${bestMatch.isHome ? "vs" : "à"} ${bestMatch.opponentName ?? "adversaire"}` : ""}
-              </span>
-            </span>
-            <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
-          </Link>
-        ) : null}
-      </section>
-
-      {nextMatch ? (
-        <section aria-labelledby="prochain-title" className="flex flex-col gap-3">
-          <SectionHeader id="prochain-title" title="Prochain match" />
-          <Link href={`${matchBasePath}/${nextMatch.matchId}`} className="surface-card group flex items-center gap-4 p-4 transition-colors hover:bg-surface-muted">
-            <DateBlock iso={nextMatch.matchDatetime} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-medium text-foreground">
-                {nextMatch.isHome ? "vs" : "à"} {nextMatch.opponentName ?? "Adversaire à confirmer"}
-              </span>
-              <span className="type-meta block truncate">
-                {[nextMatch.teamName, nextMatch.isHome ? "Domicile" : "Extérieur", formatTime(nextMatch.matchDatetime)].filter(Boolean).join(" · ")}
-              </span>
-            </span>
-            <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
-          </Link>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="matchs-title" className="flex flex-col gap-3">
-        <SectionHeader id="matchs-title" title="Derniers matchs" />
-        {recentMatches.length === 0 ? (
-          <p className="surface-card type-meta p-4">Aucun match publié cette saison pour l&apos;instant.</p>
-        ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-raised shadow-1">
-            {recentMatches.map((m) => (
-              <li key={m.matchId}>
-                <RecentMatchRow match={m} href={`${matchBasePath}/${m.matchId}?tab=statistiques`} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="tables-title" className="flex flex-col gap-3">
-        <SectionHeader id="tables-title" title="Tables de marque" />
-        <div className="surface-card flex flex-col gap-3 p-4">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted">
-              <ClipboardList aria-hidden className="size-5" />
-            </span>
-            <p className="text-[15px] text-foreground">
-              {tables.done > 0 ? (
-                <>
-                  <span className="type-numeric font-medium">{tables.done}</span> table{tables.done > 1 ? "s" : ""} tenue{tables.done > 1 ? "s" : ""} cette saison
-                </>
-              ) : (
-                "Aucune table tenue cette saison pour l'instant."
-              )}
-            </p>
+      <div className="flex min-w-0 flex-col gap-9">
+        <section aria-labelledby="saison-title" className="flex flex-col gap-3">
+          <SectionHeader id="saison-title" title="Cette saison" action={season.matchesPlayed > 0 ? <span className="type-meta shrink-0">{seasonRecord(season.wins, season.losses)}</span> : null} />
+          <div className="surface-card px-2 py-4 sm:px-3">
+            <dl className="grid grid-cols-4 divide-x divide-border">
+              <KeyFigure label="matchs" value={season.matchesPlayed} />
+              <KeyFigure label="points" value={season.matchesWithStats > 0 ? season.totalPoints : null} />
+              <KeyFigure label="par match" value={season.pointsPerMatch !== null ? season.pointsPerMatch.toLocaleString("fr-FR") : null} />
+              <KeyFigure label="tables" value={tables.done} />
+            </dl>
+            {season.matchesWithStats > 0 ? (
+              <p className="mx-2 mt-4 border-t border-border pt-3 text-sm text-muted">
+                {count(season.threePointsMade, "tir")} à 3 points, {count(season.freeThrowsMade, "lancer")} franc{season.freeThrowsMade > 1 ? "s" : ""}, {formatMinutes(season.secondsPlayed)} de jeu
+              </p>
+            ) : null}
           </div>
-          {tables.byRole.length > 0 || tables.upcoming > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {tables.byRole.map((r) => (
-                <StatusBadge key={r.role} tone="neutral" size="sm">
-                  {TABLE_ROLE_LABELS[r.role]} × {r.count}
-                </StatusBadge>
-              ))}
-              {tables.upcoming > 0 ? (
-                <StatusBadge size="sm" icon={<CalendarDays />}>
-                  {tables.upcoming} à venir
-                </StatusBadge>
-              ) : null}
-            </div>
+          {season.bestPoints !== null && season.bestPoints > 0 ? (
+            <Link href={`${matchBasePath}/${season.bestPointsMatchId}?tab=statistiques`} data-interactive="true" className="surface-card row-link flex items-center gap-3 px-4 py-3.5 sm:px-5">
+              <Trophy aria-hidden strokeWidth={1.6} className="size-5 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-foreground">Meilleur match : {count(season.bestPoints, "point")}</span>
+                {bestMatch ? <span className="text-reflow block text-[13px] text-muted">{against(bestMatch)}</span> : null}
+              </span>
+              <Chevron />
+            </Link>
           ) : null}
-        </div>
-      </section>
+        </section>
+
+        {nextMatch ? (
+          <section aria-labelledby="prochain-title" className="flex flex-col gap-3">
+            <SectionHeader id="prochain-title" title="Prochain match" />
+            <Link href={`${matchBasePath}/${nextMatch.matchId}`} data-interactive="true" className="surface-card row-link flex items-center gap-3 px-4 py-3.5 sm:px-5">
+              <TimeMark start={formatTime(nextMatch.matchDatetime) ?? "–"} />
+              <span className="min-w-0 flex-1">
+                <span className="text-reflow block text-[15px] font-semibold text-foreground">
+                  {[nextMatch.teamName, nextMatch.opponentName ? against(nextMatch) : "adversaire à confirmer"].filter(Boolean).join(nextMatch.opponentName ? " " : ", ")}
+                </span>
+                <span className="block text-sm text-foreground">{formatLongDate(nextMatch.matchDatetime) ?? "Date à fixer"}</span>
+                <span className="block text-[13px] text-muted">{nextMatch.isHome ? "À domicile" : "À l'extérieur"}</span>
+              </span>
+              <Chevron />
+            </Link>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="matchs-title" className="flex flex-col gap-3">
+          <SectionHeader id="matchs-title" title="Derniers matchs" />
+          {recentMatches.length === 0 ? (
+            <p className="surface-card type-meta p-5">Aucun match publié cette saison pour l&apos;instant</p>
+          ) : (
+            <ul className="surface-card divide-y divide-border px-4 sm:px-5">
+              {recentMatches.map((m) => (
+                <li key={m.matchId}>
+                  <RecentMatchRow match={m} href={`${matchBasePath}/${m.matchId}?tab=statistiques`} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section aria-labelledby="tables-title" className="flex flex-col gap-3">
+          <SectionHeader id="tables-title" title="Tables de marque" />
+          <ul className="surface-card divide-y divide-border px-4 sm:px-5">
+            <TableLine icon={<ClipboardList />} title={tables.done > 0 ? `${count(tables.done, "table")} tenue${tables.done > 1 ? "s" : ""}` : "Aucune table tenue cette saison"} detail={roleTally(tables.byRole)} />
+            {tables.upcoming > 0 ? <TableLine icon={<CalendarDays />} title={`${tables.upcoming} à venir`} /> : null}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }
 
 function Portrait({ name, src }: { name: string; src: string | null }) {
-  const box = "size-32 shrink-0 rounded-[28px] border-2 border-border shadow-2 sm:size-36";
+  const box = "size-32 shrink-0 rounded-full lg:size-40";
   return (
     <PhotoWithFallback
       src={src}
       alt={`Photo de ${name}`}
       className={cn(box, "object-cover")}
       fallback={
-        <span aria-hidden className={cn(box, "flex items-center justify-center bg-surface-muted text-4xl font-medium text-muted")}>
+        <span aria-hidden className={cn(box, "flex items-center justify-center bg-surface-raised text-4xl font-semibold tracking-[-0.03em] text-foreground")}>
           {monogram(name)}
         </span>
       }
@@ -174,98 +127,83 @@ function Portrait({ name, src }: { name: string; src: string | null }) {
   );
 }
 
-function HeroChip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 text-xs font-medium text-foreground [&_svg]:size-3.5">
-      {icon}
-      {children}
-    </span>
-  );
-}
+const Chevron = () => <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />;
 
 function KeyFigure({ label, value }: { label: string; value: ReactNode | null }) {
   return (
-    <div className="surface-card flex flex-col gap-1 p-3 sm:p-4">
-      <dd className="type-numeric text-[1.75rem] font-medium leading-none text-foreground">{value ?? "—"}</dd>
-      <dt className="type-meta text-xs">{label}</dt>
+    <div className="flex min-w-0 flex-col-reverse items-center gap-1 px-1 text-center">
+      <dt className="text-[13px] leading-tight text-muted">{label}</dt>
+      <dd className="type-numeric text-[1.75rem] leading-none text-foreground sm:text-[2rem]">{value ?? "–"}</dd>
     </div>
   );
 }
 
-const RESULT_STYLE: Record<NonNullable<PublicPlayerMatchDto["result"]>, { letter: string; label: string; className: string }> = {
-  WIN: { letter: "V", label: "Victoire", className: "bg-success-soft text-success" },
-  LOSS: { letter: "D", label: "Défaite", className: "bg-danger-soft text-danger" },
-  DRAW: { letter: "N", label: "Match nul", className: "bg-surface-muted text-muted" },
-};
+function TableLine({ icon, title, detail }: { icon: ReactNode; title: string; detail?: string }) {
+  return (
+    <li className="flex items-center gap-3 py-3.5">
+      <span aria-hidden className="inline-flex text-muted [&_svg]:size-5 [&_svg]:stroke-[1.6]">
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-foreground">{title}</span>
+        {detail ? <span className="text-reflow block text-[13px] text-muted">{detail}</span> : null}
+      </span>
+    </li>
+  );
+}
+
+const OUTCOME: Record<NonNullable<PublicPlayerMatchDto["result"]>, MatchOutcome> = { WIN: "win", LOSS: "loss", DRAW: "draw" };
 
 function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: string }) {
-  const result = match.result ? RESULT_STYLE[match.result] : null;
-  const score = match.scoreHome !== null && match.scoreAway !== null ? `${match.scoreHome} : ${match.scoreAway}` : null;
+  const word = match.result ? outcomeWord(OUTCOME[match.result]) : null;
+  const detail = [word, match.teamName, match.jerseyNumber ? `n° ${match.jerseyNumber}` : null, match.isCaptain ? "capitaine" : null].filter(Boolean).join(", ");
   return (
-    <Link href={href} className="group flex min-h-16 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-muted">
-      <span
-        className={cn("type-numeric inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-medium", result?.className ?? "bg-surface-muted text-subtle")}
-        title={result?.label}
-      >
-        {result ? (
-          <>
-            <span aria-hidden>{result.letter}</span>
-            <span className="sr-only">{result.label}</span>
-          </>
-        ) : (
-          "–"
-        )}
-      </span>
+    <Link href={href} className="row-link flex min-h-16 items-center gap-3 py-3">
+      <span className="w-14 shrink-0 text-[13px] text-muted">{formatShortDate(match.matchDatetime) ?? "–"}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium text-foreground">
-          {match.isHome ? "vs" : "à"} {match.opponentName ?? "Adversaire"}
-        </span>
-        <span className="type-meta type-numeric block truncate text-[13px]">
-          {[formatShortDate(match.matchDatetime), score, match.teamName, match.jerseyNumber ? `#${match.jerseyNumber}` : null, match.isCaptain ? "Capitaine" : null].filter(Boolean).join(" · ")}
+        <span className="text-reflow block text-[15px] font-semibold text-foreground">{against(match)}</span>
+        <span className="text-reflow block text-[13px] text-muted">
+          <MatchScore home={match.scoreHome} away={match.scoreAway} />
+          {match.scoreHome !== null && match.scoreAway !== null && detail ? ", " : ""}
+          {detail}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">
-        <span className="type-numeric text-2xl font-medium leading-none text-foreground">{match.points ?? "—"}</span>
-        <span className="type-meta text-xs">{match.secondsPlayed !== null ? `pts · ${formatMinutes(match.secondsPlayed)}` : "pts"}</span>
+        <span className="text-[13px] text-muted">
+          <span className="type-numeric text-xl leading-none text-foreground">{match.points ?? "–"}</span> pts
+        </span>
+        {match.secondsPlayed !== null ? <span className="text-[13px] text-muted">{formatMinutes(match.secondsPlayed)}</span> : null}
       </span>
-      <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle group-hover:text-subtle" />
+      <Chevron />
     </Link>
   );
 }
 
-function DateBlock({ iso }: { iso: string | null }) {
-  if (!iso) {
-    return (
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-accent-soft text-accent-text">
-        <Trophy aria-hidden className="size-5" />
-      </span>
-    );
-  }
-  const d = new Date(iso);
-  const day = d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit" });
-  const month = d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", month: "short" }).replace(".", "");
-  const weekday = d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "short" }).replace(".", "");
-  return (
-    <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] bg-accent-soft leading-none text-accent-text">
-      <span className="text-[11px] font-medium">{weekday}</span>
-      <span className="type-numeric text-xl font-medium">{day}</span>
-      <span className="text-[11px] font-medium">{month}</span>
-    </span>
-  );
+/** « contre Étoile du Port », ou « à Étoile du Port » en déplacement. */
+function against(match: { isHome: boolean | null; opponentName: string | null }): string {
+  return `${match.isHome === false ? "à" : "contre"} ${displayName(match.opponentName) || "adversaire à confirmer"}`;
+}
+
+function count(n: number, word: string): string {
+  return `${n} ${word}${n > 1 ? "s" : ""}`;
 }
 
 function seasonRecord(wins: number, losses: number): string {
-  return `${wins} victoire${wins > 1 ? "s" : ""} · ${losses} défaite${losses > 1 ? "s" : ""}`;
+  return `${count(wins, "victoire")}, ${count(losses, "défaite")}`;
 }
 
-function formatMinutes(seconds: number): string {
-  return `${Math.round(seconds / 60)} min`;
+/** « 18 min », puis « 2 h 05 ». */
+export function formatMinutes(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
 }
 
-function formatShortDate(iso: string | null): string | null {
-  return iso ? new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "short" }) : null;
+function formatDate(iso: string | null, options: Intl.DateTimeFormatOptions): string | null {
+  return iso ? new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", ...options }) : null;
 }
-
-function formatTime(iso: string | null): string | null {
-  return iso ? new Date(iso).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }) : null;
+const formatShortDate = (iso: string | null) => formatDate(iso, { day: "numeric", month: "short" });
+const formatTime = (iso: string | null) => formatDate(iso, { hour: "2-digit", minute: "2-digit" });
+function formatLongDate(iso: string | null): string | null {
+  const day = formatDate(iso, { weekday: "long", day: "numeric", month: "long" });
+  return day ? day.charAt(0).toUpperCase() + day.slice(1) : null;
 }

@@ -26,6 +26,9 @@ const dto = (...actions: ActionCenterDto["actions"]): ActionCenterDto => ({
 });
 const view = (data: ActionCenterDto) => render(<ActionCenter clubSlug="sete" timezone="Europe/Paris" data={data} tokens={["a", "b"]} failed={false} answers={{}} setAnswer={() => undefined} reload={() => undefined} />);
 
+/** Les lignes elles-mêmes, pas le groupe qui les contient. */
+const rows = () => screen.getAllByRole("listitem").filter((li) => !li.querySelector("li"));
+
 describe("carte d'accueil CLUB_POLL", () => {
   it("titre sur la carte, question en dessous ; sans titre, la question n'est pas répétée", () => {
     view(dto(poll({ title: "Repas de Noël" })));
@@ -54,7 +57,7 @@ describe("carte d'accueil CLUB_POLL", () => {
 
   it("tout le monde a répondu : une ligne « Déjà fait », « Modifier » rouvre la carte, rien d'autre à faire", () => {
     view(dto(poll({}, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: false, reminderMessage: null }, { licencieId: "adam", firstName: "Adam", currentResponse: answered, reminded: false, reminderMessage: null }])));
-    expect(screen.getByText("Déjà fait · 1")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Déjà fait" })).toBeTruthy();
     expect(screen.getByText("Réponse donnée")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^Modifier : Sondage/ }));
     expect(screen.getByRole("link", { name: /Modifier ma réponse/ }).getAttribute("href")).toBe("/public/sete/sondages/p1");
@@ -79,7 +82,7 @@ describe("carte d'accueil CLUB_POLL", () => {
   it("rangement : le sondage à faire passe avant le sondage fait", () => {
     const done = poll({ id: "p-done", question: "Déjà répondu ?" }, [{ licencieId: "lina", firstName: "Lina", currentResponse: answered, reminded: false, reminderMessage: null }]);
     view(dto(done, poll({ id: "p-todo", question: "À répondre ?" })));
-    const items = screen.getAllByRole("listitem");
+    const items = rows();
     expect(within(items[0]!).getByText("À répondre ?")).toBeTruthy();
     expect(within(items[1]!).getByText("Sondage : Déjà répondu ?")).toBeTruthy();
   });
@@ -87,7 +90,7 @@ describe("carte d'accueil CLUB_POLL", () => {
   it("sondage clos avant sa fin : badge « Clos », lecture seule, après le sondage à faire, jamais « Fait » ni d'alerte", () => {
     const closed = poll({ id: "p-closed", question: "Déjà clos ?" }, [{ licencieId: "lina", firstName: "Lina", currentResponse: null, reminded: true, reminderMessage: null }], false);
     view(dto(closed, poll({ id: "p-todo", question: "À répondre ?" })));
-    const items = screen.getAllByRole("listitem");
+    const items = rows();
     expect(within(items[0]!).getByText("À répondre ?")).toBeTruthy();
     expect(within(items[1]!).getByText("Déjà clos ?")).toBeTruthy();
     expect(within(items[1]!).getByText("Clos")).toBeTruthy();

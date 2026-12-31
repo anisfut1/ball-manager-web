@@ -3,72 +3,43 @@
 import { CoachReminder } from "./CoachReminder";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BellRing, Ban, Check, ClipboardList, Eye, MapPin, Megaphone, Shirt, Trophy, X } from "lucide-react";
+import { Check, ChevronRight, Eye, X } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
-import type { ActionCenterActionDto, ConvocationResponseValue, MatchAvailabilityValue, TeamLifeMatchDto } from "@/lib/api/teamLife";
+import type { ActionCenterActionDto, ConvocationResponseValue, MatchAvailabilityValue } from "@/lib/api/teamLife";
 import { areTablesFilled, isConvocationSettled, type CoachMatchAction } from "./action-status";
-import { availabilitySummary, convocationSummary, matchTitle, shortDateTime, timeOf } from "./labels";
+import { availabilitySummary, convocationSummary, matchTitle, timeOf } from "./labels";
+import { displayName } from "@/lib/ui/display-name";
 import { AvailabilityButtons, ChoiceButtons } from "./ResponseButtons";
+import { TodoPlace, TodoRow, TodoTitle } from "./TodoRow";
 
 export type AvailabilityAction = Extract<ActionCenterActionDto, { type: "MATCH_AVAILABILITY" }>;
 export type ConvocationAction = Extract<ActionCenterActionDto, { type: "CONVOCATION_RESPONSE" }>;
 
-function MatchLine({ match, timezone }: { match: TeamLifeMatchDto; timezone: string }) {
-  return (
-    <p className="type-meta mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-      <span className="type-numeric">{shortDateTime(match.startsAt, timezone)}</span>
-      <span>{match.isHome === false ? "Extérieur" : match.isHome ? "Domicile" : null}</span>
-      {match.venueName ? (
-        <span className="inline-flex min-w-0 items-center gap-1 [&_svg]:size-3.5">
-          <MapPin aria-hidden />
-          <span className="truncate">{match.venueName}</span>
-        </span>
-      ) : null}
-    </p>
-  );
-}
+const side = (isHome: boolean | null) => (isHome === null ? null : isHome ? "à domicile" : "à l'extérieur");
 
-function Icon({ tone, children }: { tone: "accent" | "info" | "warning"; children: React.ReactNode }) {
-  const cls = tone === "accent" ? "bg-accent-soft text-accent-text" : tone === "info" ? "bg-info-soft text-info" : "bg-warning-soft text-warning";
-  return (
-    <span aria-hidden className={`mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] [&_svg]:size-5 ${cls}`}>
-      {children}
-    </span>
-  );
-}
-
-/** « Lina est-elle disponible ? » — Disponible / Indisponible / Incertain·e (ce n'est pas une convocation). */
 /** Le coach a relancé les sans réponse (retour du club, 2026-10-10). */
 function ReminderBadge() {
   return (
-    <StatusBadge size="sm" tone="warning" icon={<BellRing />} className="my-1">
+    <StatusBadge size="sm" tone="accent">
       Le coach attend ta réponse
     </StatusBadge>
   );
 }
 
-export function AvailabilityCard({ action, timezone, value, saving, onRespond, compact }: { action: AvailabilityAction; timezone: string; value: MatchAvailabilityValue | null; saving: boolean; onRespond: (v: MatchAvailabilityValue) => void; compact?: boolean }) {
-  const Wrapper = compact ? "div" : Card;
+/** « Lina est-elle disponible ? » — Disponible / Indisponible / Incertain·e (ce n'est pas une convocation). */
+export function AvailabilityCard({ action, timezone, value, saving, onRespond }: { action: AvailabilityAction; timezone: string; value: MatchAvailabilityValue | null; saving: boolean; onRespond: (v: MatchAvailabilityValue) => void }) {
   return (
-    <Wrapper className="flex flex-col gap-3.5">
-      <div className="flex items-start gap-3">
-        <Icon tone="accent">
-          <Trophy />
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow">Match · disponibilité</p>
-          {action.reminded && value === null ? <ReminderBadge /> : null}
-          <p className="text-reflow text-base font-medium leading-snug text-foreground">{matchTitle(action.match)}</p>
-          <MatchLine match={action.match} timezone={timezone} />
-          <p className="mt-2 text-sm font-medium text-foreground">{action.firstName} est disponible pour ce match ?</p>
-        </div>
+    <TodoRow at={action.match.startsAt} timezone={timezone} answers={<AvailabilityButtons value={value} onChange={onRespond} disabled={saving} label={`Disponibilité de ${action.firstName}`} />}>
+      <div className="flex flex-col gap-0.5">
+        {action.reminded && value === null ? <ReminderBadge /> : null}
+        <TodoTitle>{matchTitle(action.match)}</TodoTitle>
+        <p className="text-sm text-foreground">{action.firstName} est disponible pour ce match ?</p>
+        <TodoPlace place={displayName(action.match.venueName)} details={[side(action.match.isHome)]} />
       </div>
       <CoachReminder message={value === null ? action.reminderMessage : null} />
-      <AvailabilityButtons value={value} onChange={onRespond} disabled={saving} label={`Disponibilité de ${action.firstName}`} />
-    </Wrapper>
+    </TodoRow>
   );
 }
 
@@ -83,69 +54,58 @@ export function ConvocationCard({ action, timezone, value, saving, onRespond }: 
   // Majeur : « Bonjour Anis, » (le message est rendu par l'API) → réponse à la 1re personne.
   const adult = c.message.startsWith(`Bonjour ${action.firstName},`);
   const away = snap.isHome === false;
+  const answers = action.matchClosed ? null : (
+    <ChoiceButtons
+      choices={[
+        { value: "CONFIRMED", label: "Je confirme", icon: <Check />, tone: "success", primary: true },
+        { value: "DECLINED", label: adult ? "Je ne peux pas venir" : `${action.firstName} ne pourra pas venir`, icon: <X />, tone: "danger" },
+      ]}
+      value={value === "PENDING" ? null : value}
+      onChange={onRespond}
+      disabled={saving}
+      label={`Convocation de ${action.firstName}`}
+    />
+  );
   return (
-    <Card className="flex flex-col gap-3.5 border-accent-border">
-      <div className="flex items-start gap-3">
-        <Icon tone="accent">
-          <Megaphone />
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow text-accent-text">Convocation{adult ? "" : ` · ${action.firstName}`}</p>
-          {action.reminded && value === "PENDING" && !action.matchClosed ? <ReminderBadge /> : null}
-          <p className="text-reflow text-base font-medium leading-snug text-foreground">{snap.opponent ? `${snap.teamName} contre ${snap.opponent}` : snap.teamName}</p>
-          <p className="type-meta type-numeric mt-0.5">{shortDateTime(snap.startsAt, timezone)}</p>
-        </div>
+    <TodoRow at={snap.startsAt} timezone={timezone} answers={answers}>
+      <div className="flex flex-col gap-0.5">
+        {action.reminded && value === "PENDING" && !action.matchClosed ? <ReminderBadge /> : null}
         {action.matchClosed ? (
-          <StatusBadge size="sm" tone="danger" icon={<Ban />}>
+          <StatusBadge size="sm" tone="danger">
             Match annulé ou indisponible
           </StatusBadge>
         ) : null}
+        <TodoTitle>Convocation{adult ? "" : `, ${action.firstName}`}</TodoTitle>
+        <p className="text-reflow text-sm text-foreground">{snap.opponent ? `${snap.teamName} contre ${displayName(snap.opponent)}` : snap.teamName}</p>
       </div>
-
-      <dl className="grid gap-3 rounded-[var(--radius-md)] bg-surface-muted p-3.5 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="type-meta">Rendez-vous</dt>
-          <dd className="mt-0.5 font-medium text-foreground">
-            {c.meetingAt ? <span className="type-numeric">{timeOf(c.meetingAt, timezone)}</span> : null}
-            {c.meetingPoint ? <span className="block">{c.meetingPoint}</span> : null}
-          </dd>
-        </div>
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-4 gap-y-2 text-sm">
+        <Detail label="Rendez-vous">
+          {c.meetingAt ? <span className="type-numeric">{timeOf(c.meetingAt, timezone)}</span> : null}
+          {c.meetingPoint ? <span className="block">{c.meetingPoint}</span> : null}
+        </Detail>
         {away || (snap.venueName && snap.venueName !== c.meetingPoint) ? (
-          <div>
-            <dt className="type-meta">Lieu du match</dt>
-            <dd className="mt-0.5 font-medium text-foreground">
-              {snap.venueName ?? "À confirmer"}
-              {snap.venueAddress ? <span className="type-meta block font-normal">{snap.venueAddress}</span> : null}
-            </dd>
-          </div>
+          <Detail label="Lieu du match">
+            {displayName(snap.venueName) || "À confirmer"}
+            {snap.venueAddress ? <span className="type-meta block font-normal">{snap.venueAddress}</span> : null}
+          </Detail>
         ) : null}
-        {c.coachMessage ? (
-          <div className="sm:col-span-2">
-            <dt className="type-meta">Message du coach</dt>
-            <dd className="mt-0.5 text-foreground">« {c.coachMessage} »</dd>
-          </div>
-        ) : null}
+        {c.coachMessage ? <Detail label="Message du coach">« {c.coachMessage} »</Detail> : null}
       </dl>
-
       <CoachReminder message={value === "PENDING" && !action.matchClosed ? action.reminderMessage : null} />
-
-      {action.matchClosed ? null : (
-        <ChoiceButtons
-          choices={[
-            { value: "CONFIRMED", label: "Je confirme", icon: <Check />, tone: "success" },
-            { value: "DECLINED", label: adult ? "Je ne peux pas venir" : `${action.firstName} ne pourra pas venir`, icon: <X />, tone: "danger" },
-          ]}
-          value={value === "PENDING" ? null : value}
-          onChange={onRespond}
-          disabled={saving}
-          label={`Convocation de ${action.firstName}`}
-        />
-      )}
-      <details className="text-sm">
-        <summary className="cursor-pointer text-muted hover:text-foreground">Voir le message complet</summary>
-        <p className="mt-2 whitespace-pre-line rounded-[var(--radius-md)] border border-border p-3 text-foreground">{c.message}</p>
+      <details className="text-[13px]">
+        <summary className="w-fit cursor-pointer list-none text-muted underline underline-offset-4 hover:text-foreground [&::-webkit-details-marker]:hidden">Voir le message complet</summary>
+        <p className="mt-2 whitespace-pre-line rounded-[var(--radius-sm)] bg-surface-muted p-3 text-sm text-foreground">{c.message}</p>
       </details>
-    </Card>
+    </TodoRow>
+  );
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className="text-reflow mt-0.5 font-medium text-foreground">{children}</dd>
+    </div>
   );
 }
 
@@ -161,22 +121,22 @@ function convocationDetail(a: CoachMatchAction): string {
   return "Les disponibilités ne sont pas encore demandées.";
 }
 
-function CoachRow({ done, icon, title, detail, cta, href }: { done: boolean; icon: ReactNode; title: string; detail: string; cta: string; href: string }) {
+function CoachRow({ done, title, detail, cta, href }: { done: boolean; title: string; detail: string; cta: string; href: string }) {
   return (
-    <li>
-      <Link href={href} className="flex min-h-12 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40">
-        <span aria-hidden className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-full [&_svg]:size-4", done ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
-          {done ? <Check /> : icon}
+    <li className="border-t border-border">
+      <Link href={href} className="row-link flex min-h-12 items-center gap-3 py-2.5">
+        <span aria-hidden className={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-full [&_svg]:size-3.5", done ? "bg-success text-white" : "border-[1.5px] border-border-strong")}>
+          {done ? <Check strokeWidth={3} /> : null}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium text-foreground">
             {title}
             {done ? <span className="sr-only"> (fait)</span> : null}
           </span>
-          <span className="block text-[13px] text-muted">{detail}</span>
+          <span className="text-reflow block text-[13px] text-muted">{detail}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text [&_svg]:size-4">
-          {cta} <ArrowRight aria-hidden />
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-muted">
+          {cta} <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 text-subtle" />
         </span>
       </Link>
     </li>
@@ -184,29 +144,33 @@ function CoachRow({ done, icon, title, detail, cta, href }: { done: boolean; ico
 }
 
 /**
- * Coach : UNE carte par match (plan 21), le gymnase une seule fois en titre,
+ * Coach : UN bloc par match (plan 21), le gymnase une seule fois en titre,
  * puis une ligne par sujet avec son lien : convocation, table de marque (à
  * domicile), maillots.
  */
 export function CoachMatchCard({ action: a, timezone, base }: { action: CoachMatchAction; timezone: string; base: string }) {
   const sheet = `${base}/matchs/${a.match.id}#vie-equipe`;
   return (
-    <Card padded={false} className="overflow-hidden">
-      <Link href={`${base}/matchs/${a.match.id}`} className="block px-4 pb-3 pt-4 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40">
-        <p className="text-reflow text-base font-medium leading-snug text-foreground">{matchTitle(a.match)}</p>
-        <MatchLine match={a.match} timezone={timezone} />
-        {a.matchChanged ? (
-          <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-warning [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
-            <AlertTriangle aria-hidden /> Le match a été modifié depuis l&apos;envoi de la convocation.
-          </p>
-        ) : null}
+    <TodoRow at={a.match.startsAt} timezone={timezone}>
+      <Link href={`${base}/matchs/${a.match.id}`} className="row-link flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <TodoTitle>{matchTitle(a.match)}</TodoTitle>
+          <TodoPlace place={displayName(a.match.venueName)} details={[side(a.match.isHome)]} />
+        </div>
+        <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
       </Link>
-      <ul className="divide-y divide-border border-t border-border">
-        <CoachRow done={isConvocationSettled(a)} icon={<Megaphone />} title={STAGE[a.stage].title} detail={convocationDetail(a)} cta={STAGE[a.stage].cta} href={sheet} />
-        {a.tables ? <CoachRow done={areTablesFilled(a)} icon={<ClipboardList />} title="Table de marque" detail={`${a.tables.filled}/${a.tables.total} postes définis`} cta="Voir les tables" href={`${base}/tables`} /> : null}
-        <CoachRow done={a.laundryAssigned} icon={<Shirt />} title="Maillots" detail={a.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"} cta="Choisir" href={sheet} />
+      {a.matchChanged ? (
+        <StatusBadge size="sm" tone="warning" className="shrink items-start [&_span:last-child]:whitespace-normal">
+          Le match a été modifié depuis l&apos;envoi de la convocation.
+        </StatusBadge>
+      ) : null}
+      {/* Étroit : sous l'heure aussi, pour garder la largeur. */}
+      <ul className="-mb-2 -ml-15 @2xl:ml-0">
+        <CoachRow done={isConvocationSettled(a)} title={STAGE[a.stage].title} detail={convocationDetail(a)} cta={STAGE[a.stage].cta} href={sheet} />
+        {a.tables ? <CoachRow done={areTablesFilled(a)} title="Table de marque" detail={`${a.tables.filled}/${a.tables.total} postes définis`} cta="Voir" href={`${base}/tables`} /> : null}
+        <CoachRow done={a.laundryAssigned} title="Maillots" detail={a.laundryAssigned ? "Lavage attribué" : "Lavage à attribuer"} cta="Choisir" href={sheet} />
       </ul>
-    </Card>
+    </TodoRow>
   );
 }
 
@@ -215,23 +179,22 @@ export type LaundryDutyAction = Extract<ActionCenterActionDto, { type: "LAUNDRY_
 /** Famille / joueur désigné : « Vous êtes en charge du lavage des maillots après le match » + « J'ai vu ». */
 export function LaundryDutyCard({ action, timezone, seen, saving, onSeen }: { action: LaundryDutyAction; timezone: string; seen: boolean; saving: boolean; onSeen: () => void }) {
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex items-start gap-3">
-        <Icon tone="accent">
-          <Shirt />
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow">Maillots{action.firstName ? ` · ${action.firstName}` : ""}</p>
-          <p className="text-reflow text-base font-medium leading-snug text-foreground">{matchTitle(action.match)}</p>
-          <p className="type-meta type-numeric mt-0.5">{shortDateTime(action.match.startsAt, timezone)}</p>
-          <p className="mt-2 text-sm font-medium text-foreground">Vous êtes en charge du lavage des maillots après le match.</p>
-        </div>
+    <TodoRow
+      at={action.match.startsAt}
+      timezone={timezone}
+      answers={
+        seen ? null : (
+          <Button variant="secondary" icon={<Eye />} loading={saving} onClick={onSeen} className="w-full">
+            J&apos;ai vu
+          </Button>
+        )
+      }
+    >
+      <div className="flex flex-col gap-0.5">
+        <TodoTitle>Maillots{action.firstName ? `, ${action.firstName}` : ""}</TodoTitle>
+        <p className="text-reflow text-sm text-foreground">Vous êtes en charge du lavage des maillots après le match.</p>
+        <p className="text-reflow text-[13px] text-muted">{matchTitle(action.match)}</p>
       </div>
-      {seen ? null : (
-        <Button variant="secondary" icon={<Eye />} loading={saving} onClick={onSeen} className="sm:self-start">
-          J&apos;ai vu
-        </Button>
-      )}
-    </Card>
+    </TodoRow>
   );
 }

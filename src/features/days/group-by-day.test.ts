@@ -16,4 +16,10 @@ describe("groupByDay", () => {
       ["Date à confirmer", ["x"]],
     ]);
   });
+
+  it("le jour même et le lendemain, à l'heure du club", () => {
+    const now = new Date("2026-10-03T22:30:00Z"); // dimanche 4, 00:30 à Paris
+    const days = ["2026-10-04T08:00:00Z", "2026-10-05T08:00:00Z", "2026-10-06T08:00:00Z"];
+    expect(groupByDay(days, (d) => d, "Europe/Paris", now).map((g) => g.label)).toEqual(["Aujourd'hui", "Demain", "Mardi 6 octobre"]);
+  });
 });

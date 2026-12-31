@@ -1,4 +1,5 @@
 import type { TrainingResponseValue, TrainingSeriesDto } from "@/lib/api/teamLife";
+import { displayName } from "@/lib/ui/display-name";
 
 /** Libellés et dates de la Vie d'équipe (fuseau du club, jamais celui de l'appareil). */
 
@@ -89,7 +90,7 @@ export function teamDisplayName(team: { name: string; sexe: "M" | "F" | null }):
 
 /** « U15 (F) contre Agde » (adversaire inconnu : l'équipe seule). */
 export function matchTitle(match: { team: { name: string }; opponent: string | null }): string {
-  return match.opponent ? `${match.team.name} contre ${match.opponent}` : match.team.name;
+  return match.opponent ? `${match.team.name} contre ${displayName(match.opponent)}` : match.team.name;
 }
 
 /** « Sam. 10 oct. · 18:00 » ; date inconnue : « Date à confirmer ». */

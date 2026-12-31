@@ -9,9 +9,9 @@ import { RESPONSE_ORDER, responseLabel } from "./labels";
 type Tone = "success" | "danger" | "warning";
 
 const ACTIVE: Record<Tone, string> = {
-  success: "border-success/40 bg-success-soft text-success",
-  danger: "border-danger/40 bg-danger-soft text-danger",
-  warning: "border-warning/40 bg-warning-soft text-warning",
+  success: "bg-success text-white",
+  danger: "bg-danger text-white",
+  warning: "bg-warning text-white",
 };
 
 export interface Choice<T extends string> {
@@ -19,6 +19,8 @@ export interface Choice<T extends string> {
   label: string;
   icon: ReactNode;
   tone: Tone;
+  /** L'action attendue : noire tant que rien n'est répondu (une seule par bloc). */
+  primary?: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ export interface Choice<T extends string> {
  */
 export function ChoiceButtons<T extends string>({ choices, value, onChange, disabled, label }: { choices: Choice<T>[]; value: T | null; onChange: (value: T) => void; disabled?: boolean; label: string }) {
   return (
-    <div role="group" aria-label={label} className={cn("grid gap-2 sm:max-w-lg", choices.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+    <div role="group" aria-label={label} className={cn("grid gap-2", choices.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
       {choices.map((choice) => {
         const selected = value === choice.value;
         return (
@@ -38,14 +40,14 @@ export function ChoiceButtons<T extends string>({ choices, value, onChange, disa
             disabled={disabled}
             onClick={() => onChange(choice.value)}
             className={cn(
-              "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
-              // 3 choix : icônes masquées et texte un peu plus petit sur petit écran (« Indisponible » entier) ;
+              "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold tracking-[-0.01em] transition-[background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+              // 3 choix : sans icône, texte un peu plus petit (« Indisponible » entier) ;
               // 2 choix : le libellé peut passer sur deux lignes (« Lina ne pourra pas venir »).
-              choices.length === 3 ? "max-[399px]:px-1 max-[399px]:text-[13px] max-[399px]:[&_svg]:hidden" : "h-auto min-h-11 py-2 leading-tight",
-              selected ? cn(ACTIVE[choice.tone], "shadow-1") : "border-border bg-surface-raised text-foreground hover:bg-surface-muted active:bg-surface-muted",
+              choices.length === 3 ? "px-1 text-[13px]" : "h-auto min-h-11 px-3 py-2 leading-tight",
+              selected ? ACTIVE[choice.tone] : choice.primary && value === null ? "bg-foreground text-white hover:bg-foreground/85" : "bg-surface-muted text-foreground hover:bg-surface-sunken active:bg-surface-sunken",
             )}
           >
-            <span aria-hidden className="inline-flex">
+            <span aria-hidden className={choices.length === 3 ? "hidden" : "inline-flex"}>
               {choice.icon}
             </span>
             <span className={choices.length === 3 ? "truncate" : "text-center"}>{choice.label}</span>

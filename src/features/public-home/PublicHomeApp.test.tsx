@@ -60,8 +60,8 @@ describe("Accueil : rien ne disparaît", () => {
     await show();
     const ticket = screen.getByRole("link", { name: /^Prochain match/ });
     expect(ticket.getAttribute("href")).toBe("/public/demo/matchs/m1");
-    for (const part of ["U13 (F)", "Sète", "14:00", "Domicile", "Gymnase Clavel", "Journée 9", "Départementale féminine"]) expect(ticket.textContent).toContain(part);
-    expect(ticket.textContent).toMatch(/10.janv/i);
+    for (const part of ["U13 (F)", "Sète", "14:00", "à domicile", "Gymnase Clavel", "Journée 9", "Départementale féminine"]) expect(ticket.textContent).toContain(part);
+    expect(ticket.textContent).toMatch(/samedi 10 janvier/i);
     expect(within(ticket).getByRole("timer")).toBeTruthy();
   });
 
@@ -75,7 +75,7 @@ describe("Accueil : rien ne disparaît", () => {
     api.checklist.mockResolvedValue(f.checklistOf());
     api.setDone.mockResolvedValue(f.checklistOf({ items: f.checklistOf().items.map((i) => ({ ...i, done: true })) }));
     await show({ home: f.COACH_HOME });
-    expect(await screen.findByText("Ma checklist de la semaine")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Ma checklist" })).toBeTruthy();
     for (const part of ["Semaine du", "1 à faire", "Avant vendredi", "En retard", "Ranger le matériel"]) expect(text()).toContain(part);
     fireEvent.click(screen.getByRole("checkbox", { name: /Envoyer la composition/ }));
     expect(await screen.findByText("Tout est fait")).toBeTruthy();
@@ -92,7 +92,7 @@ describe("Accueil : rien ne disparaît", () => {
     await show({ center: f.centerOf({ actions: [f.trainingAction({ training: f.training("e1", f.U13, undefined, { isModified: true }) })] }) });
     const group = screen.getByRole("group", { name: "Réponse pour Lina" });
     expect(within(group).getAllByRole("button")).toHaveLength(3);
-    for (const part of ["Lina, entraînement", "18:30–20:00", "Gymnase Clavel", "Horaire modifié"]) expect(text()).toContain(part);
+    for (const part of ["Entraînement, Lina", "18:30", "20:00", "Gymnase Clavel", "Horaire modifié"]) expect(text()).toContain(part);
     fireEvent.click(within(group).getAllByRole("button")[0]!);
     await waitFor(() => expect(api.respond).toHaveBeenCalledWith("demo", "as:l1", "e1", "PRESENT"));
   });
@@ -113,7 +113,7 @@ describe("Accueil : rien ne disparaît", () => {
 
   it("convocation : rendez-vous, lieu et adresse, message, deux réponses, message complet", async () => {
     await show({ center: f.centerOf({ actions: [f.convocationAction()] }) });
-    for (const part of ["Convocation · Lina", "13:00", "Devant la salle", "Gymnase Clavel", "1 rue du Test", "« Maillots rouges »", "Voir le message complet", "Convocation complète de Lina", "Le coach attend ta réponse"]) expect(text()).toContain(part);
+    for (const part of ["Convocation, Lina", "13:00", "Devant la salle", "Gymnase Clavel", "1 rue du Test", "« Maillots rouges »", "Voir le message complet", "Convocation complète de Lina", "Le coach attend ta réponse"]) expect(text()).toContain(part);
     expect(screen.getByRole("button", { name: /Je confirme/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Lina ne pourra pas venir/ })).toBeTruthy();
   });
@@ -165,7 +165,7 @@ describe("Accueil : rien ne disparaît", () => {
   it("coach : réponses au prochain entraînement, avec le lien vers la séance", async () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], actions: [f.coachTrainingAction()] }) });
     expect(text()).toContain("6 présents · 2 absents");
-    expect(href(/U13 \(F\), entraînement/)).toEqual(["/public/demo/entrainements?equipe=t13&seance=e1"]);
+    expect(href(/Entraînement, U13 \(F\)/)).toEqual(["/public/demo/entrainements?equipe=t13&seance=e1"]);
   });
 
   it("ce qui est fait reste visible et modifiable", async () => {
@@ -293,9 +293,9 @@ describe("Accueil : un onglet par personne", () => {
     // Le fournisseur d'identité a changé de personne.
     api.token.value = "as:l2";
     view.rerender(<PublicHomeApp clubSlug="demo" club={CLUB} />);
-    expect(await screen.findByText("contre Ganges")).toBeTruthy();
+    expect(await screen.findByText(/contre Ganges$/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Adam/ }).getAttribute("aria-current")).toBe("page");
-    expect(screen.queryByText("contre Mauguio")).toBeNull();
+    expect(screen.queryByText(/contre Mauguio$/)).toBeNull();
     expect(screen.getByRole("group", { name: "Réponse pour Adam" })).toBeTruthy();
   });
 

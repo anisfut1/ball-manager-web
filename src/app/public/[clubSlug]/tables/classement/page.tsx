@@ -3,7 +3,7 @@ import { getTableLeaderboard } from "@/lib/api/publicTables";
 import { getPublicVisit } from "@/lib/api/publicViewer";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { PageViewer } from "@/features/public/PageViewer";
-import { TableLeaderboard } from "@/features/tables/TableLeaderboard";
+import { leaderboardSummary, TableLeaderboard } from "@/features/tables/TableLeaderboard";
 
 /** Page de personnes : ni indexée ni suivie (pas de Disallow dans robots.txt, sinon les robots ne liraient pas ce noindex). */
 export const metadata: Metadata = { title: "Classement des tables", robots: { index: false, follow: false } };
@@ -20,7 +20,7 @@ export default async function PublicTableLeaderboardPage({ params }: { params: P
 
   return (
     <PageContainer width="default">
-      <PageHeader back={{ href: `/public/${clubSlug}/tables`, label: "Tables de marque" }} title="Classement" description="Tables tenues cette saison, matchs passés" />
+      <PageHeader back={{ href: `/public/${clubSlug}/tables`, label: "Tables de marque" }} title="Classement des tables" description={leaderboardSummary(leaderboard)} />
       <PageViewer viewer={viewer} />
       <TableLeaderboard leaderboard={leaderboard} playerBasePath={viewer?.isMember ? `/public/${clubSlug}/joueurs` : undefined} />
     </PageContainer>

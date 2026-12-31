@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ListChecks } from "lucide-react";
+import { Check } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
-import { Card, CardHeader } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
+import { SectionHeader } from "@/components/ui/PageHeader";
 import { cn } from "@/components/ui/cn";
 import { ApiError } from "@/lib/api/client";
 import { getMyCoachChecklist, setCoachTaskDone, type MyCoachChecklistDto } from "@/lib/api/coachTasks";
 import { weekRangeLabel } from "./week";
 
 /**
- * « Ma checklist de la semaine » (accueil de l'espace licencié) : tâches que
+ * « Ma checklist » (accueil de l'espace licencié) : tâches que
  * les admins du club ont affectées au coach. Rien n'est affiché pour un
  * licencié qui n'est pas coach et n'a aucune tâche. Une panne n'empêche pas l'accueil.
  */
@@ -69,24 +69,27 @@ export function CoachChecklist({ clubSlug, token, isCoach }: { clubSlug: string;
   const left = data.items.filter((i) => !i.done).length;
 
   return (
-    <Card className="flex flex-col gap-4">
-      <CardHeader
-        icon={<ListChecks />}
-        title="Ma checklist de la semaine"
+    <section aria-labelledby="checklist-title" className="flex flex-col gap-3">
+      <SectionHeader
+        id="checklist-title"
+        title="Ma checklist"
         description={`Semaine ${weekRangeLabel(data.week)}`}
-        actions={
-          data.items.length ? (
-            <StatusBadge tone={left === 0 ? "success" : "warning"}>{left === 0 ? "Tout est fait" : `${left} à faire`}</StatusBadge>
-          ) : null
-        }
+        action={data.items.length ? <StatusBadge size="sm" tone={left === 0 ? "success" : "warning"}>{left === 0 ? "Tout est fait" : `${left} à faire`}</StatusBadge> : null}
       />
       {error ? (
         <Notice tone="danger" live>
           {error}
         </Notice>
       ) : null}
+      <div className="surface-card px-4 sm:px-5">
       {data.items.length === 0 ? (
-        <p className="type-meta">Rien à faire cette semaine. Le club t&apos;ajoutera ici les actions à mener.</p>
+        <div className="flex items-start gap-3 py-4">
+          <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-foreground">Rien à faire cette semaine</p>
+            <p className="type-meta">Le club ajoutera ici les actions à mener</p>
+          </div>
+        </div>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {data.items.map((item) => (
@@ -96,7 +99,7 @@ export function CoachChecklist({ clubSlug, token, isCoach }: { clubSlug: string;
                 <span
                   aria-hidden
                   className={cn(
-                    "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40",
+                    "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40",
                     item.done ? "border-success bg-success text-white" : "border-border-strong bg-surface-raised",
                   )}
                 >
@@ -118,6 +121,7 @@ export function CoachChecklist({ clubSlug, token, isCoach }: { clubSlug: string;
           ))}
         </ul>
       )}
-    </Card>
+      </div>
+    </section>
   );
 }

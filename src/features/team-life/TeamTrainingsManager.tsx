@@ -12,7 +12,7 @@ import { SectionHeader } from "@/components/ui/PageHeader";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
-import { groupByDay } from "@/features/public-home/group-by-day";
+import { groupByDay } from "@/features/days/group-by-day";
 import type { TrainingOccurrenceDto, TrainingSeriesDto } from "@/lib/api/teamLife";
 import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
 import type { VenueOption } from "./LocationPicker";

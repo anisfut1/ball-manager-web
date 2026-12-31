@@ -6,7 +6,7 @@ import { openConflicts } from "@/features/team-life/match-conflicts";
 import { HomeMatchConflicts } from "@/features/team-life/MatchConflicts";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Dumbbell, ListChecks, UserRound, Users, Vote } from "lucide-react";
+import { CalendarClock, CalendarDays, CalendarPlus, CalendarRange, ChevronRight, Dumbbell, Hand, ListChecks, UserRound, Users, Vote } from "lucide-react";
 import { CountUp } from "@/components/motion/CountUp";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -30,7 +30,8 @@ import { getPublicHome, type PublicHomeDto } from "@/lib/api/publicHome";
 import { getTableLeaderboard, type TableLeaderboardDto } from "@/lib/api/publicTables";
 import { displayName } from "@/lib/ui/display-name";
 import { AgendaRow } from "./AgendaRow";
-import { groupByDay } from "./group-by-day";
+import { DayList } from "@/features/days/DayList";
+import { groupByDay } from "@/features/days/group-by-day";
 import { NextMatchCard } from "./NextMatchCard";
 import { PersonTabs } from "./PersonTabs";
 import { RecentMatches } from "./RecentMatches";
@@ -124,27 +125,26 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       <LinkEndNotice clubSlug={clubSlug} endsOn={home?.personalLinkEndsOn} />
       <AdoptLinksNotice />
-      <header className="enter flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="text-reflow flex flex-col gap-3">
-          <p className="text-[15px] text-muted">
-            <span className="font-medium text-foreground">
-              {person.firstName} {person.lastName}
-            </span>
+      <header className="enter flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="text-reflow flex flex-col gap-2">
+          <h1 className="type-title text-foreground">Ta semaine au club</h1>
+          <p className="text-[17px] leading-snug text-muted">
+            {person.firstName} {person.lastName}
             {roleLine.length ? <span>, {roleLine.join(", ")}</span> : null}
           </p>
-          <h1 className="type-display">Ta semaine au club</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-auto max-sm:[&>*]:px-3">
           {primaryTeam ? (
-            <ButtonLink href={`${base}/equipes/${primaryTeam.id}`} variant="primary" icon={<Users />} iconRight={<ArrowRight />}>
+            <ButtonLink href={`${base}/equipes/${primaryTeam.id}`} variant="secondary" icon={<Users />}>
               {primaryTeam.coach ? "Fiche équipe" : "Mon équipe"} {primaryTeam.name}
             </ButtonLink>
           ) : null}
-          <ButtonLink href={`${base}/planning`} variant="secondary" icon={<CalendarRange />}>
-            Mon planning
+          <ButtonLink href={`${base}/planning`} variant="secondary" aria-label="Mon planning" icon={<CalendarRange />}>
+            <span className="sm:hidden">Planning</span>
+            <span className="max-sm:hidden">Mon planning</span>
           </ButtonLink>
           {home?.roles.coach ? (
             <ButtonLink href={`${base}/sondages/nouveau`} variant="secondary" icon={<Vote />}>
@@ -225,21 +225,21 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
 
   return (
     <>
-      {nextMatch?.kind === "MATCH" ? <NextMatchCard match={nextMatch.entry.match} href={`${base}/matchs/${nextMatch.entry.match.id}`} club={cardClub} /> : null}
-      <TeamRecords clubSlug={clubSlug} teams={myTeams} base={base} />
-      <RecentMatches results={home.recentResults} teamNames={myTeams.map((t) => t.name)} base={base} clubName={club.name} />
-
       {home.teams.length === 0 ? (
         <Notice tone="info">
           Aucune équipe n&apos;est encore associée à ton profil. Un responsable du club peut t&apos;ajouter à ton équipe {home.roles.coach ? "ou à celles que tu coaches " : ""}depuis la liste des joueurs.
         </Notice>
       ) : null}
 
-      {/* Téléphone : à faire, tables et raccourcis, agenda. Ordinateur : tables et raccourcis à droite, dès le haut. */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-        <div className="flex min-w-0 flex-col gap-7">
+      {/* Téléphone : prochain match, checklist, à faire, derniers matchs, agenda, puis le reste. Ordinateur : ce qui est court dans la colonne de droite (plan 38). */}
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-6">
+        <div className="flex min-w-0 flex-col gap-9 empty:hidden lg:col-start-2 lg:row-start-1">
+          {nextMatch?.kind === "MATCH" ? <NextMatchCard match={nextMatch.entry.match} href={`${base}/matchs/${nextMatch.entry.match.id}`} club={cardClub} timezone={club.timezone} /> : null}
           {/* Checklist hebdomadaire des coachs (demande du club, 2026-11-30). */}
           <CoachChecklist clubSlug={clubSlug} token={identity.token} isCoach={home.roles.coach} />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-9 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <HomeMatchConflicts conflicts={conflicts} timezone={club.timezone} base={base} named={(center.data?.people.length ?? 0) > 1} />
           <ActionCenter clubSlug={clubSlug} timezone={club.timezone} {...center} data={mine} onAddPerson={onAddPerson} />
           <PollResultCards results={mine?.pollResults ?? []} clubSlug={clubSlug} timezone={club.timezone} />
@@ -252,107 +252,83 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
               </Link>
             </Notice>
           ) : null}
+          <RecentMatches results={home.recentResults} base={base} clubName={club.name} />
+
+          <section aria-labelledby="agenda-title" className="flex min-w-0 flex-col gap-3">
+            <SectionHeader
+              id="agenda-title"
+              title="Mon agenda"
+              description={coaches ? "Tes matchs à coacher et tes entraînements" : "Tes matchs et tes entraînements"}
+              action={
+                /* Retour du club, 2026-10-10 : le planning doit rester bien visible, il est beaucoup cliqué. */
+                <ButtonLink href={`${base}/planning`} variant="ghost" size="sm" iconRight={<ChevronRight />}>
+                  Planning complet
+                </ButtonLink>
+              }
+            />
+            {agenda.length === 0 ? (
+              <EmptyState compact icon={<CalendarDays />} title="Rien de prévu" description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
+            ) : (
+              <DayList
+                counted
+                groups={groupByDay(nextMatch ? agenda.filter((item) => item !== nextMatch) : agenda, (item) => item.at, club.timezone)}
+                itemKey={(item) => item.key}
+                render={(item) => <AgendaRow item={item} href={agendaHref(item)} clubName={club.name} timezone={club.timezone} showRelations={home.teams.length > 1 || coaches} />}
+              />
+            )}
+          </section>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <aside className="flex min-w-0 flex-col gap-9 lg:col-start-2 lg:row-start-2">
+          <TeamRecords clubSlug={clubSlug} teams={myTeams} base={base} />
           <section aria-labelledby="duties-title" className="flex flex-col gap-3">
-            <SectionHeader id="duties-title" title="Mes tables de marque" as="h2" />
-            <Link href={`${base}/tables`} data-press className="surface-card row-link group flex items-end justify-between gap-4 p-5" data-interactive="true">
-              <span className="flex flex-col gap-1">
-                <span className="type-numeric text-5xl leading-none text-foreground">{tablesDone === null ? "–" : <CountUp value={tablesDone} />}</span>
-                <span className="text-sm text-muted">table{(tablesDone ?? 0) > 1 ? "s" : ""} tenue{(tablesDone ?? 0) > 1 ? "s" : ""} cette saison</span>
-              </span>
-              <span className="flex items-center gap-1 text-sm text-foreground">
-                {home.tableDuties.length ? `${home.tableDuties.length} prévue${home.tableDuties.length > 1 ? "s" : ""}` : "Se positionner"}
-                <ArrowRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 text-subtle" />
-              </span>
-            </Link>
-            {home.tableDuties.length ? (
-              <ul className="surface-card divide-y divide-border overflow-hidden">
-                {home.tableDuties.map((d) => (
-                  <li key={`${d.matchId}-${d.role}`} className="flex items-center gap-3 px-4 py-3">
-                    <span className="sheet-box" data-filled="true" aria-hidden>
-                      ✓
+            <SectionHeader id="duties-title" title="Mes tables de marque" as="h2" action={home.tableDuties.length ? <span className="type-meta shrink-0">{`${home.tableDuties.length} prévue${home.tableDuties.length > 1 ? "s" : ""}`}</span> : null} />
+            <ul className="surface-card divide-y divide-border px-4 sm:px-5">
+              {home.tableDuties.map((d) => (
+                <li key={`${d.matchId}-${d.role}`} className="py-3.5">
+                  <p className="text-reflow text-[15px] font-semibold text-foreground">{[TABLE_ROLE_LABELS[d.role], d.teamName].filter(Boolean).join(", ")}</p>
+                  <p className="text-reflow text-[13px] text-muted">
+                    {formatShortDateTime(d.matchDatetime, club.timezone)}
+                    {d.opponentName ? ` contre ${displayName(d.opponentName)}` : ""}
+                  </p>
+                </li>
+              ))}
+              <li>
+                <Link href={`${base}/tables`} data-press className="row-link flex items-center gap-3 py-3.5">
+                  <Hand aria-hidden strokeWidth={1.6} className="size-5 shrink-0 text-muted" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold text-foreground">Se positionner</span>
+                    <span className="block text-[13px] text-muted">
+                      {tablesDone === null ? "–" : <CountUp value={tablesDone} />} table{(tablesDone ?? 0) > 1 ? "s" : ""} tenue{(tablesDone ?? 0) > 1 ? "s" : ""} cette saison
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">{TABLE_ROLE_LABELS[d.role]}</p>
-                      <p className="type-meta truncate">
-                        <span className="type-numeric">{formatShortDateTime(d.matchDatetime, club.timezone)}</span>
-                        {d.teamName ? ` · ${d.teamName}` : ""}
-                        {d.opponentName ? ` contre ${displayName(d.opponentName)}` : ""}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+                  </span>
+                  <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
+                </Link>
+              </li>
+            </ul>
           </section>
 
           <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">
             <SectionHeader id="shortcuts-title" title="Raccourcis" as="h2" />
-            <ul className="surface-card divide-y divide-border overflow-hidden">
+            <ul className="surface-card divide-y divide-border px-4 sm:px-5">
               {shortcuts.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} data-press className="row-link flex items-center gap-3 px-4 py-3 transition-colors duration-[var(--duration-base)] hover:bg-surface-hover">
-                    <span aria-hidden className="inline-flex text-subtle [&_svg]:size-4 [&_svg]:stroke-[1.5]">
+                  <Link href={item.href} data-press className="row-link flex min-h-12 items-center gap-3 py-3">
+                    <span aria-hidden className="inline-flex text-muted [&_svg]:size-5 [&_svg]:stroke-[1.6]">
                       {item.icon}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm text-foreground">{item.label}</span>
+                      <span className="block text-[15px] font-medium text-foreground">{item.label}</span>
                       {item.hint ? <span className="block text-[13px] text-muted">{item.hint}</span> : null}
                     </span>
-                    <ArrowRight aria-hidden strokeWidth={1.5} className="row-chevron size-4 text-subtle" />
+                    <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 text-subtle" />
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
         </aside>
-
-        <section aria-labelledby="agenda-title" className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
-          <SectionHeader
-            id="agenda-title"
-            title="Mon agenda"
-            description={coaches ? "Tes matchs à coacher et tes entraînements" : "Tes matchs et tes entraînements"}
-            action={
-              /* Retour du club, 2026-10-10 : le planning doit rester bien visible, il est beaucoup cliqué. */
-              <ButtonLink href={`${base}/planning`} variant="ghost" size="sm" iconRight={<ArrowRight />}>
-                Planning complet
-              </ButtonLink>
-            }
-          />
-          {agenda.length === 0 ? (
-            <EmptyState compact icon={<CalendarDays />} title="Rien de prévu" description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
-          ) : (
-            <DayGroups
-              groups={groupByDay(nextMatch ? agenda.filter((item) => item !== nextMatch) : agenda, (item) => item.at, club.timezone)}
-              render={(item) => <AgendaRow item={item} href={agendaHref(item)} clubName={club.name} timezone={club.timezone} showRelations={home.teams.length > 1 || coaches} />}
-              itemKey={(item) => item.key}
-            />
-          )}
-        </section>
       </div>
     </>
-  );
-}
-
-/** Un en-tête de date par jour, puis les rendez-vous de ce jour (jamais la même date répétée sur chaque ligne). */
-function DayGroups<T>({ groups, render, itemKey }: { groups: ReturnType<typeof groupByDay<T>>; render: (item: T) => React.ReactNode; itemKey: (item: T) => string }) {
-  return (
-    <ol className="flex flex-col gap-5">
-      {groups.map((g) => (
-        <li key={g.key} className="flex flex-col gap-2">
-          <h3 className="flex items-baseline gap-2">
-            <span className="text-[15px] font-medium text-foreground">{g.label}</span>
-            {g.items.length > 1 ? <span className="type-meta">{g.items.length} rendez-vous</span> : null}
-          </h3>
-          <ul className="surface-card divide-y divide-border overflow-hidden">
-            {g.items.map((item) => (
-              <li key={itemKey(item)}>{render(item)}</li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ol>
   );
 }

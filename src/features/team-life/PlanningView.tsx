@@ -13,7 +13,7 @@ import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import { matchStatusBadge } from "@/features/matches/match-display";
-import { groupByDay } from "@/features/public-home/group-by-day";
+import { groupByDay } from "@/features/days/group-by-day";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import type { PlanningDto, PlanningEventDto } from "@/lib/api/teamLife";
 import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";

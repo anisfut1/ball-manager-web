@@ -104,7 +104,7 @@ describe("Entraînements : rien ne disparaît", () => {
   it("prochaines séances : jour, heures, réponses, lieu, annulée, modifiée", async () => {
     show();
     const text = ((await screen.findByRole("region", { name: "Prochaines séances" })).textContent ?? "").replace(/\s+/g, " ");
-    expect(text).toMatch(/Mardi 29 décembre.*18:00.*19:30.*5 présents · 1 absent · 4 sans réponse.*Gymnase Clavel/);
+    expect(text).toMatch(/Demain.*18:00.*19:30.*5 présents · 1 absent · 4 sans réponse.*Gymnase Clavel/);
     expect(text).toMatch(/Vendredi 1 janvier.*Annulée.*Mardi 5 janvier.*Modifiée/);
   });
 
