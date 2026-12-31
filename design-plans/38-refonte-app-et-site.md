@@ -1,6 +1,6 @@
 # 38. Refaire l'application et le site avec la direction de la page d'accueil
 
-Statut : **validé le 31/12/2026**. Étape 1 et lots 1 et 2 de l'étape 2 codés (site et application), rien en ligne. **Tous les choix et leur raison : [`CHOIX.md`](../design-system/CHOIX.md).**
+Statut : **validé le 31/12/2026**. Étapes 1 et 2 codées (site et application), rien en ligne. **Tous les choix et leur raison : [`CHOIX.md`](../design-system/CHOIX.md).**
 Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`REGLES_UI.md`](../design-system/REGLES_UI.md).**
 
 ## L'idée
@@ -110,6 +110,24 @@ Statut : **validé le 31/12/2026, avec les onglets B**. Codé en trois lots : 1.
 **Onglets Matchs, Résultats, Dérogations (retour du club du 31/12).** Le trait sous le mot disparaît. Deux propositions : A, les pages sont le titre (déjà codé à l'étape 1, `w-ongletsa`) ; B, un titre et un sélecteur en verre à droite (`w-ongletsb`). Écartés du lot 1, à redemander : « Agenda » et « Partager » sur la fiche (nouveaux boutons), adresse de la salle dans les lignes (l'API ne la donne pas dans la liste). **Choisi : B** (`onga`, `ongb` : les deux sur téléphone).
 
 Partout : score « 58 : 41 », le club qui reçoit à gauche.
+
+### Lot 3 : choix du club, connexion, profil
+
+Statut : **validé et codé le 31/12/2026**. Le chemin principal (`e1` à `e4`, `w-connexion`, `profil`) était déjà validé ; les cas autour sont nouveaux.
+
+| Écran | Ce qui change | Maquette |
+|---|---|---|
+| Choisir son club | Plus de bandeau orange ; chaque club à sa couleur | `e1` |
+| Retrouver son nom, créer son compte, code | Un titre par étape, une carte ; six cases pour le code | `e2`, `e3`, `e4`, `w-connexion`, `w-c15` |
+| Se connecter, mot de passe oublié, lien envoyé | Même carte. « Afficher » en toutes lettres dans le mot de passe | `c1`, `c2`, `c3` |
+| Nom introuvable, prévenir le club, demande envoyée | Une piste, puis une issue. « Voir les matchs du club » : on ne reste pas bloqué | `c4`, `c5`, `c6` |
+| En attente du club | Dit pourquoi, et ce qu'on peut faire en attendant | `c7` |
+| Invitation reçue, connexion finie | Même écran que la création de compte ; rien n'est perdu | `c8`, `c9` |
+| Profil | **Une seule liste de personnes** au lieu de deux (« Mon compte » et « Enfants et proches liés »). La personne affichée est cochée, « Afficher » change. Rôles sous le nom. Clubs, notifications et essai, déconnexion, aide, confidentialité, version gardés | `c10`, `w-c10` |
+| Inviter un proche, ne plus suivre, supprimer son compte | Un panneau, avec le nom. Rouge seulement pour la suppression | `c11`, `c12`, `c13` |
+| Connexion à tous les clubs (`/login`) | Une carte au centre. Le décor de droite (feuille de marque dessinée) disparaît | `w-c14` |
+
+**À savoir.** « Ne plus suivre » n'avait aucune confirmation sur le site : elle en a une. Aucun texte de sécurité ni aucun droit ne change ; les étapes et l'API restent les mêmes. États déjà prévus et gardés : lien personnel expiré ou arrêté, compte sans fiche, site injoignable, notifications refusées par le téléphone, ancien lien à créer en compte.
 
 ### L'administration, page par page (étape 4)
 

@@ -113,7 +113,7 @@ Un point et un mot, jamais la couleur seule. **Une couleur, un sens, partout.**
 | Couleur | Sens | Mots |
 |---|---|---|
 | Vert | C'est bon | Complet, Confirmé, Présent·e, Horaire retenu, le mot « Victoire » |
-| Ambre | À regarder | Reporté, À pourvoir, Pas connecté |
+| Ambre | À regarder | Reporté, À pourvoir, Pas connecté, « En attente du club » (l'accès n'est pas encore ouvert) |
 | Rouge | Problème, ou définitif | Annulé, Forfait, Conflit, En retard, Supprimer |
 | Couleur du club | On attend **ta** réponse | À répondre |
 | Gris | En cours, sans suite à donner | En attente, Défaite, Archivé |
@@ -158,7 +158,7 @@ Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait de
 
 | Constat | Preuve | À faire |
 |---|---|---|
-| Confirmer de plusieurs façons | Fenêtre commune `useConfirm` ; dans la ligne (`RosterBoard.tsx:105`, `TableSuggestionsSheet.tsx:114`, `AccountApp.tsx:169`) ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application. La fenêtre du navigateur a disparu à l'étape 1 | Un seul composant par dépôt, tableau 3 |
+| Confirmer de plusieurs façons | Fenêtre commune `useConfirm` ; dans la ligne (`RosterBoard.tsx:105`, `TableSuggestionsSheet.tsx:114`) ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application. La fenêtre du navigateur a disparu à l'étape 1 | Un seul composant par dépôt, tableau 3 |
 | Supprimer un licencié : deux confirmations | Dans la ligne depuis la liste (`RosterBoard.tsx:105`), en fenêtre depuis la fiche (`DeletePersonButton.tsx`) | La fenêtre, partout |
 | « C'est fait » : flottant sur le site, bandeau en haut dans l'application | `Toast.tsx` (16 fichiers) ; `Banner` vert (`tables/index.tsx:71`, `derogations/[requestId].tsx:81`) | Message flottant dans l'application aussi |
 | Ouvrir une page : flèche ou chevron | Site : 24 fichiers avec flèche, 24 avec chevron | Chevron |

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ArrowLeft, LogIn, MailCheck, UserPlus } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
+import { CodeInput } from "@/components/ui/CodeInput";
 import { Field, Input } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { PasswordField } from "@/features/account/PasswordField";
@@ -12,7 +14,19 @@ import { requestPasswordReset, resendSignUpCode, signIn, signUp, verifySignUp } 
 import { storeAccountSession } from "@/lib/account/client";
 
 export type AccountAuthMode = "sign-in" | "sign-up";
-type Step = AccountAuthMode | "code" | "forgot" | "forgot-sent";
+export type AccountAuthStep = AccountAuthMode | "code" | "forgot" | "forgot-sent";
+
+/** Titre et phrase de chaque étape, les mêmes partout. */
+export const STEP_TEXT: Record<AccountAuthStep, { title: string; lead: (email: string) => string }> = {
+  "sign-up": { title: "Crée ton compte", lead: () => "Un compte par personne. Parents : chacun peut avoir le sien" },
+  "sign-in": { title: "Connecte-toi", lead: () => "Pour retrouver ton espace et celui de tes enfants" },
+  code: { title: "Regarde tes emails", lead: (email) => `On a envoyé un code à 6 chiffres à ${email}` },
+  forgot: { title: "Mot de passe oublié", lead: () => "On t'envoie un lien pour en choisir un nouveau" },
+  "forgot-sent": { title: "Regarde tes emails", lead: (email) => `Si un compte existe pour ${email}, un lien pour choisir un nouveau mot de passe vient de partir` },
+};
+
+const SUBMIT_LABEL = { "sign-in": "Se connecter", "sign-up": "Créer mon compte", code: "Valider le code", forgot: "Envoyer le lien" };
+const BUSY_LABEL = { "sign-in": "Connexion…", "sign-up": "Création…", code: "Vérification…", forgot: "Envoi…" };
 
 function messageOf(err: unknown, fallback: string): string {
   return err instanceof ApiError && err.status < 500 ? err.message : fallback;
@@ -23,19 +37,37 @@ function messageOf(err: unknown, fallback: string): string {
  * l'app iOS. Création : un code à 6 chiffres arrive par email. Après succès,
  * la session est gardée sur ce navigateur puis `onAuthenticated` est appelé.
  */
-export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthenticated, intro }: { clubSlug: string; initialMode?: AccountAuthMode; onAuthenticated: () => void | Promise<void>; intro?: string }) {
-  const [step, setStep] = useState<Step>(initialMode);
+export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthenticated, intro, onStep }: { clubSlug: string; initialMode?: AccountAuthMode; onAuthenticated: () => void | Promise<void>; intro?: string; /** L'écran porte le titre de l'étape ; sans cela, le formulaire l'écrit lui-même. */ onStep?: (step: AccountAuthStep, email: string) => void }) {
+  const [step, setStep] = useState<AccountAuthStep>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  function go(next: Step) {
+  // Fermé pendant un envoi : la réponse tardive ne change plus le titre de l'écran.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const moveTo = (next: AccountAuthStep) => {
+    if (!mounted.current) return;
+    if (next === "code") setCode("");
+    setStep(next);
+    onStep?.(next, email.trim());
+  };
+
+  function go(next: AccountAuthStep) {
+    if (busy) return;
     setError(null);
     setInfo(null);
-    setStep(next);
+    moveTo(next);
   }
 
   async function finish(session: Awaited<ReturnType<typeof signIn>>) {
@@ -55,7 +87,7 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
           await finish(await signIn(email.trim(), password));
         } catch (err) {
           if (err instanceof ApiError && err.code === "EMAIL_NOT_CONFIRMED") {
-            setStep("code");
+            moveTo("code");
             await resendSignUpCode(email.trim(), clubSlug);
             setInfo("Ton adresse n'est pas encore vérifiée : on vient de t'envoyer un code.");
             return;
@@ -64,14 +96,16 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
         }
       } else if (step === "sign-up") {
         await signUp(email.trim(), password, clubSlug);
-        setStep("code");
+        moveTo("code");
       } else if (step === "code") {
         await finish(await verifySignUp(email.trim(), code.trim(), password));
       } else if (step === "forgot") {
         await requestPasswordReset(email.trim(), clubSlug);
-        setStep("forgot-sent");
+        moveTo("forgot-sent");
       }
     } catch (err) {
+      // Code refusé : les cases se vident pour le suivant. Panne : il reste.
+      if (step === "code" && err instanceof ApiError && err.status < 500) setCode("");
       setError(messageOf(err, "Impossible pour le moment. Réessaie dans un instant."));
     } finally {
       setBusy(false);
@@ -79,23 +113,41 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
   }
 
   async function resend() {
+    if (busy || resending) return;
+    setResending(true);
     setError(null);
     setInfo(null);
     try {
       await resendSignUpCode(email.trim(), clubSlug);
+      setCode("");
       setInfo("Nouveau code envoyé. Pense à regarder dans les indésirables.");
     } catch (err) {
       setError(messageOf(err, "Le code n'a pas pu être envoyé. Réessaie dans un instant."));
+    } finally {
+      setResending(false);
     }
   }
+
+  const heading = onStep ? null : STEP_TEXT[step];
+  const title = heading ? (
+    <div>
+      <h2 className="type-section text-foreground">{heading.title}</h2>
+      <p className="text-reflow mt-1 text-[15px] leading-snug text-muted">{heading.lead(email.trim())}</p>
+    </div>
+  ) : null;
 
   if (step === "forgot-sent") {
     return (
       <div className="flex flex-col gap-4">
-        <Notice tone="info" title="Regarde tes emails">
-          Si un compte existe pour {email.trim()}, tu as reçu un lien pour choisir un nouveau mot de passe.
-        </Notice>
-        <Button variant="secondary" onClick={() => go("sign-in")} icon={<ArrowLeft />}>
+        {title}
+        <div role="status" className="flex items-center gap-3">
+          <Check aria-hidden className="size-5 shrink-0 text-success" />
+          <span>
+            <span className="block text-[15px] font-semibold text-foreground">Lien envoyé</span>
+            <span className="block text-sm text-muted">Pense à regarder dans les indésirables</span>
+          </span>
+        </div>
+        <Button size="lg" onClick={() => go("sign-in")}>
           Revenir à la connexion
         </Button>
       </div>
@@ -104,68 +156,47 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
 
   const emailField = (
     <Field label="Adresse email" required>
-      {(props) => <Input {...props} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom.nom@exemple.fr" className="h-12" disabled={step === "code"} />}
+      {(props) => <Input {...props} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom.nom@exemple.fr" variant="soft" />}
     </Field>
   );
+  const choosing = step === "sign-in" || step === "sign-up";
+  const link = "min-h-11 text-[15px] font-medium text-muted transition-colors hover:text-foreground";
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      {step === "sign-in" || step === "sign-up" ? (
-        <div role="tablist" aria-label="Compte" className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] bg-surface-muted p-1">
-          {(["sign-up", "sign-in"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              role="tab"
-              aria-selected={step === mode}
-              onClick={() => go(mode)}
-              className={step === mode ? "rounded-[var(--radius-sm)] bg-surface-raised px-3 py-2 text-sm font-medium text-foreground shadow-1" : "rounded-[var(--radius-sm)] px-3 py-2 text-sm font-medium text-muted hover:text-foreground"}
-            >
-              {mode === "sign-up" ? "Créer un compte" : "J'ai déjà un compte"}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {choosing ? (
+        <ChoiceSegments
+          label="Compte"
+          value={step}
+          onChange={go}
+          items={[
+            { value: "sign-up", label: "Créer un compte" },
+            { value: "sign-in", label: "J'ai un compte" },
+          ]}
+        />
+      ) : (
+        title
+      )}
 
-      {intro && (step === "sign-in" || step === "sign-up") ? <p className="text-sm leading-relaxed text-muted">{intro}</p> : null}
+      {intro && choosing ? <p className="text-reflow text-[15px] leading-snug text-muted">{intro}</p> : null}
 
       {step === "code" ? (
-        <>
-          <p className="text-[15px] leading-relaxed text-muted">
-            On a envoyé un code à 6 chiffres à <span className="font-medium text-foreground">{email.trim()}</span>. Saisis-le pour terminer.
-          </p>
-          <Field label="Code reçu par email" required>
-            {(props) => (
-              <Input
-                {...props}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="\d{6}"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className="h-12 text-center font-mono text-xl"
-                autoFocus
-              />
-            )}
-          </Field>
-        </>
-      ) : step === "forgot" ? (
-        <>
-          <p className="text-[15px] leading-relaxed text-muted">Indique ton adresse : on t&apos;envoie un lien pour choisir un nouveau mot de passe.</p>
-          {emailField}
-        </>
+        <Field label="Code reçu par email" required>
+          {(props) => <CodeInput {...props} value={code} onChange={setCode} autoFocus />}
+        </Field>
       ) : (
         <>
           {emailField}
-          <PasswordField
-            label="Mot de passe"
-            name="password"
-            value={password}
-            onChange={setPassword}
-            autoComplete={step === "sign-up" ? "new-password" : "current-password"}
-            hint={step === "sign-up" ? "8 caractères minimum." : undefined}
-          />
+          {step === "forgot" ? null : (
+            <PasswordField
+              label="Mot de passe"
+              name="password"
+              value={password}
+              onChange={setPassword}
+              autoComplete={step === "sign-up" ? "new-password" : "current-password"}
+              hint={step === "sign-up" ? "8 caractères minimum" : undefined}
+            />
+          )}
         </>
       )}
 
@@ -180,37 +211,30 @@ export function AccountAuthForm({ clubSlug, initialMode = "sign-up", onAuthentic
         </Notice>
       ) : null}
 
-      <Button
-        type="submit"
-        variant="primary"
-        size="lg"
-        loading={busy}
-        className="w-full"
-        disabled={step === "code" ? code.length !== 6 : step === "forgot" ? !email.trim() : !email.trim() || !password}
-        icon={step === "sign-in" ? <LogIn /> : step === "sign-up" ? <UserPlus /> : <MailCheck />}
-      >
-        {step === "sign-in" ? "Se connecter" : step === "sign-up" ? "Créer mon compte" : step === "code" ? "Valider le code" : "Envoyer le lien"}
+      <Button type="submit" variant="primary" size="lg" loading={busy} className="mt-1 w-full" disabled={step === "code" ? code.length !== 6 : step === "forgot" ? !email.trim() : !email.trim() || !password}>
+        {(busy ? BUSY_LABEL : SUBMIT_LABEL)[step]}
       </Button>
 
       {step === "sign-in" ? (
-        <button type="button" onClick={() => go("forgot")} className="self-center text-[13px] font-medium text-muted underline-offset-4 hover:text-foreground hover:underline">
+        <button type="button" onClick={() => go("forgot")} className={link}>
           Mot de passe oublié ?
         </button>
       ) : null}
       {step === "code" ? (
-        <div className="flex items-center justify-between">
-          <button type="button" onClick={() => go("sign-up")} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-foreground">
-            <ArrowLeft aria-hidden className="size-3.5" />
-            Changer d&apos;adresse
-          </button>
-          <button type="button" onClick={() => void resend()} className="text-[13px] font-medium text-muted underline-offset-4 hover:text-foreground hover:underline">
-            Renvoyer le code
-          </button>
-        </div>
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
+            <button type="button" onClick={() => go("sign-up")} className={link}>
+              Changer d&apos;adresse
+            </button>
+            <button type="button" onClick={() => void resend()} disabled={resending} className={link}>
+              {resending ? "Envoi…" : "Renvoyer le code"}
+            </button>
+          </div>
+          <p className="text-center text-sm text-muted">Rien reçu ? Pense à regarder dans les indésirables</p>
+        </>
       ) : null}
       {step === "forgot" ? (
-        <button type="button" onClick={() => go("sign-in")} className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-muted hover:text-foreground">
-          <ArrowLeft aria-hidden className="size-3.5" />
+        <button type="button" onClick={() => go("sign-in")} className={link}>
           Revenir à la connexion
         </button>
       ) : null}

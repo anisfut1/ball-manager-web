@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Link2, RotateCcw, Search, Send } from "lucide-react";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
@@ -10,7 +10,7 @@ import { cn } from "@/components/ui/cn";
 import { ApiError } from "@/lib/api/client";
 import { searchPublicLicencies, sendAccessRequest, type PublicLicencieMatch, type PublicLinkTarget } from "@/lib/api/publicTables";
 import { LicensedAccountPending, LicensedRequestSent } from "./LicensedAccessSuccess";
-import { AccountAuthForm } from "@/features/accounts/AccountAuthForm";
+import { AccountAuthForm, type AccountAuthStep } from "@/features/accounts/AccountAuthForm";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { getAccountAccessToken } from "@/lib/account/client";
 import { linkLicencie } from "@/lib/api/accounts";
@@ -23,7 +23,13 @@ type Step =
   | { kind: "request" }
   | { kind: "request-sent" };
 
+/** Où en est la personne : l'écran qui porte la carte en tire son titre et les étapes. */
+export type LicensedStage = { kind: "search" | "request" | "done" } | { kind: "account"; firstName: string; auth: AccountAuthStep | null; email: string };
+
 type Feedback = { tone: "danger" | "warning" | "info"; message: string } | null;
+
+/** Titre et phrase de « Prévenir le club », portés par l'écran ou par la carte. */
+export const REQUEST_TEXT = { title: "Prévenir le club", lead: "Un administrateur ajoute ou corrige ta fiche, puis te répond" };
 
 /** Prénom + nom : au moins 2 mots d'au moins 2 lettres (même règle que l'API). */
 export function looksLikeFullName(value: string): boolean {
@@ -33,7 +39,7 @@ export function looksLikeFullName(value: string): boolean {
 /** Erreur de recherche lisible : les refus explicites du serveur (4xx) restent, le reste devient un message neutre. */
 function searchErrorMessage(err: unknown): string {
   if (err instanceof ApiError && err.status >= 400 && err.status < 500) return err.message;
-  return "Impossible d'effectuer la recherche pour le moment.";
+  return "Recherche indisponible pour le moment";
 }
 
 /**
@@ -45,10 +51,10 @@ function searchErrorMessage(err: unknown): string {
  * Chaque parent peut avoir son propre compte sur le même licencié.
  * Introuvable : « Prévenir le club » écrit aux administrateurs.
  *
- * `variant="bare"` : sans carte, pour une feuille (« Ajouter un enfant »).
+ * `variant="bare"` : sans carte, posé dans une feuille (« Ajouter un enfant »).
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `returnTo` : gardé pour les appelants (modules), la connexion par compte ramène sur la page courante.
-export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "card", autoFocus = true }: { clubSlug: string; clubName: string; returnTo: PublicLinkTarget; variant?: "card" | "bare"; autoFocus?: boolean }) {
+export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "card", autoFocus = true, onStage }: { clubSlug: string; clubName: string; returnTo: PublicLinkTarget; variant?: "card" | "bare"; autoFocus?: boolean; onStage?: (stage: LicensedStage) => void }) {
   const inputId = useId();
   const { account, refresh } = usePublicIdentity();
   const [search, setSearch] = useState("");
@@ -56,7 +62,15 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
   const [searching, setSearching] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [step, setStep] = useState<Step>({ kind: "search" });
+  const [step, setStepState] = useState<Step>({ kind: "search" });
+  /** La fiche à l'écran : une réponse tardive ne rattache pas une personne abandonnée entre-temps. */
+  const chosen = useRef<string | null>(null);
+  const setStep = (next: Step) => {
+    setStepState(next);
+    chosen.current = next.kind === "confirm" ? next.licencie.id : null;
+    if (next.kind === "confirm") onStage?.({ kind: "account", firstName: next.licencie.firstName, auth: account ? null : "sign-up", email: "" });
+    else onStage?.({ kind: next.kind === "search" || next.kind === "request" ? next.kind : "done" });
+  };
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [requestEmail, setRequestEmail] = useState("");
@@ -129,25 +143,23 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
     }
   }
 
+  /** L'écran porte les titres : la carte ne les répète pas. */
+  const page = onStage !== undefined;
   let body;
   if (step.kind === "pending") {
-    body = <LicensedAccountPending firstName={step.licencie.firstName} clubName={clubName} onBack={backToSearch} />;
+    body = <LicensedAccountPending firstName={step.licencie.firstName} clubSlug={clubSlug} clubName={clubName} onBack={backToSearch} page={page} />;
   } else if (step.kind === "request-sent") {
-    body = <LicensedRequestSent email={requestEmail.trim()} clubName={clubName} onBack={backToSearch} />;
+    body = <LicensedRequestSent email={requestEmail.trim()} clubSlug={clubSlug} clubName={clubName} onBack={backToSearch} page={page} />;
   } else if (step.kind === "confirm") {
     const { licencie } = step;
     body = (
       <div className="licensed-rise flex flex-col gap-5">
-        <button type="button" onClick={backToSearch} className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-muted hover:text-foreground">
-          <ArrowLeft aria-hidden className="size-3.5" />
-          Changer de nom
-        </button>
-        <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-accent-border bg-accent-softer px-3.5 py-3">
+        <div className="flex items-center gap-3">
           <PersonAvatar name={licencieDisplayName(licencie)} size="md" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-medium text-foreground">{licencieDisplayName(licencie)}</p>
-            <p className="text-[13px] text-muted">{clubName}</p>
-          </div>
+          <p className="min-w-0 flex-1 truncate text-lg font-semibold tracking-[-0.02em] text-foreground">{licencieDisplayName(licencie)}</p>
+          <button type="button" onClick={backToSearch} aria-label="Changer de nom" className="min-h-11 px-1 text-[15px] font-medium text-muted hover:text-foreground">
+            Changer
+          </button>
         </div>
         {account ? (
           <>
@@ -159,7 +171,7 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
                 {feedback.message}
               </Notice>
             ) : null}
-            <Button variant="primary" size="lg" loading={sending} icon={<Link2 />} className="w-full" onClick={() => void link(licencie)}>
+            <Button variant="primary" size="lg" loading={sending} className="w-full" onClick={() => void link(licencie)}>
               Ajouter {licencie.firstName} à mon compte
             </Button>
           </>
@@ -167,8 +179,9 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
           <>
             <AccountAuthForm
               clubSlug={clubSlug}
-              intro={`Connecte-toi ou crée ton compte pour suivre ${licencie.firstName}. Parents : chacun peut avoir son propre compte.`}
-              onAuthenticated={() => link(licencie)}
+              intro={page ? undefined : `Pour suivre ${licencie.firstName}. Parents : chacun peut avoir son propre compte.`}
+              onStep={onStage ? (auth, email) => onStage({ kind: "account", firstName: licencie.firstName, auth, email }) : undefined}
+              onAuthenticated={() => (chosen.current === licencie.id ? link(licencie) : refresh())}
             />
             {feedback ? (
               <Notice tone={feedback.tone} live>
@@ -182,30 +195,31 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
   } else if (step.kind === "request") {
     body = (
       <form onSubmit={submitAccessRequest} className="licensed-rise flex flex-col gap-4">
-        <button type="button" onClick={backToSearch} className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-muted hover:text-foreground">
-          <ArrowLeft aria-hidden className="size-3.5" />
-          Revenir à la recherche
-        </button>
-        <div>
-          <h2 className="text-xl font-medium text-foreground">Prévenir le club</h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">L&apos;administrateur reçoit ta demande, ajoute ou corrige ta fiche, puis te répond.</p>
-        </div>
+        {page ? null : (
+          <div>
+            <h2 className="type-section text-foreground">{REQUEST_TEXT.title}</h2>
+            <p className="mt-1 text-[15px] leading-snug text-muted">{REQUEST_TEXT.lead}</p>
+          </div>
+        )}
         <Field label="Ton prénom et ton nom" required>
-          {(props) => <Input {...props} value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="name" />}
+          {(props) => <Input {...props} variant="soft" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="name" />}
         </Field>
         <Field label="Ton adresse email" required hint="Pour que le club puisse te répondre">
-          {(props) => <Input {...props} type="email" inputMode="email" autoComplete="email" value={requestEmail} onChange={(e) => setRequestEmail(e.target.value)} placeholder="prenom.nom@exemple.fr" />}
+          {(props) => <Input {...props} variant="soft" type="email" inputMode="email" autoComplete="email" value={requestEmail} onChange={(e) => setRequestEmail(e.target.value)} placeholder="prenom.nom@exemple.fr" />}
         </Field>
         <Field label="Message" optional hint="Ton équipe, ta catégorie… tout ce qui aide le club à te retrouver">
-          {(props) => <Textarea {...props} rows={3} maxLength={500} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} />}
+          {(props) => <Textarea {...props} variant="soft" rows={3} maxLength={500} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} />}
         </Field>
         {feedback ? (
           <Notice tone={feedback.tone} live>
             {feedback.message}
           </Notice>
         ) : null}
-        <Button type="submit" variant="primary" size="lg" loading={sending} disabled={!looksLikeFullName(search) || !requestEmail.trim()} icon={<Send />} className="w-full">
+        <Button type="submit" variant="primary" size="lg" loading={sending} disabled={!looksLikeFullName(search) || !requestEmail.trim()} className="w-full">
           Envoyer la demande
+        </Button>
+        <Button variant="ghost" onClick={backToSearch}>
+          Revenir à la recherche
         </Button>
       </form>
     );
@@ -213,7 +227,7 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
     body = (
       <div className="flex flex-col gap-4">
         <form onSubmit={runSearch} className="flex flex-col gap-3" role="search">
-          <label htmlFor={inputId} className="block text-[15px] font-medium text-foreground">
+          <label htmlFor={inputId} className="type-card block text-foreground">
             Ton prénom et ton nom
           </label>
           <span className="relative block">
@@ -234,10 +248,11 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
               autoFocus={autoFocus}
               aria-describedby={`${inputId}-help`}
               aria-invalid={hint ? true : undefined}
-              className="h-12 pl-11 text-base sm:h-12 sm:text-base"
+              variant="soft"
+              className="pl-12 sm:text-base"
             />
           </span>
-          <Button type="submit" variant="primary" size="lg" loading={searching} icon={searching ? undefined : <ArrowRight />} className="h-12 w-full flex-row-reverse">
+          <Button type="submit" variant="primary" size="lg" loading={searching} className="w-full">
             Rechercher
           </Button>
           <p id={`${inputId}-help`} className={cn("px-1 text-[13px] leading-snug", hint ? "font-medium text-warning" : "text-muted")} aria-live="polite">
@@ -248,9 +263,9 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
         {searching ? <LicensedResultsSkeleton /> : null}
 
         {!searching && searchError ? (
-          <div role="alert" className="licensed-rise flex flex-col items-center gap-3 rounded-[var(--radius-md)] border border-border px-4 py-4 text-center">
-            <p className="text-sm font-medium text-foreground">{searchError}</p>
-            <Button variant="secondary" size="sm" icon={<RotateCcw />} onClick={() => void runSearch()}>
+          <div role="alert" className="licensed-rise flex flex-col gap-3">
+            <p className="px-1 text-[15px] font-medium text-danger">{searchError}</p>
+            <Button onClick={() => void runSearch()}>
               Réessayer
             </Button>
           </div>
@@ -274,9 +289,11 @@ export function LicensedSearchCard({ clubSlug, clubName, returnTo, variant = "ca
     );
   }
 
-  if (variant === "bare") return <div ref={outcomeRef} className="flex scroll-mt-24 flex-col gap-4">{body}</div>;
+  const ended = step.kind === "pending" || step.kind === "request-sent";
+  // Une feuille a le fond de la page : la carte blanche y porte aussi les champs gris.
+  if (variant === "bare") return <div ref={outcomeRef} className={cn("scroll-mt-24", ended ? null : "surface-card p-5")}>{body}</div>;
   return (
-    <div ref={outcomeRef} className="relative w-full scroll-mt-24 scroll-mb-28 rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-1 sm:p-6">
+    <div ref={outcomeRef} className={cn("relative w-full scroll-mt-24 scroll-mb-28", page && ended ? null : "rounded-[var(--radius-xl)] bg-surface-raised p-5 sm:p-7")}>
       {body}
     </div>
   );

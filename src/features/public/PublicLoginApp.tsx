@@ -30,9 +30,9 @@ export function PublicLoginApp({ clubSlug }: { clubSlug: string }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2 px-4 pb-10">
+    <div className="flex flex-col items-center gap-4 px-4 pb-10 pt-6 sm:px-6">
       <LicensedAccessGate module="home" />
-      <Link href={`/public/${clubSlug}/resultats`} className="type-meta relative underline-offset-4 hover:text-foreground hover:underline">
+      <Link href={`/public/${clubSlug}/resultats`} className="relative inline-flex min-h-11 items-center text-center text-[15px] font-medium text-muted hover:text-foreground">
         Voir les résultats et les matchs sans me connecter
       </Link>
     </div>
