@@ -111,6 +111,24 @@ Statut : **validé le 31/12/2026, avec les onglets B**. Codé en trois lots : 1.
 
 Partout : score « 58 : 41 », le club qui reçoit à gauche.
 
+### Lot 3 : choix du club, connexion, profil
+
+Statut : **maquettes complètes proposées le 31/12/2026, à valider**. Le chemin principal (`e1` à `e4`, `w-connexion`, `profil`) était déjà validé ; les cas autour sont nouveaux.
+
+| Écran | Ce qui change | Maquette |
+|---|---|---|
+| Choisir son club | Plus de bandeau orange ; chaque club à sa couleur | `e1` |
+| Retrouver son nom, créer son compte, code | Un titre par étape, une carte ; six cases pour le code | `e2`, `e3`, `e4`, `w-connexion`, `w-c15` |
+| Se connecter, mot de passe oublié, lien envoyé | Même carte. « Afficher » en toutes lettres dans le mot de passe | `c1`, `c2`, `c3` |
+| Nom introuvable, prévenir le club, demande envoyée | Une piste, puis une issue. « Voir les matchs du club » : on ne reste pas bloqué | `c4`, `c5`, `c6` |
+| En attente du club | Dit pourquoi, et ce qu'on peut faire en attendant | `c7` |
+| Invitation reçue, connexion finie | Même écran que la création de compte ; rien n'est perdu | `c8`, `c9` |
+| Profil | **Une seule liste de personnes** au lieu de deux (« Mon compte » et « Enfants et proches liés »). La personne affichée est cochée, « Afficher » change. Rôles sous le nom. Clubs, notifications et essai, déconnexion, aide, confidentialité, version gardés | `c10`, `w-c10` |
+| Inviter un proche, ne plus suivre, supprimer son compte | Un panneau, avec le nom. Rouge seulement pour la suppression | `c11`, `c12`, `c13` |
+| Connexion à tous les clubs (`/login`) | Une carte au centre. Le décor de droite (feuille de marque dessinée) disparaît | `w-c14` |
+
+**À savoir.** « Ne plus suivre » n'avait aucune confirmation sur le site : elle en a une. Aucun texte de sécurité ni aucun droit ne change ; les étapes et l'API restent les mêmes. États déjà prévus et gardés : lien personnel expiré ou arrêté, compte sans fiche, site injoignable, notifications refusées par le téléphone, ancien lien à créer en compte.
+
 ### L'administration, page par page (étape 4)
 
 Aucune n'est laissée dans l'ancien style. Les bases de l'étape 1 les habillent déjà ; chacune est ensuite reprise une par une.
