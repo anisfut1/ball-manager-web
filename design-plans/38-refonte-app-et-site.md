@@ -1,7 +1,7 @@
 # 38. Refaire l'application et le site avec la direction de la page d'accueil
 
 Statut : **à valider, avec ses maquettes** (31/12/2026). Rien n'est codé.
-Maquettes : [`38-maquettes/`](38-maquettes/index.html), douze écrans, données fictives.
+Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`38-regles-ui.md`](38-regles-ui.md).**
 
 ## L'idée
 
@@ -78,7 +78,7 @@ Le site d'abord dans une copie d'essai, pour ne jamais mélanger les deux styles
 
 | Étape | Contenu |
 |---|---|
-| 1 | Les bases : couleurs, texte, boutons, cartes, navigation, **modèle de page, bouton et panneau de filtre**, états vides, erreurs, chargement (site et app) |
+| 1 | Les bases : couleurs, texte, boutons, cartes, navigation, **modèle de page, bouton et panneau de filtre**, confirmation, message, états vides, erreurs, chargement (site et app). Les règles d'interface passent dans `design-system/REGLES_UI.md`, avec leurs contrôles automatiques, et `AGENTS.md` des deux dépôts y renvoie |
 | 2 | Familles : accueil, matchs, fiche de match, résultats, équipe, planning, tables, profil, connexion |
 | 3 | Coachs : convocation, entraînements, présences, sondages, dérogations |
 | 4 | Club et administration : tableau de bord, licenciés, tables, suivi, réglages, intégrations ; plateforme |
@@ -104,4 +104,4 @@ Le vrai verre flou demande un module natif (`expo-blur`, version de notre SDK 57
 
 ## Remplace
 
-`MASTER.md` §1 et §2 (site) et `docs/DIRECTION_ARTISTIQUE.md` (app), réécrits à l'étape 1.
+`MASTER.md` §1 et §2 (site) et `docs/DIRECTION_ARTISTIQUE.md` (app), réécrits à l'étape 1. `MASTER.md` garde l'apparence (couleurs, texte, logo) ; `REGLES_UI.md` dit les comportements.

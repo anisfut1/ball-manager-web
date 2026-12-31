@@ -1,0 +1,161 @@
+# Règles d'interface de Ball Manager
+
+Statut : **à valider** avec le [plan 38](38-refonte-app-et-site.md). Une fois validé, ce document devient `design-system/REGLES_UI.md` : **une seule version, ici, pour le site et l'application**. L'application y renvoie depuis `docs/DIRECTION_ARTISTIQUE.md` et n'en garde pas de copie.
+
+Écrit d'après le code du site (`08c38e8`) et de l'application (`967c68e`), le 31/12/2026.
+
+**Le principe : une même action se fait, se dit et se montre de la même façon partout.** Qui a appris une page sait se servir des autres. À lire avant toute maquette ou tout changement d'écran.
+
+## 1. La page
+
+| Règle | |
+|---|---|
+| Une page de liste suit le modèle unique | Titre, vue, filtre, semaine, liste ([plan 38](38-refonte-app-et-site.md)) |
+| Une fiche (match, équipe, joueur) | Titre, résumé, ligne « vue », cartes |
+| L'action principale | **Une seule par bloc**, noire. Les autres sont grises |
+| Ajouter | « + » noir, à droite du filtre. Nulle part ailleurs |
+| Rien ne glisse sur le côté | Exceptions : les derniers matchs, les personnes suivies, un tableau de statistiques |
+| Filtre, vue et semaine | Dans l'adresse sur le site. Gardés au retour d'une fiche, sur le site et l'application |
+
+## 2. Toucher
+
+| Signe | Ce qui se passe |
+|---|---|
+| **›** | Une autre page s'ouvre |
+| **⌄** | Le contenu s'ouvre sur place, ou un choix apparaît |
+| **↗** | On quitte Ball Manager (carte, FBI, site de la FFBB) |
+| Ligne avec › | Toute la ligne se touche, pas seulement le signe |
+| Bouton | Un verbe : « Suivre », « Choisir ». Jamais un mot vague (« OK », « Valider » seul) |
+
+- Zone à toucher : 44 points au moins, 8 entre deux.
+- **Deux boutons visibles au plus par ligne.** Au-delà, un bouton « Plus » ouvre un panneau.
+- Retour : en haut à gauche, vers la page d'où l'on vient, au même endroit de la liste.
+- Un bouton interdit à la personne n'est pas montré. Un bouton impossible pour l'instant reste, grisé, **avec la raison écrite**. Les boutons FBI sont toujours affichés.
+
+## 3. Confirmer
+
+| Situation | Ce qu'on fait |
+|---|---|
+| Je peux revenir en arrière moi-même (répondre à une convocation, cocher une tâche) | **Aucune question.** C'est fait tout de suite, et « Modifier » reste visible |
+| D'autres personnes sont touchées (retirer quelqu'un, envoyer, annuler une séance) | Confirmation, bouton **noir** |
+| C'est définitif (supprimer) | Confirmation, bouton **rouge** |
+
+La confirmation est toujours la même : une question avec le nom (« Supprimer Noa Testeur ? »), une phrase qui dit ce qui change et ce qui ne change pas, un bouton qui répète l'action (« Supprimer Noa »), puis « Annuler ». Panneau du bas sur téléphone, fenêtre au centre sur ordinateur. **Jamais** la fenêtre du navigateur, ni une confirmation dans la ligne, ni « Oui ».
+
+## 4. Répondre à la personne
+
+| Moment | Ce qu'elle voit |
+|---|---|
+| Elle touche | Le bouton réagit tout de suite, et ne peut pas être touché deux fois |
+| Ça dure | Le bouton garde sa taille et dit ce qu'il fait : « Enregistrement… » |
+| C'est fait | Un message flottant au-dessus de la barre du bas, 4 secondes : ce qui a été fait, pas « Succès » |
+| Ça échoue | Un message **à l'endroit de l'action**, qui reste. Ce qu'elle a saisi n'est jamais perdu |
+| L'action est longue (FBI, synchronisation) | Une ligne d'état qui reste, avec l'heure de début |
+
+## 5. Charger, vide, en panne
+
+| Cas | Règle |
+|---|---|
+| Première ouverture | La forme de la page en gris. Jamais une page blanche, ni une roue seule |
+| Mise à jour | L'ancien contenu reste, on ne repasse pas par le gris |
+| Vide | « Rien de prévu cette semaine » : ce qui est vide, pourquoi, et une issue utile |
+| Vide à cause d'un filtre | Le bouton « Tout afficher » |
+| Panne | « Planning indisponible », une phrase simple, « Réessayer ». Jamais « Impossible de… » ni un code |
+| Une partie en panne | Seul ce bloc le dit, le reste de la page s'affiche |
+
+## 6. Remplir
+
+- Quelques champs : un panneau. Plus de six, ou une photo : une page.
+- Le nom du champ est au-dessus, toujours visible. L'exemple en gris ne le remplace pas. « (facultatif) » sur les champs facultatifs, rien sur les autres.
+- L'erreur est **sous le champ**, en mots : « La fin doit être après le début ».
+- Un bouton « Enregistrer », en bas, toujours visible, même clavier ouvert.
+- Fermer avec des changements non enregistrés : on demande.
+- Un choix : sélecteur jusqu'à trois ; grille au-delà ; recherche au-delà de vingt.
+- Oui ou non : un interrupteur, qui agit tout de suite. Dans un formulaire à enregistrer : une case.
+
+## 7. Les mots
+
+| On écrit | Pour | On n'écrit pas |
+|---|---|---|
+| **Enregistrer** | Garder ce qu'on a rempli | Valider, Sauvegarder |
+| **Ajouter** | Créer ou rattacher | Créer, Nouveau |
+| **Modifier** | Changer | Éditer, Gérer |
+| **Retirer** | Enlever d'une liste, la chose existe encore | Supprimer |
+| **Supprimer** | Effacer pour toujours | Retirer, Effacer |
+| **Annuler** | Fermer sans rien faire. Pour un match ou une séance, toujours en entier : « Annuler la séance » | Retour |
+| **Fermer** | Quitter un panneau de lecture | OK |
+| **Réessayer** | Après une panne | Recharger |
+
+- **Tutoiement** pour les licenciés et les familles, **vouvoiement** dans l'espace du club, l'administration et la page d'accueil publique.
+- Écriture qui convient à tous : « Présent·e », « Incertain·e ». Ne jamais accorder à une personne : « Poste libéré », pas « Camille est retirée ».
+- Pas de point d'exclamation. Pas de point à la fin d'un titre ou d'un bouton (sauf page d'accueil publique). Pas de titre en capitales.
+- « U13 F contre Étoile du Port », et « à Étoile du Port » quand on se déplace. Jamais « @ ».
+
+## 8. Dates, heures, nombres
+
+| | Format |
+|---|---|
+| Date | « Samedi 9 janvier, 15:00 ». L'année seulement hors de la saison en cours |
+| Dans une petite place | « Sam. 9 janv. » |
+| Proche | « Aujourd'hui », « Demain », puis le jour |
+| Durée | « 18:00 à 19:30 » ; dans une colonne, la fin en petit dessous |
+| Score | « 58 : 41 », le perdant en gris, **le club qui reçoit à gauche** |
+| Compte | « 8 à pourvoir », « 10 postes remplis sur 18 ». Zéro s'écrit en mots |
+
+Toujours à l'heure du club.
+
+## 9. Les états
+
+Un point et un mot, jamais la couleur seule. **Une couleur, un sens, partout.**
+
+| Couleur | Sens | Mots |
+|---|---|---|
+| Vert | C'est bon | Complet, Confirmé, Présent·e, Victoire |
+| Ambre | À regarder | Reporté, À pourvoir, Pas connecté |
+| Rouge | Problème, ou définitif | Annulé, Forfait, Conflit, En retard, Supprimer |
+| Couleur du club | On attend **ta** réponse | À répondre |
+| Gris | En cours, sans suite à donner | En attente, Défaite, Archivé |
+
+Un match reporté ou annulé garde sa ligne, heure et équipe barrées.
+
+## 10. Mouvement et accessibilité
+
+- Un panneau monte du bas, une page arrive de la droite, un contenu s'ouvre sur place. Moins de 0,35 seconde.
+- « Réduire les animations » et « Réduire la transparence » : toujours respectés.
+- Texte à 4,5:1 au moins. Texte agrandi jusqu'à 1,6 fois sans rien couper.
+- Tout se fait au clavier sur le site. Chaque icône seule a un nom pour les lecteurs d'écran.
+
+## 11. Le site et l'application
+
+Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait des deux côtés, ou la PR dit pourquoi. Différences permises : navigation en haut ou à gauche sur ordinateur, fenêtre au centre au lieu du panneau, tirer pour actualiser et vibration légère dans l'application.
+
+## À chaque changement d'écran
+
+À copier dans la PR :
+
+- [ ] La page suit le modèle ; aucun composant nouveau si un composant commun existe
+- [ ] Chargement, vide, panne, filtre sans résultat
+- [ ] Confirmation et message selon les tableaux 3 et 4
+- [ ] Mots, dates et états selon les tableaux 7, 8 et 9
+- [ ] 320, 390 et 1 280 px, clavier, texte agrandi, animations réduites
+- [ ] Même chose de l'autre côté (site ou application), ou raison écrite
+- [ ] Rien de retiré sans accord ; cette page mise à jour si une règle change
+
+**Une règle ne se contourne pas dans un écran : on la change ici, pour tous, ou on la respecte.**
+
+## Ce que la machine vérifie
+
+Pour que ces règles tiennent sans y penser, l'étape 1 ajoute au contrôle automatique, sur les deux dépôts : pas de `window.confirm` ni d'`Alert.alert` hors du composant commun ; pas de date mise en forme hors de l'outil commun ; pas de couleur écrite en dur dans un écran ; et un test qui refuse les mots de la colonne « on n'écrit pas » dans les boutons.
+
+## Ce qui n'est pas uniforme aujourd'hui
+
+| Constat | Preuve | À faire |
+|---|---|---|
+| Cinq façons de confirmer | Fenêtre commune `useConfirm` ; dans la ligne (`RosterBoard.tsx:105`, `TableSuggestionsSheet.tsx:114`, `AccountApp.tsx:169`) ; fenêtre du navigateur (`DeleteRequestButton.tsx:21`) ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application | Un seul composant par dépôt, tableau 3 |
+| Supprimer un licencié : deux confirmations | Dans la ligne depuis la liste (`RosterBoard.tsx:105`), en fenêtre depuis la fiche (`DeletePersonButton.tsx`) | La fenêtre, partout |
+| « C'est fait » : flottant sur le site, bandeau en haut dans l'application | `Toast.tsx` (16 fichiers) ; `Banner` vert (`tables/index.tsx:71`, `derogations/[requestId].tsx:81`) | Message flottant dans l'application aussi |
+| Ouvrir une page : flèche ou chevron | Site : 24 fichiers avec flèche, 24 avec chevron | Chevron |
+| Trois façons d'annoncer une panne | « Planning indisponible », « Impossible de charger les demandes », « n'a pas pu être chargé » | « … indisponible » |
+| Dates mises en forme écran par écran | 44 fichiers sur le site, 21 dans l'application | Un outil par dépôt |
+
+Chaque écart est corrigé quand son écran est refait (étapes 2 à 4 du plan 38), pas avant : on ne touche pas deux fois au même écran.
