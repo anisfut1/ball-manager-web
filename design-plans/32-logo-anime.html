@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Logo BM animé (maquette du plan 32)</title>
+<style>body{margin:0;background:#f5f5f7}div{max-width:900px;margin:60px auto;cursor:pointer}</style>
+<div id="logo"></div>
+<script>
+/* Logo BM animé. render(t) est déterministe (t en secondes) : même rendu en direct et image par image. */
+function BM(host,{ink="#1d1d1f",orange="#ff6a1a",light="#fff"}={}){const id="b"+Math.random().toString(36).slice(2,7);
+host.innerHTML=`<svg viewBox="-107 0 1240 850" style="width:100%;display:block;overflow:visible" role="img" aria-label="Ball Manager"><defs>
+<clipPath id="${id}r"><rect x=80 y=200 width=0 height=640 /></clipPath><clipPath id="${id}l"><rect y=-1200 height=2400 width=1500 x=-300 /></clipPath><clipPath id="${id}m"><path d="M512 150V285C536 310 548 340 548 380C548 420 536 452 512 472C540 487 558 505 574 528L600 900H1300V150Z"/></clipPath><clipPath id="${id}w"><path d="M90 285H432C482 285 517 330 517 380C517 424 490 463 447 485C515 487 567 545 567 612C567 684 510 738 440 738H90V681C175 662 285 628 288 547C222 550 158 588 90 620V448H222C196 414 160 379 90 366Z"/><path d="M512 285H566L691 465L816 285H935V738H812V523L691 691L574 528C558 505 540 487 512 472C536 450 548 418 548 380C548 340 536 310 512 285Z"/><path d="M196 290C330 318 454 425 454 560C454 640 415 702 370 738H341C392 690 419 625 418 550C417 455 330 345 196 290Z"/><path d="M147 380C240 392 331 480 331 590C331 655 296 708 248 738H196C255 708 292 655 292 590C292 540 280 500 246 468C226 449 180 418 147 380Z"/><path d="M90 523C160 502 235 484 320 482Q380 480 432 480V517H330C240 517 165 530 90 552Z"/></clipPath><linearGradient id="${id}g"><stop offset=0 stop-color="${light}" stop-opacity=0 /><stop offset=.38 stop-color="${light}" stop-opacity=.16 /><stop offset=.5 stop-color="${light}" stop-opacity=.78 /><stop offset=.62 stop-color="${light}" stop-opacity=.16 /><stop offset=1 stop-color="${light}" stop-opacity=0 /></linearGradient></defs>
+<ellipse data-s cx=177 cy=822 rx=170 ry=9 fill="#000" opacity=0 />
+<g clip-path="url(#${id}m)"><path data-m fill="${ink}" d="M512 285H566L691 465L816 285H935V738H812V523L691 691L574 528C558 505 540 487 512 472C536 450 548 418 548 380C548 340 536 310 512 285Z"/></g>
+<g clip-path="url(#${id}r)"><path fill="${ink}" d="M90 285H432C482 285 517 330 517 380C517 424 490 463 447 485C515 487 567 545 567 612C567 684 510 738 440 738H90V681C175 662 285 628 288 547C222 550 158 588 90 620V448H222C196 414 160 379 90 366Z"/></g>
+<g data-f fill="${orange}" opacity=0><path d="M196 290C330 318 454 425 454 560C454 640 415 702 370 738H341C392 690 419 625 418 550C417 455 330 345 196 290Z"/><path d="M147 380C240 392 331 480 331 590C331 655 296 708 248 738H196C255 708 292 655 292 590C292 540 280 500 246 468C226 449 180 418 147 380Z"/><path d="M90 523C160 502 235 484 320 482Q380 480 432 480V517H330C240 517 165 530 90 552Z"/></g>
+<g clip-path="url(#${id}l)"><g data-b><circle data-d cx=0 cy=0 r=260 fill="${orange}" fill-opacity=.1 /><path data-o fill=none stroke="${orange}" stroke-width=35 /><path data-w fill=none stroke="${orange}" stroke-width=32 stroke-linecap=round /><path data-q fill=none stroke="${orange}" stroke-width=33 stroke-linecap=round stroke-linejoin=round /></g></g><g clip-path="url(#${id}w)"><rect data-h x=0 y=250 width=330 height=530 fill="url(#${id}g)" opacity=0 /></g></svg>`;
+const $=s=>host.querySelector(s),C=x=>Math.max(0,Math.min(1,x)),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,4),spring=x=>x<=0?0:x>=1?1:1-Math.exp(-6.2*x)*Math.cos(8.2*x),S=(t,a,b)=>C((t-a)/(b-a));
+const R=260,cx=177,cy=549,ball=$("[data-b]"),seams=$("[data-q]"),clipR=$(`#${id}r rect`),rest=$("[data-o]"),loops=$("[data-w]"),clipL=$(`#${id}l rect`),fin=$("[data-f]"),M=$("[data-m]"),sh=$("[data-s]"),disc=$("[data-d]"),shine=$("[data-h]");
+/* Lignes d'un vrai ballon : l'équateur, deux méridiens perpendiculaires et les deux courbes latérales, vues en 3D. */
+const lines=[];const L=(n,f)=>{const a=[];for(let i=0;i<=n;i++)a.push(f(i/n*2*Math.PI));lines.push(a)};
+L(72,a=>[Math.sin(a),0,Math.cos(a)]);L(72,a=>[0,Math.sin(a),Math.cos(a)]);for(const s of[1,-1])L(72,a=>{const v=[s*.62,.784*Math.cos(a),.784*Math.sin(a)];v[0]=s*(.62+.12*Math.cos(2*a));const l=Math.hypot(...v);return v.map(c=>c/l)});
+const rot=(yaw,tilt,roll)=>{const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(tilt),d=Math.sin(tilt),e=Math.cos(roll),f=Math.sin(roll);return([x,y,z])=>{const X=x*a+z*b,Z=-x*b+z*a,Y=y*c-Z*d;return[(X*e-Y*f)*R*.985,(X*f+Y*e)*R*.985,y*d+Z*c]}};
+const str=p=>p.map(([x,y],i)=>(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)).join("");
+function seam(ls,P){let d="";for(const l of ls){let pen=false;for(const v of l){const[x,y,z]=P(v);if(z<.02){pen=false;continue}d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);pen=true}}return d}
+/* Les trois traits du logo, par leur axe : là où finissent le bord, un méridien et l'équateur du ballon. */
+const N=48,axis=d=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);const l=p.getTotalLength();return Array.from({length:N+1},(_,i)=>{const q=p.getPointAtLength(l*i/N);return[q.x-cx,q.y-cy]})};
+const goal=[axis("M196 290C330 335 436 440 436 556C436 640 404 700 355 738"),axis("M147 380C225 408 312 490 312 590C312 657 276 710 222 738"),axis("M90 537.5C165 516 240 500.500 320 499.500H434")];
+const arc=(a,b)=>Array.from({length:N+1},(_,i)=>{const w=a+(b-a)*i/N;return[R*Math.cos(w),R*Math.sin(w)]}),A0=-1.497,A1=.813,END={yaw:.54,tilt:.17,roll:-.1};
+const front=(f)=>{const P=rot(END.yaw,END.tilt,END.roll),a=[];for(let i=0;i<=360;i++){const q=P(f(i/360*2*Math.PI));a.push(q)}let k=a.findIndex((q,i)=>q[2]>=0&&a[(i+360)%361][2]<0);if(k<0)k=0;const o=[];for(let i=0;i<361&&a[(k+i)%361][2]>=0;i++)o.push(a[(k+i)%361]);return Array.from({length:N+1},(_,i)=>o[Math.round(i/N*(o.length-1))])};
+const sortBy=(p,ax)=>p[0][ax]>p[N][ax]?p.slice().reverse():p,start=[arc(A0,A1),sortBy(front(a=>[0,Math.sin(a),Math.cos(a)]),1),sortBy(front(a=>[Math.sin(a),0,Math.cos(a)]),0)];
+const H=560,g=[[0,.42,0],[.42,1.0,.34],[1.0,1.36,.12]];
+function render(t){let y=0,sq=0;if(t<.42){const u=t/.42;y=-900+900*u*u}else if(t<1.36){for(const[a,b,h]of g.slice(1))if(t>=a&&t<b){const u=(t-a)/(b-a);y=-4*h*H*u*(1-u)}}for(const h of[.42,1.0,1.36]){const d=t-h;if(d>-.02&&d<.13)sq=Math.max(sq,Math.sin(C((d+.02)/.15)*Math.PI)*(h<.5?.16:h<1.1?.09:.04))}
+const k=out(S(t,0,1.66)),still=t>=1.62,P=rot(END.yaw-9.6*(1-k),END.tilt+(1-k)*.55,END.roll-(1-k)*.7);
+const gone=io(S(t,1.62,1.9)),mv=io(S(t,1.7,2.12));loops.setAttribute("d",seam(lines.slice(2),still?rot(END.yaw,END.tilt,END.roll):P));loops.setAttribute("stroke-width",(32*(1-gone)).toFixed(2));loops.style.display=gone>=1?"none":"";
+seams.setAttribute("d",still?start.map((p,n)=>str(p.map(([x,y],i)=>[x+(goal[n][i][0]-x)*mv,y+(goal[n][i][1]-y)*mv]))).join(""):seam(lines.slice(0,2),P)+str(arc(A0,A1)));seams.setAttribute("stroke-linecap",still&&mv>.1?"butt":"round");
+rest.setAttribute("d",gone>=1?"":str(arc(A1,A1+(A0+2*Math.PI-A1)*(1-gone))));
+ball.setAttribute("transform",`translate(${cx} ${cy+y+R*sq}) scale(${1+sq*.7} ${1-sq})`);const land=C(1+y/700);sh.setAttribute("opacity",(.16*land*(1-S(t,1.75,2.1))).toFixed(3));sh.setAttribute("rx",60+130*land);
+const f=S(t,2.12,2.24),cut=io(S(t,1.7,2.08)),grow=io(S(t,1.78,2.42));clipL.setAttribute("x",cut>=1?90:-300+390*cut);clipR.setAttribute("width",(grow*500).toFixed(1));ball.setAttribute("opacity",(1-f).toFixed(3));disc.setAttribute("fill-opacity",(.1*(1-cut)).toFixed(3));fin.setAttribute("opacity",f.toFixed(3));
+M.setAttribute("transform",`translate(${(-470*(1-spring(S(t,2.22,3.2)))).toFixed(1)} 0)`);M.setAttribute("opacity",t>2.22?1:0);
+const h=S(t,3.08,4.08),e=h<.5?2*h*h:1-Math.pow(-2*h+2,2)/2;shine.setAttribute("opacity",h>0&&h<1?1:0);shine.setAttribute("transform",`translate(${(-330+1320*e).toFixed(1)} 0) skewX(-18)`)}
+return{render,duration:4.15}}
+
+const a=BM(document.getElementById("logo"));function play(){const t0=performance.now();(function f(n){const t=(n-t0)/1000;a.render(Math.min(t,a.duration));if(t<a.duration)requestAnimationFrame(f)})(t0)}
+document.getElementById("logo").onclick=play;play();
+</script>
+</html>

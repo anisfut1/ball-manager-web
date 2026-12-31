@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PLATFORM_NAME } from "@/config/site";
@@ -9,7 +10,8 @@ import { Notice } from "@/components/ui/Notice";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 
-export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: `Connexion à ${PLATFORM_NAME} : matchs, équipes, convocations et tables de marque.` };
+/** Hors de Google : la page d'accueil y prend sa place. */
+export const metadata: Metadata = { title: `Connexion · ${PLATFORM_NAME}`, description: `Connexion à ${PLATFORM_NAME} : matchs, équipes, convocations et tables de marque.`, robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getCurrentUser();
@@ -47,7 +49,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-[13px] font-medium text-foreground">L&apos;application Ball Manager</p>
           <StoreBadges />
         </div>
-        <p className="text-[13px] text-muted">Pas encore de compte ? Licencié ou parent : créez-le depuis la page de votre club. Dirigeant : demandez à l&apos;administrateur de votre club</p>
+        <p className="text-[13px] text-muted">Pas encore de compte ? Licencié ou parent : créez-le depuis la{" "}
+          <Link href="/#clubs" className="text-foreground underline underline-offset-4">
+            page de votre club
+          </Link>
+          . Dirigeant : demandez à l&apos;administrateur de votre club</p>
       </section>
 
       <aside aria-hidden className="relative hidden flex-col justify-center gap-8 border-l border-border bg-surface-muted px-16 lg:flex">

@@ -24,8 +24,8 @@ describe("ce que Google peut lire", () => {
     listPublicClubs.mockResolvedValue([{ slug: "demo" }]);
     loadResultGroups.mockResolvedValue([group("u13-f", "2026-12-19T13:00:00Z"), group("u9", null)]);
     const pages = await sitemap();
-    expect(pages.map((p) => p.url)).toEqual([`${BASE}/support`, `${BASE}/public/demo/resultats`, `${BASE}/public/demo/matchs`, `${BASE}/public/demo/resultats?equipe=u13-f`, `${BASE}/public/demo/resultats?equipe=u9`]);
-    expect(pages[1]!.lastModified).toBe("2026-12-19T13:00:00Z");
+    expect(pages.map((p) => p.url)).toEqual([`${BASE}/`, `${BASE}/support`, `${BASE}/public/demo/resultats`, `${BASE}/public/demo/matchs`, `${BASE}/public/demo/resultats?equipe=u13-f`, `${BASE}/public/demo/resultats?equipe=u9`]);
+    expect(pages[2]!.lastModified).toBe("2026-12-19T13:00:00Z");
   });
 
   it("club de démonstration : ni dans le plan du site, ni dans Google, même s'il est montré dans l'app", async () => {
@@ -39,7 +39,7 @@ describe("ce que Google peut lire", () => {
   it("un club en panne ne prive pas les autres du plan du site", async () => {
     listPublicClubs.mockResolvedValue([{ slug: "a" }, { slug: "b" }]);
     loadResultGroups.mockRejectedValueOnce(new Error("panne")).mockResolvedValueOnce([group("u11", null)]);
-    expect((await sitemap()).map((p) => p.url.replace(BASE, ""))).toEqual(["/support", "/public/a/resultats", "/public/a/matchs", "/public/b/resultats", "/public/b/matchs", "/public/b/resultats?equipe=u11"]);
+    expect((await sitemap()).map((p) => p.url.replace(BASE, ""))).toEqual(["/", "/support", "/public/a/resultats", "/public/a/matchs", "/public/b/resultats", "/public/b/matchs", "/public/b/resultats?equipe=u11"]);
   });
 
   it("pages d'un club : cachées par défaut, seuls Résultats et Matchs lèvent l'interdiction", () => {
