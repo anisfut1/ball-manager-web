@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StoreBadges } from "@/components/brand/StoreBadges";
 import { LegalPage, supportEmail } from "@/features/legal/LegalPage";
 
 export const metadata: Metadata = { title: "Aide · Ball Manager", description: "Se connecter, créer son compte, notifications : les réponses aux questions fréquentes." };
@@ -8,6 +9,10 @@ export default function SupportPage() {
   const email = supportEmail();
   return (
     <LegalPage title="Aide" updated="décembre 2026">
+      <h2>Où trouver l&apos;application ?</h2>
+      <p>Elle est gratuite, sur iPhone et sur Android. Tu t&apos;y connectes avec le même compte que sur le site.</p>
+      <StoreBadges />
+
       <h2>Comment me connecter ?</h2>
       <p>
         Choisis ton club et retrouve ton nom (ou celui de ton enfant). Crée ton compte avec ton adresse email et un mot de passe, puis saisis le code reçu par email. Si le club connaît ton adresse, l&apos;accès est immédiat ; sinon, un responsable valide ta demande.
@@ -41,6 +46,7 @@ export default function SupportPage() {
           <>Pour toute question, contacte ton club.</>
         )}
       </p>
+      <p className="type-meta">App Store est une marque d&apos;Apple Inc. Google Play et le logo Google Play sont des marques de Google LLC.</p>
     </LegalPage>
   );
 }

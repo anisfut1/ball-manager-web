@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import SupportPage from "./page";
+
+// Composant serveur (lit l'user-agent), testé à part : StoreBadges.test.tsx.
+vi.mock("@/components/brand/StoreBadges", () => ({ StoreBadges: () => null }));
 
 afterEach(cleanup);
 

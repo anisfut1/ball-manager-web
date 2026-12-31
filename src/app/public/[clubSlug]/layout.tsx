@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { PublicShell } from "@/components/public/PublicShell";
 import { getPublicVisit } from "@/lib/api/publicViewer";
 import { isKnownVisitor } from "@/features/public/known-visitor";
-import { appStoreId } from "@/config/ios-app";
+import { APP_STORE_ID } from "@/config/ios-app";
 import { SITE_URL } from "@/config/site";
 
 /**
@@ -18,8 +18,6 @@ import { SITE_URL } from "@/config/site";
  */
 export async function generateMetadata({ params }: { params: Promise<{ clubSlug: string }> }): Promise<Metadata> {
   const { clubSlug } = await params;
-  // Smart App Banner de Safari (seulement quand l'app est publiée) : « Ouvrir » si installée, sinon App Store.
-  const appId = appStoreId();
   const club = await loadPublicClub(clubSlug).catch(() => null);
   return {
     ...(club
@@ -30,7 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ clubSlug:
       : {}),
     robots: { index: false, follow: false },
     manifest: `/public/${encodeURIComponent(clubSlug)}/manifest.webmanifest`,
-    ...(appId ? { itunes: { appId, appArgument: `${SITE_URL}/public/${encodeURIComponent(clubSlug)}/accueil` } } : {}),
+    // Smart App Banner de Safari : « Ouvrir » si l'app est installée, sinon App Store.
+    itunes: { appId: APP_STORE_ID, appArgument: `${SITE_URL}/public/${encodeURIComponent(clubSlug)}/accueil` },
   };
 }
 

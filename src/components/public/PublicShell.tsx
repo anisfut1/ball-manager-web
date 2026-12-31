@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import { ClubLogo } from "@/components/ui/Logo";
-import { BrandMark } from "@/components/brand/BrandMark";
-import { PLATFORM_NAME } from "@/config/site";
+import { StoreBadges } from "@/components/brand/StoreBadges";
 import { clubAccentStyle } from "@/lib/ui/accent";
 import { PublicIdentityProvider } from "@/features/public/PublicIdentityProvider";
-import { InstallAppButton } from "@/features/pwa/InstallAppButton";
 import { PwaReconnectNotice } from "@/features/pwa/PwaReconnectNotice";
 import { PublicSessionSync } from "@/features/public/PublicSessionSync";
 import type { PublicViewer } from "@/lib/api/publicViewerState";
 import { PublicAccountChip } from "./PublicAccountChip";
+import { PublicFooter } from "./PublicFooter";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
 
@@ -37,21 +36,18 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
             </div>
             <PublicTopTabs clubSlug={clubSlug} known={known} />
             <div className="flex items-center gap-2 lg:ml-auto">
-              <InstallAppButton iconOnPhone={!viewer?.isMember && !viewer?.account} />
               <PublicAccountChip known={known} />
             </div>
           </div>
         </header>
         <PwaReconnectNotice />
-        <main id="main" tabIndex={-1} className="pb-safe-nav flex flex-1 flex-col overflow-x-clip outline-none lg:pb-0">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <footer className="hidden border-t border-border lg:block">
-          <div className="mx-auto flex w-full max-w-[var(--content-wide)] items-center gap-2 px-10 py-5 text-xs text-muted">
-            <BrandMark className="size-5 rounded-[6px]" />
-            {PLATFORM_NAME}
-          </div>
-        </footer>
+        {/* Place de la barre du bas (téléphone) : après le pied de page, pas entre lui et la page. */}
+        <div className="pb-safe-nav flex flex-1 flex-col lg:pb-0">
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip outline-none">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <PublicFooter badges={<StoreBadges />} />
+        </div>
         <PublicBottomNav clubSlug={clubSlug} known={known} />
         <div id="overlay-root" />
       </div>

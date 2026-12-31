@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const NOBODY = { identity: null, account: null, accountUnreachable: false, viewer: null as { account: { email: string } | null } | null };
 const { path, session } = vi.hoisted(() => ({ path: { current: "" }, session: { current: {} } }));
 vi.mock("next/navigation", () => ({ usePathname: () => path.current }));
-vi.mock("@/lib/pwa/platform", () => ({ readInstallEnvironment: () => ({ standalone: true }) }));
+vi.mock("@/lib/pwa/platform", () => ({ isStandalone: () => true }));
 vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: () => ({ ...session.current, clubSlug: "club-a" }) }));
 
 import { PwaReconnectNotice } from "./PwaReconnectNotice";

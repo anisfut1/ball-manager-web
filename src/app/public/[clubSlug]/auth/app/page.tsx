@@ -4,7 +4,8 @@ import { PageContainer } from "@/components/ui/PageHeader";
 import { AppSignInApp } from "@/features/mobile-auth/AppSignInApp";
 import { parseSsoRequest } from "@/features/mobile-auth/sso-request";
 
-export const metadata: Metadata = { title: "Connexion à l'application", robots: { index: false } };
+/** Ouverte par l'app elle-même : la bannière qui propose l'app n'a rien à y faire. */
+export const metadata: Metadata = { title: "Connexion à l'application", robots: { index: false }, itunes: null };
 
 /** Connexion de l'app iOS depuis Safari (ASWebAuthenticationSession + PKCE). Voir docs/IOS_SECURITY.md. */
 export default async function AppSignInPage({ params, searchParams }: { params: Promise<{ clubSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
