@@ -47,6 +47,7 @@ Demande du club (31/12) : créer le B avec les traits du ballon, sur le site et 
 ### Le verre
 
 - Partout : `backdrop-filter` (flou, saturation), reflets en `box-shadow`. Fond assombri sous le texte blanc : 4,5:1 au moins, mesuré sur la partie la plus claire du ballon.
+- Légende sur la photo du panier : verre sombre (`rgb(18 15 13 / 0.58)`, flou 26 px), photo assombrie en bas, titre 33 px et texte 20 px (28 et 18,5 px sur téléphone). Retour du club : le premier verre, trop clair, ne se lisait pas.
 - Chrome et Edge en plus : bord qui courbe l'arrière-plan (filtre SVG `feDisplacementMap`). Safari et iPhone gardent le verre sans cette déformation.
 - `prefers-reduced-transparency` : panneaux opaques. `prefers-reduced-motion` : aucune animation.
 - Police Inter, servie par le site, pour cette page seulement.
