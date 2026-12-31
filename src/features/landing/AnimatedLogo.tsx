@@ -1,27 +1,35 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { BALL_CENTER, LOGO_DURATION, LOGO_PATHS, logoFrame, type LogoFrame } from "./logo-motion";
 import styles from "./landing.module.css";
 
 const ORANGE = "#ff6a1a";
 const INK = "#1d1d1f";
 const PLAYED_KEY = "bm-logo-played";
-/** Page lente : passé ce délai le logo est déjà affiché (landing.module.css), on ne l'efface pas pour le rejouer. */
-const LATEST_START_MS = 3000;
 
-/** Une fois par visite. Stockage bloqué : elle se rejoue, sans plus. */
-function firstPlay(): boolean {
+/** Une fois par visite, retenu quand elle est allée au bout. Stockage bloqué : elle se rejoue, sans plus. */
+function played(): boolean {
   try {
-    if (window.sessionStorage.getItem(PLAYED_KEY)) return false;
+    return window.sessionStorage.getItem(PLAYED_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+function rememberPlayed(): void {
+  try {
     window.sessionStorage.setItem(PLAYED_KEY, "1");
   } catch {
     // Rien à retenir.
   }
-  return true;
 }
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+function onReducedMotionChange(listener: () => void): () => void {
+  const media = window.matchMedia(REDUCED_MOTION);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
 const END = logoFrame(LOGO_DURATION);
 
 /** Attributs du SVG qui changent, par élément (`data-part`). Le rendu serveur donne le logo terminé. */
@@ -36,13 +44,14 @@ const attributes = (f: LogoFrame) =>
     fill: { fillOpacity: f.fill },
     rim: { d: f.rim },
     loops: { d: f.loops.d, strokeWidth: f.loops.width },
-    seams: { d: f.seams },
+    seams: { d: f.seams.d, strokeLinecap: f.seams.round ? "round" : "butt" },
     shine: { transform: `translate(${f.shine.x} 0) skewX(-18)`, opacity: f.shine.opacity },
   }) as const;
-const ATTRIBUTE_NAMES: Record<string, string> = { fillOpacity: "fill-opacity", strokeWidth: "stroke-width" };
+const ATTRIBUTE_NAMES: Record<string, string> = { fillOpacity: "fill-opacity", strokeLinecap: "stroke-linecap", strokeWidth: "stroke-width" };
 
 /** Logo BM animé, en haut de la page d'accueil. Le toucher le rejoue. */
 export function AnimatedLogo() {
+  const reduced = useSyncExternalStore(onReducedMotionChange, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
   const root = useRef<SVGSVGElement>(null);
   const request = useRef(0);
   const id = useId();
@@ -58,25 +67,32 @@ export function AnimatedLogo() {
 
   const play = useCallback(() => {
     cancelAnimationFrame(request.current);
-    if (reducedMotion()) return show(LOGO_DURATION);
     const start = performance.now();
     const step = (now: number) => {
       const time = Math.max(0, now - start) / 1000;
       show(time);
       if (time < LOGO_DURATION) request.current = requestAnimationFrame(step);
+      else rememberPlayed();
     };
     show(0);
     request.current = requestAnimationFrame(step);
   }, [show]);
 
   useEffect(() => {
-    if (!reducedMotion() && performance.now() < LATEST_START_MS && firstPlay()) play();
-    root.current?.setAttribute("data-ready", "true");
-    return () => cancelAnimationFrame(request.current);
-  }, [play]);
+    const svg = root.current;
+    // Page lente : le logo terminé est déjà affiché (landing.module.css), on ne l'efface pas pour le rejouer.
+    const alreadyShown = svg !== null && getComputedStyle(svg).opacity === "1";
+    if (!reduced && !alreadyShown && !played()) play();
+    svg?.setAttribute("data-ready", "true");
+    return () => {
+      cancelAnimationFrame(request.current);
+      svg?.removeAttribute("data-ready");
+      show(LOGO_DURATION);
+    };
+  }, [play, reduced, show]);
 
   return (
-    <button type="button" onClick={play} aria-label="Rejouer l'animation du logo" className="mx-auto block w-full max-w-[780px] cursor-pointer rounded-[var(--radius-xl)]">
+    <button type="button" onClick={play} disabled={reduced} aria-hidden={reduced || undefined} aria-label="Rejouer l'animation du logo" className="mx-auto block w-full max-w-[780px] cursor-pointer rounded-[var(--radius-xl)] disabled:cursor-default">
       <svg ref={root} viewBox="-107 0 1240 850" aria-hidden className={styles.logo}>
         <defs>
           <clipPath id={`${id}ink`}><rect data-part="ink" x={80} y={200} height={640} {...end.ink} /></clipPath>

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { PLATFORM_NAME } from "@/config/site";
 import { Landing } from "@/features/landing/Landing";
-import { loadLandingClubs } from "@/features/landing/load-clubs";
+import { landingClubs, loadActiveClubs } from "@/features/landing/load-clubs";
 import { knownHomeClub } from "@/features/public/known-visitor";
 import { shareMetadata } from "@/features/share/share-metadata";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -30,7 +30,8 @@ export default async function HomePage() {
       </Suspense>
     );
   }
-  const club = await knownHomeClub();
-  if (club) redirect(licenseeHome(club));
-  return <Landing clubs={await loadLandingClubs()} />;
+  const [clubs, home] = await Promise.all([loadActiveClubs(), knownHomeClub()]);
+  // Seulement un club encore actif : sinon « Page introuvable », dont le bouton ramène ici, sans fin.
+  if (home && clubs.some((club) => club.slug === home)) redirect(licenseeHome(home));
+  return <Landing clubs={landingClubs(clubs)} />;
 }

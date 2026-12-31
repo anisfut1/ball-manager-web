@@ -9,8 +9,6 @@ import { PLATFORM_NAME } from "@/config/site";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { ClubLogo } from "@/components/ui/Logo";
 import { EmptyState } from "@/components/ui/States";
-import { ClubFinder } from "@/features/landing/ClubFinder";
-import { loadLandingClubs } from "@/features/landing/load-clubs";
 import { SignOutForm } from "@/features/session/SignOutForm";
 import { clubAccentStyle } from "@/lib/ui/accent";
 
@@ -60,14 +58,11 @@ export async function ConnectedHome() {
 
       <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-8 px-4 py-10">
         {choices.length === 0 ? (
-          <>
-            <EmptyState
-              icon={<UsersRound />}
-              title="Aucun club pour l'instant"
-              description="Votre compte n'est membre d'aucun club. Licencié ou parent : retrouvez votre fiche depuis la page publique de votre club. Dirigeant : demandez à l'administrateur de vous inviter."
-            />
-            <ClubFinder clubs={await loadLandingClubs()} />
-          </>
+          <EmptyState
+            icon={<UsersRound />}
+            title="Aucun club pour l'instant"
+            description="Votre compte n'est membre d'aucun club. Licencié ou parent : retrouvez votre fiche depuis la page publique de votre club. Dirigeant : demandez à l'administrateur de vous inviter."
+          />
         ) : (
           <>
             <div className="flex flex-col gap-2 text-center">

@@ -233,7 +233,8 @@ export function PublicIdentityProvider({ clubSlug, club, viewer = null, known = 
       }
       if (cancelled) return;
       if (linkUnread) setReadFailed(true);
-      else setKnownCookie(clubSlug, false);
+      // Compte illisible à cause d'une panne : on ne sait pas, donc on n'oublie rien.
+      else if (!unreachable) setKnownCookie(clubSlug, false);
       setLinkExpired(sawExpired);
       setLinksEnded(sawEnded);
       setIdentity(null);

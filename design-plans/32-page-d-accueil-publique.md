@@ -47,7 +47,7 @@ Demande du club (31/12) : créer le B avec les traits du ballon, sur le site et 
 
 ### Le verre
 
-- Partout : `backdrop-filter` (flou, saturation), reflets en `box-shadow`. Fond assombri sous le texte blanc : 4,5:1 au moins, mesuré sur la partie la plus claire du ballon.
+- Partout : `backdrop-filter` (flou, saturation), reflets en `box-shadow`. Fond assombri sous le texte blanc : 4,5:1 au moins, mesuré sur l'image.
 - Légende sur la photo du panier : verre sombre (`rgb(18 15 13 / 0.58)`, flou 26 px), photo assombrie en bas, titre 33 px et texte 20 px (28 et 18,5 px sur téléphone). Retour du club : le premier verre, trop clair, ne se lisait pas.
 - Pas de bord qui courbe l'arrière-plan (essayé en maquette, Chrome seulement) : depuis que le logo a remplacé la photo du ballon, il n'y a plus rien à courber derrière le verre.
 - `prefers-reduced-transparency` : panneaux opaques. `prefers-reduced-motion` : aucune animation.
@@ -60,7 +60,7 @@ Unsplash (licence gratuite, usage commercial), marques effacées, servies par le
 ## Google et partage
 
 - Titre : « Ball Manager : votre club de basket ». Description, adresse officielle, première ligne du plan du site.
-- Aperçu partagé : la carte du plan 31, avec la marque Ball Manager.
+- Aperçu partagé : une carte claire, logo et titre (`public/partage-ball-manager.png`).
 - `/login` sort de Google (`noindex`) : la page d'accueil prend sa place.
 - Données structurées `WebSite` et `Organization` : nom, adresse, logo. Rien d'autre.
 
@@ -79,16 +79,17 @@ Unsplash (licence gratuite, usage commercial), marques effacées, servies par le
 | `/` avec un compte : club, choix ou plateforme | Identique |
 | Lien vers une page du club sans être connecté | Identique : connexion, puis retour à la page demandée |
 | Raccourci installé sur le téléphone, connecté | Identique |
-| Licencié reconnu sur ce navigateur, sans session d'espace club : écran de connexion | L'accueil de son club (repère `bm-home-club`, le nom du club et rien d'autre, effacé à la déconnexion) |
+| Licencié reconnu sur ce navigateur, sans session d'espace club : écran de connexion | L'accueil de son club (repère `bm-home-club`, le nom du club et rien d'autre, effacé à la déconnexion ou s'il n'y est plus reconnu ; ignoré si le club n'est plus actif) |
 | Raccourci installé, déconnecté : écran de connexion | Page d'accueil, puis « Se connecter » : un geste de plus |
 | Se déconnecter de l'espace club : écran de connexion | Identique |
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie`, aide, confidentialité | Identiques |
 
 ## Changes
 
-1. `src/proxy.ts` et `src/config/site.ts` : `/` ouvert **à l'identique seulement** (`PUBLIC_PATHS` compare un début d'adresse : y ajouter `/` ouvrirait tout le site).
-2. `src/app/page.tsx` : page d'accueil sans session, comportement actuel avec.
-3. `src/features/landing/` : la page, la recherche, le verre, les deux images.
+1. `src/proxy.ts` : `/` ouvert **à l'identique seulement** (`PUBLIC_PATHS` compare un début d'adresse : y ajouter `/` ouvrirait tout le site).
+2. `src/app/page.tsx` : page d'accueil sans session ; `connected-home.tsx` : comportement actuel avec. `src/app/loading.tsx` retiré : il cachait la page d'accueil tant que le JavaScript n'était pas là.
+   La page n'attend pas la liste des clubs plus de 2,5 secondes.
+3. `src/features/landing/` : la page, la recherche, le verre, la photo.
 4. `src/app/sitemap.ts`, `/login`, image partagée, `docs/FONCTIONNALITES.md`.
 
 Aucune modification de l'API, aucun script Supabase, rien dans l'app.
@@ -108,3 +109,9 @@ Rien ne bloque : la protection (29/12) et le lot Google (30/12) sont en ligne.
 
 - Une page privée deviendrait lisible sans compte.
 - Une personne connectée verrait la page d'accueil à la place de son club.
+
+## Après relecture (31/12/2026)
+
+- Le ballon de la photo porte le logo BM, en clair, à la place des marques d'origine.
+- « Se connecter » est aussi en bas de page.
+- Le licencié reconnu n'est envoyé chez lui que si son club est encore actif.

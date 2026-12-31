@@ -9,7 +9,7 @@ import { AnimatedLogo } from "./AnimatedLogo";
 import { ClubFinder } from "./ClubFinder";
 import type { LandingClub } from "./club-search";
 import styles from "./landing.module.css";
-// Unsplash, photo-1628779238951-be2c9f2a59f4 (licence Unsplash, usage commercial permis), marques effacées.
+// Unsplash, photo-1628779238951-be2c9f2a59f4 (licence Unsplash, usage commercial permis), marques du ballon remplacées par le logo BM.
 import hoop from "./panier.jpg";
 
 /** Police de cette page seulement (plan 32). */
@@ -102,7 +102,7 @@ export function Landing({ clubs }: { clubs: readonly LandingClub[] }) {
 
       <footer className="mx-auto flex w-full flex-wrap items-center gap-x-6 px-5 pb-8 text-[13px] text-[#6e6e73] sm:w-[calc(100%-48px)] sm:max-w-[1072px] sm:border-t sm:border-[#dcdce0] sm:px-0 sm:pt-3">
         <p className="w-full border-t border-[#dcdce0] pt-5 sm:mr-auto sm:w-auto sm:border-0 sm:pt-0">Ball Manager est indépendant de la FFBB</p>
-        {([["/support", "Aide"], ["/confidentialite", "Confidentialité"], ["/suppression-compte", "Supprimer mon compte"]] as const).map(([href, label]) => (
+        {([["/support", "Aide"], ["/confidentialite", "Confidentialité"], ["/suppression-compte", "Supprimer mon compte"], ["/login", "Se connecter"]] as const).map(([href, label]) => (
           <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-[#1d1d1f] hover:underline">{label}</Link>
         ))}
       </footer>

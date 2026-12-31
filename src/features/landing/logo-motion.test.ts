@@ -31,7 +31,7 @@ describe("logo animé", () => {
   });
 
   it("chaque trait du ballon arrive à l'endroit du trait du logo qui le remplace", () => {
-    const [rim, meridian, equator] = logoFrame(2.12).seams.split("M").filter(Boolean);
+    const [rim, meridian, equator] = logoFrame(2.12).seams.d.split("M").filter(Boolean);
     // Repère du ballon, centré en (177, 549).
     expect(start(rim!)).toEqual([19, -259]);
     expect(start(meridian!)).toEqual([-30, -169]);
@@ -39,9 +39,9 @@ describe("logo animé", () => {
   });
 
   it("aucun saut entre deux images : les traits glissent, ils ne sautent pas", () => {
-    let before = numbers(logoFrame(1.62).seams);
+    let before = numbers(logoFrame(1.62).seams.d);
     for (let t = 1.62; t <= 2.2; t += 1 / 60) {
-      const now = numbers(logoFrame(t).seams);
+      const now = numbers(logoFrame(t).seams.d);
       expect(now).toHaveLength(before.length);
       expect(Math.max(...now.map((n, i) => Math.abs(n - before[i]!)))).toBeLessThan(40);
       before = now;

@@ -26,7 +26,7 @@ export interface LogoFrame {
   /** Les deux courbes latérales du ballon, qui ne sont pas dans le logo : elles s'affinent. */
   loops: { d: string; width: number };
   /** Le bord droit, un méridien et l'équateur : les trois traits du logo. */
-  seams: string;
+  seams: { d: string; round: boolean };
   shadow: { opacity: number; rx: number };
   /** Tout ce qui dépasse à gauche du B est coupé à partir d'ici. */
   cutX: number;
@@ -160,9 +160,12 @@ export function logoFrame(time: number): LogoFrame {
     fill: 0.1 * (1 - cut),
     rim: gone >= 1 ? "" : toPath(arc(RIM.to, lerp(RIM.from + 2 * Math.PI, RIM.to, gone))),
     loops: { d: gone >= 1 ? "" : visible(SIDE_LINES, project), width: 32 * (1 - gone) },
-    seams: still
-      ? STARTS.map((start, n) => toPath(start.map(([x, py], i) => [lerp(x, TARGETS[n]![i]![0], morph), lerp(py, TARGETS[n]![i]![1], morph)]))).join("")
-      : visible(MAIN_LINES, project) + toPath(STARTS[0]!),
+    seams: {
+      d: still
+        ? STARTS.map((start, n) => toPath(start.map(([x, py], i) => [lerp(x, TARGETS[n]![i]![0], morph), lerp(py, TARGETS[n]![i]![1], morph)]))).join("")
+        : visible(MAIN_LINES, project) + toPath(STARTS[0]!),
+      round: morph < 0.1,
+    },
     shadow: { opacity: 0.16 * near * (1 - span(t, 1.75, 2.1)), rx: 60 + 130 * near },
     cutX: lerp(-300, 90, cut),
     inkWidth: 500 * inOut(span(t, 1.78, 2.42)),

@@ -99,7 +99,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**
-- Plan 33, « Inscrire mon club » : la page d'accueil (plan 32) lui réserve sa place.
+- Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).
 - Après le 31 janvier : retirer le code des anciens liens personnels.
 - Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.
 

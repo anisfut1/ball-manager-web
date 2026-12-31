@@ -80,7 +80,22 @@ describe("racine du site, sans être connecté", () => {
 
   it("licencié déjà reconnu sur ce navigateur : l'accueil de son club", async () => {
     data.home = "demo";
+    data.publicClubs.mockResolvedValue([followed("demo")]);
     await expect(HomePage()).rejects.toThrow("REDIRECT /public/demo/accueil");
+  });
+
+  it("son club n'existe plus, ou l'API ne répond pas : la page d'accueil, pas « Page introuvable » sans fin", async () => {
+    data.home = "ancien";
+    data.publicClubs.mockResolvedValueOnce([followed("a")]);
+    render(await HomePage());
+    expect(screen.getByText("Accueil public : a")).toBeTruthy();
+    data.publicClubs.mockRejectedValueOnce(new Error("panne"));
+    await expect(HomePage()).resolves.toBeTruthy();
+  });
+
+  it("n'attend pas une API lente plus de 2,5 secondes", async () => {
+    await HomePage();
+    expect(data.publicClubs).toHaveBeenCalledWith({ timeoutMs: 2500 });
   });
 
   it("API en panne : la page s'affiche, sans la liste", async () => {

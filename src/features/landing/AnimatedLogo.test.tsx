@@ -1,14 +1,19 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnimatedLogo } from "./AnimatedLogo";
 
 let frames: FrameRequestCallback[];
 let now: number;
-const reduced = { matches: false };
+const reduced = { matches: false, addEventListener: () => undefined, removeEventListener: () => undefined };
+const style = { opacity: "0" };
 beforeEach(() => {
   [frames, now, reduced.matches] = [[], 100, false];
+  style.opacity = "0";
   sessionStorage.clear();
+  const computed = window.getComputedStyle.bind(window);
+  vi.stubGlobal("getComputedStyle", (element: Element) => (element.tagName === "svg" ? style : computed(element)));
   vi.stubGlobal("matchMedia", () => reduced);
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
   vi.stubGlobal("cancelAnimationFrame", () => void (frames = []));
@@ -36,6 +41,7 @@ describe("logo animé de la page d'accueil", () => {
 
   it("une seule fois par visite, rejoué quand on le touche", () => {
     render(<AnimatedLogo />);
+    tick(5);
     cleanup();
     render(<AnimatedLogo />);
     expect(finished()).toBe(true);
@@ -43,16 +49,22 @@ describe("logo animé de la page d'accueil", () => {
     expect(finished()).toBe(false);
   });
 
-  it("mouvement réduit demandé : logo terminé tout de suite, même en le touchant", () => {
+  it("montée deux fois de suite (mode strict) : l'animation part quand même", () => {
+    render(<StrictMode><AnimatedLogo /></StrictMode>);
+    expect(finished()).toBe(false);
+    expect(frames).toHaveLength(1);
+  });
+
+  it("mouvement réduit demandé : logo terminé tout de suite, et pas de bouton qui ne ferait rien", () => {
     reduced.matches = true;
     render(<AnimatedLogo />);
-    fireEvent.click(screen.getByRole("button"));
+    expect(screen.queryByRole("button")).toBeNull();
     expect(finished()).toBe(true);
     expect(frames).toHaveLength(0);
   });
 
   it("page lente, logo déjà affiché : on ne l'efface pas pour le rejouer", () => {
-    now = 8000;
+    style.opacity = "1";
     render(<AnimatedLogo />);
     expect(finished()).toBe(true);
   });
