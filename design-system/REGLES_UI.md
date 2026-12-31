@@ -1,6 +1,6 @@
 # Règles d'interface de Ball Manager
 
-**Une seule version, ici, pour le site et l'application.** Validé par le club le 31/12/2026 ([plan 38](../design-plans/38-refonte-app-et-site.md)). Ce document dit les **comportements** ; l'apparence (couleurs, texte, logo) est dans [`MASTER.md`](scsb/MASTER.md) pour le site et dans `docs/DIRECTION_ARTISTIQUE.md` pour l'application, qui renvoie ici et n'en garde pas de copie.
+**Une seule version, ici, pour le site et l'application.** Validé par le club le 31/12/2026 ([plan 38](../design-plans/38-refonte-app-et-site.md)). Ce document dit les **comportements** ; l'apparence (couleurs, texte, logo) est dans [`MASTER.md`](scsb/MASTER.md) pour le site et dans `docs/DIRECTION_ARTISTIQUE.md` pour l'application, qui renvoie ici et n'en garde pas de copie. Les choix du club, les essais refusés et le détail des écrans sont dans [`CHOIX.md`](CHOIX.md).
 
 **Le principe : une même action se fait, se dit et se montre de la même façon partout.** Qui a appris une page sait se servir des autres. À lire avant toute maquette ou tout changement d'écran.
 
@@ -12,6 +12,7 @@
 | Pages sœurs (Matchs, Résultats, Dérogations) | Le titre est la page ouverte. Un **sélecteur en verre** montre les autres : à droite du titre sur ordinateur, dessous sur téléphone (`TabsNav`). Il change de page ; le sélecteur **gris** change la vue de la page. Jamais de trait sous un mot |
 | Une fiche (match, équipe, joueur) | Titre, résumé, ligne « vue », cartes |
 | Sur ordinateur, une carte n'a pas de moitié vide | Une ligne remplit sa largeur : le repère à gauche, le texte au milieu, **les réponses à droite**. Une seule colonne de cartes ; une colonne étroite à droite pour ce qui est court. Jamais deux colonnes dont l'une peut rester vide. Espace des familles : 1 120 px au plus |
+| Ce qui a une date | Une seule carte, jour par jour (`DayList`) : la date en tête de son jour, jamais répétée sur les lignes |
 | Un nombre s'écrit une fois | Pas « 1 match » à trois endroits |
 | L'action principale | **Une seule par bloc**, noire. Les autres sont grises |
 | Ajouter | « + » noir, à droite du filtre. Nulle part ailleurs |

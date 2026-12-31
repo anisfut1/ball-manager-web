@@ -53,7 +53,7 @@ afterEach(() => {
 describe("Page Équipe : rien ne disparaît", () => {
   it("nom, nombre de joueurs et de coachs, agenda, trois onglets", async () => {
     await show();
-    expect(screen.getByText("2 joueurs · 1 coach")).toBeTruthy();
+    expect(screen.getByText("2 joueurs, 1 coach")).toBeTruthy();
     expect(screen.getByText("Ajouter à mon agenda")).toBeTruthy();
     expect([href(/^Vue d'ensemble/), href(/^Planning/), href(/^Effectif/)]).toEqual(["/public/demo/equipes/t1", "/public/demo/equipes/t1?vue=planning", "/public/demo/equipes/t1?vue=effectif"]);
   });
@@ -70,7 +70,7 @@ describe("Page Équipe : rien ne disparaît", () => {
 
   it("prochain entraînement : horaires, lieu, réponses, gestion", async () => {
     await show();
-    expect(document.body.textContent).toContain("18:00–19:30");
+    expect(document.body.textContent).toContain("18:00 à 19:30");
     expect(screen.getByText("Salle B")).toBeTruthy();
     expect(document.body.textContent).toContain("8 présents · 2 absents · 1 incertain · 3 sans réponse");
     expect(href(/Gérer les entraînements/)).toBe("/public/demo/entrainements?equipe=t1");

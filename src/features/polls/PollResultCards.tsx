@@ -1,5 +1,4 @@
-import { ArrowRight, BarChart3 } from "lucide-react";
-import { StatusBadge } from "@/components/ui/Badge";
+import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/PageHeader";
@@ -20,13 +19,10 @@ export function PollResultCards({ results, clubSlug, timezone }: { results: Acti
             <li key={poll.id}>
               <Card className="flex flex-col gap-3.5">
                 <div className="flex items-start gap-3">
-                  <span aria-hidden className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-info-soft text-info [&_svg]:size-5">
-                    <BarChart3 />
-                  </span>
                   <div className="min-w-0 flex-1">
-                    <StatusBadge size="sm" tone="info">
+                    <p className="text-[13px] text-muted">
                       {poll.scope === "team" ? (poll.teamName ?? "Sondage de l'équipe") : "Sondage du club"}
-                    </StatusBadge>
+                    </p>
                     <p className="text-reflow mt-1.5 text-base font-medium leading-snug text-foreground">{heading}</p>
                     {sub ? <p className="text-reflow mt-0.5 text-sm text-muted">{sub}</p> : null}
                     <p className="type-meta mt-0.5">

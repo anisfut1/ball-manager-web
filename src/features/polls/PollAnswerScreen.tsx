@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -31,7 +31,7 @@ function errorMessage(error: unknown): { text: string; closed: boolean } {
     if (error.code === "POLL_CLOSED") return { text: "Ce sondage vient de se clore. Ta réponse n'a pas été enregistrée.", closed: true };
     if (error.code === "POLL_ANSWER_INVALID") return { text: "Cette réponse n'est pas valide. Vérifie ton choix et réessaie.", closed: false };
   }
-  return { text: "Impossible d'enregistrer la réponse. Réessaie dans un instant.", closed: false };
+  return { text: "Réponse non enregistrée. Vérifie ta connexion, puis réessaie.", closed: false };
 }
 
 /** Écran de réponse d'un sondage du club ou d'une équipe : une réponse par personne suivie, modifiable jusqu'à la clôture. */
@@ -96,16 +96,15 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone="info">{team && poll.teamName ? poll.teamName : "Sondage du club"}</StatusBadge>
-          {readOnly ? <StatusBadge tone="neutral">Clos</StatusBadge> : null}
-          <span className="type-meta">
-            {readOnly ? "Clos" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
-          </span>
+        <div>
+          <p className="text-[17px] text-muted">{team && poll.teamName ? poll.teamName : "Sondage du club"}</p>
+          <h1 className="type-title text-reflow text-foreground">{heading}</h1>
+          {sub ? <p className="text-reflow mt-1.5 text-[17px] leading-snug text-muted">{sub}</p> : null}
         </div>
-        <h1 className="type-title text-reflow text-foreground">{heading}</h1>
-        {sub ? <p className="text-reflow text-[17px] text-foreground">{sub}</p> : null}
-        {poll.details ? <p className="text-reflow whitespace-pre-line text-[15px] text-muted">{poll.details}</p> : null}
+        {poll.details ? <p className="text-reflow whitespace-pre-line text-[15px] text-foreground">{poll.details}</p> : null}
+        <StatusBadge tone={readOnly ? "neutral" : "accent"}>
+          {readOnly ? "Clos" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
+        </StatusBadge>
       </header>
 
       {readOnly ? (
@@ -128,10 +127,10 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
               <span className="whitespace-pre-line text-foreground">{person.reminderMessage}</span>
             </Notice>
           ) : null}
-          <Card className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4">
             {people.length > 1 ? (
               <div className="flex flex-col gap-2">
-                <p className="text-[13px] font-medium text-foreground">Je réponds pour</p>
+                <p className="px-1 text-sm font-semibold text-muted">Je réponds pour</p>
                 <div role="group" aria-label="Je réponds pour" className="flex flex-wrap gap-2">
                   {people.map((p) => {
                     const on = p.licencieId === person.licencieId;
@@ -141,7 +140,7 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
                         type="button"
                         aria-pressed={on}
                         onClick={() => pick(p)}
-                        className={cn("flex min-h-11 min-w-24 flex-col items-center justify-center rounded-[var(--radius-md)] border px-4 py-1.5 text-sm font-medium transition-colors", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}
+                        className={cn("flex min-h-12 min-w-24 flex-col items-center justify-center rounded-full px-5 py-1.5 text-[15px] font-semibold leading-tight transition-colors", on ? "bg-foreground text-surface-raised" : "bg-surface-raised text-foreground hover:bg-surface-hover")}
                       >
                         {p.firstName}
                         {p.currentResponse ? <span className={cn("text-xs font-normal", on ? "opacity-80" : "text-muted")}>répondu</span> : null}
@@ -153,21 +152,19 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
             ) : null}
 
             {poll.answerType === "single" ? (
-              <div role="radiogroup" aria-label={`Réponse pour ${person.firstName}`} className="flex flex-col gap-2">
+              <div role="radiogroup" aria-label={`Réponse pour ${person.firstName}`} className="surface-card divide-y divide-border px-4 sm:px-5">
                 {poll.options.map((o) => {
                   const on = draft.optionIds[0] === o.id;
                   return (
-                    <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => change({ optionIds: [o.id] })} className={cn("flex min-h-12 items-center gap-3 rounded-[var(--radius-md)] border px-4 py-2.5 text-left text-[15px] transition-colors", on ? "border-foreground bg-surface-muted font-medium text-foreground" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}>
-                      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong")}>
-                        {on ? <Check className="size-3.5" strokeWidth={2} /> : null}
-                      </span>
+                    <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => change({ optionIds: [o.id] })} className={cn("flex min-h-14 w-full items-center gap-3 py-3 text-left text-[15px] text-foreground", on && "font-semibold")}>
+                      <span aria-hidden className={cn("size-[22px] shrink-0 rounded-full transition-[border-width,border-color]", on ? "border-[7px] border-foreground" : "border-[1.5px] border-border-strong")} />
                       {o.label}
                     </button>
                   );
                 })}
               </div>
             ) : poll.answerType === "multiple" ? (
-              <div role="group" aria-label={`Réponse pour ${person.firstName}`} className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border-strong bg-surface-raised px-4">
+              <div role="group" aria-label={`Réponse pour ${person.firstName}`} className="surface-card flex flex-col divide-y divide-border px-4 sm:px-5">
                 {poll.options.map((o) => (
                   <Checkbox key={o.id} label={o.label} checked={draft.optionIds.includes(o.id)} onChange={(e) => change({ optionIds: e.target.checked ? [...draft.optionIds, o.id] : draft.optionIds.filter((id) => id !== o.id) })} />
                 ))}
@@ -186,14 +183,14 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
 
             {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
             {saved ? <FormMessage tone="success">{saved}</FormMessage> : null}
-            <Button variant="primary" size="lg" loading={busy} onClick={() => void submit()}>
+            <Button variant="primary" size="lg" className="w-full sm:w-auto sm:self-start" loading={busy} onClick={() => void submit()}>
               Envoyer la réponse pour {person.firstName}
             </Button>
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-0.5 px-1">
               <p className="type-meta">Tu peux changer ta réponse jusqu&apos;à la clôture.</p>
               <p className="type-meta">{detail.resultsVisibility === "respondents" ? "Les totaux sont visibles par ceux qui ont répondu, jamais les noms." : team ? "Seuls les coachs et les responsables du club voient les réponses." : "Seuls les responsables du club voient les réponses."}</p>
             </div>
-          </Card>
+          </div>
         </>
       ) : null}
 
@@ -220,8 +217,8 @@ function ResultsBars({ poll, results }: { poll: PollPublicDetailDto["poll"]; res
                   <span>{o.label}</span>
                   <span className="type-numeric">{rate} % des répondants</span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-[4px] bg-surface-sunken">
-                  <div data-result-bar={o.id} className="h-full rounded-[4px] bg-chart-1" style={{ width: `${Math.min(100, results.answered > 0 ? (o.count / results.answered) * 100 : 0)}%` }} />
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
+                  <div data-result-bar={o.id} className="h-full rounded-full bg-foreground" style={{ width: `${Math.min(100, results.answered > 0 ? (o.count / results.answered) * 100 : 0)}%` }} />
                 </div>
               </li>
             );

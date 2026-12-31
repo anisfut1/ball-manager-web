@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Hand, ShieldCheck, TriangleAlert, UserRound } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/Field";
-import { PersonAvatar } from "@/components/ui/Avatar";
 import { useConfirm } from "@/components/ui/Dialog";
 import { calledOffLabel } from "@/features/tables/table-weeks";
-import { cn } from "@/components/ui/cn";
+import { PostTile } from "@/features/tables/TableAssignmentSlot";
 import { deletePublicTableAssignment, putPublicTableAssignment, type PublicTableAssignmentsForMatchDto, type TableAssignmentRole } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
 import { TABLE_ROLES, TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
@@ -49,7 +48,7 @@ export function PublicMatchPosts({
     setRoleError(null);
     try {
       await putPublicTableAssignment(clubSlug, token, match.match.id, role, undefined, ignoreMatchConflict);
-      onChanged(`Tu es positionné·e comme ${TABLE_ROLE_LABELS[role].toLowerCase()}.`);
+      onChanged(`C'est noté : ${TABLE_ROLE_LABELS[role].toLowerCase()}`);
     } catch (err) {
       // Son équipe joue sur ce créneau (retour du club, 2026-10-08) : avertissement, mais il peut ne pas jouer et faire la table.
       const canForce = err instanceof ApiError && err.code === "MATCH_CONFLICT";
@@ -60,13 +59,13 @@ export function PublicMatchPosts({
   }
 
   async function remove(role: TableAssignmentRole) {
-    const ok = await confirm({ title: "Te retirer de ce poste ?", description: `Te retirer de ce poste (${TABLE_ROLE_LABELS[role]}) ?`, confirmLabel: "Me retirer", destructive: true });
+    const ok = await confirm({ title: "Te retirer de cette table ?", description: `Le poste de ${TABLE_ROLE_LABELS[role].toLowerCase()} redevient libre, quelqu'un d'autre pourra le prendre.`, confirmLabel: "Me retirer" });
     if (!ok) return;
     setPendingRole(role);
     setRoleError(null);
     try {
       await deletePublicTableAssignment(clubSlug, token, match.match.id, role);
-      onChanged("Tu as été retiré·e de ce poste.");
+      onChanged("Poste libéré");
     } catch (err) {
       setRoleError({ role, message: err instanceof ApiError ? err.message : "Retrait impossible." });
     } finally {
@@ -86,66 +85,29 @@ export function PublicMatchPosts({
           const busy = pendingRole === role;
 
           return (
-            <div
+            <PostTile
               key={role}
-              className={cn(
-                "flex flex-col gap-2 rounded-[var(--radius-md)] border p-3",
-                slot?.hasConflict
-                  ? "border-[color-mix(in_oklab,var(--danger)_28%,transparent)] bg-danger-soft"
-                  : isMe
-                    ? "border-foreground"
-                    : slot
-                      ? "border-border bg-surface-raised"
-                      : "border-dashed border-border-strong bg-surface",
-              )}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="type-eyebrow">{TABLE_ROLE_LABELS[role]}</span>
-                {slot?.hasConflict ? (
-                  <span className="flex items-center gap-1 text-xs font-medium text-danger">
-                    <TriangleAlert className="size-3.5" aria-hidden />
-                    Conflit détecté
-                  </span>
-                ) : null}
-              </div>
-
-              {refereeSkipped && !slot ? (
-                <p className="type-meta flex items-center gap-2">
-                  <ShieldCheck aria-hidden className="size-4 shrink-0 text-success" />
-                  Arbitre officiel FFBB déjà désigné, aucune affectation nécessaire.
-                </p>
-              ) : slot ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <PersonAvatar name={`${slot.licencie.firstName} ${slot.licencie.lastName}`} src={slot.licencie.photoUrl} size="sm" />
-                    <div className="flex min-w-0 flex-col leading-tight">
-                      <span className="truncate text-sm font-medium text-foreground">
-                        {slot.licencie.firstName} {slot.licencie.lastName}
-                        {isMe ? <span className="text-accent-text"> (toi)</span> : ""}
-                      </span>
-                      {slot.hasConflict && slot.conflictReason ? <span className="text-xs text-danger">{slot.conflictReason}</span> : null}
-                    </div>
-                  </div>
-                  {isMe ? (
-                    <Button variant="secondary" size="sm" loading={busy} onClick={() => remove(role)}>
-                      Se retirer
-                    </Button>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm text-muted">
-                    <UserRound className="size-4 text-subtle" aria-hidden />À attribuer
-                  </span>
-                  <Button variant="primary" size="sm" loading={busy} onClick={() => choose(role)} icon={<Hand />}>
+              role={role}
+              person={slot?.licencie ?? null}
+              name={slot ? `${slot.licencie.firstName} ${slot.licencie.lastName}${isMe ? " (toi)" : ""}` : null}
+              skipped={refereeSkipped && !slot}
+              conflict={Boolean(slot?.hasConflict)}
+              detail={refereeSkipped && !slot ? "Arbitre officiel FFBB déjà désigné" : slot?.hasConflict ? slot.conflictReason : null}
+              actions={
+                isMe ? (
+                  <Button variant="secondary" size="sm" className="bg-surface-raised" loading={busy} onClick={() => remove(role)}>
+                    Se retirer
+                  </Button>
+                ) : slot || refereeSkipped ? null : (
+                  <Button variant="primary" size="sm" loading={busy} onClick={() => choose(role)}>
                     Se positionner
                   </Button>
-                </div>
-              )}
-
+                )
+              }
+            >
               {roleError?.role === role ? (
                 roleError.canForce ? (
-                  <div className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_oklab,var(--warning)_28%,transparent)] bg-warning-soft p-2.5">
+                  <div className="flex flex-col gap-2 rounded-[var(--radius-sm)] bg-warning-soft p-3">
                     <p className="flex items-start gap-1.5 text-[13px] text-warning">
                       <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                       <span>
@@ -160,7 +122,7 @@ export function PublicMatchPosts({
                   <FormMessage tone="danger">{roleError.message}</FormMessage>
                 )
               ) : null}
-            </div>
+            </PostTile>
           );
         })}
       </div>

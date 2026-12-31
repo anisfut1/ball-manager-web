@@ -75,10 +75,12 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
 | [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Prêt** : essayé sur un iPhone et un Android le 31/12, envoi en attente |
-| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : lot 1 sur 3 codé (onglets, Matchs, fiche de match) |
+| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : lots 1 et 2 sur 3 codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage). Reste le lot 3 : choix du club, connexion, profil. Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
+- étape 3 : page Entraînements du coach, création et suivi des sondages ;
+- étape 4 : filtre par équipe et semaine par semaine dans les Tables ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).
@@ -96,6 +98,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 | Les anciens liens personnels s'arrêtent le 31 janvier 2027 | Chacun crée un compte |
 | On ne coupe pas ses notifications une par une | Proposé puis abandonné le 26/12 |
 | Une même action se fait pareil partout | Un seul modèle de page de liste, un seul bouton de filtre, une seule confirmation : `REGLES_UI.md`. Une règle se change pour tous, ou se respecte |
+| Les choix du club sont écrits, avec leur raison | `design-system/CHOIX.md` : une proposition déjà refusée ne revient pas ; sert de base à l'application |
 | La couleur du club est rare | Boutons noirs ; elle reste sur le blason, les compteurs et « on attend ta réponse » |
 | La page d'accueil ne ressemble pas à une page fabriquée par une IA | Ni slogan, ni colonnes d'arguments, ni titres en majuscules ; le logo animé fait l'identité. Son style est devenu celui du site (plan 38) |
 | Le site ne propose plus de s'ajouter à l'écran d'accueil | L'app des stores le remplace ; les raccourcis existants marchent |

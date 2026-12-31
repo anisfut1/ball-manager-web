@@ -58,7 +58,7 @@ describe("liste des sondages", () => {
     api.list.mockResolvedValue([summary("p1"), summary("p2", { open: false, status: "closed", closedAt: "2026-12-20T18:00:00.000Z", teams: [f.U13, f.U15] })]);
     render(<TeamPollsApp clubSlug="demo" timezone={TZ} deleted={false} />);
     expect(await screen.findByText("En cours · 1")).toBeTruthy();
-    for (const part of ["Titre p1", "Question p1 ?", "Ouvert", "8/11 réponses", "U13 (F) · Jusqu'au 28 déc., 19:00", "Terminés depuis moins de 30 jours", "Clos", "U13 (F), U15 (M) · Clos le 20 déc., 19:00"]) expect(text()).toContain(part);
+    for (const part of ["Titre p1", "Question p1 ?", "Ouvert", "8 réponses sur 11", "U13 (F) · Jusqu'au 28 déc., 19:00", "Terminés depuis moins de 30 jours", "Clos", "U13 (F), U15 (M) · Clos le 20 déc., 19:00"]) expect(text()).toContain(part);
     expect(screen.getByRole("link", { name: /Titre p1/ }).getAttribute("href")).toBe("/public/demo/sondages/p1/resultats");
     expect(api.list).toHaveBeenCalledWith("demo", TOKENS);
   });

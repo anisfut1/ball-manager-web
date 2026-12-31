@@ -94,7 +94,7 @@ describe("AddToCalendarMenu", () => {
   it("la ligne d'aide est présente, hors du menu", () => {
     render(<AddToCalendarMenu {...props} />);
     open();
-    const help = screen.getByText("La mise à jour peut prendre quelques heures selon votre agenda.");
+    const help = screen.getByText("La mise à jour peut prendre quelques heures selon ton agenda");
     expect(help.closest('[role="menu"]')).toBeNull();
   });
 

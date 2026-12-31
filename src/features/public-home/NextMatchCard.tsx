@@ -27,11 +27,10 @@ export function NextMatchCard({ match, href, club, timezone }: { match: MatchLis
       style={{ viewTransitionName: `match-${match.id}` }}
     >
       <Image src={hoop} alt="" fill sizes="(min-width: 1024px) 340px, 100vw" className="-z-10 object-cover object-[50%_30%]" />
-      <span className="w-fit rounded-full bg-white/90 px-3.5 py-2 text-[13px] font-semibold text-[#1d1d1f]">
+      <span className="w-fit rounded-full bg-white/90 empty:invisible px-3.5 py-2 text-[13px] font-semibold text-[#1d1d1f]">
         {match.matchDatetime ? (
-          <>
-            Dans <Countdown inline to={match.matchDatetime} className="type-numeric" />
-          </>
+          // « Dans » appartient au compte à rebours : le match commencé, la pastille disparaît tout entière.
+          <Countdown inline to={match.matchDatetime} className="type-numeric before:content-['Dans_']" />
         ) : (
           "Prochain match"
         )}

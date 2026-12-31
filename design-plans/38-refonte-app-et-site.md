@@ -1,6 +1,6 @@
 # 38. Refaire l'application et le site avec la direction de la page d'accueil
 
-Statut : **validé le 31/12/2026**. Étape 1 codée (site et application), rien en ligne.
+Statut : **validé le 31/12/2026**. Étape 1 et lots 1 et 2 de l'étape 2 codés (site et application), rien en ligne. **Tous les choix et leur raison : [`CHOIX.md`](../design-system/CHOIX.md).**
 Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`REGLES_UI.md`](../design-system/REGLES_UI.md).**
 
 ## L'idée
@@ -60,7 +60,7 @@ Demande du club : les pages doivent se ressembler pour que chacun s'y retrouve. 
 - Plusieurs équipes à la fois (nouveau) dans Matchs, Planning, Tables et Joueurs ; un bouton « Voir 2 matchs » ferme. Une seule dans Résultats et Entraînements : la toucher suffit. Les adresses déjà partagées marchent toujours.
 
 **Ce que cela déplace**
-- Résultats : classement et derniers résultats deviennent deux vues, au lieu d'être l'un sous l'autre.
+- Résultats : une seule colonne, le classement puis les résultats (maquette validée après ce plan, qui prévoyait deux vues).
 - Entraînements : prochaines séances, séances passées et créneaux de la semaine deviennent trois vues. Le défilé « prochaine séance » du coach reste en tête de la première.
 - Tables : une semaine à la fois, avec les flèches. La liste des semaines, sous les dates, garde pour chacune le nombre de postes à pourvoir.
 
@@ -96,7 +96,7 @@ Statut : **validé le 31/12/2026, avec les onglets B**. Codé en trois lots : 1.
 | Réponse à un sondage | Choix dans une seule carte, bouton noir | `e6` |
 | Fiche de match | **Trois vues au lieu de cinq onglets à faire glisser** : Infos, Équipes, Stats. Officiels et feuille e-Marque passent en bas d'Infos ; rien n'est retiré, les anciennes adresses ouvrent la bonne vue | `e9`, `e10`, `e11`, `w-fiche` |
 | Fiche joueur | Plus de bloc nuit ; chiffres sur une ligne | `e7`, `w-joueur` |
-| Classement des tables | **À choisir** : A, podium avec médailles, **préféré par le club, en plus travaillé** : aluminium (`pa`) écarté, « fait cheap » ; `v1` podium en verre aimé, « pas assez fancy » ; `fx` : verre épais et confettis ; **proposé : `lg` (ordinateur `w-lg`), « Liquid Glass »** : marches en verre teinté d'or, d'argent et de cuivre sur un fond calme, animation d'ouverture (le ballon placé derrière, essayé, cachait le podium). App : verre natif d'Apple (`expo-glass-effect`) sur les iPhone qui l'ont, image préparée ailleurs. Site : le décor est redessiné dans chaque marche avec un filtre de déformation, car Safari ne sait pas déformer ce qui est derrière ; B, première place en grand (`cb`) ; C, une liste avec sa propre place (`cc`). Sur ordinateur : `w-ca`, `w-cb`, `w-cc` | `ca`, `cb`, `cc` (remplacent `e8`) |
+| Classement des tables | **Choisi le 31/12/2026 : podium en verre teinté** or, argent, cuivre, sur fond calme, animé une fois. Essais et raisons : [`CHOIX.md`](../design-system/CHOIX.md) §2 et §4 | `lg`, `w-lg` (écartés : `ca`, `cb`, `cc`, `pa`, `pb`, `v1`, `v3`, `fx`) |
 | Effectif de l'équipe | Encadrement, puis joueurs | `e12` |
 | « À faire », sur ordinateur et téléphone | Voir ci-dessous | `w-afaire`, `e13` |
 

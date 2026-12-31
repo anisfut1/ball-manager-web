@@ -68,7 +68,7 @@ describe("Tables, espace club : rien ne disparaît", () => {
     const sheet = await screen.findByRole("dialog", { name: "Choisir un délégué de club" });
     fireEvent.click(await within(sheet).findByRole("button", { name: "Choisir" }));
     await waitFor(() => expect(api.assign).toHaveBeenCalledWith("c", "m1", "CLUB_DELEGATE", { licencieId: "zoe" }));
-    await waitFor(() => expect(text()).toContain("Zoé Essai affecté·e comme délégué de club."));
+    await waitFor(() => expect(text()).toContain("Zoé Essai affecté·e comme délégué de club"));
     expect(api.refresh).toHaveBeenCalled();
   });
 
@@ -77,9 +77,9 @@ describe("Tables, espace club : rien ne disparaît", () => {
     expect(button("Modifier")).toBeTruthy();
     expect(button("Choisir un remplaçant")).toBeTruthy();
     fireEvent.click(button("Retirer"));
-    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Retirer" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Retirer Alix" }));
     await waitFor(() => expect(api.unassign).toHaveBeenCalledWith("c", "m1", "SCORER"));
-    fireEvent.click(screen.getAllByRole("checkbox", { name: /Pas besoin d'arbitre/ })[0]!);
+    fireEvent.click(screen.getAllByRole("switch", { name: /Pas besoin d'arbitre/ })[0]!);
     await waitFor(() => expect(api.setRefereeStatus).toHaveBeenCalledWith("c", "m1", true));
   });
 
@@ -106,7 +106,7 @@ describe("Tables, espace public : rien ne disparaît", () => {
     await showPublic(false);
     expect(text()).toContain("Alix Exemple (toi)");
     expect(screen.queryByRole("button", { name: /Modifier|^Retirer$|^Choisir/ })).toBeNull();
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
     fireEvent.click(button("Se positionner"));
     await waitFor(() => expect(api.put).toHaveBeenCalledWith("demo", "as:alix", "m1", "CLUB_DELEGATE", undefined, false));
     fireEvent.click(button("Se retirer"));
@@ -126,7 +126,7 @@ describe("Tables, espace public : rien ne disparaît", () => {
   it("coach : désigne, modifie, retire ; « Ce n'est pas moi »", async () => {
     await showPublic(true);
     for (const name of ["Choisir", "Modifier", "Retirer"]) expect(button(name)).toBeTruthy();
-    expect(screen.getAllByRole("checkbox", { name: /Pas besoin d'arbitre/ })).toHaveLength(2);
+    expect(screen.getAllByRole("switch", { name: /Pas besoin d'arbitre/ })).toHaveLength(2);
     fireEvent.click(button("Ce n'est pas moi"));
     expect(api.refresh).toHaveBeenCalled();
   });
@@ -185,7 +185,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
     fireEvent.click(row);
     const item = row.closest("li")!;
     expect(within(item).getAllByRole("button").map((b) => b.textContent)).toEqual([row.textContent, "Retirer"]);
-    expect(within(item).queryByRole("checkbox")).toBeNull();
+    expect(within(item).queryByRole("switch")).toBeNull();
   });
 
   it("filtres : seulement les matchs concernés, toutes les semaines ouvertes", async () => {
@@ -211,7 +211,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
     api.publicList.mockResolvedValue({ me: { id: "alix" }, matches: [...WEEKEND, OFF, tableMatch("hier", "2026-12-08T18:00:00Z", { posts: { referee: slot("alix", "Alix") } })] });
     render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "alix", firstName: "Alix", lastName: "Exemple" }} canManage={false} onTokenRefused={vi.fn()} onSignOut={api.refresh} />);
     const mine = await screen.findByRole("region", { name: "Mes tables" });
-    expect(within(mine).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Marqueur, samedi 12 décembre à 14:00U13 (F) contre Agde · Gymnase Démo"]);
+    expect(within(mine).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Marqueur, U13 (F) contre Agdesamedi 12 décembre, 14:00, Gymnase Démo"]);
     expect(screen.queryByRole("button", { name: /^Conflits/ })).toBeNull();
     expect(screen.getByRole("button", { name: /^Postes libres/ })).toBeTruthy();
     fireEvent.click(toggle(/^20:00/));
