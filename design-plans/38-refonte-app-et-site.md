@@ -104,6 +104,7 @@ Statut : **maquettes à valider**. Déjà dessinés et validés : accueil, match
 - une ligne remplit sa largeur : heure à gauche, texte au milieu, **réponses à droite** ;
 - les choses à faire sont dans une seule carte, jour par jour, au lieu d'une carte chacune ;
 - ce qui est court (checklist, prochain match) va dans une colonne étroite à droite ;
+- **Matchs, Résultats, Planning, Tables : une seule colonne, une ligne par match sur toute la largeur** (heure, équipes, salle, compétition, état). Les deux colonnes côte à côte de l'étape 1 disparaissent : avec un seul match, la seconde restait vide (`w-avenir`, `w-journee`) ;
 - la page ne dépasse pas 1 120 px de large, même sur un grand écran.
 
 **Onglets Matchs, Résultats, Dérogations (retour du club du 31/12).** Le trait sous le mot disparaît. Deux propositions : A, les pages sont le titre (déjà codé à l'étape 1, `w-ongletsa`) ; B, un titre et un sélecteur en verre à droite (`w-ongletsb`). Conseillé : A, une seule forme de bouton par écran et le même dessin que sur téléphone.
