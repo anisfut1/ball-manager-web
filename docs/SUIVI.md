@@ -68,11 +68,12 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 
 | Plan | Sujet | État |
 |---|---|---|
-| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr`, logo BM animé | **Codé** ; reste l'animation à l'ouverture de l'app (plan à écrire, nouvelle version sur les stores) |
+| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr`, logo BM animé | **En ligne** |
 | 33 | « Inscrire mon club » | **En attente** ; surtout de l'API, rangé dans son dépôt (`docs/plans/`) |
 | [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **En ligne** ; lot 2 fait par le plan 36 |
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
+| [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **À valider** ; code dans `ball-manager-app`, par mise à jour à distance |
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).
 

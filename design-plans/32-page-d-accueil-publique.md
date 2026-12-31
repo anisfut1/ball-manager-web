@@ -1,6 +1,6 @@
 # 32. Une page d'accueil publique pour www.ball-manager.fr
 
-Statut : **validé et codé le 31/12/2026** (version 4). Le plan 33 (« Inscrire mon club ») est dans `ball-manager-back`, `docs/plans/`.
+Statut : **en ligne depuis le 31/12/2026** (version 4). Le plan 33 (« Inscrire mon club ») est dans `ball-manager-back`, `docs/plans/`.
 
 ## Constat
 
