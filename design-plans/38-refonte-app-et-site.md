@@ -1,6 +1,6 @@
 # 38. Refaire l'application et le site avec la direction de la page d'accueil
 
-Statut : **validé le 31/12/2026**. Étape 1 en cours.
+Statut : **validé le 31/12/2026**. Étape 1 codée (site et application), rien en ligne.
 Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`REGLES_UI.md`](../design-system/REGLES_UI.md).**
 
 ## L'idée

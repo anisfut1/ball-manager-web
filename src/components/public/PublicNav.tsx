@@ -65,7 +65,7 @@ export function PublicTopTabs({ clubSlug, known }: { clubSlug: string; known: bo
               isActive ? "bg-[rgb(0_0_0/0.07)] font-semibold text-foreground" : "font-medium text-muted hover:text-foreground",
             )}
           >
-            <Icon aria-hidden strokeWidth={1.5} className="size-4" />
+            <Icon aria-hidden strokeWidth={1.8} className="size-4" />
             {item.label}
           </Link>
         );

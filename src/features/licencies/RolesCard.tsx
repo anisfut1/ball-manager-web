@@ -33,7 +33,7 @@ export function RoleBadges({ roles, teams }: { roles: PublicRoles; teams: readon
         </StatusBadge>
       ) : null}
       {roles.publicAdmin ? (
-        <StatusBadge size="sm" tone="accent" icon={<ShieldCheck />}>
+        <StatusBadge size="sm" icon={<ShieldCheck />}>
           Admin
         </StatusBadge>
       ) : null}

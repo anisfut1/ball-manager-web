@@ -22,24 +22,29 @@ export function FilterBar({ label, resetHref, add, children }: { label: string; 
 
   useEffect(() => {
     if (open !== "panel") return;
+    const button = trigger.current;
     root.current?.querySelector<HTMLElement>("[data-filter-panel] button, [data-filter-panel] a")?.focus();
     const onPointer = (event: PointerEvent) => !root.current?.contains(event.target as Node) && setOpen(null);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(null);
-      trigger.current?.focus();
+      if (event.key === "Escape") setOpen(null);
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
+      // Le panneau fermé emportait le focus : on le rend au bouton, sauf s'il est déjà ailleurs.
+      if (document.activeElement === document.body) button?.focus();
     };
   }, [open]);
 
   const on = resetHref !== null;
   return (
-    <div ref={root} className="relative flex min-w-0 items-center gap-2">
+    <div
+      ref={root}
+      className="relative flex min-w-0 items-center gap-2"
+      onBlur={(event) => open === "panel" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(null)}
+    >
       <div className={cn("flex h-[50px] min-w-0 flex-1 items-center rounded-full md:h-[46px] md:max-w-[22rem] md:flex-none", on ? "bg-foreground text-surface-raised" : "bg-surface-raised text-foreground")}>
         <button
           ref={trigger}
@@ -56,7 +61,7 @@ export function FilterBar({ label, resetHref, add, children }: { label: string; 
           {on ? null : <ChevronDown aria-hidden className="mr-2 size-[18px] shrink-0 text-muted" />}
         </button>
         {on ? (
-          <Link href={resetHref} scroll={false} onClick={close} aria-label="Enlever les filtres" className="mr-[3px] inline-flex size-11 shrink-0 items-center justify-center rounded-full md:size-10">
+          <Link href={resetHref} scroll={false} onClick={() => setOpen(null)} aria-label="Enlever les filtres" className="mr-[3px] inline-flex size-11 shrink-0 items-center justify-center rounded-full md:size-10">
             <span aria-hidden className="inline-flex size-[34px] items-center justify-center rounded-full bg-white/20">
               <X className="size-[17px]" />
             </span>

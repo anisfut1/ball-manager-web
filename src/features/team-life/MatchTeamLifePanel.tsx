@@ -84,7 +84,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, onHidden }: { cl
 
   function flash(message: string) {
     setToast(message);
-    setTimeout(() => setToast(null), 3500);
+    setTimeout(() => setToast(null), 4000);
   }
 
   const groups = [

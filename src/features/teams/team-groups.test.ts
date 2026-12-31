@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { teamGroups, teamsLabel } from "./team-groups";
+import { matchesTeam, teamGroups, teamsLabel } from "./team-groups";
 
 const teams = ["SM (M)", "U9 M", "U13 F", "U11 M", "Loisir", "Séniors 2", "3x3 Open", "Vétérans", "Baby"].map((label) => ({ id: label, label }));
 
@@ -22,4 +22,10 @@ it("le bouton dit ce qui est choisi", () => {
   expect(teamsLabel(teams, ["U13 F", "U9 M"])).toBe("U9 M et U13 F");
   expect(teamsLabel(teams, ["U13 F", "U9 M", "Loisir"])).toBe("3 équipes");
   expect(teamsLabel(teams, ["inconnue"])).toBe("Toutes les équipes");
+});
+
+it("recherche sans accents, majuscules ni espaces", () => {
+  expect(matchesTeam({ label: "U13 F" }, "u13f")).toBe(true);
+  expect(matchesTeam({ label: "Vétérans" }, "vete")).toBe(true);
+  expect(matchesTeam({ label: "SM (M)" }, "u13")).toBe(false);
 });

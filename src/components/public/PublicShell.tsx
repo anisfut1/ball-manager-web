@@ -40,10 +40,10 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
             </div>
           </div>
         </header>
-        <PwaReconnectNotice />
         {/* Place de la barre du bas (téléphone) : après le pied de page, pas entre lui et la page. */}
-        <div className="pb-safe-nav flex flex-1 flex-col lg:pb-0">
-          <main id="main" tabIndex={-1} className="lg:pt-[72px] flex flex-1 flex-col overflow-x-clip outline-none">
+        <div className="pb-safe-nav flex flex-1 flex-col lg:pb-0 lg:pt-[72px]">
+          <PwaReconnectNotice />
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip outline-none">
             <PageTransition>{children}</PageTransition>
           </main>
           <PublicFooter badges={<StoreBadges />} />

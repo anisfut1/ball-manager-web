@@ -17,7 +17,7 @@ export interface SegmentItem {
 export function SegmentedControl({ items, label, className, size = "md" }: { items: SegmentItem[]; label: string; className?: string; size?: "sm" | "md" }) {
   return (
     <nav aria-label={label} className={cn("inline-flex min-w-0 max-w-full", className)}>
-      <ul className="scrollbar-none flex w-full overflow-x-auto rounded-full bg-surface-sunken p-1">
+      <ul className="scrollbar-none flex w-full overflow-x-auto rounded-full bg-surface-sunken p-[3px] md:p-1">
         {items.map((item) => (
           <li key={item.href} className="flex-1 shrink-0">
             <Link
@@ -26,7 +26,7 @@ export function SegmentedControl({ items, label, className, size = "md" }: { ite
               aria-current={item.active ? "page" : undefined}
               className={cn(
                 "flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-[background-color,color,transform] duration-[var(--duration-spring)] ease-[var(--ease-spring)] [&_svg]:size-4",
-                size === "sm" ? "h-8 px-3 text-sm" : "h-[38px] px-3.5 text-[15px]",
+                size === "sm" ? "h-11 px-3 text-sm md:h-8" : "h-11 px-3.5 md:h-[38px] text-[15px]",
                 item.active ? "bg-surface-raised font-semibold text-foreground shadow-2" : "text-muted hover:text-foreground",
               )}
             >

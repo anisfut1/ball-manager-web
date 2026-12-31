@@ -161,7 +161,7 @@ function MemberRow({ member, children }: { member: Member; children: React.React
           <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-foreground">
             <span className="truncate">{name}</span>
             {member.isMe ? (
-              <StatusBadge tone="accent" size="sm">
+              <StatusBadge size="sm">
                 Toi
               </StatusBadge>
             ) : null}

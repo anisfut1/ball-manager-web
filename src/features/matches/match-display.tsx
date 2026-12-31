@@ -75,7 +75,7 @@ export function matchStatusBadge(status: MatchListItemDto["status"]): { label: s
 
 /** Domicile/extérieur : icône + libellé (jamais la couleur seule). */
 export function sideBadge(isHome: boolean | null): { label: string; tone: BadgeTone; icon: ReactNode } | null {
-  if (isHome === true) return { label: "Domicile", tone: "accent", icon: <House /> };
+  if (isHome === true) return { label: "Domicile", tone: "neutral", icon: <House /> };
   if (isHome === false) return { label: "Extérieur", tone: "neutral", icon: <Route /> };
   return null;
 }

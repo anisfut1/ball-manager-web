@@ -70,7 +70,7 @@ export function CompositionPanel({ match, home, away }: { match: MatchDetailsDto
                 <span className="text-reflow flex-1 text-sm text-foreground">{personName(p)}</span>
                 <span className="flex shrink-0 gap-1">
                   {p.isCaptain ? (
-                    <StatusBadge tone="accent" size="sm" dot={false}>
+                    <StatusBadge size="sm" dot={false}>
                       <span aria-hidden>C</span>
                       <span className="sr-only">Capitaine</span>
                     </StatusBadge>

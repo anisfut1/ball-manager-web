@@ -252,7 +252,7 @@ function MatchDerogationsCard({ group, now, matchBasePath, ...responder }: Respo
             <span className="text-muted">Horaire officiel :</span>
             {match.matchDatetime ? formatOfficialSchedule(match.matchDatetime) : "date inconnue"}
             {match.matchDatetime ? (
-              <StatusBadge tone={isPast ? "neutral" : "accent"} size="sm">
+              <StatusBadge size="sm">
                 {isPast ? "Match passé" : "À venir"}
               </StatusBadge>
             ) : null}
@@ -362,7 +362,7 @@ function DerogationEntry({ derogation, replacedOn }: { derogation: DerogationLis
               {derogation.etat ?? "État inconnu"}
             </StatusBadge>
             {isRetainedSchedule(derogation) ? (
-              <StatusBadge tone="accent" size="sm">
+              <StatusBadge tone="success" size="sm">
                 Horaire retenu
               </StatusBadge>
             ) : replacedOn ? (

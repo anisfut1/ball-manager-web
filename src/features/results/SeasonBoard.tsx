@@ -65,7 +65,7 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
             .map((m) => {
               const o = matchOutcome(m);
               return (
-                <Link key={m.id} href={`${matchBasePath}/${m.id}`} className="sheet-box hover:border-white" data-tone={o === "win" ? "success" : o === "loss" ? "danger" : undefined} title={`${m.teamName ?? ""} ${m.scoreHome}–${m.scoreAway} ${displayName(m.opponentName)}`}>
+                <Link key={m.id} href={`${matchBasePath}/${m.id}`} className="sheet-box hover:border-foreground" data-tone={o === "win" ? "success" : o === "loss" ? "danger" : undefined} title={`${m.teamName ?? ""} ${m.scoreHome}–${m.scoreAway} ${displayName(m.opponentName)}`}>
                   {o === "win" ? "V" : o === "loss" ? "D" : "N"}
                 </Link>
               );
@@ -78,7 +78,7 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
       </div>
 
       {best ? (
-        <Link href={`${matchBasePath}/${best.match.id}`} className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-white/10 px-4 py-3 transition-colors duration-[var(--duration-base)] hover:border-white/30">
+        <Link href={`${matchBasePath}/${best.match.id}`} className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-border px-4 py-3 transition-colors duration-[var(--duration-base)] hover:border-border-strong">
           <span className="board-muted text-[13px]">Plus large victoire</span>
           <span className="type-numeric text-2xl text-foreground">+{best.gap}</span>
           <span className="board-muted max-w-48 truncate text-[13px]">

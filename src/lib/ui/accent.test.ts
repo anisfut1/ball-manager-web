@@ -15,7 +15,7 @@ describe("deriveClubAccent", () => {
     "keeps text-grade accent readable on light surfaces for %s",
     (color) => {
       const { text } = deriveClubAccent(color);
-      expect(contrastRatio(text, "#ECEEF2")).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(text, "#E9E9ED")).toBeGreaterThanOrEqual(4.5);
     },
   );
 

@@ -57,7 +57,7 @@
   --shadow-4: 0 24px 60px -12px rgb(0 0 0 / 0.28);
   --shadow-inset-highlight: 0 0 #0000;
 
-  /* Rayons : détail 8, champ et ligne de menu 14, bloc 18, carte 26, panneau 32. Boutons et filtres : tout ronds. */
+  /* Rayons : détail 8, ligne de menu 14, champ et bloc 18, carte 26, panneau 32. Boutons et filtres : tout ronds. */
   --radius-xs: 8px;
   --radius-sm: 14px;
   --radius-md: 18px;
@@ -348,14 +348,6 @@
     line-height: 1;
     color: var(--foreground);
   }
-  .sheet-box[data-tone="success"] {
-    border-color: color-mix(in oklab, var(--success) 45%, transparent);
-    color: var(--success);
-  }
-  .sheet-box[data-tone="danger"] {
-    border-color: color-mix(in oklab, var(--danger) 45%, transparent);
-    color: var(--danger);
-  }
   .sheet-box[data-tone="warning"] {
     border-color: color-mix(in oklab, var(--warning) 45%, transparent);
     color: var(--warning);
@@ -370,12 +362,15 @@
     font-weight: 700;
     animation: hop var(--duration-spring) var(--ease-spring) both;
   }
-  /* Victoire : noir. Défaite et nul : gris. Le vert et le rouge sont réservés aux états (REGLES_UI.md §9). */
-  .sheet-box[data-shape="dot"][data-tone="success"] {
+  /* Après la pastille ronde, dont le fond gris l'emporterait sinon. Victoire : noir. Défaite et nul : gris. Le vert et le rouge sont réservés aux états (REGLES_UI.md §9). */
+  .sheet-box[data-tone="success"] {
+    border-color: var(--foreground);
     background: var(--foreground);
     color: #fff;
   }
-  .sheet-box[data-shape="dot"][data-tone="danger"] {
+  .sheet-box[data-tone="danger"] {
+    border-color: transparent;
+    background: var(--surface-sunken);
     color: var(--muted-foreground);
   }
   .sheet-box[data-filled="true"] {

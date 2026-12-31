@@ -25,7 +25,7 @@
 | Action principale | **Noire**, une seule par bloc. Les autres grises. Rouge si c'est définitif | `Button` |
 | Couleur du club | Rare : blason, pastille de nombre, « on attend ta réponse », lueur derrière **une** carte par page. Jamais un bouton, un onglet ou un interrupteur. Assombrie si besoin pour 4,5:1 | `src/lib/ui/accent.ts`, `.club-glow` |
 | États | Un point et un mot, sans étiquette. Vert `#1D7A4B`, ambre `#8F5608`, rouge `#C2331F` | `StatusBadge` |
-| Victoire, défaite | Noir, gris | `.sheet-box` |
+| Victoire, défaite | Pastille noire, pastille grise. Le mot « Victoire » reste vert | `.sheet-box` |
 | Texte (police) | Inter, une seule famille. 600 pour les titres, lettres serrées ; chiffres de même largeur. Jamais de capitales | `.type-*` |
 | Formes | Boutons, filtres, barres : tout ronds. Champ 18, menu 22, panneau 32 | `--radius-*` |
 | Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |

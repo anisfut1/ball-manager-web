@@ -21,7 +21,7 @@ export function ListHeader({ title, tabs = [], description, actions }: { title: 
             <ul className="flex flex-wrap items-baseline gap-x-[clamp(0.875rem,4.6vw,1.25rem)] text-[clamp(1.125rem,5.9vw,1.4375rem)] font-semibold leading-[1.15] tracking-[-0.035em] sm:gap-x-6 sm:text-[1.875rem] 2xl:gap-x-8 2xl:text-[2.75rem] 2xl:tracking-[-0.045em]">
               {tabs.map((tab) => (
                 <li key={tab.href}>
-                  <Link href={tab.href} aria-current={tab.active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center transition-colors duration-150", tab.active ? "text-foreground" : "text-[#8a8a8f] hover:text-foreground")}>
+                  <Link href={tab.href} aria-current={tab.active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center transition-colors duration-150", tab.active ? "text-foreground" : "text-subtle hover:text-foreground")}>
                     {tab.active ? <h1>{tab.label}</h1> : tab.label}
                   </Link>
                 </li>

@@ -106,7 +106,7 @@ export function TeamTrainingsManager({
   }, []);
   const flash = useCallback((message: string) => {
     setToast(message);
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 4000);
   }, []);
 
   async function stop(series: TrainingSeriesDto) {

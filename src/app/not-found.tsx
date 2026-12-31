@@ -5,7 +5,6 @@ import { BrandMark } from "@/components/brand/BrandMark";
 export default function NotFound() {
   return (
     <main id="main" className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-16 text-center">
-      <div aria-hidden className="court-pattern pointer-events-none absolute inset-0 opacity-70" />
       <div className="relative flex max-w-md flex-col items-center gap-4">
         <BrandMark className="size-10 rounded-[var(--radius-md)]" />
         <p className="type-numeric text-6xl font-medium leading-none text-foreground">404</p>

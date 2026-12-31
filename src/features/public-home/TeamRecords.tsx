@@ -60,7 +60,7 @@ export function RecordsBoard({ rows, base }: { rows: { team: Team; record: Seaso
       <h2 id="records-title" className="board-muted text-[13px]">
         Bilan de la saison
       </h2>
-      <ul className="divide-y divide-white/10">
+      <ul className="divide-y divide-border">
         {rows.map(({ team, record }) => (
           <li key={team.id} className="flex flex-col gap-2 py-2.5 last:pb-0 lg:flex-row lg:items-center lg:gap-6">
             <p className="flex items-baseline justify-between gap-4 lg:shrink-0 lg:justify-start">
@@ -91,7 +91,7 @@ export function RecordsBoard({ rows, base }: { rows: { team: Team; record: Seaso
             <ul aria-label={`Derniers résultats ${team.name}`} className="scrollbar-none flex w-fit max-w-full min-w-0 flex-row-reverse gap-1 overflow-x-auto">
               {record.results.slice(0, FORM_LIMIT).map((m) => (
                 <li key={m.id} className="shrink-0">
-                  <Link href={`${base}/matchs/${m.id}`} aria-label={resultLabel(m)} title={resultLabel(m)} className="block rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
+                  <Link href={`${base}/matchs/${m.id}`} aria-label={resultLabel(m)} title={resultLabel(m)} className="block rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground">
                     <OutcomeBox outcome={matchOutcome(m) ?? "draw"} />
                   </Link>
                 </li>

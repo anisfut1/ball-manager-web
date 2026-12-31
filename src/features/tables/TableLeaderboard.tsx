@@ -35,7 +35,7 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface-raised px-3 pb-5 pt-6 text-foreground shadow-2 sm:px-6">
+      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] bg-surface-raised px-3 pb-5 pt-6 text-foreground sm:px-6">
                 <p className="mb-5 flex items-center justify-center gap-2 text-xs font-medium text-muted">
           <Trophy aria-hidden className="size-4" />
           {leaderboard.totalDone} table{leaderboard.totalDone > 1 ? "s" : ""} tenue{leaderboard.totalDone > 1 ? "s" : ""} cette saison
@@ -52,7 +52,7 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
       </section>
 
       {rest.length > 0 ? (
-        <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-raised shadow-1" aria-label="Suite du classement">
+        <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] bg-surface-raised" aria-label="Suite du classement">
           {rest.map((e, i) => (
             <li key={`rest-${i}-${e.licencie.id}`}>
               <MaybeLink href={href(e)}>

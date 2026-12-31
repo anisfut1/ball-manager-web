@@ -11,6 +11,13 @@ export interface TeamGroup<T extends TeamChoice = TeamChoice> {
 const YOUTH = /^(u\s?\d+|baby|mini|babies)/i;
 const ADULT = /^(s[fm]\b|s[eé]nior|loisir|v[eé]t[eé]ran|\+\s?\d+)/i;
 
+/** Au-delà, une recherche s'ajoute à la grille (REGLES_UI.md §6). */
+export const SEARCH_FROM = 20;
+
+const plain = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, "");
+/** Recherche d'une équipe, sans tenir compte des accents, des majuscules ni des espaces : « u13f » trouve « U13 F ». */
+export const matchesTeam = (team: Pick<TeamChoice, "label">, query: string) => plain(team.label).includes(plain(query));
+
 /**
  * Équipes du panneau de filtre, le même partout (REGLES_UI.md §1) : les siennes d'abord, puis jeunes, seniors et loisir,
  * et « Autres » pour un nom qui n'entre nulle part. Chaque équipe n'est montrée qu'une fois ; un groupe vide, jamais.

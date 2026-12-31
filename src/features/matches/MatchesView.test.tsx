@@ -186,10 +186,10 @@ describe("Matchs : rien ne disparaît", () => {
     expect(hrefs("Voir la journée suivante")).toEqual([BASE]);
   });
 
-  it("aucun match ne correspond : tout afficher", () => {
+  it("aucun match ne correspond : tout afficher, sans changer de vue", () => {
     show({ when: "past", side: "away", team: "t13" });
     expect(text()).toContain("Aucun match ne correspond");
-    expect(hrefs("Tout afficher")).toEqual([BASE]);
+    expect(hrefs("Tout afficher")).toEqual([`${BASE}?when=past`]);
   });
 });
 

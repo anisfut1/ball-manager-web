@@ -108,11 +108,13 @@ Un point et un mot, jamais la couleur seule. **Une couleur, un sens, partout.**
 
 | Couleur | Sens | Mots |
 |---|---|---|
-| Vert | C'est bon | Complet, Confirmé, Présent·e, Victoire |
+| Vert | C'est bon | Complet, Confirmé, Présent·e, Horaire retenu, le mot « Victoire » |
 | Ambre | À regarder | Reporté, À pourvoir, Pas connecté |
 | Rouge | Problème, ou définitif | Annulé, Forfait, Conflit, En retard, Supprimer |
 | Couleur du club | On attend **ta** réponse | À répondre |
 | Gris | En cours, sans suite à donner | En attente, Défaite, Archivé |
+
+La pastille V, D ou N n'est pas un état : noire pour une victoire, grise sinon.
 
 Un match reporté ou annulé garde sa ligne, heure et équipe barrées.
 

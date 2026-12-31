@@ -36,7 +36,7 @@ export function MatchesView({
   const options = teamOptions(teams, all, filters.teams);
   const filterProps = { basePath, filters, teams: options, counts: periodCounts(all, teams, filters) };
   const calledOff = filters.when === "weekend" ? calledOffSummary(matches) : null;
-  const isDefault = filters.when === "weekend" && filters.side === "all" && filters.teams.length === 0 && !filters.weekend;
+  const filtered = filters.side !== "all" || filters.teams.length > 0;
 
   // Sélecteur de journée (mode « Journée ») : la journée affichée + toutes
   // celles de la saison qui ont des matchs (après filtres équipe/lieu).
@@ -84,15 +84,18 @@ export function MatchesView({
           title={filters.when === "weekend" ? "Aucun match cette journée" : "Aucun match ne correspond"}
           description="Une période plus large, ou un filtre en moins, montrera d'autres rencontres de la saison"
           action={
-            filters.when === "weekend" && nextJournee ? (
-              <ButtonLink href={journeeHref(nextJournee.saturday)} variant="secondary" scroll={false}>
-                Voir la journée suivante
-              </ButtonLink>
-            ) : !isDefault ? (
-              <ButtonLink href={basePath} variant="secondary" scroll={false}>
-                Tout afficher
-              </ButtonLink>
-            ) : undefined
+            <div className="flex flex-wrap justify-center gap-2">
+              {filtered ? (
+                <ButtonLink href={href({ side: "all", teams: [] })} variant="secondary" scroll={false}>
+                  Tout afficher
+                </ButtonLink>
+              ) : null}
+              {filters.when === "weekend" && nextJournee ? (
+                <ButtonLink href={journeeHref(nextJournee.saturday)} variant="secondary" scroll={false}>
+                  Voir la journée suivante
+                </ButtonLink>
+              ) : null}
+            </div>
           }
         />
       ) : (
