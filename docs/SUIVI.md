@@ -75,11 +75,10 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
 | [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Prêt** : essayé sur un iPhone et un Android le 31/12, envoi en attente |
-| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Étape 3 (coachs) : maquettes validées, lots 1 (entraînements, séance, appel) et 2 (convocation, relance, maillots) codés ; restent les sondages et les dérogations. Ensuite : étapes 4 (club et administration) et 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
+| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Étape 3 (coachs) : maquettes validées, les trois lots sont codés (entraînements, séance, appel ; convocation, relance, maillots ; sondages, dérogations). Ensuite : étapes 4 (club et administration) et 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
-- étape 3 : création et suivi des sondages (page Entraînements : fait) ;
 - étape 4 : vouvoiement dans l'espace du club, où les écrans partagés avec les familles tutoient encore (entraînements, séance, dérogations) ;
 - étape 4 : filtre par équipe et semaine par semaine dans les Tables ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
@@ -115,6 +114,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 - **Étape 4** : l'astérisque des champs obligatoires a disparu partout ; écrire « (facultatif) » sur les champs d'administration qui le sont (`TeamSheet`, `ClubSettingsForm`, `ClubAppearanceForm`, `CreateClubForm`…).
 - **API** : couleur des clubs dans la liste publique, demandes refusées dans `accountPeople` (`CHOIX.md` §6).
 - **Après la refonte (demande du 31/12) : les animations de chargement**, site et application, en repartant du logo BM animé de la page d'accueil (plans 32 et 37). Maquettes animées à valider avant de coder. Jusque-là : la forme de la page en gris (`REGLES_UI.md` §5).
+- **Mention « Ball Manager est indépendant de la FFBB »** : retirée à la demande du club (31/12). Elle n'était que dans le pied de la page d'accueil ; absente de l'application et de la fiche des stores. Ne pas la remettre. En ligne avec la refonte.
 - Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).
 - Après le 31 janvier : retirer le code des anciens liens personnels.
 - Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.

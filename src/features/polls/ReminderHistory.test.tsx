@@ -14,7 +14,7 @@ const view = (history: History, nextAutoAt: string | null = null) => render(<Rem
 describe("historique des relances", () => {
   it("auteur, date, effectif, répondants depuis et message entre guillemets", () => {
     view([entry({ message: "Merci de répondre" })]);
-    expect(screen.getByText("8 janv., 18:02 · Camille")).toBeTruthy();
+    expect(screen.getByText("8 janv., 18:02, Camille")).toBeTruthy();
     expect(screen.getByText("13 licenciés relancés, 4 ont répondu depuis")).toBeTruthy();
     expect(screen.getByText(/«.*Merci de répondre.*»/)).toBeTruthy();
   });
@@ -22,18 +22,18 @@ describe("historique des relances", () => {
   it("sans prénom : la date seule ; automatique : « automatique »", () => {
     view([entry({ id: "a", by: { kind: "licencie", firstName: null } }), entry({ id: "b", at: "2027-01-09T09:00:00.000Z", automatic: true, by: null })]);
     expect(screen.getByText("8 janv., 18:02")).toBeTruthy();
-    expect(screen.getByText("9 janv., 10:00 · automatique")).toBeTruthy();
+    expect(screen.getByText("9 janv., 10:00, automatique")).toBeTruthy();
   });
 
   it("la plus récente d'abord", () => {
     view([entry({ id: "old" }), entry({ id: "new", at: "2027-01-09T09:00:00.000Z", by: { kind: "user", firstName: "Zoé" } })]);
-    const titles = screen.getAllByText(/ · /).map((n) => n.textContent);
+    const titles = screen.getAllByText(/janv\., \d/).map((n) => n.textContent);
     expect(titles[0]).toContain("Zoé");
   });
 
   it("relance automatique prévue : à l'heure donnée par l'API ; rien si aucune ne l'est", () => {
     view([entry({})], "2027-01-13T19:00:00.000Z");
-    expect(screen.getByText("Prévue le 13 janv., 20:00 · automatique")).toBeTruthy();
+    expect(screen.getByText("Prévue le 13 janv., 20:00, automatique")).toBeTruthy();
     cleanup();
     view([]);
     expect(screen.queryByText(/automatique/)).toBeNull();

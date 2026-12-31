@@ -13,14 +13,14 @@ import { derogationClient, type DerogationSource } from "./client";
  * supprimer avec bouton supprimer"). Coordinateur / admin ; le serveur
  * revérifie. Ne touche jamais la dérogation officielle FBI.
  */
-export function DeleteRequestButton({ source, requestId, onDeleted }: { source: DerogationSource; requestId: string; onDeleted?: (id: string) => void }) {
+export function DeleteRequestButton({ source, requestId, title, onDeleted }: { source: DerogationSource; requestId: string; /** « U13 F contre AS du Moulin » : dit de quelle demande on parle. */ title: string; onDeleted?: (id: string) => void }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   async function remove() {
-    if (!(await confirm({ title: "Supprimer cette demande ?", description: "La demande et sa conversation sont supprimées définitivement. La dérogation officielle FBI ne change pas.", confirmLabel: "Supprimer la demande", destructive: true }))) return;
+    if (!(await confirm({ title: "Supprimer cette demande ?", description: `${title} : la demande et sa conversation sont supprimées définitivement. La dérogation officielle FBI ne change pas.`, confirmLabel: "Supprimer la demande", destructive: true }))) return;
     setBusy(true);
     setError(null);
     try {
@@ -36,7 +36,7 @@ export function DeleteRequestButton({ source, requestId, onDeleted }: { source: 
 
   return (
     <span className="flex items-center gap-2">
-      <Button variant="ghost" size="sm" icon={<Trash2 />} loading={busy} onClick={remove}>
+      <Button variant="danger-ghost" size="sm" className="h-11" aria-label={`Supprimer la demande ${title}`} icon={<Trash2 />} loading={busy} onClick={remove}>
         Supprimer
       </Button>
       {error ? <span className="type-meta text-danger">{error}</span> : null}

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { cn } from "@/components/ui/cn";
+import { Mark } from "@/components/ui/Mark";
 import { FormMessage } from "@/components/ui/Field";
 import { Sheet } from "@/components/ui/Sheet";
 import { ListSkeleton } from "@/components/ui/Skeleton";
@@ -144,14 +143,5 @@ function Option({ name, person, checked, onChange, title, detail }: { name: stri
       <input type="radio" name={name} checked={checked} onChange={onChange} className="peer sr-only" />
       <Mark checked={checked} />
     </label>
-  );
-}
-
-/** Rond de choix : noir et coché, ou en creux. Suit un champ `peer` caché, qui garde le clavier et les lecteurs d'écran. */
-export function Mark({ checked }: { checked: boolean }) {
-  return (
-    <span aria-hidden className={cn("inline-flex size-[26px] shrink-0 items-center justify-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground", checked ? "bg-foreground text-surface-raised" : "shadow-[inset_0_0_0_1.5px_rgb(0_0_0/0.45)]")}>
-      {checked ? <Check className="size-4" /> : null}
-    </span>
   );
 }

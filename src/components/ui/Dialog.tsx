@@ -108,6 +108,8 @@ interface ConfirmOptions {
   title: string;
   description?: ReactNode;
   confirmLabel?: string;
+  /** « Annuler » par défaut. */
+  cancelLabel?: string;
   destructive?: boolean;
 }
 
@@ -147,6 +149,7 @@ export function useConfirm(): [
       title={state?.title ?? ""}
       description={state?.description}
       confirmLabel={state?.confirmLabel}
+      cancelLabel={state?.cancelLabel}
       destructive={state?.destructive}
       onConfirm={onConfirm}
       onCancel={onCancel}

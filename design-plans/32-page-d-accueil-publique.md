@@ -18,7 +18,7 @@ Une personne **non connectée** voit, sur `/`, dans cet ordre :
 2. **« Trouvez votre club. »**, « Matchs, convocations et entraînements, au même endroit. », précédés du **logo BM animé** (ci-dessous). Le ou les clubs viennent dessous, dans un panneau de verre.
 3. **« Une convocation arrive, vous répondez. »** : une convocation dans un téléphone (joueurs et parents) ; une photo de panier avec légende en verre (coachs et dirigeants).
 4. **« Aussi sur votre téléphone. »** : logos des stores (plan 35).
-5. **Pied de page** : aide, confidentialité, suppression de compte, « indépendant de la FFBB ».
+5. **Pied de page** : aide, confidentialité, suppression de compte. La mention « indépendant de la FFBB » a été retirée le 31/12 à la demande du club.
 
 Une personne **connectée** ne voit aucune différence. `/login` : « la page de votre club » devient un lien vers cette page.
 

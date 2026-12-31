@@ -602,3 +602,9 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 | `ResultsFilter` | `src/features/results/` | Le bouton de filtre commun ; le choix est dans l'adresse |
 
 Les lignes s'adaptent à la largeur de leur **carte** (`@container`), pas à celle de l'écran. Mesures et choix : [`CHOIX.md`](design-system/CHOIX.md).
+
+### Parcours et formulaires (étape 3)
+- `lib/ui/use-steps.ts` : parcours par étapes, gardé dans l'adresse (`?etape=2`) ; `allowed` empêche d'ouvrir une étape sans ce qui la précède. Convocation, sondage, dérogation. Habillage : `components/ui/Steps.tsx` (`StepBars`, `StepFoot`), choix : `components/ui/Mark.tsx`.
+- `lib/ui/use-leave-guard.ts` : saisie non envoyée, un lien de la page ou la fermeture de l'onglet demande avant de partir. Le retour du navigateur n'est pas couvert.
+- Vues et filtres : `rememberInUrl` puis `useSearchParams` (Next suit `replaceState`), sans état en double.
+- `derogation-requests/slot-rows.ts` : la journée d'un gymnase en lignes (libre, occupé, refusé avec sa raison), fonction pure et testée. L'API décide de ce qui est libre ; l'écran n'en retire rien.

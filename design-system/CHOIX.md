@@ -143,6 +143,29 @@ Une **page**, plus un panneau. Téléphone : « Qui joue ? », « Le rendez-vous
 ### Maillots
 On choisit, puis on valide. Suggérés d'abord ; les autres en un appui. « Personne pour l'instant » retire.
 
+### Sondages
+**Liste** : « En cours » et « Terminés » (moins de 30 jours), filtre d'équipe, « + ». Une carte par sondage : titre et état, question, équipes, barre noire, « 8 réponses sur 11 », fin. La fin la plus proche d'abord. **Fin** : « Jusqu'à 19:00 » le jour même, « Jusqu'à demain, 19:00 », « Jusqu'à dimanche, 19:00 » dans les six jours, puis la date.
+
+**Résultats** : trois chiffres et « Relancer », puis les barres (« 8 voix, 57 % ») et l'interrupteur qui les montre aux joueurs. « Qui a répondu quoi » et « Relances » s'ouvrent sur place au téléphone, restent ouverts à droite sur ordinateur. « Clore » et « Supprimer » en bas, au même endroit partout (la maquette les mettait en haut sur ordinateur).
+
+**Créer** : on écrit, puis « Voir l'aperçu », puis « Envoyer le sondage » ; côte à côte sur ordinateur. Pas de fenêtre en plus : la phrase au-dessus du bouton dit qui le reçoit, et qu'on ne pourra plus le modifier. Quitter un formulaire commencé demande.
+
+### Dérogations
+**Liste** : « En cours » et « Archives », filtre par état, « + ». **« On attend ta réponse »** d'abord. Une ligne : le match, l'ancienne date barrée → la nouvelle, la salle, le dernier message.
+
+**L'état se lit selon la personne** (il dit qui doit agir, à la couleur du club si c'est elle) :
+
+| | Coach | Coordinateur |
+|---|---|---|
+| Demande partie | Envoyée | **À traiter** |
+| Prise en charge | En cours | En cours |
+| Autre créneau demandé | **À revoir** | Chez le coach |
+| Fini | Traitée, Annulée | Traitée, Annulée |
+
+**Demander** : « Quel match ? », « Quel créneau ? », « Tout est bon ? » (quatre étapes avant). La grille horaire hachurée est remplacée par **une liste d'heures** : « Libre jusqu'à 13:00 » avec un rond, le match qui occupe la salle, ou la raison écrite (« Trop court avant le match de 9:00 »). Heures pleines d'abord, plus la première heure libre après un match ; « Voir les demi-heures » montre le reste. Une autre demande sur le même créneau se voit en ambre, sans l'interdire. S'ouvre sur le jour du match. Un gymnase à la fois sur téléphone, côte à côte sur ordinateur, l'envoi à droite.
+
+**Conversation** : « Aujourd'hui » barré → « Demandé », mes messages en noir à droite, « Proposer un autre créneau » en noir seulement quand c'est au coach.
+
 ### Entrer dans son espace
 **Un titre par étape**, porté par l'écran ; la carte ne le répète pas.
 
@@ -174,7 +197,6 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | Checklist du coach sur téléphone | Avant « À faire » (la maquette la met après) : l'ordre de lecture reste celui du clavier et des lecteurs d'écran |
 | Équipe de chaque personne, dans le profil du site | L'API ne donne pas son nom : la ligne montre seulement la personne |
 | Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |
-| Page Entraînements du coach, création et suivi des sondages | Étape 3 |
 | Application, différences voulues | Sondages de l'équipe tout en bas de la page (demande du club du 27/12) ; une séance s'ouvre pour tout le monde (elle a sa page) ; choix d'itinéraire et d'agenda par le menu du téléphone ; petits textes en 14 et titres de bloc en 23 |
 | « Refusé par le club » dans le profil | L'API ne renvoie pas les demandes refusées : la ligne disparaît sans explication. À ajouter à l'API |
 | Couleur de chaque club dans « Choisis ton club » | La liste publique de l'API ne la donne pas : orange pâle pour tous, sauf un club déjà ouvert sur le téléphone. À ajouter à l'API |

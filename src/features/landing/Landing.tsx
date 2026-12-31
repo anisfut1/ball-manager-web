@@ -97,7 +97,7 @@ export function Landing({ clubs }: { clubs: readonly LandingClub[] }) {
       </main>
 
       <footer className="mx-auto flex w-full flex-wrap items-center gap-x-6 px-5 pb-8 text-[13px] text-[#6e6e73] sm:w-[calc(100%-48px)] sm:max-w-[1072px] sm:border-t sm:border-[#dcdce0] sm:px-0 sm:pt-3">
-        <p className="w-full border-t border-[#dcdce0] pt-5 sm:mr-auto sm:w-auto sm:border-0 sm:pt-0">Ball Manager est indépendant de la FFBB</p>
+        <p className="w-full border-t border-[#dcdce0] pt-5 sm:mr-auto sm:w-auto sm:border-0 sm:pt-0">Ball Manager</p>
         {([["/support", "Aide"], ["/confidentialite", "Confidentialité"], ["/suppression-compte", "Supprimer mon compte"], ["/login", "Se connecter"]] as const).map(([href, label]) => (
           <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-[#1d1d1f] hover:underline">{label}</Link>
         ))}

@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
-import { Home, Plane } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
-import { cn } from "@/components/ui/cn";
+import { displayName } from "@/lib/ui/display-name";
 import type { DerogationMatchRefDto, DerogationRequestStatus } from "@/lib/api/derogationRequests";
-import { STATUS_META, formatShortDateTime, teamLabel } from "./labels";
+import { formatShortDateTime, requestTitle, statusMeta, teamLabel } from "./labels";
 
-export function RequestStatusBadge({ status, size = "md" }: { status: DerogationRequestStatus; size?: "sm" | "md" }) {
-  const meta = STATUS_META[status];
+export function RequestStatusBadge({ status, manager = false, size = "md" }: { status: DerogationRequestStatus; /** Vu par le coordinateur : « À traiter », « Chez le coach ». */ manager?: boolean; size?: "sm" | "md" }) {
+  const meta = statusMeta(status, manager);
   return (
     <StatusBadge tone={meta.tone} size={size}>
       {meta.label}
@@ -14,30 +12,12 @@ export function RequestStatusBadge({ status, size = "md" }: { status: Derogation
   );
 }
 
-export function HomeAwayTag({ isHome }: { isHome: boolean | null }) {
-  if (isHome === null) return null;
+/** Le match d'une demande : qui joue, puis sa date actuelle, domicile ou extérieur, salle. */
+export function MatchLine({ match, timezone }: { match: DerogationMatchRefDto; timezone: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted [&_svg]:size-3.5">
-      {isHome ? <Home aria-hidden /> : <Plane aria-hidden />}
-      {isHome ? "Domicile" : "Extérieur"}
+    <span className="text-reflow block min-w-0 flex-1">
+      <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{match.opponentName ? requestTitle(match) : `${teamLabel(match)}, adversaire à confirmer`}</span>
+      <span className="block text-sm text-muted">{[formatShortDateTime(match.matchDatetime, timezone), match.isHome === null ? null : match.isHome ? "Domicile" : "Extérieur", match.venueName ? displayName(match.venueName) : null].filter(Boolean).join(", ")}</span>
     </span>
-  );
-}
-
-/** « U15F · vs Montpellier » + date actuelle (fuseau du club). */
-export function MatchHeadline({ match, timezone, className, trailing }: { match: DerogationMatchRefDto; timezone: string; className?: string; trailing?: ReactNode }) {
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="inline-flex h-6 items-center rounded-md bg-accent-soft px-2 text-xs font-medium text-accent-text">{teamLabel(match)}</span>
-        <span className="min-w-0 truncate text-[15px] font-medium text-foreground">{match.opponentName ? `vs ${match.opponentName}` : "Adversaire à confirmer"}</span>
-        {trailing}
-      </div>
-      <p className="type-meta flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="type-numeric">{formatShortDateTime(match.matchDatetime, timezone)}</span>
-        <HomeAwayTag isHome={match.isHome} />
-        {match.venueName ? <span className="truncate">{match.venueName}</span> : null}
-      </p>
-    </div>
   );
 }

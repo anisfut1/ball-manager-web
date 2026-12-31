@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, Lock, LogOut, Plus } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Lock, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Card, IconMedallion } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { ListSkeleton } from "@/components/ui/Skeleton";
-import { EmptyState, ErrorState } from "@/components/ui/States";
+import { ErrorState } from "@/components/ui/States";
 import { derogationClient, type DerogationSource } from "@/features/derogation-requests/client";
 import { RequestSections } from "@/features/derogation-requests/RequestList";
 import { NO_COORDINATOR_MESSAGE } from "@/features/derogation-requests/RequestWizard";
@@ -69,6 +69,7 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
   const source = useMemo<DerogationSource>(() => ({ kind: "public", clubSlug, token: identity.token }), [clubSlug, identity.token]);
   const [data, setData] = useState<{ context: DerogationContextDto; requests: DerogationRequestSummaryDto[] } | null>(null);
   const [error, setError] = useState<ApiError | Error | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const base = `/public/${clubSlug}/derogations`;
 
   useEffect(() => {
@@ -84,7 +85,7 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [source, attempt]);
 
   if (error instanceof ApiError && error.isUnauthorized) {
     return <ErrorState title="Lien personnel expiré" description="Ton lien a été remplacé ou révoqué. Demande un nouveau lien depuis cet onglet." action={<Button onClick={onForget}>Demander un nouveau lien</Button>} />;
@@ -99,41 +100,27 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
         active="derogations"
         description={
           manager
-            ? "Les demandes de changement de date envoyées par les coachs. Tu t'occupes des démarches officielles, la conversation garde la trace de tout."
-            : "Demande au coordinateur de déplacer un match, puis suis sa réponse ici."
-        }
-        actions={
-          identity.derogationRequests.canCreate ? (
-            <ButtonLink href={`${base}/nouvelle`} variant="primary" icon={<Plus />}>
-              Nouvelle demande
-            </ButtonLink>
-          ) : null
+            ? "Les demandes des coachs. Tu t'occupes des démarches officielles"
+            : "Changer la date, l'heure ou la salle d'un match"
         }
       />
       {!manager && !identity.derogationRequests.canCreate ? <Notice tone="warning">Aucune équipe ne t&apos;est associée : tu ne peux pas faire de nouvelle demande. Un administrateur peut cocher tes équipes depuis la liste des joueurs.</Notice> : null}
       {error ? (
-        <ErrorState title="Impossible de charger les demandes" description={error.message} />
+        <ErrorState title="Demandes indisponibles" description={error.message} action={<Button onClick={() => (setError(null), setData(null), setAttempt((n) => n + 1))}>Réessayer</Button>} />
       ) : data === null ? (
         <ListSkeleton rows={4} />
       ) : (
         <>
           {!data.context.coordinatorsConfigured ? <Notice tone="warning">{NO_COORDINATOR_MESSAGE}</Notice> : null}
-          {data.requests.length === 0 ? (
-            <EmptyState
-              icon={<CalendarClock />}
-              title="Aucune demande de dérogation"
-              description={manager ? "Les demandes des coachs apparaîtront ici dès leur envoi." : "Besoin de déplacer un match ? Choisis le match, la date et le créneau : le coordinateur reçoit ta demande."}
-            />
-          ) : (
-            <RequestSections
-              requests={data.requests}
-              manager={manager}
-              timezone={data.context.timezone}
-              basePath={base}
-              source={source}
-              onDeleted={(id) => setData((current) => (current ? { ...current, requests: current.requests.filter((r) => r.id !== id) } : current))}
-            />
-          )}
+          <RequestSections
+            requests={data.requests}
+            manager={manager}
+            canCreate={identity.derogationRequests.canCreate}
+            timezone={data.context.timezone}
+            basePath={base}
+            source={source}
+            onDeleted={(id) => setData((current) => (current ? { ...current, requests: current.requests.filter((r) => r.id !== id) } : current))}
+          />
         </>
       )}
     </div>
@@ -197,7 +184,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
         description="Dérogations FBI connues pour le club : accepte ou refuse celles qui attendent une réponse. Pour en créer une, ouvre le match concerné (onglet Matchs) → « Créer une dérogation »."
       />
       {error ? (
-        <ErrorState title="Impossible de charger les dérogations" description={error.message} />
+        <ErrorState title="Dérogations officielles indisponibles" description={error.message} action={<Button onClick={() => (setError(null), setVersion((v) => v + 1))}>Réessayer</Button>} />
       ) : derogations === null ? (
         <ListSkeleton rows={4} />
       ) : (

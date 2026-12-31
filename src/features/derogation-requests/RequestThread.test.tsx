@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { DerogationRequestDetailDto } from "@/lib/api/derogationRequests";
+import { detail, VENUES } from "./derogations.fixture";
+
+const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
+const api = vi.hoisted(() => ({ action: vi.fn(), message: vi.fn(), propose: vi.fn(), official: vi.fn(), availability: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => nav }));
+vi.mock("./client", () => ({ derogationClient: () => api }));
+const { RequestThread } = await import("./RequestThread");
+
+const show = (over: Partial<DerogationRequestDetailDto> = {}, manager = false, justSent = false) => render(<RequestThread source={{ kind: "club", clubId: "c" }} initial={detail(over)} timezone="Europe/Paris" venues={VENUES} manager={manager} justSent={justSent} />);
+const text = () => (document.body.textContent ?? "").replace(/\s+/g, " ");
+const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
+const message = (id: string, over: Partial<DerogationRequestDetailDto["messages"][number]> = {}) => ({ id, type: "USER" as const, event: null, body: "Bonjour", authorDisplayName: "Camille", authorRoleLabel: "Coordinateur", isMine: false, createdAt: "2027-01-04T10:00:00.000Z", ...over });
+
+beforeEach(() => {
+  for (const f of [...Object.values(nav), ...Object.values(api)]) f.mockReset();
+});
+afterEach(cleanup);
+
+it("le match, l'ancienne et la nouvelle date, la salle, qui demande et quand, les créneaux d'avant", () => {
+  const old = { id: "p", requestedStartAt: "2099-01-24T10:00:00.000Z", requestedEndAt: "", venue: VENUES[1]!, isCustomWeekday: false, proposedByDisplayName: "Alix", createdAt: "" };
+  show({ proposals: [old, { ...old, id: "q" }] });
+  for (const part of ["U13 F contre", "Envoyée", "Aujourd'hui", "Samedi 17 janvier18:00", "Demandé", "Dimanche 18 janvier11:00", "Gymnase Municipal, jusqu'à 13:00. Demandée par Alix le 4 janvier", "Le créneau proposé avant", "Halle des Sports, par Alix"]) expect(text()).toContain(part);
+});
+
+it("à revoir : « Proposer un autre créneau » est l'action principale ; sinon elle reste, en gris", () => {
+  show({ status: "NEEDS_CHANGE" });
+  expect(text()).toContain("À revoir");
+  expect(button("Proposer un autre créneau").className).toContain("bg-foreground");
+  cleanup();
+  show();
+  expect(button("Proposer un autre créneau").className).not.toContain("bg-foreground");
+});
+
+it("conversation : auteur, rôle, événements ; envoyer vide le champ, un échec le garde", async () => {
+  show({ messages: [message("a"), message("b", { isMine: true, body: "Merci" }), message("c", { type: "SYSTEM", body: "Demande prise en charge" })] });
+  expect(text()).toContain("Camille, coordinateur, ");
+  expect(text()).toContain("Demande prise en charge");
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox");
+  api.message.mockRejectedValueOnce(new Error("réseau")).mockResolvedValue(detail({ messages: [message("d", { body: "Dimanche alors" })] }));
+  fireEvent.change(field, { target: { value: "Dimanche alors" } });
+  fireEvent.click(button("Envoyer le message"));
+  expect(await screen.findByText("Message non envoyé. Réessaie.")).toBeTruthy();
+  expect(field.value).toBe("Dimanche alors");
+  fireEvent.click(button("Envoyer le message"));
+  await waitFor(() => expect(field.value).toBe(""));
+});
+
+it("annuler la demande : confirmé, l'abandon ne dit pas « Annuler »", async () => {
+  api.action.mockResolvedValue(detail({ status: "CANCELLED", permissions: { canMessage: false, canPropose: false, actions: [], canSubmitOfficial: false } }));
+  show();
+  fireEvent.click(button("Annuler la demande"));
+  const box = within(await screen.findByRole("alertdialog"));
+  expect(box.queryByRole("button", { name: "Annuler" })).toBeNull();
+  fireEvent.click(box.getByRole("button", { name: "Annuler la demande" }));
+  expect(await screen.findByText("Annulée")).toBeTruthy();
+  expect(api.action).toHaveBeenCalledWith("r1", "CANCEL", null);
+  expect(text()).toContain("Conversation close.");
+});
+
+it("coordinateur : toutes ses actions et la demande officielle, une seule en noir", () => {
+  show({ permissions: { canMessage: true, canPropose: false, actions: ["TAKE_IN_CHARGE", "COMPLETE", "REQUEST_CHANGE"], canSubmitOfficial: true } }, true);
+  expect(text()).toContain("À traiter");
+  for (const name of ["Je m'en occupe", "Marquer comme traitée", "Ce n'est pas possible", "Faire la demande officielle (FBI)"]) expect(button(name)).toBeTruthy();
+  expect(["Je m'en occupe", "Marquer comme traitée", "Ce n'est pas possible"].filter((name) => button(name).className.includes("bg-foreground"))).toEqual(["Je m'en occupe"]);
+  expect(screen.queryByRole("button", { name: "Annuler la demande" })).toBeNull();
+});
+
+it("juste envoyée : dit une fois, l'adresse est nettoyée", () => {
+  show({}, false, true);
+  expect(screen.getByText("Demande envoyée au coordinateur")).toBeTruthy();
+  expect(nav.replace).toHaveBeenCalled();
+});

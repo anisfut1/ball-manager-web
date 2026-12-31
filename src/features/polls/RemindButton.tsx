@@ -18,7 +18,7 @@ export interface RemindClient {
  * Bouton de relance d'un sondage ; il ouvre le panneau commun. Désactivé (avec la raison en libellé) tant que le délai
  * de 12 h n'est pas écoulé ou que la limite est atteinte ; les erreurs 409 s'affichent dans le panneau.
  */
-export function RemindButton({ client, pollId, quota, timezone, count, label, categories, licencieIds, variant = "primary", now, onReminded, describeError = remindError }: { client: RemindClient; pollId: string; quota: ReminderQuota; timezone: string; count: number; label: string; categories?: readonly (string | null)[]; licencieIds?: readonly string[]; variant?: "primary" | "secondary"; now?: Date; /** Page chargée dans le navigateur : recharge ses données (sinon la page serveur est rafraîchie). */ onReminded?: () => void; describeError?: typeof remindError }) {
+export function RemindButton({ client, pollId, quota, timezone, count, label, categories, licencieIds, variant = "primary", reasonBelow = false, now, onReminded, describeError = remindError }: { client: RemindClient; pollId: string; quota: ReminderQuota; timezone: string; count: number; label: string; categories?: readonly (string | null)[]; licencieIds?: readonly string[]; variant?: "primary" | "secondary"; /** Bouton toujours « Relancer », raison écrite dessous ; noir seulement s'il peut servir. */ reasonBelow?: boolean; now?: Date; /** Page chargée dans le navigateur : recharge ses données (sinon la page serveur est rafraîchie). */ onReminded?: () => void; describeError?: typeof remindError }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   // Après un 409 REMIND_TOO_SOON, la date du back prime sur celle de la page.
@@ -47,9 +47,10 @@ export function RemindButton({ client, pollId, quota, timezone, count, label, ca
 
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <Button variant={variant} icon={<Bell />} disabled={Boolean(blocked) || count === 0} onClick={() => setOpen(true)}>
-        {blocked ?? label}
+      <Button variant={reasonBelow && blocked ? "secondary" : variant} icon={reasonBelow ? undefined : <Bell />} disabled={Boolean(blocked) || count === 0} onClick={() => setOpen(true)}>
+        {(reasonBelow ? null : blocked) ?? label}
       </Button>
+      {reasonBelow && blocked ? <p className="text-sm text-muted">{blocked}</p> : null}
       {toast ? <Toast message={toast} /> : null}
 
       <RemindSheet

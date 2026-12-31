@@ -13,6 +13,18 @@ export function formatDay(iso: string, timezone: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, day: "numeric", month: "long" });
 }
 
+/** « Jusqu'à 19:00 » aujourd'hui, « Jusqu'à demain, 19:00 », « Jusqu'à dimanche, 19:00 » dans les 6 jours, puis la date. */
+export function untilLabel(iso: string, timezone: string, now: Date = new Date()): string {
+  const key = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: timezone });
+  const date = new Date(iso);
+  const days = Math.round((Date.parse(key(date)) - Date.parse(key(now))) / 86_400_000);
+  const time = date.toLocaleTimeString("fr-FR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" });
+  if (days === 0) return `Jusqu'à ${time}`;
+  if (days === 1) return `Jusqu'à demain, ${time}`;
+  if (days > 1 && days < 7) return `Jusqu'à ${date.toLocaleDateString("fr-FR", { timeZone: timezone, weekday: "long" })}, ${time}`;
+  return `Jusqu'au ${formatDateTime(iso, timezone)}`;
+}
+
 /**
  * Titre du sondage s'il existe, puis la question en texte secondaire. Sans titre (anciens sondages,
  * ou titre vide après nettoyage) : la question seule, jamais répétée.

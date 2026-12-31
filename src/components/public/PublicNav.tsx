@@ -25,7 +25,7 @@ interface PublicNavItem {
 const ITEMS: PublicNavItem[] = [
   { segment: "accueil", label: "Accueil", icon: House },
   // Retour du club, 2026-10-10 : la page de son équipe accessible en un geste.
-  { segment: "equipes", label: "Équipe", icon: Users, licensed: true },
+  { segment: "equipes", label: "Équipe", icon: Users, licensed: true, tabs: ["entrainements", "sondages"] },
   { segment: "matchs", label: "Matchs", icon: CalendarDays, tabs: ["resultats", "derogations"] },
   { segment: "tables", label: "Tables", icon: ClipboardList },
 ];

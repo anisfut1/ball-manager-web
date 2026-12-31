@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
-import { formatDayLong, formatTime, groupRequests, upcomingWeekendDays, zonedIso } from "./labels";
+import { awaitsMe, formatDayLong, formatTime, isArchivedRequest, statusMeta, upcomingWeekendDays, zonedIso } from "./labels";
 
 const TZ = "Europe/Paris";
 
@@ -26,12 +26,19 @@ describe("heures murales du club", () => {
   });
 });
 
-describe("sections", () => {
-  const r = (id: string, status: DerogationRequestSummaryDto["status"]) => ({ id, status }) as DerogationRequestSummaryDto;
-  it("coordinateur : « À traiter » d'abord ; coach : « À revoir » d'abord ; sections vides masquées", () => {
-    const list = [r("a", "REQUESTED"), r("b", "NEEDS_CHANGE"), r("c", "COMPLETED")];
-    expect(groupRequests(list, true).map((s) => s.title)).toEqual(["À traiter", "En attente du coach", "Terminées"]);
-    expect(groupRequests(list, false).map((s) => s.title)).toEqual(["À revoir", "En attente", "Terminées"]);
+describe("états, selon qui regarde", () => {
+  it("envoyée : le coordinateur doit agir ; à revoir : le coach", () => {
+    expect([statusMeta("REQUESTED", true), statusMeta("REQUESTED", false)]).toEqual([{ label: "À traiter", tone: "accent" }, { label: "Envoyée", tone: "neutral" }]);
+    expect([statusMeta("NEEDS_CHANGE", true).label, statusMeta("NEEDS_CHANGE", false).label]).toEqual(["Chez le coach", "À revoir"]);
+    expect([awaitsMe({ status: "REQUESTED" }, true), awaitsMe({ status: "REQUESTED" }, false), awaitsMe({ status: "NEEDS_CHANGE" }, false)]).toEqual([true, false, true]);
+  });
+
+  it("archivée : terminée, annulée, ou les deux dates passées", () => {
+    const now = new Date("2027-01-10T12:00:00Z");
+    const r = (status: DerogationRequestSummaryDto["status"], originalScheduledAt: string | null, requestedStartAt: string) => ({ status, originalScheduledAt, requestedStartAt });
+    expect(isArchivedRequest(r("COMPLETED", null, "2027-02-01T12:00:00Z"), now)).toBe(true);
+    expect(isArchivedRequest(r("REQUESTED", "2027-01-02T12:00:00Z", "2027-01-17T12:00:00Z"), now)).toBe(false);
+    expect(isArchivedRequest(r("REQUESTED", "2027-01-02T12:00:00Z", "2027-01-09T12:00:00Z"), now)).toBe(true);
   });
 });
 
