@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -18,8 +17,7 @@ const MARK: Record<"PRESENT" | "LATE" | "ABSENT", { cell: string; word: string }
 };
 
 /** Assiduité : joueur par joueur, les plus absents d'abord. Une date ouvre la séance. */
-export function AttendanceHistory({ history, timezone, onOpenTraining }: { history: CoachBoardDto["history"]; timezone: string; onOpenTraining: (occurrenceId: string) => void }) {
-  const [all, setAll] = useState(false);
+export function AttendanceHistory({ history, all, onAll, timezone, onOpenTraining }: { /** Toutes les séances, ou les cinq dernières. */ all: boolean; onAll: (all: boolean) => void;  history: CoachBoardDto["history"]; timezone: string; onOpenTraining: (occurrenceId: string) => void }) {
   const total = history.sessions.length;
   const { sessions, players, average } = lastSessions(history, all ? total : SHOWN);
   const names = shortNames(players.map((p) => p.licencie));
@@ -37,7 +35,7 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
         {total && history.average !== null ? (
           <p className="shrink-0 text-right">
             <span className="type-numeric block text-3xl font-semibold leading-none tracking-[-0.045em] text-foreground">{decimal(average)}</span>
-            <span className="whitespace-nowrap text-[13px] text-muted">en moyenne, sur {players.length}</span>
+            <span className="block max-w-[8.5rem] text-[13px] leading-snug text-muted sm:max-w-none">présents en moyenne, sur {players.length}</span>
           </p>
         ) : null}
       </div>
@@ -54,7 +52,7 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
                 </th>
                 {sessions.map((s) => (
                   <th key={s.id} scope="col" className="p-0 font-normal sm:w-12">
-                    <button type="button" aria-label={`Ouvrir la séance du ${dayOf(s.startsAt, timezone)}, ${s.present} présents`} onClick={() => onOpenTraining(s.id)} className="type-numeric min-h-11 w-full rounded-[var(--radius-sm)] text-center text-xs text-muted underline-offset-2 hover:text-foreground hover:underline">
+                    <button type="button" aria-label={`Ouvrir la séance du ${dayOf(s.startsAt, timezone)}, ${s.present} présent${s.present > 1 ? "s" : ""}`} data-occurrence={s.id} onClick={() => onOpenTraining(s.id)} className="type-numeric min-h-11 w-full rounded-[var(--radius-sm)] text-center text-xs text-muted underline-offset-2 hover:text-foreground hover:underline">
                       {/* Téléphone : le mois passe sous le jour. */}
                       {shortDate(s.startsAt).split("/").map((part, i) => (
                         <span key={i} className={cn("block leading-tight sm:inline", i === 0 && "font-semibold text-foreground sm:font-normal sm:text-inherit")}>
@@ -101,7 +99,7 @@ export function AttendanceHistory({ history, timezone, onOpenTraining }: { histo
           </table>
           <p className="text-[13px] text-muted">R en retard, A absent, ? non relevé</p>
           {total > SHOWN ? (
-            <Button className="self-start" aria-expanded={all} onClick={() => setAll(!all)}>
+            <Button className="self-start" aria-expanded={all} onClick={() => onAll(!all)}>
               {all ? `Voir les ${SHOWN} dernières` : `Voir les ${total} séances`}
             </Button>
           ) : null}

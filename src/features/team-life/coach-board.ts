@@ -3,30 +3,24 @@ import type { CoachBoardDto, CoachBoardEventDto } from "@/lib/api/teamLife";
 export type Answer = CoachBoardEventDto["players"][number]["answer"];
 export type Mark = CoachBoardDto["history"]["players"][number]["marks"][number];
 
-/** Mots d'une vue selon l'étape : [un seul, plusieurs]. Même texte dans l'app. */
-const WORDS: Record<Exclude<CoachBoardEventDto["stage"], "MATCH_NOT_ASKED">, { headline: [string, string]; groups: Record<Answer, [string, string]>; counts: Record<Answer, [string, string]> }> = {
-  TRAINING: { headline: ["joueur vient", "joueurs viennent"], groups: { YES: ["Vient", "Viennent"], MAYBE: ["Incertain", "Incertains"], NO: ["Absent", "Absents"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["présent", "présents"], MAYBE: ["incertain", "incertains"], NO: ["absent", "absents"], NONE: ["sans réponse", "sans réponse"] } },
-  MATCH_AVAILABILITY: { headline: ["joueur disponible", "joueurs disponibles"], groups: { YES: ["Disponible", "Disponibles"], MAYBE: ["Incertain", "Incertains"], NO: ["Indisponible", "Indisponibles"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["disponible", "disponibles"], MAYBE: ["incertain", "incertains"], NO: ["indisponible", "indisponibles"], NONE: ["sans réponse", "sans réponse"] } },
-  MATCH_CONVOCATION: { headline: ["convocation confirmée", "convocations confirmées"], groups: { YES: ["Confirmé", "Confirmés"], MAYBE: ["Incertain", "Incertains"], NO: ["Ne vient pas", "Ne viennent pas"], NONE: ["En attente", "En attente"] }, counts: { YES: ["confirmé", "confirmés"], MAYBE: ["incertain", "incertains"], NO: ["refus", "refus"], NONE: ["en attente", "en attente"] } },
+/** Mots selon l'étape : [un seul, plusieurs]. Même texte dans l'app. */
+const WORDS: Record<Exclude<CoachBoardEventDto["stage"], "MATCH_NOT_ASKED">, { groups: Record<Answer, [string, string]>; counts: Record<Answer, [string, string]> }> = {
+  TRAINING: { groups: { YES: ["Vient", "Viennent"], MAYBE: ["Incertain", "Incertains"], NO: ["Absent", "Absents"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["présent", "présents"], MAYBE: ["incertain", "incertains"], NO: ["absent", "absents"], NONE: ["sans réponse", "sans réponse"] } },
+  MATCH_AVAILABILITY: { groups: { YES: ["Disponible", "Disponibles"], MAYBE: ["Incertain", "Incertains"], NO: ["Indisponible", "Indisponibles"], NONE: ["Sans réponse", "Sans réponse"] }, counts: { YES: ["disponible", "disponibles"], MAYBE: ["incertain", "incertains"], NO: ["indisponible", "indisponibles"], NONE: ["sans réponse", "sans réponse"] } },
+  MATCH_CONVOCATION: { groups: { YES: ["Confirmé", "Confirmés"], MAYBE: ["Incertain", "Incertains"], NO: ["Ne vient pas", "Ne viennent pas"], NONE: ["En attente", "En attente"] }, counts: { YES: ["confirmé", "confirmés"], MAYBE: ["incertain", "incertains"], NO: ["refus", "refus"], NONE: ["en attente", "en attente"] } },
 };
 
 const plural = ([one, many]: [string, string], n: number) => (n > 1 ? many : one);
-export const ANSWERS: readonly Answer[] = ["YES", "MAYBE", "NO", "NONE"];
-
-/** Ordre des chiffres, le même que dans la séance. */
-const COUNT_ORDER: readonly Answer[] = ["YES", "NO", "MAYBE", "NONE"];
+const ANSWERS: readonly Answer[] = ["YES", "NO", "MAYBE", "NONE"];
 
 /** Groupes de joueurs non vides, dans l'ordre de lecture ; `null` si rien n'a encore été demandé. */
 export function boardGroups(event: CoachBoardEventDto) {
   if (event.stage === "MATCH_NOT_ASKED") return null;
   const words = WORDS[event.stage];
-  const yes = event.players.filter((p) => p.answer === "YES").length;
   return {
-    yes,
     total: event.players.length,
-    headline: `${plural(words.headline, yes)}, sur ${event.players.length}`,
     /** Toujours les quatre, zéro compris (« Incertain » absent des convocations). */
-    counts: COUNT_ORDER.filter((answer) => answer !== "MAYBE" || event.stage !== "MATCH_CONVOCATION").map((answer) => {
+    counts: ANSWERS.filter((answer) => answer !== "MAYBE" || event.stage !== "MATCH_CONVOCATION").map((answer) => {
       const value = event.players.filter((p) => p.answer === answer).length;
       return { answer, value, label: plural(words.counts[answer], value) };
     }),

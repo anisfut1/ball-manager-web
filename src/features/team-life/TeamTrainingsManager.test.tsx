@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import type { CoachBoardDto, CoachBoardEventDto, TrainingOccurrenceDetailDto, TrainingPeriodDto, TrainingOccurrenceDto, TrainingSeriesDto } from "@/lib/api/teamLife";
 import { TeamTrainingsManager } from "./TeamTrainingsManager";
 import type { TeamLifeClient } from "./team-life-client";
+
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }));
 
 const NOW = new Date("2026-12-28T09:00:00.000Z"); // lundi
 const TEAMS = [{ id: "t13", name: "U13 F" }, { id: "t15", name: "U15 M" }];
@@ -254,7 +256,7 @@ describe("Assiduité", () => {
     open("Passés");
     const s = await region("Assiduité");
     expect(s.getByText("1,5")).toBeTruthy();
-    expect(s.getByText("en moyenne, sur 3")).toBeTruthy();
+    expect(s.getByText("présents en moyenne, sur 3")).toBeTruthy();
     const rows = within(s.getByRole("table")).getAllByRole("row");
     expect(text(rows[1])).toMatch(/Camille.*absent.*absent.*2/);
     expect(text(rows[2])).toMatch(/Lina.*en retard.*présent/);
@@ -272,7 +274,7 @@ describe("Assiduité", () => {
     expect(s.getAllByRole("button", { name: /Ouvrir la séance/ })).toHaveLength(5);
     // Absences et moyenne : celles des séances montrées.
     expect(text(within(s.getByRole("table")).getAllByRole("row")[1])).toMatch(/0$/);
-    expect(s.getByText("en moyenne, sur 1").previousElementSibling?.textContent).toBe("5");
+    expect(s.getByText("présents en moyenne, sur 1").previousElementSibling?.textContent).toBe("5");
     fireEvent.click(s.getByRole("button", { name: "Voir les 8 séances" }));
     expect(s.getAllByRole("button", { name: /Ouvrir la séance/ })).toHaveLength(8);
     expect(text(within(s.getByRole("table")).getAllByRole("row")[1])).toMatch(/1$/);
@@ -357,6 +359,7 @@ describe("Relever les présences", () => {
     const { client, sheet } = await openPast();
     const choose = (name: string, choice: string) => fireEvent.click(within(sheet.getByRole("radiogroup", { name: `Présence de ${name}` })).getByRole("radio", { name: choice }));
     choose("Noa", "Retard");
+    await waitFor(() => expect(client.markSheet).toHaveBeenCalledTimes(1));
     choose("Lina", "Absent·e");
     await waitFor(() => expect(client.markSheet).toHaveBeenCalledTimes(2));
     expect(vi.mocked(client.markSheet).mock.calls[0]![1]).toEqual([{ licencieId: "lina", status: "PRESENT" }, { licencieId: "camille", status: "ABSENT" }, { licencieId: "noa", status: "LATE" }]);
@@ -376,6 +379,118 @@ describe("Relever les présences", () => {
     const { sheet } = await openPast(makeClient({ detail: vi.fn().mockResolvedValue({ ...detailOf(past), roster: [player("camille", "Camille", "ABSENT", null), player("lina", "Lina", "PRESENT", "LATE")] }) }));
     expect([pressed(sheet, "Camille"), pressed(sheet, "Lina")]).toEqual(["Présent·e", "Retard"]);
     expect(sheet.queryByRole("button", { name: "Valider les présences" })).toBeNull();
+  });
+});
+
+describe("Relevé des présences : ce qui est affiché est ce qui est enregistré", () => {
+  const rollCall = async (markSheet: Mock<TeamLifeClient["markSheet"]>) => {
+    window.history.replaceState(null, "", "/entrainements?vue=passes");
+    const client = show(makeClient({ markSheet }));
+    fireEvent.click((await region("Séances passées")).getAllByRole("button")[0]!);
+    const page = await opened("L'appel");
+    const choose = (name: string, choice: string) => fireEvent.click(within(page.getByRole("radiogroup", { name: `Présence de ${name}` })).getByRole("radio", { name: choice }));
+    const shown = (name: string) => within(page.getByRole("radiogroup", { name: `Présence de ${name}` })).getByRole("radio", { checked: true }).textContent;
+    return { client, choose, shown };
+  };
+  const saved = { ...PAST[3]!, attendance: { late: 0, absent: 1, recorded: true } };
+
+  it("deux gestes de suite, le premier refusé : la feuille suivante ne porte pas la valeur refusée", async () => {
+    let refuse = () => {};
+    const markSheet = vi.fn<TeamLifeClient["markSheet"]>().mockReturnValueOnce(new Promise((_, reject) => (refuse = () => reject(new Error("réseau"))))).mockResolvedValue(saved);
+    const { client, choose, shown } = await rollCall(markSheet);
+    choose("Noa", "Absent·e");
+    await waitFor(() => expect(client.markSheet).toHaveBeenCalledTimes(1));
+    choose("Lina", "Retard");
+    refuse();
+    await waitFor(() => expect(client.markSheet).toHaveBeenCalledTimes(2));
+    expect(markSheet.mock.calls[1]![1]).toEqual([{ licencieId: "lina", status: "LATE" }, { licencieId: "camille", status: "ABSENT" }, { licencieId: "noa", status: "PRESENT" }]);
+    expect([shown("Noa"), shown("Lina")]).toEqual(["Présent·e", "Retard"]);
+  });
+
+  it("même joueur, Retard refusé puis Absent accepté : reste Absent", async () => {
+    let refuse = () => {};
+    const markSheet = vi.fn<TeamLifeClient["markSheet"]>().mockReturnValueOnce(new Promise((_, reject) => (refuse = () => reject(new Error("réseau"))))).mockResolvedValue(saved);
+    const { choose, shown } = await rollCall(markSheet);
+    choose("Noa", "Retard");
+    choose("Noa", "Absent·e");
+    refuse();
+    await waitFor(() => expect(markSheet).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText(/^Présences enregistrées/)).toBeTruthy();
+    expect(shown("Noa")).toBe("Absent·e");
+  });
+
+  it("« Valider » : un seul envoi, l'attente se voit ; échec après avoir quitté la séance : dit dans la liste", async () => {
+    let refuse = () => {};
+    const markSheet = vi.fn<TeamLifeClient["markSheet"]>().mockReturnValue(new Promise((_, reject) => (refuse = () => reject(new Error("réseau")))));
+    await rollCall(markSheet);
+    fireEvent.click(screen.getByRole("button", { name: "Valider les présences" }));
+    expect((screen.getByRole("button", { name: "Enregistrement…" }) as HTMLButtonElement).disabled).toBe(true);
+    await waitFor(() => expect(markSheet).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "Entraînements" }));
+    await region("Séances passées");
+    refuse();
+    expect((await screen.findByRole("alert")).textContent).toMatch(/n'ont pas pu être enregistrées/);
+  });
+});
+
+describe("Adresse et retour", () => {
+  it("?vue= et ?equipe= à l'ouverture ; une équipe inconnue est ignorée", async () => {
+    window.history.replaceState(null, "", "/entrainements?vue=passes&equipe=t15");
+    const client = show();
+    await region("Séances passées");
+    expect(client.listSeries).toHaveBeenCalledWith("t15");
+    cleanup();
+    window.history.replaceState(null, "", "/entrainements?equipe=inconnue");
+    expect(show().listSeries).toHaveBeenCalledWith("t13");
+  });
+
+  it("lien direct vers une séance : « Entraînements » montre la liste, sans quitter la page", async () => {
+    window.history.replaceState(null, "", "/entrainements?seance=u1");
+    show();
+    await opened("Mardi 29 décembre");
+    fireEvent.click(screen.getByRole("button", { name: "Entraînements" }));
+    await region("Prochaines séances");
+    expect(window.location.search).toBe("");
+  });
+
+  it("retour : la séance touchée reprend le focus, même celle de la carte du haut ; les flèches restent en place", async () => {
+    show(makeClient({ coachBoard: vi.fn().mockResolvedValue({ ...BOARD, events: [BOARD.events[0]!, boardEvent("u3", "2027-01-05T17:00:00.000Z")] }) }));
+    const s = await next();
+    fireEvent.click(s.getByRole("button", { name: "Rendez-vous suivant" }));
+    fireEvent.click(s.getByRole("button", { name: "Ouvrir la séance" }));
+    await opened("Mardi 5 janvier");
+    fireEvent.click(screen.getByRole("button", { name: "Entraînements" }));
+    expect((await next()).getByText("2 sur 2")).toBeTruthy();
+    await waitFor(() => expect((document.activeElement as HTMLElement).dataset.occurrence).toBe("u3"));
+  });
+});
+
+describe("La carte du haut dit tout", () => {
+  it("séance modifiée, demain ; « Annuler une période » reste là même sans rien de prévu", async () => {
+    show(makeClient({ listTrainings: vi.fn().mockResolvedValue({ trainings: [training("u1", "2026-12-29T17:00:00.000Z", { isModified: true })] }) }));
+    const s = await next();
+    expect(s.getByText("Prochaine séance, demain")).toBeTruthy();
+    expect(await s.findByText("Modifié")).toBeTruthy();
+    cleanup();
+    show(makeClient({ ...NO_BOARD, listSeries: vi.fn().mockResolvedValue({ series: [] }), listTrainings: vi.fn().mockResolvedValue({ trainings: [] }) }));
+    await screen.findByText("Aucun entraînement planifié");
+    expect(screen.getAllByRole("button", { name: "Annuler une période" }).length).toBeGreaterThan(1);
+  });
+
+  it("séance commencée : l'appel, pas la relance", async () => {
+    show(makeClient({ coachBoard: vi.fn().mockResolvedValue({ ...BOARD, events: [boardEvent("u1", "2026-12-28T08:30:00.000Z")] }) }));
+    const s = await next();
+    expect(s.getByText("Séance en cours")).toBeTruthy();
+    expect(s.getByRole("button", { name: "Faire l'appel" })).toBeTruthy();
+    expect(s.queryByRole("button", { name: /Relancer/ })).toBeNull();
+  });
+
+  it("une seule équipe : son nom, sans menu", async () => {
+    show(makeClient(), [TEAMS[0]!]);
+    await next();
+    expect(screen.getByText("U13 F")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Filtrer/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ajouter un créneau" })).toBeTruthy();
   });
 });
 

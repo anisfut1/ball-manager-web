@@ -79,7 +79,8 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
-- étape 3 : page Entraînements du coach, création et suivi des sondages ;
+- étape 3 : création et suivi des sondages (page Entraînements : fait) ;
+- étape 4 : vouvoiement dans l'espace du club, où les écrans partagés avec les familles tutoient encore (entraînements, séance, dérogations) ;
 - étape 4 : filtre par équipe et semaine par semaine dans les Tables ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 

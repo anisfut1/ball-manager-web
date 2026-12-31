@@ -84,7 +84,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 | **Modifier** | Changer | Éditer, Gérer |
 | **Retirer** | Enlever d'une liste, la chose existe encore | Supprimer |
 | **Supprimer** | Effacer pour toujours | Retirer, Effacer |
-| **Annuler** | Fermer sans rien faire. Pour un match ou une séance, toujours en entier : « Annuler la séance » | Retour |
+| **Annuler** | Fermer sans rien faire. Pour un match ou une séance, toujours en entier : « Annuler la séance ». Seulement là, l'abandon se dit « Retour » : jamais deux « Annuler » côte à côte | Retour, ailleurs |
 | **Fermer** | Quitter un panneau de lecture | OK |
 | **Réessayer** | Après une panne | Recharger |
 

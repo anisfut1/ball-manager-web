@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { CalendarPlus, CalendarX2, ChevronRight, Dumbbell, Plus } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -72,8 +73,12 @@ export function TeamTrainingsManager({
   /** Titre de la page : laisse la place à la séance ouverte. */
   header?: ReactNode;
 }) {
-  const [view, setViewState] = useState<View>(() => viewFromParam(initialView));
-  const [teamId, setTeamId] = useState(() => (initialTeamId && teams.some((t) => t.id === initialTeamId) ? initialTeamId : (teams[0]?.id ?? "")));
+  // L'adresse d'abord : revenir d'un match rend la page d'origine du serveur, pas la vue qu'on avait.
+  const params = useSearchParams();
+  const asked = (key: string, fallback: string | null | undefined) => (params ? params.get(key) : (fallback ?? null));
+  const knownTeam = (id: string | null) => (id && teams.some((t) => t.id === id) ? id : (teams[0]?.id ?? ""));
+  const [view, setViewState] = useState<View>(() => viewFromParam(asked("vue", initialView)));
+  const [teamId, setTeamId] = useState(() => knownTeam(asked("equipe", initialTeamId)));
   const [venues, setVenues] = useState<VenueOption[]>([]);
   const [data, setData] = useState<{ teamId: string; series: TrainingSeriesDto[]; trainings: TrainingOccurrenceDto[]; past: TrainingOccurrenceDto[]; error: string | null } | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
@@ -81,14 +86,19 @@ export function TeamTrainingsManager({
   const [cancellingPeriod, setCancellingPeriod] = useState(false);
   const [pastShown, setPastShown] = useState({ teamId, count: PAST_SHOWN });
   const [boardVersion, setBoardVersion] = useState(0);
-  const [board, setBoard] = useState<{ teamId: string; data: CoachBoardDto | null; hidden: boolean } | null>(null);
+  const [board, setBoard] = useState<{ teamId: string; data: CoachBoardDto | null; hidden: boolean; at: number } | null>(null);
   const [editing, setEditing] = useState<TrainingSeriesDto | null>(null);
-  const [openOccurrence, setOpenOccurrence] = useState<string | null>(initialOccurrenceId ?? null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [openOccurrence, setOpenOccurrence] = useState<string | null>(() => asked("seance", initialOccurrenceId));
+  const [toast, setToast] = useState<{ message: string; tone: "success" | "danger" } | null>(null);
+  /** Gardés pendant qu'une séance est ouverte ; une autre équipe repart de zéro. */
+  const [active, setActive] = useState({ teamId: "", index: 0 });
+  const [allSessions, setAllSessions] = useState({ teamId: "", on: false });
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   const today = todayInTimezone(timezone);
+  /** Sans `?equipe=` : la première. */
+  const homeTeam = teams[0]?.id ?? "";
   const team = teams.find((t) => t.id === teamId);
 
   useEffect(() => {
@@ -125,9 +135,9 @@ export function TeamTrainingsManager({
     let cancelled = false;
     client
       .coachBoard(teamId)
-      .then((next) => !cancelled && setBoard({ teamId, data: next, hidden: false }))
+      .then((next) => !cancelled && setBoard({ teamId, data: next, hidden: false, at: Date.now() }))
       // Une actualisation ratée garde ce qui est déjà affiché.
-      .catch((err: unknown) => !cancelled && setBoard((b) => (b?.teamId === teamId && b.data ? b : { teamId, data: null, hidden: err instanceof ApiError && err.status === 403 })));
+      .catch((err: unknown) => !cancelled && setBoard((b) => (b?.teamId === teamId && b.data ? b : { teamId, data: null, hidden: err instanceof ApiError && err.status === 403, at: 0 })));
     return () => {
       cancelled = true;
     };
@@ -135,6 +145,9 @@ export function TeamTrainingsManager({
 
   // Séance ouverte : une étape de l'historique, que le bouton retour referme. `pushed` : ouverte depuis cette page.
   const pushed = useRef(false);
+  const closing = useRef(false);
+  const wasOpen = useRef(false);
+  const top = useRef<HTMLDivElement>(null);
   const returnTo = useRef<{ id: string; top: number } | null>(null);
   const openTraining = (id: string) => {
     returnTo.current = { id, top: document.documentElement.scrollTop };
@@ -143,25 +156,38 @@ export function TeamTrainingsManager({
     setOpenOccurrence(id);
   };
   const closeTraining = () => {
-    if (pushed.current) return window.history.back();
+    // Un seul retour, même en touchant deux fois.
+    if (closing.current) return;
+    if (pushed.current) {
+      closing.current = true;
+      return window.history.back();
+    }
     rememberInUrl({ seance: null });
     setOpenOccurrence(null);
   };
   useEffect(() => {
     const onPop = () => {
       pushed.current = false;
-      setOpenOccurrence(new URLSearchParams(window.location.search).get("seance"));
+      closing.current = false;
+      const url = new URLSearchParams(window.location.search);
+      setOpenOccurrence(url.get("seance"));
+      setViewState(viewFromParam(url.get("vue")));
+      const id = url.get("equipe");
+      if (!id || teams.some((t) => t.id === id)) setTeamId(id ?? homeTeam);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [teams, homeTeam]);
   // Séance refermée : la liste là où on l'avait laissée.
   useEffect(() => {
-    if (openOccurrence || !returnTo.current) return;
-    const { id, top } = returnTo.current;
+    const closed = wasOpen.current && !openOccurrence;
+    wasOpen.current = Boolean(openOccurrence);
+    if (!closed) return;
+    const from = returnTo.current;
     returnTo.current = null;
-    document.documentElement.scrollTop = top;
-    document.querySelector<HTMLElement>(`[data-occurrence="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    if (from) document.documentElement.scrollTop = from.top;
+    const row = from ? document.querySelector<HTMLElement>(`[data-occurrence="${CSS.escape(from.id)}"]`) : null;
+    (row ?? top.current)?.focus({ preventScroll: true });
   }, [openOccurrence]);
 
   const setView = (next: View) => {
@@ -177,8 +203,8 @@ export function TeamTrainingsManager({
     setReloadCount((n) => n + 1);
     setBoardVersion((n) => n + 1);
   }, []);
-  const flash = useCallback((message: string) => {
-    setToast(message);
+  const flash = useCallback((message: string, tone: "success" | "danger" = "success") => {
+    setToast({ message, tone });
     setTimeout(() => setToast(null), 4000);
   }, []);
 
@@ -215,6 +241,9 @@ export function TeamTrainingsManager({
   // La séance en tête n'est pas répétée dessous.
   const first = currentBoard?.data?.events[0];
   const upcoming = (data?.trainings ?? []).filter((t) => first?.stage !== "TRAINING" || t.id !== first.id);
+  const modified = new Set((data?.trainings ?? []).filter((t) => t.isModified).map((t) => t.id));
+  // Une séance annulée en cours de route n'est plus à relever.
+  const past = (data?.past ?? []).filter((t) => t.status === "scheduled");
   const boardError =
     currentBoard && !currentBoard.data && !currentBoard.hidden ? (
       <ErrorState
@@ -227,6 +256,14 @@ export function TeamTrainingsManager({
     <Button icon={<CalendarX2 />} className={className} onClick={() => setCancellingPeriod(true)}>
       Annuler une période
     </Button>
+  );
+  const add = (
+              <div className="flex shrink-0 items-center gap-2 md:ml-auto">
+                {view === "past" ? null : cancelPeriodButton("max-md:hidden")}
+                <Button variant="primary" className="max-md:size-[50px] max-md:p-0" icon={<Plus />} onClick={() => setPlanning(true)}>
+                  <span className="max-md:sr-only">Ajouter un créneau</span>
+                </Button>
+              </div>
   );
   const nothingPlanned = (
     <EmptyState
@@ -256,14 +293,15 @@ export function TeamTrainingsManager({
             setBoardVersion((n) => n + 1);
             if (!silent) flash(updated.status === "cancelled" ? "Séance annulée." : "Séance mise à jour.");
           }}
+          onFailure={(message) => flash(message, "danger")}
         />
-        {toast ? <Toast message={toast} /> : null}
+        {toast ? <Toast message={toast.message} tone={toast.tone} /> : null}
       </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={top} tabIndex={-1} className="flex flex-col gap-6 outline-none">
       {header}
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
         <ChoiceSegments
@@ -278,17 +316,11 @@ export function TeamTrainingsManager({
           ]}
         />
         <div className="min-w-0 md:flex-1">
+          {teams.length > 1 ? (
           <FilterBar
             label={team?.name ?? "Équipe"}
             resetHref={null}
-            add={
-              <div className="flex shrink-0 items-center gap-2 md:ml-auto">
-                {view === "past" ? null : cancelPeriodButton("max-md:hidden")}
-                <Button variant="primary" className="max-md:size-[50px] max-md:p-0" icon={<Plus />} onClick={() => setPlanning(true)}>
-                  <span className="max-md:sr-only">Ajouter un créneau</span>
-                </Button>
-              </div>
-            }
+            add={add}
           >
             {(close) => (
               <div className="flex flex-col gap-5">
@@ -303,6 +335,12 @@ export function TeamTrainingsManager({
               </div>
             )}
           </FilterBar>
+          ) : (
+            <div className="flex items-center gap-2">
+              <p className="flex h-[50px] min-w-0 flex-1 items-center rounded-full bg-surface-raised px-[18px] text-base font-semibold tracking-[-0.02em] text-foreground md:h-[46px] md:flex-none">{team?.name}</p>
+              {add}
+            </div>
+          )}
         </div>
       </div>
 
@@ -312,7 +350,7 @@ export function TeamTrainingsManager({
         <ErrorState title="Entraînements indisponibles" description={data.error} action={<Button onClick={() => (setData(null), reload())}>Réessayer</Button>} />
       ) : view === "next" ? (
         <>
-          {boardError ?? (currentBoard?.data ? <NextEvents key={teamId} events={currentBoard.data.events} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
+          {boardError ?? (currentBoard?.data ? <NextEvents events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
           <section aria-label="Prochaines séances" className="flex flex-col gap-3">
             {upcoming.length ? (
               <DayList
@@ -346,19 +384,19 @@ export function TeamTrainingsManager({
             ) : (
               <p className="surface-card p-5 text-[15px] text-muted">{first?.stage === "TRAINING" ? "Aucune autre séance" : "Aucune séance"} dans les 4 prochaines semaines</p>
             )}
-            {data.trainings.length ? cancelPeriodButton("bg-surface-raised md:hidden") : null}
+            {cancelPeriodButton("bg-surface-raised md:hidden")}
           </section>
         </>
       ) : view === "past" ? (
-        <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          {boardError ?? (currentBoard?.data ? <AttendanceHistory key={teamId} history={currentBoard.data.history} timezone={timezone} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={4} />)}
+        <div className={cn("grid gap-6", !currentBoard?.hidden && "lg:grid-cols-[1.35fr_1fr] lg:items-start")}>
+          {boardError ?? (currentBoard?.data ? <AttendanceHistory history={currentBoard.data.history} all={allSessions.teamId === teamId && allSessions.on} onAll={(on) => setAllSessions({ teamId, on })} timezone={timezone} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={4} />)}
           <section aria-labelledby="past-title" className="flex flex-col gap-3">
             <SectionHeader id="past-title" title="Séances passées" />
-            {data.past.length === 0 ? (
+            {past.length === 0 ? (
               <p className="surface-card p-5 text-[15px] text-muted">Aucune séance passée depuis 4 mois</p>
             ) : (
               <ul className="surface-card divide-y divide-border px-4 sm:px-5">
-                {data.past.slice(0, pastCount).map((t) => (
+                {past.slice(0, pastCount).map((t) => (
                   <li key={t.id}>
                     <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 w-full items-center gap-3 py-3 text-left">
                       <span className="min-w-0 flex-1">
@@ -378,7 +416,7 @@ export function TeamTrainingsManager({
                 ))}
               </ul>
             )}
-            {data.past.length > pastCount ? (
+            {past.length > pastCount ? (
               <Button className="bg-surface-raised sm:self-start" onClick={() => setPastShown({ teamId, count: pastCount + PAST_STEP })}>
                 Voir les séances précédentes
               </Button>
@@ -408,15 +446,13 @@ export function TeamTrainingsManager({
             </ul>
           )}
           {actionError ? <FormMessage tone="danger">{actionError}</FormMessage> : null}
-          {data.series.length ? (
-            <div className="surface-card flex flex-col gap-3.5 p-5 md:hidden">
+          <div className="surface-card flex flex-col gap-3.5 p-5 md:hidden">
               <div>
                 <p className="text-base font-semibold tracking-[-0.02em] text-foreground">Vacances, gymnase fermé ?</p>
                 <p className="text-sm text-muted">Plusieurs séances d&apos;un coup, une seule notification par personne</p>
               </div>
               {cancelPeriodButton("")}
-            </div>
-          ) : null}
+          </div>
         </section>
       )}
 
@@ -463,7 +499,7 @@ export function TeamTrainingsManager({
         />
       ) : null}
       {confirmDialog}
-      {toast ? <Toast message={toast} /> : null}
+      {toast ? <Toast message={toast.message} tone={toast.tone} /> : null}
     </div>
   );
 }

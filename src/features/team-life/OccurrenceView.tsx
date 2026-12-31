@@ -20,6 +20,7 @@ import { countsSummary, dateKeyOf, dayOf, locationLabel, longDay, responseLabel,
 import { RemindBlock } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
 
+type Marks = Record<string, TrainingAttendanceValue | null>;
 type Mode = "view" | "edit" | "cancel";
 
 /**
@@ -28,21 +29,32 @@ type Mode = "view" | "edit" | "cancel";
  * modifier CETTE séance seulement (le créneau ne change pas). Dès le début,
  * la page devient l'appel.
  */
-export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone, onChanged }: { occurrenceId: string; onClose: () => void; client: TeamLifeClient; venues: VenueOption[]; timezone: string; onChanged: (training: TrainingOccurrenceDto, silent?: boolean) => void }) {
+export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone, onChanged, onFailure }: { occurrenceId: string; onClose: () => void; client: TeamLifeClient; venues: VenueOption[]; timezone: string; onChanged: (training: TrainingOccurrenceDto, silent?: boolean) => void; /** Envoi raté après la fermeture : dit dans la liste. */ onFailure: (message: string) => void }) {
   const [detail, setDetail] = useState<TrainingOccurrenceDetailDto | null>(null);
-  // Séance terminée : figé au chargement (jamais `Date.now()` pendant le rendu).
-  const [past, setPast] = useState(false);
-  // Séance commencée : relevé des absents / retards (présence réelle, ≠ réponse prévue).
-  const [started, setStarted] = useState(false);
-  const [marks, setMarks] = useState<Record<string, TrainingAttendanceValue | null>>({});
+  // L'heure, relue au début et à la fin de la séance (jamais `Date.now()` pendant le rendu).
+  const [now, setNow] = useState(0);
+  const [marks, setMarks] = useState<Marks>({});
   // Relevé déjà fait (au moins une présence enregistrée) : on ne remplit plus rien à la place du coach.
   const [recorded, setRecorded] = useState(false);
   const recordedRef = useRef(false);
+  // `current` : à l'écran, relu au moment de l'envoi. `saved` : ce que le serveur sait, où revenir après un échec.
+  const current = useRef<Marks>({});
+  const saved = useRef<Marks>({});
+  const [saving, setSaving] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   // Un envoi à la fois, dans l'ordre des gestes.
   const queue = useRef<Promise<void>>(Promise.resolve());
   const [attempt, setAttempt] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("view");
   const [busy, setBusy] = useState(false);
@@ -58,13 +70,15 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
       .detail(occurrenceId)
       .then((d) => {
         if (cancelled) return;
-        setPast(new Date(d.training.endsAt).getTime() < Date.now());
-        setStarted(new Date(d.training.startsAt).getTime() <= Date.now());
+        setNow(Date.now());
         const already = d.roster.some((r) => r.attendance !== null);
         recordedRef.current = already;
         setRecorded(already);
         // Pas encore relevé : on part des réponses, seul « Absent·e » donne Absent.
-        setMarks(Object.fromEntries(d.roster.map((r) => [r.licencie.id, r.attendance ?? (!already && r.response === "ABSENT" ? "ABSENT" : null)])));
+        const initial: Marks = Object.fromEntries(d.roster.map((r) => [r.licencie.id, r.attendance ?? (!already && r.response === "ABSENT" ? "ABSENT" : null)]));
+        current.current = initial;
+        saved.current = initial;
+        setMarks(initial);
         setReminders(d.reminders);
         setDetail(d);
       })
@@ -74,13 +88,26 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
     };
   }, [client, occurrenceId, attempt]);
 
-  // La séance remplace la liste : on repart du haut, et le lecteur d'écran annonce la page.
+  const t = detail?.training;
+  // Séance commencée : relevé des absents / retards (présence réelle, ≠ réponse prévue).
+  const started = t ? Date.parse(t.startsAt) <= now : false;
+  const past = t ? Date.parse(t.endsAt) < now : false;
+
+  // Page gardée ouverte : elle devient l'appel au début de la séance, et se ferme aux changements à la fin.
+  useEffect(() => {
+    if (!t) return;
+    const next = [t.startsAt, t.endsAt].map((iso) => Date.parse(iso) + 1000).find((at) => at > now + 1000);
+    if (!next) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(next - now, 2_000_000_000));
+    return () => clearTimeout(timer);
+  }, [t, now]);
+
+  // La séance remplace la liste : on repart du haut ; le titre est annoncé une fois connu.
+  const ready = Boolean(t);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
     title.current?.scrollIntoView?.({ block: "center" });
-  }, [occurrenceId]);
-
-  const t = detail?.training;
+  }, [occurrenceId, ready]);
   const quota = reminders ?? detail?.reminders;
 
   async function remindTraining(message?: string) {
@@ -94,6 +121,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
     try {
       const updated = await action();
       setDetail((d) => (d ? { ...d, training: updated } : d));
+      setNow(Date.now());
       onChanged(updated);
       setMode("view");
     } catch (err) {
@@ -117,19 +145,30 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
    */
   function save(change?: { licencieId: string; status: TrainingAttendanceValue }) {
     if (!t || !detail) return;
-    const previous = change ? (marks[change.licencieId] ?? null) : null;
-    const next = change ? { ...marks, [change.licencieId]: change.status } : marks;
-    setMarks(next);
+    if (change) current.current = { ...current.current, [change.licencieId]: change.status };
+    setMarks(current.current);
     setError(null);
+    setSaving(true);
     queue.current = queue.current.then(async () => {
+      // La feuille se lit au moment de l'envoi : un geste refusé entre-temps n'y est plus.
+      const sent = change && recordedRef.current ? [change] : detail.roster.map((r) => ({ licencieId: r.licencie.id, status: current.current[r.licencie.id] ?? ("PRESENT" as const) }));
       try {
-        const updated = await client.markSheet(t.id, change && recordedRef.current ? [change] : detail.roster.map((r) => ({ licencieId: r.licencie.id, status: next[r.licencie.id] ?? "PRESENT" })));
+        const updated = await client.markSheet(t.id, sent);
         recordedRef.current = true;
+        saved.current = { ...saved.current, ...Object.fromEntries(sent.map((m) => [m.licencieId, m.status])) };
         setRecorded(true);
         onChanged(updated, true);
       } catch {
-        if (change) setMarks((m) => ({ ...m, [change.licencieId]: previous }));
-        setError(change ? "La présence n'a pas pu être enregistrée. Réessaie." : "Les présences n'ont pas pu être enregistrées. Réessaie.");
+        // Retour à ce que le serveur sait, sauf si un geste plus récent a remplacé celui-ci.
+        if (change && current.current[change.licencieId] === change.status) {
+          current.current = { ...current.current, [change.licencieId]: saved.current[change.licencieId] ?? null };
+          setMarks(current.current);
+        }
+        const message = change ? "La présence n'a pas pu être enregistrée. Réessaie." : "Les présences n'ont pas pu être enregistrées. Réessaie.";
+        if (mounted.current) setError(message);
+        else onFailure(message);
+      } finally {
+        setSaving(false);
       }
     });
   }
@@ -225,7 +264,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
               {roster.length === 0 ? (
                 <p className="surface-card p-5 text-[15px] text-muted">Aucun joueur n&apos;est rattaché à cette équipe pour l&apos;instant (liste des joueurs).</p>
               ) : (
-                <ul className="surface-card @container divide-y divide-border px-4 sm:px-5">
+                <ul ref={list} tabIndex={-1} className={cn("surface-card @container divide-y divide-border px-4 outline-none sm:px-5", calling && "max-lg:[&_button]:scroll-mb-64")}>
                   {visible.map((r) => (
                     <li key={r.licencie.id} className={cn("flex items-center gap-3 py-3", calling && "flex-wrap gap-y-2.5 @xl:flex-nowrap")}>
                       <PersonAvatar name={`${r.licencie.firstName} ${r.licencie.lastName}`} src={r.licencie.photoUrl} />
@@ -250,7 +289,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                   ))}
                   {visible.length < lines.length ? (
                     <li>
-                      <button type="button" onClick={() => setShowAll(true)} className="min-h-12 w-full text-[15px] font-medium text-muted hover:text-foreground">
+                      <button type="button" onClick={() => (setShowAll(true), list.current?.focus({ preventScroll: true }))} className="min-h-12 w-full text-[15px] font-medium text-muted hover:text-foreground">
                         Voir les {lines.length} joueurs
                       </button>
                     </li>
@@ -262,19 +301,24 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
 
           {calling ? (
             // Téléphone : au-dessus de la barre du bas, toujours sous le pouce. Ordinateur : à droite de la liste.
-            <div className="surface-glass surface-floating sticky bottom-[calc(env(safe-area-inset-bottom)+92px)] z-30 flex flex-col gap-2.5 rounded-[var(--radius-xl)] p-3 lg:static lg:p-5">
-              {recorded ? (
-                <p className="px-2 text-center text-sm text-foreground lg:text-left" role="status">
-                  Présences enregistrées : {summary}. Toute correction est enregistrée aussitôt.
-                </p>
-              ) : (
-                <>
-                  <p className="text-center text-sm font-medium text-foreground lg:text-left">{summary}</p>
-                  <p className="hidden text-sm text-muted lg:block">Rempli d&apos;après les réponses. Corrige ce qui a changé, puis valide.</p>
-                  <Button variant="primary" size="lg" icon={<Check />} onClick={() => save()}>
-                    Valider les présences
-                  </Button>
-                </>
+            <div className="surface-glass surface-floating sticky bottom-[calc(env(safe-area-inset-bottom)+92px)] z-30 flex flex-col gap-2.5 rounded-[var(--radius-xl)] p-3 lg:bottom-auto lg:top-24 lg:p-5">
+              <p ref={status} tabIndex={-1} role="status" className="px-2 text-center text-sm font-medium text-foreground outline-none lg:px-0 lg:text-left">
+                {recorded ? `Présences enregistrées : ${summary}` : summary}
+              </p>
+              <p className={cn("text-sm text-muted lg:block", recorded ? "text-center lg:text-left" : "hidden")}>{recorded ? "Toute correction est enregistrée aussitôt" : "Rempli d'après les réponses. Corrige ce qui a changé, puis valide."}</p>
+              {recorded ? null : (
+                <Button
+                  variant="primary"
+                  size="lg"
+                  icon={<Check />}
+                  loading={saving}
+                  onClick={() => {
+                    save();
+                    status.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  {saving ? "Enregistrement…" : "Valider les présences"}
+                </Button>
               )}
               {error && mode === "view" ? <FormMessage tone="danger">{error}</FormMessage> : null}
             </div>

@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
+import { StatusBadge } from "@/components/ui/Badge";
 import { Button, buttonClasses, IconButton } from "@/components/ui/Button";
 import type { CoachBoardEventDto } from "@/lib/api/teamLife";
 import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { boardGroups, shortNames } from "./coach-board";
 import { CountsRow } from "./CountsRow";
-import { longDay, timeOf } from "./labels";
+import { longDay, relativeDay, timeOf } from "./labels";
 
 /** Visages montrés avant « + n ». */
 const FACES = 8;
@@ -19,8 +19,7 @@ const FACES = 8;
  * Le prochain rendez-vous du coach en tête de page ; les flèches montrent les
  * suivants (séances et match des 7 prochains jours, choisis par l'API).
  */
-export function NextEvents({ events, timezone, matchHref, onOpenTraining }: { events: CoachBoardEventDto[]; timezone: string; matchHref: (matchId: string) => string; onOpenTraining: (occurrenceId: string) => void }) {
-  const [active, setActive] = useState(0);
+export function NextEvents({ events, now, modified, active, onActive, timezone, matchHref, onOpenTraining }: { events: CoachBoardEventDto[]; /** Heure de la dernière lecture : une séance commencée se relève, elle ne se relance plus. */ now: number; /** Séances modifiées, à signaler. */ modified: ReadonlySet<string>; active: number; onActive: (index: number) => void; timezone: string; matchHref: (matchId: string) => string; onOpenTraining: (occurrenceId: string) => void }) {
   const index = Math.min(active, events.length - 1);
   const event = events[index];
   if (!event) return null;
@@ -30,7 +29,9 @@ export function NextEvents({ events, timezone, matchHref, onOpenTraining }: { ev
   const names = shortNames(event.players.map((p) => p.licencie));
   const waiting = event.players.filter((p) => p.answer === "NONE").length;
   const coming = board?.groups.find((g) => g.answer === "YES")?.players ?? [];
-  const eyebrow = training ? (index === 0 ? "Prochaine séance" : "Séance suivante") : index === 0 ? "Prochain rendez-vous, match" : "Match";
+  const running = training && Date.parse(event.startsAt) <= now;
+  const day = relativeDay(event.startsAt, timezone, new Date(now));
+  const eyebrow = running ? "Séance en cours" : `${training ? (index === 0 ? "Prochaine séance" : "Séance suivante") : index === 0 ? "Prochain rendez-vous, match" : "Match"}${day === "demain" || day === "aujourd'hui" ? `, ${day}` : ""}`;
   const place = [event.location ? displayName(event.location) : null, event.isHome === null ? null : event.isHome ? "à domicile" : "à l'extérieur", event.endsAt ? `jusqu'à ${timeOf(event.endsAt, timezone)}` : null].filter(Boolean).join(", ");
 
   return (
@@ -44,10 +45,10 @@ export function NextEvents({ events, timezone, matchHref, onOpenTraining }: { ev
                 <span className="type-numeric mr-1 text-[13px] text-muted" aria-live="polite">
                   {index + 1} sur {events.length}
                 </span>
-                <IconButton label="Rendez-vous précédent" disabled={index === 0} onClick={() => setActive(index - 1)}>
+                <IconButton label="Rendez-vous précédent" disabled={index === 0} onClick={() => onActive(index - 1)}>
                   <ChevronLeft />
                 </IconButton>
-                <IconButton label="Rendez-vous suivant" disabled={index === events.length - 1} onClick={() => setActive(index + 1)}>
+                <IconButton label="Rendez-vous suivant" disabled={index === events.length - 1} onClick={() => onActive(index + 1)}>
                   <ChevronRight />
                 </IconButton>
               </>
@@ -58,6 +59,11 @@ export function NextEvents({ events, timezone, matchHref, onOpenTraining }: { ev
           </h2>
           {training ? null : <p className="text-reflow text-base font-semibold text-foreground">{event.opponent ? against(event.isHome, event.opponent).replace(/^./, (c) => c.toUpperCase()) : "Adversaire à confirmer"}</p>}
           {place ? <p className="text-reflow text-sm text-muted">{place}</p> : null}
+          {modified.has(event.id) ? (
+            <StatusBadge size="sm" tone="warning">
+              Modifié
+            </StatusBadge>
+          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 @3xl:row-span-2">
@@ -95,14 +101,21 @@ export function NextEvents({ events, timezone, matchHref, onOpenTraining }: { ev
           {training ? (
             <>
               {/* La relance s'écrit et s'envoie dans la séance : jamais au premier appui. */}
-              {waiting ? (
+              {running ? (
+                <Button variant="primary" size="lg" data-occurrence={event.id} onClick={() => onOpenTraining(event.id)}>
+                  Faire l&apos;appel
+                </Button>
+              ) : null}
+              {waiting && !running ? (
                 <Button variant="primary" size="lg" className="px-4" onClick={() => onOpenTraining(event.id)}>
                   {waiting === 1 ? "Relancer 1 joueur" : `Relancer les ${waiting}`}
                 </Button>
               ) : null}
-              <Button size="lg" className="px-4" onClick={() => onOpenTraining(event.id)}>
-                Ouvrir<span className="max-sm:sr-only"> la séance</span>
-              </Button>
+              {running ? null : (
+                <Button size="lg" aria-label="Ouvrir la séance" className="px-4" data-occurrence={event.id} onClick={() => onOpenTraining(event.id)}>
+                  Ouvrir<span className="-ml-1 max-sm:hidden">la séance</span>
+                </Button>
+              )}
             </>
           ) : (
             <Link href={matchHref(event.id)} className={buttonClasses({ variant: "secondary", size: "lg" })}>

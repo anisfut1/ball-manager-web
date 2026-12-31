@@ -29,7 +29,7 @@ const detail: TrainingOccurrenceDetailDto = {
 
 function renderSheet(data: TrainingOccurrenceDetailDto) {
   const client = { detail: vi.fn().mockResolvedValue(data) } as unknown as TeamLifeClient;
-  render(<OccurrenceView occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} />);
+  render(<OccurrenceView occurrenceId="t1" onClose={vi.fn()} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} onFailure={vi.fn()} />);
 }
 
 describe("Fiche séance — lieu", () => {
@@ -57,7 +57,7 @@ describe("Fiche séance — lieu", () => {
   it("Échap avec le menu ouvert ferme le menu, pas la séance ; « Entraînements » ramène à la liste", async () => {
     const onClose = vi.fn();
     const client = { detail: vi.fn().mockResolvedValue(detail) } as unknown as TeamLifeClient;
-    render(<OccurrenceView occurrenceId="t1" onClose={onClose} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} />);
+    render(<OccurrenceView occurrenceId="t1" onClose={onClose} client={client} venues={[]} timezone="Europe/Paris" onChanged={vi.fn()} onFailure={vi.fn()} />);
 
     const trigger = await screen.findByRole("button", { name: "Itinéraire vers Salle B" });
     fireEvent.click(trigger);
