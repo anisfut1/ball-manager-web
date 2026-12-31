@@ -26,9 +26,29 @@ Chaque club garde sa couleur, choisie dans ses réglages. Le texte coloré reste
 ## Ce qui bouge
 
 - **Accueil** : « À faire » passe juste après le prochain match, avant le bilan et les derniers scores.
-- **Matchs** : trois rangées de filtres deviennent une rangée et un bouton de filtres. Domicile et Extérieur sont dans ce bouton.
+- **Filtres** : un seul bouton au lieu de plusieurs rangées à faire glisser (ci-dessous).
 - **Matchs, Résultats, Dérogations** : les onglets deviennent le titre de la page.
 - **Compte à rebours** : sans les secondes.
+
+## Les filtres, réunis
+
+Aujourd'hui, Matchs a jusqu'à quatre rangées, dont une à faire glisser. Résultats, Entraînements et Dérogations font glisser aussi. **Règle unique : ce qui tient sans glisser reste visible ; sinon, un seul bouton.**
+
+- **Le bouton** dit ce qui est choisi : « Toutes les équipes », puis « U13 F et U15 M ». Il devient noir, avec une croix pour tout remettre. Au-delà de deux équipes : « 3 équipes ». Avec un lieu : « U13 F, domicile ».
+- **Le panneau** monte du bas sur téléphone et s'ouvre sous le bouton sur ordinateur. Toutes les équipes y sont en grille : « Mes équipes » d'abord (seulement si la personne en a), puis « Jeunes », « Seniors et loisir », et « Autres » si un nom n'entre dans aucun groupe.
+- **Sous chaque équipe, son nombre de matchs** sur la période choisie. Une équipe sans match est pâle, mais reste sélectionnable.
+- **Matchs : plusieurs équipes à la fois** (nouveau, aujourd'hui une seule). Un bouton « Voir 2 matchs » ferme le panneau. Les adresses partagées avec une seule équipe marchent toujours.
+- **Résultats** : une équipe à la fois, comme aujourd'hui ; la toucher suffit.
+- La période (Journée, À venir, Passés) reste toujours visible : c'est le choix le plus fréquent.
+- Plus de vingt équipes : le panneau défile vers le bas, jamais sur le côté.
+
+| Page | Dans le bouton |
+|---|---|
+| Matchs | Lieu et équipes |
+| Résultats | Équipe |
+| Planning, Entraînements | Équipes ; visibles sans bouton s'il y en a peu |
+| Dérogations | État de la demande |
+| Joueurs, Tables | Inchangé : les filtres tiennent sans glisser. Sinon, même bouton |
 
 ## Rien ne disparaît
 

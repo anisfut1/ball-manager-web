@@ -1,10 +1,11 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>Plan 38 : maquettes (données fictives). index.html?k=famille, coach, matchs, fiche, tables, equipe, resultats, profil, w-accueil, w-matchs, w-tables, w-famille</title>
+<title>Plan 38 : maquettes (données fictives). index.html?k=famille, coach, matchs, fiche, tables, equipe, resultats, profil, w-accueil, w-matchs, w-tables, w-famille ; filtres : fopen, fdone, fres, w-fmatchs</title>
 <link rel="stylesheet" href="base.css" />
-<style>[data-r] { margin: 0 !important; }</style>
+<style>[data-r] { margin: 0 !important; } .phone .p { height: 844px; padding-bottom: 0; }</style>
 <body>
   <script>if (!location.search) location.search = "?k=famille";</script>
   <script src="ic.js"></script>
   <script src="s.js"></script>
+  <script>if (/k=f(open|done|res)/.test(location.search)) document.body.className = "phone";</script>
 </body>
