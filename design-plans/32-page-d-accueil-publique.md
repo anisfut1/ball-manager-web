@@ -38,7 +38,8 @@ Demande du club (31/12) : créer le B avec les traits du ballon, sur le site et 
 
 1. Un ballon dessiné en trait orange tombe, rebondit deux fois et tourne (vraies lignes d'un ballon, calculées en 3D).
 2. Il s'arrête. Le bord, un méridien et l'équateur glissent chacun à leur place dans le logo ; les autres lignes s'effacent.
-3. Le noir du B se remplit de gauche à droite, puis le M sort de derrière. 3,4 secondes en tout.
+3. Le noir du B se remplit de gauche à droite, puis le M sort de derrière.
+4. Un reflet de lumière traverse le logo une seule fois (demande du club). 4,2 secondes en tout, puis plus rien ne bouge.
 
 - Site : une fois par visite, rejouée si on touche le logo. Tracé SVG, sans bibliothèque ni vidéo.
 - Mouvement réduit demandé par l'appareil : logo final tout de suite. Le texte et le club sont utilisables dès le départ, sans attendre la fin.
