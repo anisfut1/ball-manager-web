@@ -1,7 +1,7 @@
 import { CountUp } from "@/components/motion/CountUp";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "./cn";
 
 /**
@@ -32,13 +32,13 @@ export function StatCard({
 }) {
   const body = (
     <>
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className={cn("type-numeric mt-2 text-[40px] leading-none", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground")}>{typeof value === "number" ? <CountUp value={value} /> : (value ?? "—")}</p>
+      <p className="text-[15px] font-medium text-muted">{label}</p>
+      <p className={cn("type-numeric mt-2.5 text-[46px] leading-none tracking-[-0.05em]", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground")}>{typeof value === "number" ? <CountUp value={value} /> : (value ?? "—")}</p>
       {value === null && emptyHint ? <p className="type-meta mt-2">{emptyHint}</p> : hint ? <div className="type-meta mt-2">{hint}</div> : null}
-      {href ? <ArrowUpRight aria-hidden className="absolute bottom-4 right-4 size-4 text-subtle transition-colors duration-[var(--duration-base)] group-hover:text-foreground" /> : null}
+      {href ? <ChevronRight aria-hidden className="absolute right-4 top-5 size-[18px] text-subtle transition-colors duration-[var(--duration-base)] group-hover:text-foreground" /> : null}
     </>
   );
-  const frame = bare ? "relative flex flex-col p-4 sm:p-5" : "surface-card flex flex-col p-4 sm:p-5";
+  const frame = bare ? "relative flex flex-col p-5 sm:p-6" : "surface-card flex flex-col p-5 sm:p-6";
   if (href) {
     return (
       <Link href={href} data-interactive="true" className={cn(frame, "group", bare && "transition-colors duration-[var(--duration-base)] hover:bg-surface-hover", className)}>

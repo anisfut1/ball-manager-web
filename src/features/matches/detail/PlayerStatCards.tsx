@@ -18,7 +18,7 @@ type StatRow = MatchDetailsDto["stats"][number];
  *    défilement horizontal.
  * Photo seulement si la fiche joueur en a une (espace club) ; sinon initiales.
  */
-export function PlayerStatCards({ rows, accent, playerBasePath }: { rows: StatRow[]; accent: boolean; playerBasePath?: string }) {
+export function PlayerStatCards({ rows, playerBasePath }: { rows: StatRow[]; playerBasePath?: string }) {
   const sorted = [...rows].sort((a, b) => (b.points ?? -1) - (a.points ?? -1) || (b.secondsPlayed ?? 0) - (a.secondsPlayed ?? 0));
   const total = (pick: (r: StatRow) => number | null) => rows.reduce((sum, r) => sum + (pick(r) ?? 0), 0);
 
@@ -42,7 +42,7 @@ export function PlayerStatCards({ rows, accent, playerBasePath }: { rows: StatRo
           <ul className="grid max-w-lg grid-cols-3 gap-2">
             {highlights.map((h) => (
               <li key={h.label}>
-                <Highlight label={h.label} row={h.row} value={h.value} accent={accent} href={linkFor(h.row, playerBasePath)} />
+                <Highlight label={h.label} row={h.row} value={h.value} href={linkFor(h.row, playerBasePath)} />
               </li>
             ))}
           </ul>
@@ -77,10 +77,10 @@ function TeamTotal({ label, value }: { label: string; value: number }) {
   );
 }
 
-function Highlight({ label, row, value, accent, href }: { label: string; row: StatRow; value: string; accent: boolean; href: string | null }) {
+function Highlight({ label, row, value, href }: { label: string; row: StatRow; value: string; href: string | null }) {
   const name = displayName(row);
   const body = (
-    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-night shadow-1">
+    <article className="relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-md)] border border-border bg-photo shadow-1">
       <PhotoWithFallback
         src={row.photoUrl}
         alt=""
@@ -91,7 +91,7 @@ function Highlight({ label, row, value, accent, href }: { label: string; row: St
             aria-hidden
             className={cn(
               "absolute inset-0 -z-10 flex items-start justify-center pt-[22%] text-[32px] font-medium text-white/25",
-              accent ? "bg-[#1c1c1e]" : "bg-[#1c1c1e]",
+              "bg-photo",
             )}
           >
             {initials(name)}

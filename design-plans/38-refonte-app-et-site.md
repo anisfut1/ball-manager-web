@@ -1,7 +1,7 @@
 # 38. Refaire l'application et le site avec la direction de la page d'accueil
 
-Statut : **à valider, avec ses maquettes** (31/12/2026). Rien n'est codé.
-Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`38-regles-ui.md`](38-regles-ui.md).**
+Statut : **validé le 31/12/2026**. Étape 1 codée (site et application), rien en ligne.
+Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`REGLES_UI.md`](../design-system/REGLES_UI.md).**
 
 ## L'idée
 
@@ -78,11 +78,28 @@ Le site d'abord dans une copie d'essai, pour ne jamais mélanger les deux styles
 
 | Étape | Contenu |
 |---|---|
-| 1 | Les bases : couleurs, texte, boutons, cartes, navigation, **modèle de page, bouton et panneau de filtre**, confirmation, message, états vides, erreurs, chargement (site et app). Les règles d'interface passent dans `design-system/REGLES_UI.md`, avec leurs contrôles automatiques, et `AGENTS.md` des deux dépôts y renvoie |
+| 1 | Les bases : couleurs, texte, boutons, cartes, navigation, **modèle de page, bouton et panneau de filtre**, confirmation, message, états vides, erreurs, chargement (site et app). `AGENTS.md` des deux dépôts renvoie aux règles d'interface. Page pilote : Matchs |
 | 2 | Familles : accueil, matchs, fiche de match, résultats, équipe, planning, tables, profil, connexion |
 | 3 | Coachs : convocation, entraînements, présences, sondages, dérogations |
 | 4 | Club et administration : tableau de bord, licenciés, tables, suivi, réglages, intégrations ; plateforme |
 | 5 | Emails, images de partage, captures des stores |
+
+### L'administration, page par page (étape 4)
+
+Aucune n'est laissée dans l'ancien style. Les bases de l'étape 1 les habillent déjà ; chacune est ensuite reprise une par une.
+
+| Site | Application | À faire en plus des bases |
+|---|---|---|
+| Suivi : Anomalies | Anomalies | Modèle de liste ; « Retirer » confirmé comme ailleurs |
+| Suivi : Dérogations FBI | Dérogations FBI | Deux rangées de filtres à faire glisser : un seul bouton. « Accepter » et « Refuser » toujours affichés |
+| Suivi : Synchronisation, Feuilles à récupérer, Stats | Synchronisation, Stats | Cinq onglets, trop larges pour un téléphone : même solution que la section Équipes |
+| Tâches coachs | Tâches coachs | Modèle de liste, « + » à droite du filtre |
+| Réglages : Club, Équipes, Gymnases, Intégrations, FBI | Réglages, Équipes, Gymnases, Intégrations | Formulaires selon les règles §6 ; l'aide « Couleur d'accent » à réécrire : la couleur n'habille plus les boutons |
+| Joueurs, fiche, rôles, coachs d'une équipe, demandes à traiter, comptes rattachés | Joueurs, fiche | Six filtres : un seul bouton. Confirmations dans la ligne remplacées |
+| Tables de marque : tableau, classement, accès publics | Tables, accès publics | Une semaine à la fois |
+| Sondages : liste, création, résultats | Sondages | Modèle de liste, aperçu téléphone |
+| Réservation salle (impression PDF comprise) | Réservation salle | Impression vérifiée sur papier A4 |
+| Plateforme : clubs, un club, maintenance | (site seulement) | Même style, sans la couleur d'un club |
 
 Chaque étape a ses maquettes avant/après des écrans qui manquent ici, une PR à relire, et la documentation à jour. La mise en ligne se fait en une fois, étapes 1 à 4 réunies.
 

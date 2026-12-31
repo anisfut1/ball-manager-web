@@ -66,7 +66,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
               <span className="type-numeric">{licenceNumberLabel(licencie, "badge")}</span>
             </StatusBadge>
             {!licencie.active ? <StatusBadge tone="warning">Inactif·ve</StatusBadge> : <StatusBadge tone="success">Actif·ve</StatusBadge>}
-            {isSelf ? <StatusBadge tone="accent">Votre fiche</StatusBadge> : null}
+            {isSelf ? <StatusBadge>Votre fiche</StatusBadge> : null}
           </div>
         </div>
       </header>

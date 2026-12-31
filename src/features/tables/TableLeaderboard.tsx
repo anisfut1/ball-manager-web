@@ -35,8 +35,8 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] border border-border bg-night px-3 pb-5 pt-6 text-white shadow-2 sm:px-6">
-                <p className="mb-5 flex items-center justify-center gap-2 text-xs font-medium text-white/70">
+      <section aria-label="Podium" className="relative isolate overflow-hidden rounded-[var(--radius-xl)] bg-surface-raised px-3 pb-5 pt-6 text-foreground sm:px-6">
+                <p className="mb-5 flex items-center justify-center gap-2 text-xs font-medium text-muted">
           <Trophy aria-hidden className="size-4" />
           {leaderboard.totalDone} table{leaderboard.totalDone > 1 ? "s" : ""} tenue{leaderboard.totalDone > 1 ? "s" : ""} cette saison
         </p>
@@ -52,7 +52,7 @@ export function TableLeaderboard({ leaderboard, playerBasePath }: { leaderboard:
       </section>
 
       {rest.length > 0 ? (
-        <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-raised shadow-1" aria-label="Suite du classement">
+        <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] bg-surface-raised" aria-label="Suite du classement">
           {rest.map((e, i) => (
             <li key={`rest-${i}-${e.licencie.id}`}>
               <MaybeLink href={href(e)}>
@@ -76,9 +76,9 @@ function PodiumSpot({ entry, first }: { entry: TableLeaderboardEntryDto; first: 
         <PhotoWithFallback
           src={entry.licencie.photoUrl}
           alt=""
-          className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-night", medal.ring)}
+          className={cn(size, "rounded-full object-cover ring-4 ring-offset-2 ring-offset-surface-raised", medal.ring)}
           fallback={
-            <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-white/10 text-xl font-medium text-white/75 ring-4 ring-offset-2 ring-offset-night", medal.ring)}>
+            <span aria-hidden className={cn(size, "flex items-center justify-center rounded-full bg-surface-muted text-xl font-medium text-muted ring-4 ring-offset-2 ring-offset-surface-raised", medal.ring)}>
               {monogram(name)}
             </span>
           }
@@ -89,11 +89,11 @@ function PodiumSpot({ entry, first }: { entry: TableLeaderboardEntryDto; first: 
         </span>
       </div>
       <div className="mt-2 flex w-full min-w-0 flex-col">
-        <span className="truncate text-[13px] text-white/80">{entry.licencie.firstName}</span>
+        <span className="truncate text-[13px] text-muted">{entry.licencie.firstName}</span>
         <span className={cn("truncate font-medium", first ? "text-[15px]" : "text-[13px]")}>{entry.licencie.lastName}</span>
       </div>
-      <span className={cn("type-numeric rounded-full bg-white/10 px-2.5 py-1 font-medium leading-none", first ? "text-lg" : "text-[15px]")}>
-        {entry.done} <span className="text-xs font-medium text-white/70">table{entry.done > 1 ? "s" : ""}</span>
+      <span className={cn("type-numeric rounded-full bg-surface-muted px-2.5 py-1 font-medium leading-none", first ? "text-lg" : "text-[15px]")}>
+        {entry.done} <span className="text-xs font-medium text-muted">table{entry.done > 1 ? "s" : ""}</span>
       </span>
     </div>
   );

@@ -28,11 +28,11 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
         >
           Aller au contenu
         </a>
-        <header style={{ viewTransitionName: "site-header" }} className="night-scope night-glass sticky top-0 z-30">
-          <div className="mx-auto flex h-[var(--topbar-height)] w-full max-w-[var(--content-wide)] items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-10">
+        <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-30 max-lg:surface-glass lg:top-[18px] lg:h-0">
+          <div className="mx-auto flex h-[var(--topbar-height)] w-full items-center gap-3 px-4 sm:px-6 lg:surface-glass lg:surface-floating lg:w-fit lg:min-w-[56rem] lg:max-w-[calc(100%-5rem)] lg:gap-6 lg:rounded-full lg:pl-3 lg:pr-2">
             <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
               <ClubLogo name={club.name} src={club.logoUrl} size="sm" />
-              <p className="min-w-0 truncate text-[15px] font-medium text-foreground">{club.name}</p>
+              <p className="min-w-0 truncate text-base font-semibold tracking-[-0.02em] text-foreground">{club.name}</p>
             </div>
             <PublicTopTabs clubSlug={clubSlug} known={known} />
             <div className="flex items-center gap-2 lg:ml-auto">
@@ -40,9 +40,9 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
             </div>
           </div>
         </header>
-        <PwaReconnectNotice />
         {/* Place de la barre du bas (téléphone) : après le pied de page, pas entre lui et la page. */}
-        <div className="pb-safe-nav flex flex-1 flex-col lg:pb-0">
+        <div className="pb-safe-nav flex flex-1 flex-col lg:pb-0 lg:pt-[72px]">
+          <PwaReconnectNotice />
           <main id="main" tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip outline-none">
             <PageTransition>{children}</PageTransition>
           </main>

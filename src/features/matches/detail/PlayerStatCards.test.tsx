@@ -12,7 +12,7 @@ const row = (licencieId: string | null, firstName: string, lastName: string, poi
 
 describe("PlayerStatCards — joueurs réduits", () => {
   it("licencieId null : aucun lien, le nom reste affiché", () => {
-    const { container } = render(<PlayerStatCards rows={[row(null, "Lina", "M.", 12), row("id-2", "Hugo", "B.", 8)]} accent={false} playerBasePath="/public/sete/joueurs" />);
+    const { container } = render(<PlayerStatCards rows={[row(null, "Lina", "M.", 12), row("id-2", "Hugo", "B.", 8)]} playerBasePath="/public/sete/joueurs" />);
     const hrefs = screen.queryAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs.every((h) => h === "/public/sete/joueurs/id-2")).toBe(true);
     expect(hrefs.length).toBeGreaterThan(0);

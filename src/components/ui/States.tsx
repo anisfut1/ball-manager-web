@@ -24,7 +24,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "relative flex flex-col items-center overflow-hidden rounded-[var(--radius-lg)] border border-dashed border-border-strong text-center",
+        "relative flex flex-col items-center rounded-[var(--radius-lg)] bg-surface-raised text-center",
         compact ? "gap-2 px-4 py-6" : "gap-3 px-6 py-10 sm:py-14",
         className,
       )}
@@ -32,7 +32,7 @@ export function EmptyState({
       <span
         aria-hidden
         className={cn(
-          "relative inline-flex items-center justify-center text-subtle [&_svg]:size-5",
+          "relative inline-flex items-center justify-center text-subtle [&_svg]:size-7 [&_svg]:stroke-[1.6]",
         )}
       >
         {icon}
@@ -59,8 +59,8 @@ export function ErrorState({
   className?: string;
 }) {
   return (
-    <div role="alert" className={cn("surface-panel flex flex-col items-center gap-3 border-[color-mix(in_oklab,var(--danger)_18%,transparent)] px-6 py-10 text-center", className)}>
-      <span aria-hidden className="inline-flex items-center justify-center text-danger [&_svg]:size-5">
+    <div role="alert" className={cn("surface-panel flex flex-col items-center gap-3 px-6 py-10 text-center", className)}>
+      <span aria-hidden className="inline-flex items-center justify-center text-muted [&_svg]:size-7 [&_svg]:stroke-[1.6]">
         <AlertTriangle />
       </span>
       <div className="flex max-w-md flex-col gap-1">

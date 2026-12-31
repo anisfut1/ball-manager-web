@@ -17,7 +17,7 @@ import type { MatchShare, ShareSide, TeamShare } from "./share-text";
  * (Scoreboard.tsx, design-system/scsb/MASTER.md), dessiné par `next/og`. Que
  * du flexbox et des styles en ligne : ni Tailwind, ni composant du site, ni
  * police variable (fichiers réduits au latin dans `fonts/`). Couleurs : celles
- * des tokens `--night*`, `--success` et `--danger` de globals.css.
+ * des tokens `--success` et `--danger` de globals.css (fonds nuit gardés ici jusqu'à l'étape 5 du plan 38).
  */
 const NIGHT = "#0a1022";
 const NIGHT_RAISED = "#141c33";

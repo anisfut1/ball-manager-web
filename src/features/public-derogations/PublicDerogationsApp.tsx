@@ -5,7 +5,7 @@ import { CalendarClock, Lock, LogOut, Plus } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card, IconMedallion } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
-import { PageHeader, SectionHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/PageHeader";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { derogationClient, type DerogationSource } from "@/features/derogation-requests/client";
@@ -14,7 +14,7 @@ import { NO_COORDINATOR_MESSAGE } from "@/features/derogation-requests/RequestWi
 import type { DerogationContextDto, DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
 import { DerogationsList } from "@/features/admin/DerogationsList";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
-import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
+import { PublicMatchHeader } from "@/components/public/PublicMatchHeader";
 import { hasDerogationAccess, usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { listPublicDerogations, respondPublicDerogation } from "@/lib/api/publicTables";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
@@ -94,9 +94,9 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
   const manager = data?.context.canManage ?? identity.derogationRequests.canManage;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-       
-        title="Dérogations"
+      <PublicMatchHeader
+        clubSlug={clubSlug}
+        active="derogations"
         description={
           manager
             ? "Les demandes de changement de date envoyées par les coachs. Tu t'occupes des démarches officielles, la conversation garde la trace de tout."
@@ -110,7 +110,6 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
           ) : null
         }
       />
-      <PublicMatchTabs clubSlug={clubSlug} active="derogations" />
       {!manager && !identity.derogationRequests.canCreate ? <Notice tone="warning">Aucune équipe ne t&apos;est associée : tu ne peux pas faire de nouvelle demande. Un administrateur peut cocher tes équipes depuis la liste des joueurs.</Notice> : null}
       {error ? (
         <ErrorState title="Impossible de charger les demandes" description={error.message} />

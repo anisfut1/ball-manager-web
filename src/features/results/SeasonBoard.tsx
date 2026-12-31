@@ -40,7 +40,7 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
         <p className="board-muted text-sm">Bilan du club cette saison</p>
         <p className="type-numeric flex items-baseline gap-4 text-6xl leading-none sm:text-7xl">
           <span className="flex items-baseline gap-2">
-            <CountUp value={won} className="text-white" />
+            <CountUp value={won} className="text-foreground" />
             <span className="board-muted text-lg">V</span>
           </span>
           <span className="flex items-baseline gap-2">
@@ -53,7 +53,7 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="board-muted">Derniers résultats</span>
-          <span className="type-numeric text-white">
+          <span className="type-numeric text-foreground">
             {pct} % <span className="board-muted">de victoires</span>
           </span>
         </div>
@@ -65,22 +65,22 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
             .map((m) => {
               const o = matchOutcome(m);
               return (
-                <Link key={m.id} href={`${matchBasePath}/${m.id}`} className="sheet-box hover:border-white" data-tone={o === "win" ? "success" : o === "loss" ? "danger" : undefined} title={`${m.teamName ?? ""} ${m.scoreHome}–${m.scoreAway} ${displayName(m.opponentName)}`}>
+                <Link key={m.id} href={`${matchBasePath}/${m.id}`} className="sheet-box hover:border-foreground" data-tone={o === "win" ? "success" : o === "loss" ? "danger" : undefined} title={`${m.teamName ?? ""} ${m.scoreHome}–${m.scoreAway} ${displayName(m.opponentName)}`}>
                   {o === "win" ? "V" : o === "loss" ? "D" : "N"}
                 </Link>
               );
             })}
         </div>
         {/* Part des victoires : un trait plein, sans dégradé */}
-        <div aria-hidden className="h-1 overflow-hidden rounded-full bg-white/10">
+        <div aria-hidden className="h-1 overflow-hidden rounded-full bg-surface-muted">
           <div className="h-full origin-left rounded-full bg-accent" style={{ transform: `scaleX(${pct / 100})`, transition: "transform 600ms var(--ease-out)" }} />
         </div>
       </div>
 
       {best ? (
-        <Link href={`${matchBasePath}/${best.match.id}`} className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-white/10 px-4 py-3 transition-colors duration-[var(--duration-base)] hover:border-white/30">
+        <Link href={`${matchBasePath}/${best.match.id}`} className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-border px-4 py-3 transition-colors duration-[var(--duration-base)] hover:border-border-strong">
           <span className="board-muted text-[13px]">Plus large victoire</span>
-          <span className="type-numeric text-2xl text-white">+{best.gap}</span>
+          <span className="type-numeric text-2xl text-foreground">+{best.gap}</span>
           <span className="board-muted max-w-48 truncate text-[13px]">
             {best.match.teamName ?? "Le club"} contre {displayName(best.match.opponentName)}
           </span>

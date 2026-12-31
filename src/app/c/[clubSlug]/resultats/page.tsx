@@ -3,8 +3,9 @@ import { isClubAdmin } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
 import { getShellIdentity } from "@/components/shell/session";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { ListHeader } from "@/components/ui/ListHeader";
+import { sectionTabs } from "@/components/shell/club-sections";
 import { ResultsView } from "@/features/results/ResultsView";
 import { buildCupGroups } from "@/features/results/cup-groups";
 import { buildResultGroups } from "@/features/results/result-groups";
@@ -38,8 +39,7 @@ export default async function ClubResultsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Résultats" description="Scores de la saison, coupes et classements FFBB" />
-      <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="resultats" roles={club.roles} />
+      <ListHeader title="Matchs" tabs={sectionTabs(clubSlug, "matchs", "resultats", club.roles)} description="Scores de la saison, coupes et classements FFBB" />
       <ResultsView
         groups={groups}
         cups={buildCupGroups(matches, now)}

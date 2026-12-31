@@ -10,7 +10,7 @@ import { Button, IconButton } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { Checkbox, Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
 import { PageHeader, SectionHeader } from "@/components/ui/PageHeader";
-import { ChoiceSegments } from "@/features/polls/ChoiceSegments";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { formatDateTime } from "@/features/polls/format";
 import { PhonePreview } from "@/features/polls/PhonePreview";
 import { ChoiceChip } from "@/features/polls/PickerDisclosure";

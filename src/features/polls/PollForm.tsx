@@ -13,7 +13,7 @@ import { SectionHeader } from "@/components/ui/PageHeader";
 import { cn } from "@/components/ui/cn";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import { autoReminderText } from "./auto-reminder";
-import { ChoiceSegments } from "./ChoiceSegments";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { audienceOf, audienceSummary, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
 import { formatDateTime, plural } from "./format";
 import { PhonePreview } from "./PhonePreview";

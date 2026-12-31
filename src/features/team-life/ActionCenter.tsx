@@ -107,7 +107,7 @@ export function ActionCenter({
   const showToast = useCallback((next: { tone: "success" | "danger"; message: string }) => {
     setToast(next);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 3500);
+    toastTimer.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
   /** Réponse optimiste avec le lien de l'enfant concerné ; retour en arrière + message si l'envoi échoue. */

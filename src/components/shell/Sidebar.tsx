@@ -20,13 +20,13 @@ export function NavLink({ item, active, onNavigate }: { item: NavItem; active: b
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex min-h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-sm transition-[background-color,color] duration-[var(--duration-base)]",
+        "group relative flex min-h-11 items-center gap-3 rounded-full px-3.5 text-[15px] font-medium transition-[background-color,color] duration-[var(--duration-base)]",
         active
-          ? "bg-surface-muted font-medium text-foreground"
-          : "text-muted hover:bg-surface-muted hover:text-foreground",
+          ? "bg-[rgb(0_0_0/0.07)] font-semibold text-foreground"
+          : "text-muted hover:bg-[rgb(0_0_0/0.04)] hover:text-foreground",
       )}
     >
-      <Icon aria-hidden strokeWidth={1.5} className={cn("size-4 shrink-0 transition-colors duration-[var(--duration-base)]", active ? "text-foreground" : "text-subtle group-hover:text-muted")} />
+      <Icon aria-hidden strokeWidth={1.8} className={cn("size-[19px] shrink-0 transition-colors duration-[var(--duration-base)]", active ? "text-foreground" : "text-subtle group-hover:text-muted")} />
       <span className="truncate">{item.label}</span>
       {item.badge ? <span className="ml-auto inline-flex shrink-0">{item.badge}</span> : null}
     </Link>
@@ -39,7 +39,7 @@ export function NavSections({ sections, onNavigate }: { sections: NavSection[]; 
     <>
       {sections.map((section, index) => (
         <div key={section.label ?? index} className="flex flex-col gap-0.5">
-          {section.label ? <p className="px-2.5 pb-2 pt-6 text-[13px] text-subtle">{section.label}</p> : null}
+          {section.label ? <p className="px-3.5 pb-2 pt-5 text-[13px] text-subtle">{section.label}</p> : null}
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => (
               <li key={item.href}>
@@ -73,11 +73,11 @@ export function Sidebar({
   licenseeHref?: string;
 }) {
   return (
-    <aside style={{ viewTransitionName: "app-sidebar" }} className="fixed inset-y-0 left-0 z-30 night-scope hidden w-[var(--sidebar-width)] flex-col lg:flex">
+    <aside style={{ viewTransitionName: "app-sidebar" }} className="surface-glass surface-floating fixed bottom-[18px] left-[18px] top-[18px] z-30 hidden w-[calc(var(--sidebar-width)-18px)] flex-col rounded-[28px] lg:flex">
       {/* Marque Ball Manager (2026-10-02) — au-dessus du club courant. */}
-      <Link href="/" className="mx-3 mt-3 flex min-h-10 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 transition-colors duration-[var(--duration-base)] hover:bg-surface-muted">
+      <Link href="/" className="mx-3 mt-3.5 flex min-h-11 items-center gap-2.5 rounded-full px-2.5 transition-colors duration-[var(--duration-base)] hover:bg-[rgb(0_0_0/0.04)]">
         <BrandMark className="size-6 rounded-[6px]" />
-        <span className="text-[15px] font-medium text-foreground">{PLATFORM_NAME}</span>
+        <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">{PLATFORM_NAME}</span>
       </Link>
       <div className="px-3 pb-2 pt-1">
         <WorkspaceSwitcher current={current} workspaces={workspaces} platformLabel={platformLabel} />

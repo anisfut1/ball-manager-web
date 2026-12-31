@@ -1,8 +1,6 @@
 # Règles d'interface de Ball Manager
 
-Statut : **à valider** avec le [plan 38](38-refonte-app-et-site.md). Une fois validé, ce document devient `design-system/REGLES_UI.md` : **une seule version, ici, pour le site et l'application**. L'application y renvoie depuis `docs/DIRECTION_ARTISTIQUE.md` et n'en garde pas de copie.
-
-Écrit d'après le code du site (`08c38e8`) et de l'application (`967c68e`), le 31/12/2026.
+**Une seule version, ici, pour le site et l'application.** Validé par le club le 31/12/2026 ([plan 38](../design-plans/38-refonte-app-et-site.md)). Ce document dit les **comportements** ; l'apparence (couleurs, texte, logo) est dans [`MASTER.md`](scsb/MASTER.md) pour le site et dans `docs/DIRECTION_ARTISTIQUE.md` pour l'application, qui renvoie ici et n'en garde pas de copie.
 
 **Le principe : une même action se fait, se dit et se montre de la même façon partout.** Qui a appris une page sait se servir des autres. À lire avant toute maquette ou tout changement d'écran.
 
@@ -10,7 +8,7 @@ Statut : **à valider** avec le [plan 38](38-refonte-app-et-site.md). Une fois v
 
 | Règle | |
 |---|---|
-| Une page de liste suit le modèle unique | Titre, vue, filtre, semaine, liste ([plan 38](38-refonte-app-et-site.md)) |
+| Une page de liste suit le modèle unique | Titre, vue, filtre, semaine, liste ([plan 38](../design-plans/38-refonte-app-et-site.md)). Sur le site : `ListHeader`, `SegmentedControl`, `FilterBar`, `TeamGrid` |
 | Une fiche (match, équipe, joueur) | Titre, résumé, ligne « vue », cartes |
 | L'action principale | **Une seule par bloc**, noire. Les autres sont grises |
 | Ajouter | « + » noir, à droite du filtre. Nulle part ailleurs |
@@ -110,11 +108,13 @@ Un point et un mot, jamais la couleur seule. **Une couleur, un sens, partout.**
 
 | Couleur | Sens | Mots |
 |---|---|---|
-| Vert | C'est bon | Complet, Confirmé, Présent·e, Victoire |
+| Vert | C'est bon | Complet, Confirmé, Présent·e, Horaire retenu, le mot « Victoire » |
 | Ambre | À regarder | Reporté, À pourvoir, Pas connecté |
 | Rouge | Problème, ou définitif | Annulé, Forfait, Conflit, En retard, Supprimer |
 | Couleur du club | On attend **ta** réponse | À répondre |
 | Gris | En cours, sans suite à donner | En attente, Défaite, Archivé |
+
+La pastille V, D ou N n'est pas un état : noire pour une victoire, grise sinon.
 
 Un match reporté ou annulé garde sa ligne, heure et équipe barrées.
 
@@ -145,13 +145,16 @@ Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait de
 
 ## Ce que la machine vérifie
 
-Pour que ces règles tiennent sans y penser, l'étape 1 ajoute au contrôle automatique, sur les deux dépôts : pas de `window.confirm` ni d'`Alert.alert` hors du composant commun ; pas de date mise en forme hors de l'outil commun ; pas de couleur écrite en dur dans un écran ; et un test qui refuse les mots de la colonne « on n'écrit pas » dans les boutons.
+| Règle | Contrôle | Depuis |
+|---|---|---|
+| Jamais la fenêtre du navigateur pour confirmer | ESLint `no-alert` (site) | Étape 1 |
+| Pas d'`Alert.alert` hors du composant commun (application) ; pas de date mise en forme hors de l'outil commun ; pas de couleur en dur dans un écran ; pas de mot « on n'écrit pas » dans un bouton | À poser quand le dernier écran concerné est refait : avant, ils bloqueraient tout | Étape 4 |
 
 ## Ce qui n'est pas uniforme aujourd'hui
 
 | Constat | Preuve | À faire |
 |---|---|---|
-| Cinq façons de confirmer | Fenêtre commune `useConfirm` ; dans la ligne (`RosterBoard.tsx:105`, `TableSuggestionsSheet.tsx:114`, `AccountApp.tsx:169`) ; fenêtre du navigateur (`DeleteRequestButton.tsx:21`) ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application | Un seul composant par dépôt, tableau 3 |
+| Confirmer de plusieurs façons | Fenêtre commune `useConfirm` ; dans la ligne (`RosterBoard.tsx:105`, `TableSuggestionsSheet.tsx:114`, `AccountApp.tsx:169`) ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application. La fenêtre du navigateur a disparu à l'étape 1 | Un seul composant par dépôt, tableau 3 |
 | Supprimer un licencié : deux confirmations | Dans la ligne depuis la liste (`RosterBoard.tsx:105`), en fenêtre depuis la fiche (`DeletePersonButton.tsx`) | La fenêtre, partout |
 | « C'est fait » : flottant sur le site, bandeau en haut dans l'application | `Toast.tsx` (16 fichiers) ; `Banner` vert (`tables/index.tsx:71`, `derogations/[requestId].tsx:81`) | Message flottant dans l'application aussi |
 | Ouvrir une page : flèche ou chevron | Site : 24 fichiers avec flèche, 24 avec chevron | Chevron |

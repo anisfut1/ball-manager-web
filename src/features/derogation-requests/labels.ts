@@ -9,7 +9,7 @@ import type { DerogationAction, DerogationRequestStatus, DerogationRequestSummar
 
 export const STATUS_META: Record<DerogationRequestStatus, { label: string; tone: BadgeTone }> = {
   REQUESTED: { label: "Demande envoyée", tone: "info" },
-  IN_PROGRESS: { label: "En cours", tone: "accent" },
+  IN_PROGRESS: { label: "En cours", tone: "neutral" },
   NEEDS_CHANGE: { label: "Nouveau créneau demandé", tone: "warning" },
   COMPLETED: { label: "Traitée", tone: "success" },
   CANCELLED: { label: "Annulée", tone: "neutral" },

@@ -50,8 +50,8 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
               scroll={false}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "group relative flex h-11 items-center gap-2 px-3 text-sm transition-colors duration-[var(--duration-base)] [&_svg]:size-4",
-                item.active ? "font-medium text-foreground" : "text-muted hover:text-foreground",
+                "group relative flex h-11 items-center gap-2 px-3 text-[15px] font-medium transition-colors duration-[var(--duration-base)] [&_svg]:size-4",
+                item.active ? "font-semibold text-foreground" : "text-muted hover:text-foreground",
               )}
             >
               {item.icon ? <span aria-hidden className={cn("inline-flex", item.active ? "text-foreground" : "text-subtle group-hover:text-muted")}>{item.icon}</span> : null}
@@ -62,7 +62,7 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
             </Link>
           </li>
         ))}
-        <TabIndicator containerRef={ref} className="bottom-0 bg-accent" />
+        <TabIndicator containerRef={ref} className="bottom-0 bg-foreground" />
       </ul>
     </nav>
   );

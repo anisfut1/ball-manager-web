@@ -60,12 +60,12 @@ export function RecordsBoard({ rows, base }: { rows: { team: Team; record: Seaso
       <h2 id="records-title" className="board-muted text-[13px]">
         Bilan de la saison
       </h2>
-      <ul className="divide-y divide-white/10">
+      <ul className="divide-y divide-border">
         {rows.map(({ team, record }) => (
           <li key={team.id} className="flex flex-col gap-2 py-2.5 last:pb-0 lg:flex-row lg:items-center lg:gap-6">
             <p className="flex items-baseline justify-between gap-4 lg:shrink-0 lg:justify-start">
-              <span className="min-w-0 truncate text-[15px] font-medium text-white lg:w-32">{team.name}</span>
-              <span className="type-numeric flex shrink-0 items-baseline gap-1.5 text-white">
+              <span className="min-w-0 truncate text-[15px] font-medium text-foreground lg:w-32">{team.name}</span>
+              <span className="type-numeric flex shrink-0 items-baseline gap-1.5 text-foreground">
                 <span className="text-2xl leading-none">{record.won}</span>
                 <abbr title="victoires" className="board-muted text-sm no-underline">
                   V
@@ -91,15 +91,15 @@ export function RecordsBoard({ rows, base }: { rows: { team: Team; record: Seaso
             <ul aria-label={`Derniers résultats ${team.name}`} className="scrollbar-none flex w-fit max-w-full min-w-0 flex-row-reverse gap-1 overflow-x-auto">
               {record.results.slice(0, FORM_LIMIT).map((m) => (
                 <li key={m.id} className="shrink-0">
-                  <Link href={`${base}/matchs/${m.id}`} aria-label={resultLabel(m)} title={resultLabel(m)} className="block rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
+                  <Link href={`${base}/matchs/${m.id}`} aria-label={resultLabel(m)} title={resultLabel(m)} className="block rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground">
                     <OutcomeBox outcome={matchOutcome(m) ?? "draw"} />
                   </Link>
                 </li>
               ))}
             </ul>
             {record.best ? (
-              <Link href={`${base}/matchs/${record.best.match.id}`} className="board-muted w-fit max-w-full truncate text-[13px] transition-colors hover:text-white lg:ml-auto">
-                Plus large victoire <span className="type-numeric text-white">+{record.best.gap}</span> contre {displayName(record.best.match.opponentName)}
+              <Link href={`${base}/matchs/${record.best.match.id}`} className="board-muted w-fit max-w-full truncate text-[13px] transition-colors hover:text-foreground lg:ml-auto">
+                Plus large victoire <span className="type-numeric text-foreground">+{record.best.gap}</span> contre {displayName(record.best.match.opponentName)}
               </Link>
             ) : null}
           </li>

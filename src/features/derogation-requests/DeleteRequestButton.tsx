@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useConfirm } from "@/components/ui/Dialog";
 import { derogationClient, type DerogationSource } from "./client";
 
 /**
@@ -16,9 +17,10 @@ export function DeleteRequestButton({ source, requestId, onDeleted }: { source: 
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   async function remove() {
-    if (!window.confirm("Supprimer définitivement cette demande et sa conversation ? La dérogation officielle FBI n'est pas concernée.")) return;
+    if (!(await confirm({ title: "Supprimer cette demande ?", description: "La demande et sa conversation sont supprimées définitivement. La dérogation officielle FBI ne change pas.", confirmLabel: "Supprimer la demande", destructive: true }))) return;
     setBusy(true);
     setError(null);
     try {
@@ -38,6 +40,7 @@ export function DeleteRequestButton({ source, requestId, onDeleted }: { source: 
         Supprimer
       </Button>
       {error ? <span className="type-meta text-danger">{error}</span> : null}
+      {confirmDialog}
     </span>
   );
 }

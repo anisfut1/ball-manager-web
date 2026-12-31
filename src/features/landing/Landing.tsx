@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { StoreBadges } from "@/components/brand/StoreBadges";
 import { cn } from "@/components/ui/cn";
@@ -11,9 +10,6 @@ import type { LandingClub } from "./club-search";
 import styles from "./landing.module.css";
 // Unsplash, photo-1628779238951-be2c9f2a59f4 (licence Unsplash, usage commercial permis), marques du ballon remplacées par le logo BM.
 import hoop from "./panier.jpg";
-
-/** Police de cette page seulement (plan 32). */
-const inter = Inter({ subsets: ["latin"], axes: ["opsz"] });
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -51,7 +47,7 @@ function PhoneExample() {
 /** Page d'accueil de www.ball-manager.fr pour une personne non connectée (design-plans/32-page-d-accueil-publique.md). */
 export function Landing({ clubs }: { clubs: readonly LandingClub[] }) {
   return (
-    <div className={cn(inter.className, "flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[linear-gradient(#fbfbfd,#f5f5f7_800px)] text-[#1d1d1f]")}>
+    <div className={cn("flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[linear-gradient(#fbfbfd,#f5f5f7_800px)] text-[#1d1d1f]")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <a href="#main" className="sr-only z-[80] rounded-full bg-white px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
 

@@ -91,20 +91,20 @@ export function Sheet({
           tabIndex={-1}
           aria-label="Fermer"
           onClick={onClose}
-          className="absolute inset-0 cursor-default bg-[rgb(23_23_26/0.28)] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
+          className="absolute inset-0 cursor-default bg-[rgb(20_20_22/0.34)] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
         />
 
         <div
           ref={panelRef}
           tabIndex={-1}
           className={cn(
-            "relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] border border-b-0 border-border bg-surface shadow-4 outline-none [animation:sheet-up_var(--duration-slow)_var(--ease-out)]",
+            "relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] bg-surface shadow-4 outline-none [animation:sheet-up_var(--duration-slow)_var(--ease-out)]",
             desktopSide
               ? cn(
-                  "sm:h-[calc(100dvh-16px)] sm:max-h-none sm:self-center sm:rounded-[var(--radius-xl)] sm:border-b sm:mr-2 sm:[animation:sheet-left_var(--duration-slow)_var(--ease-out)]",
+                  "sm:h-[calc(100dvh-16px)] sm:max-h-none sm:self-center sm:rounded-[var(--radius-xl)] sm:mr-2 sm:[animation:sheet-left_var(--duration-slow)_var(--ease-out)]",
                   width === "wide" ? "sm:w-[min(900px,calc(100vw-16px))]" : "sm:w-[460px]",
                 )
-              : "sm:mb-4 sm:max-w-lg sm:rounded-[var(--radius-xl)] sm:border-b",
+              : "sm:mb-4 sm:max-w-lg sm:rounded-[var(--radius-xl)]",
           )}
         >
           <div
@@ -114,7 +114,7 @@ export function Sheet({
               desktopSide && "sm:hidden",
             )}
           />
-          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 pb-3 pt-3 sm:pt-4">
+          <div className="flex shrink-0 items-start justify-between gap-3 px-6 pb-2 pt-4 sm:pt-6">
             <div className="text-reflow">
               <h2 id={titleId} className="type-section text-foreground">
                 {title}
@@ -127,16 +127,16 @@ export function Sheet({
               type="button"
               onClick={onClose}
               aria-label="Fermer"
-              className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground sm:size-9"
+              className="-mr-1 -mt-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-muted transition-colors duration-150 hover:text-foreground"
             >
               <X className="size-[18px]" aria-hidden />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-4">
             {children}
           </div>
           {footer ? (
-            <div className="pb-safe shrink-0 border-t border-border bg-surface-raised px-5 py-3">
+            <div className="pb-safe shrink-0 px-6 pb-5 pt-3">
               {footer}
             </div>
           ) : (
