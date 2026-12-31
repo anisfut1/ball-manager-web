@@ -99,6 +99,11 @@ export function formatWeekendLabel(saturdayDateStr: string): string {
   return `Week-end du ${range}`;
 }
 
+/** « Week-end du 2 au 3 janvier » → « 2 et 3 janvier ». */
+export function shortWeekendLabel(label: string): string {
+  return label.replace(/^Week-end du /, "").replace(" au ", " et ");
+}
+
 /**
  * Vrai si `value` est un identifiant de fuseau IANA reconnu par le runtime
  * (« Europe/Paris »). Un fuseau inconnu ferait lever un `RangeError` à

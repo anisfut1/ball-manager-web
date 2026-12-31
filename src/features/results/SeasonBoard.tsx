@@ -65,7 +65,7 @@ export function SeasonBoard({ groups, matchBasePath }: { groups: ResultGroup[]; 
             .map((m) => {
               const o = matchOutcome(m);
               return (
-                <Link key={m.id} href={`${matchBasePath}/${m.id}`} className="sheet-box hover:border-foreground" data-tone={o === "win" ? "success" : o === "loss" ? "danger" : undefined} title={`${m.teamName ?? ""} ${m.scoreHome}–${m.scoreAway} ${displayName(m.opponentName)}`}>
+                <Link key={m.id} href={`${matchBasePath}/${m.id}`} className="sheet-box hover:border-foreground" data-tone={o === "win" ? "success" : o === "loss" ? "danger" : undefined} title={`${m.teamName ?? ""} ${m.scoreHome} : ${m.scoreAway} ${displayName(m.opponentName)}`}>
                   {o === "win" ? "V" : o === "loss" ? "D" : "N"}
                 </Link>
               );

@@ -75,10 +75,9 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
 | [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Prêt** : essayé sur un iPhone et un Android le 31/12, envoi en attente |
-| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : maquettes à valider |
+| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : lot 1 sur 3 codé (onglets, Matchs, fiche de match) |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
-- étape 2 : ligne d'un match, score « 58 : 41 » avec le club qui reçoit à gauche, et chevron aussi sur un match joué (site et application) ;
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 

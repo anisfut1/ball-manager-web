@@ -109,7 +109,8 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.5 Matchs, compositions et statistiques
 - Liste des matchs : filtres équipe, domicile/extérieur, période ; journée par journée, à domicile par gymnase réel (nom écrit par la FFBB, jamais dans le code). Chaque ligne donne le numéro, la journée et la compétition ; un match **reporté, annulé ou forfait** porte un badge (heure barrée s'il n'aura pas lieu à cette date) et la journée l'annonce en haut. « Mes équipes » (espace public et app) filtre en un appui pour une personne reconnue. Mêmes règles sur le site et dans l'app.
-- Détail d'un match en onglets : Informations, Composition, Statistiques, Officiels, e-Marque.
+- Détail d'un match en trois vues : **Infos** (convocation de la personne, informations, outils du coach, officiels, feuille e-Marque), **Équipes** (compositions), **Stats**. Les anciennes adresses `?tab=officiels` et `?tab=emarque` ouvrent Infos à la bonne hauteur. La feuille e-Marque se charge à part : sa panne ne touche pas le reste.
+- Liste des matchs : une ligne par match sur toute la largeur, un groupe par gymnase puis « À l'extérieur ». Score avec le club qui reçoit à gauche.
 - **Statistiques** : totaux de l'équipe, « Top 3 marqueurs » en cartes photo, liste des joueurs (points en grand, minutes, tirs, fautes), tableau détaillé repliable ; chaque joueur du club mène à sa fiche (club ou publique).
 - Garde-fou de publication : une lecture e-Marque « à vérifier » ou en erreur n'est jamais montrée au public.
 - Écrans : `/matchs`, `/matchs/{id}` (club et public).
@@ -257,7 +258,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 
 **Compteurs** (`club_admin`) : `issues.list` et `derogations.list`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club, pour la pastille de « Suivi » ; les onglets de Suivi réutilisent la même réponse.
 
-**Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les onglets de « Matchs » ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
+**Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les pages sœurs de « Matchs » (sélecteur en verre à côté du titre) ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (onglets Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
 Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feuilles` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
 

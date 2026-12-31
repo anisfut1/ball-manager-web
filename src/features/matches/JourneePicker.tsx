@@ -6,6 +6,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Popover, menuItemClass } from "@/components/ui/Popover";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { shortWeekendLabel } from "@/lib/timezone";
 
 export interface JourneeOption {
   saturday: string;
@@ -14,11 +15,6 @@ export interface JourneeOption {
   href: string;
   active: boolean;
   isCurrent: boolean;
-}
-
-/** « Week-end du 3 au 4 octobre » → « 3 et 4 octobre ». */
-function shortLabel(label: string): string {
-  return label.replace(/^Week-end du /, "").replace(" au ", " et ");
 }
 
 function JourneeList({ options, close }: { options: JourneeOption[]; close: () => void }) {
@@ -81,7 +77,7 @@ export function JourneePicker({ options, prevHref, nextHref, currentHref, classN
           trigger={({ toggle, ...aria }) => (
             <button type="button" onClick={toggle} {...aria} className="flex min-h-11 w-full min-w-0 flex-col items-center justify-center rounded-full px-3 leading-tight transition-colors duration-150 hover:bg-[rgb(0_0_0/0.04)]">
               <span className="flex max-w-full items-center gap-1 text-lg font-semibold tracking-[-0.024em] text-foreground">
-                <span className="truncate">{active ? shortLabel(active.label) : "Choisir une journée"}</span>
+                <span className="truncate">{active ? shortWeekendLabel(active.label) : "Choisir une journée"}</span>
                 <ChevronDown aria-hidden className="size-[18px] shrink-0 text-muted" />
               </span>
               {active ? (

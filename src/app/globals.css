@@ -464,20 +464,6 @@
   }
 }
 
-/* Indicateur d'onglet qui glisse d'un onglet à l'autre (transform seulement). */
-.tab-indicator {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 3px;
-  border-radius: 3px;
-  transform-origin: left center;
-  transform: translateX(var(--ind-x, 0)) scaleX(var(--ind-w, 0));
-  pointer-events: none;
-}
-.tab-indicator[data-ready="true"] {
-  transition: transform var(--duration-spring) var(--ease-spring);
-}
 /* L'icône de l'onglet actif saute une fois à l'arrivée. */
 nav [aria-current="page"] > svg,
 nav [aria-current="page"] > span > svg {
@@ -612,9 +598,6 @@ nav [aria-current="page"] > span > svg {
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
-  }
-  .tab-indicator[data-ready="true"] {
-    transition: none;
   }
   .surface-card[data-interactive="true"]:active,
   [data-press]:active {

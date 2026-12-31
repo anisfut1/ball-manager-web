@@ -20,7 +20,7 @@ interface Team {
 
 function resultLabel(m: MatchListItemDto): string {
   const outcome = matchOutcome(m);
-  return `${outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Match nul"} ${m.scoreHome}–${m.scoreAway} contre ${displayName(m.opponentName)}`;
+  return `${outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Match nul"} ${m.scoreHome} : ${m.scoreAway} contre ${displayName(m.opponentName)}`;
 }
 
 /**

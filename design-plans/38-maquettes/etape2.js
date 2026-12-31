@@ -3,7 +3,6 @@ const bk=(t,r="")=>`<div class=top><span class=av style="background:#fff;width:4
 const share=`<span class=av style="background:#fff;width:44px;height:44px">${i("share",18)}</span>`;
 const seg=(l,on)=>`<div class=seg>${l.map((x,n)=>`<span class="${n===on?"on":""}">${x}</span>`).join("")}</div>`;
 const field=(l,v,o={})=>`<div style="margin-top:16px"><div class=s style="font-weight:600;margin:0 4px 7px">${l}</div><div class=f style="height:54px;border-radius:18px;background:${o.bg||"var(--bg)"};padding:0 18px;gap:11px;${o.on?"box-shadow:inset 0 0 0 2px var(--ink)":""};${o.ph?"color:var(--mut)":""}">${o.ic?i(o.ic,19,"mut"):""}<span class=g>${v}</span></div>${o.h?`<div class="s mut" style="margin:7px 4px 0">${o.h}</div>`:""}</div>`;
-const link=t=>`<div style="text-align:center;padding:14px 0 0;font-weight:500;color:var(--mut)">${t}</div>`;
 const ans=(l,on,c)=>`<div class=f style="gap:8px">${l.map((x,n)=>`<span class="b l sm g" style="padding:0 8px;${n===on?`background:var(--${c});color:#fff`:""}">${x}</span>`).join("")}</div>`;
 const bm=z=>`<img src="../../src/components/brand/ball-manager-mark.png" style="width:${z}px;height:${z}px;border-radius:${z*.24}px;display:block" />`;
 const clubRow=(a,n,c)=>`<div class=row><span class=lg style="width:46px;height:46px;font-size:14px;color:${c};background:color-mix(in srgb,${c} 10%,#fff)">${a}</span><b class=g>${n}</b>${chev}</div>`;

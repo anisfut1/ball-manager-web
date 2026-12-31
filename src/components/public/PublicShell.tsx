@@ -21,7 +21,8 @@ export function PublicShell({ clubSlug, known, viewer, club, children }: { clubS
   return (
     <PublicIdentityProvider clubSlug={clubSlug} club={{ name: club.name, logoUrl: club.logoUrl }} viewer={viewer} known={known}>
       <PublicSessionSync />
-      <div style={clubAccentStyle(club.accentColor)} className="accent-scope flex min-h-full flex-1 flex-col">
+      {/* 1 120 px de contenu : au-delà, une ligne de match laisserait un grand vide au milieu. */}
+      <div style={clubAccentStyle(club.accentColor)} className="accent-scope flex min-h-full flex-1 flex-col [--content-wide:1200px]">
         <a
           href="#main"
           className="sr-only z-[80] rounded-md bg-surface-raised px-4 py-2 text-sm font-medium shadow-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

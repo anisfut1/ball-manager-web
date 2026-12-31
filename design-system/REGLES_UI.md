@@ -9,10 +9,13 @@
 | Règle | |
 |---|---|
 | Une page de liste suit le modèle unique | Titre, vue, filtre, semaine, liste ([plan 38](../design-plans/38-refonte-app-et-site.md)). Sur le site : `ListHeader`, `SegmentedControl`, `FilterBar`, `TeamGrid` |
+| Pages sœurs (Matchs, Résultats, Dérogations) | Le titre est la page ouverte. Un **sélecteur en verre** montre les autres : à droite du titre sur ordinateur, dessous sur téléphone (`TabsNav`). Il change de page ; le sélecteur **gris** change la vue de la page. Jamais de trait sous un mot |
 | Une fiche (match, équipe, joueur) | Titre, résumé, ligne « vue », cartes |
+| Sur ordinateur, une carte n'a pas de moitié vide | Une ligne remplit sa largeur : le repère à gauche, le texte au milieu, **les réponses à droite**. Une seule colonne de cartes ; une colonne étroite à droite pour ce qui est court. Jamais deux colonnes dont l'une peut rester vide. Espace des familles : 1 120 px au plus |
+| Un nombre s'écrit une fois | Pas « 1 match » à trois endroits |
 | L'action principale | **Une seule par bloc**, noire. Les autres sont grises |
 | Ajouter | « + » noir, à droite du filtre. Nulle part ailleurs |
-| Rien ne glisse sur le côté | Exceptions : les derniers matchs, les personnes suivies, un tableau de statistiques |
+| Rien ne glisse sur le côté | Exceptions : plus de trois pages sœurs (à résoudre à l'étape 4), les derniers matchs, les personnes suivies, un tableau de statistiques |
 | Filtre, vue et semaine | Dans l'adresse sur le site. Gardés au retour d'une fiche, sur le site et l'application |
 
 ## 2. Toucher

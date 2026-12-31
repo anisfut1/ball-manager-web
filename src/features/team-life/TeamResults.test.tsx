@@ -22,11 +22,11 @@ afterEach(() => {
 });
 
 describe("saison de l'équipe", () => {
-  it("bilan de cette équipe, dernier match (notre score d'abord), lien vers ses résultats", async () => {
+  it("bilan de cette équipe, dernier match (le club qui reçoit à gauche, avec l'issue), lien vers ses résultats", async () => {
     show();
     expect(await screen.findByRole("heading", { name: "Bilan de la saison" })).toBeTruthy();
     expect(api.matches).toHaveBeenCalledWith("demo", expect.objectContaining({ teamId: "t13" }));
-    expect(document.body.textContent).toContain("Dernier match : 41–35 à Mauguio");
+    expect(document.body.textContent).toContain("Dernier match, victoire 35 : 41 à Mauguio");
     expect(href(/^Dernier match/)).toBe("/public/demo/matchs/m2");
     expect(href(/^Classement et tous les résultats/)).toBe("/public/demo/resultats?equipe=u13-f");
   });

@@ -200,7 +200,7 @@ const RESULT_STYLE: Record<NonNullable<PublicPlayerMatchDto["result"]>, { letter
 
 function RecentMatchRow({ match, href }: { match: PublicPlayerMatchDto; href: string }) {
   const result = match.result ? RESULT_STYLE[match.result] : null;
-  const score = match.scoreHome !== null && match.scoreAway !== null ? (match.isHome ? `${match.scoreHome}-${match.scoreAway}` : `${match.scoreAway}-${match.scoreHome}`) : null;
+  const score = match.scoreHome !== null && match.scoreAway !== null ? `${match.scoreHome} : ${match.scoreAway}` : null;
   return (
     <Link href={href} className="group flex min-h-16 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-muted">
       <span

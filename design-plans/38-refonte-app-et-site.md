@@ -27,7 +27,7 @@ Chaque club garde sa couleur, choisie dans ses réglages. Le texte coloré reste
 
 - **Accueil** : « À faire » passe juste après le prochain match, avant le bilan et les derniers scores.
 - **Toutes les listes** : un seul modèle de page et un seul bouton de filtre (ci-dessous).
-- **Matchs, Résultats, Dérogations** : les onglets deviennent le titre de la page.
+- **Matchs, Résultats, Dérogations** : le titre est la page ouverte ; un sélecteur en verre montre les autres (proposition B, choisie à l'étape 2).
 - **Compte à rebours** : sans les secondes.
 
 ## Un seul modèle de page
@@ -86,7 +86,7 @@ Le site d'abord dans une copie d'essai, pour ne jamais mélanger les deux styles
 
 ### Étape 2 en détail : les familles
 
-Statut : **maquettes à valider**. Déjà dessinés et validés : accueil, matchs, fiche de match (Informations), résultats, tables, équipe, planning, profil. Nouveaux écrans ci-dessous.
+Statut : **validé le 31/12/2026, avec les onglets B**. Codé en trois lots : 1. onglets, Matchs, fiche de match ; 2. accueil, équipe, planning, joueur, tables, sondage, entraînement ; 3. choix du club, connexion, profil. Déjà dessinés et validés : accueil, matchs, fiche de match (Informations), résultats, tables, équipe, planning, profil. Nouveaux écrans ci-dessous.
 
 | Écran | Ce qui change | Maquette |
 |---|---|---|
@@ -107,7 +107,7 @@ Statut : **maquettes à valider**. Déjà dessinés et validés : accueil, match
 - **Matchs, Résultats, Planning, Tables : une seule colonne, une ligne par match sur toute la largeur** (heure, équipes, salle, compétition, état). Les deux colonnes côte à côte de l'étape 1 disparaissent : avec un seul match, la seconde restait vide (`w-avenir`, `w-journee`) ;
 - la page ne dépasse pas 1 120 px de large, même sur un grand écran.
 
-**Onglets Matchs, Résultats, Dérogations (retour du club du 31/12).** Le trait sous le mot disparaît. Deux propositions : A, les pages sont le titre (déjà codé à l'étape 1, `w-ongletsa`) ; B, un titre et un sélecteur en verre à droite (`w-ongletsb`). Conseillé : A, une seule forme de bouton par écran et le même dessin que sur téléphone.
+**Onglets Matchs, Résultats, Dérogations (retour du club du 31/12).** Le trait sous le mot disparaît. Deux propositions : A, les pages sont le titre (déjà codé à l'étape 1, `w-ongletsa`) ; B, un titre et un sélecteur en verre à droite (`w-ongletsb`). **Choisi : B** (`onga`, `ongb` : les deux sur téléphone).
 
 Partout : score « 58 : 41 », le club qui reçoit à gauche.
 

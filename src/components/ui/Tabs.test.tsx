@@ -20,9 +20,9 @@ afterEach(() => {
 });
 
 describe("TabsNav", () => {
-  it("affiche le trait sous l'onglet actif dès le premier rendu", () => {
-    const { container } = render(<TabsNav label="Onglets" items={items("Deux")} />);
-    expect(container.querySelector<HTMLElement>(".tab-indicator")?.style.getPropertyValue("--ind-x")).toBe("112px");
+  it("dit quelle page est ouverte, avec son nombre", () => {
+    render(<TabsNav label="Onglets" items={items("Deux").map((item) => ({ ...item, count: 3 }))} />);
+    expect(screen.getAllByRole("link", { current: "page" }).map((link) => link.textContent)).toEqual(["Deux3"]);
   });
 
   it("fait défiler la barre jusqu'à l'onglet actif s'il est hors de l'écran", () => {
