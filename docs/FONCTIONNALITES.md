@@ -399,6 +399,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2026-12-31**
+- **Refonte, familles, lot 3** (plan 38, pas en ligne) : un titre par étape pour entrer dans son espace, code en six cases, « Voir les matchs du club » quand on attend une réponse ; Mon compte : une seule liste, « Afficher » change de personne, « Ne plus suivre » et « Me déconnecter partout » demandent confirmation, entrée vers l'espace du club ; page de connexion commune en une seule carte.
 - **Refonte, familles, lot 2** (plan 38, branche `claude/refonte-da`, pas en ligne) : accueil, résultats, équipe, planning, fiche joueur, tables et podium en verre, réponse à un sondage. Tous les choix du club dans [`design-system/CHOIX.md`](../design-system/CHOIX.md).
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
 - **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.

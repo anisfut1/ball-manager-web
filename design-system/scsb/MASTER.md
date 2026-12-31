@@ -31,6 +31,7 @@
 | Formes | Boutons, filtres, barres : tout ronds. Champ 18, menu 22, panneau 32 | `--radius-*` |
 | Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, sélecteur de pages sœurs, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
 | Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière | `podium.module.css` |
+| Champ | Filet gris sur fond blanc ; sur une carte blanche seule (connexion, compte) : fond gris, sans filet, 54 de haut. Le nom au-dessus, « (facultatif) » si besoin, jamais d'astérisque | `Input variant="soft"` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
 | Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf le gris de chargement | `globals.css` |
 

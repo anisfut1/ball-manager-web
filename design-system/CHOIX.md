@@ -38,6 +38,11 @@ Maquettes : [`design-plans/38-maquettes/`](../design-plans/38-maquettes/index.ht
 | Classement des tables | Liste ; première place en grand ; podium en aluminium (« ça fait cheap ») ; podium en verre clair (« pas assez fancy ») ; verre avec un ballon derrière (« on ne voit pas bien le podium ») | **Podium en verre teinté** or, argent, cuivre, sur fond calme (§4) |
 | Photo | Partout, ou nulle part | **Une seule**, le panier, sur le prochain match de l'accueil |
 | Logo animé | Lecture en boucle | Une fois, à l'ouverture |
+| Choisir son club | Bandeau orange, boutons orange | Logo BM, une carte, chaque club à **sa** couleur |
+| Personnes suivies, dans le profil | Deux listes avec les mêmes noms (application) | **Une seule** : « Affiché » sur la personne ouverte, « Afficher » pour changer |
+| « Ne plus suivre » | En un clic, sans question (site) | **Confirmé, avec le nom**, bouton noir. Seule la suppression du compte est rouge |
+| Connexion commune | Moitié d'écran décorée d'une feuille de marque | Une carte au centre, rien d'autre |
+| Code reçu par email | Un champ | **Six cases**, mais un seul champ dessous : coller et remplir automatiquement marchent |
 | Compte à rebours | Avec les secondes | **Sans** : « 2 j 20 h 14 min » |
 
 ## 3. Les briques communes
@@ -114,6 +119,31 @@ Titre, « Classement des tables », « Mes tables », puis les semaines : celle 
 ### Sondage
 Titre, question, détails, date limite à la couleur du club. « Je réponds pour » si l'on suit plusieurs personnes. Les choix dans une carte, bouton noir « Envoyer la réponse pour Lina ». Qui voit quoi est écrit dessous.
 
+### Choisir son club (application)
+Logo BM (76), « Choisis ton club », une phrase, la recherche au-delà de sept clubs, puis une carte : blason de 46 à la couleur du club, nom, ›. Dessous : « Matchs et résultats ouverts à tous. Pour ton espace, retrouve ton nom et crée ton compte. »
+
+### Entrer dans son espace
+**Un titre par étape**, porté par l'écran ; la carte ne le répète pas.
+
+| Étape | Titre | Ce que contient la carte |
+|---|---|---|
+| Chercher | Celui de la page demandée (« Ton espace licencié », « Tables de marque »…) | Prénom et nom, « Rechercher », puis « C'est moi » ou « Ce n'est aucun de ces noms » |
+| Compte | « Crée ton compte », « Connecte-toi » | La personne choisie et « Changer », les deux choix, email, mot de passe avec « Afficher » en toutes lettres |
+| Code | « Regarde tes emails » | Six cases de 60 de haut, « Changer d'adresse », « Renvoyer le code » |
+| Mot de passe | « Mot de passe oublié », puis « Regarde tes emails » | On ne dit jamais si le compte existe |
+| Introuvable | « Prévenir le club » | Nom, email, message facultatif |
+| Fini | « Demande envoyée », « Le club doit valider » | Ce qui se passe maintenant, et « Voir les matchs du club » : personne ne reste bloqué |
+
+Les trois étapes numérotées restent à gauche sur ordinateur (celle en cours en noir, les autres cochées) ; sur téléphone, seulement à la recherche. « Déjà un compte ? » est dans sa propre carte. Champs : fond gris, 54 de haut, sans filet, sur carte blanche.
+
+### Profil
+Rond, nom, email, rôles en une ligne. Puis : **Licenciés suivis** (état ou « Afficher », deux boutons gris, « Ajouter un licencié » en noir), club(s), notifications (application), **Connexion** (cet appareil, tous mes appareils), **Compte** (supprimer). Sur ordinateur, l'identité reste à gauche et chaque action est à droite de sa ligne. Un échec s'écrit dans le bloc de l'action.
+
+« En attente du club » en ambre, « Refusé par le club » en rouge : ces personnes ne s'affichent pas et n'invitent personne.
+
+### Connexion commune (`/login`) et liens reçus par email
+Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui sert aussi aux dirigeants.
+
 ## 6. Écarts assumés, et ce qui reste
 
 | Sujet | Où on en est |
@@ -121,10 +151,12 @@ Titre, question, détails, date limite à la couleur du club. « Je réponds pou
 | Résultats | Le premier plan prévoyait deux vues ; la maquette validée ensuite les met l'une sous l'autre. C'est la maquette qui est codée |
 | Tables, filtre par équipe et une semaine à la fois | Prévus par le plan, absents de la maquette : à décider à l'étape 4, avec l'espace du club |
 | Checklist du coach sur téléphone | Avant « À faire » (la maquette la met après) : l'ordre de lecture reste celui du clavier et des lecteurs d'écran |
+| Équipe de chaque personne, dans le profil du site | L'API ne donne pas son nom : la ligne montre seulement la personne |
 | Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |
 | Page Entraînements du coach, création et suivi des sondages | Étape 3 |
 | Application, différences voulues | Sondages de l'équipe tout en bas de la page (demande du club du 27/12) ; une séance s'ouvre pour tout le monde (elle a sa page) ; choix d'itinéraire et d'agenda par le menu du téléphone ; petits textes en 14 et titres de bloc en 23 |
 | Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |
+| **Animations de chargement** | Demandé pour après la refonte : repartir du logo BM animé de la page d'accueil, maquettes d'abord |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
 

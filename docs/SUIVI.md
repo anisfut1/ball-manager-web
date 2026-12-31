@@ -75,7 +75,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
 | [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Prêt** : essayé sur un iPhone et un Android le 31/12, envoi en attente |
-| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : lots 1 et 2 sur 3 codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage). Reste le lot 3 : choix du club, connexion, profil. Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
+| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Reste : étapes 3 (coachs), 4 (club et administration) et 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
@@ -111,6 +111,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**
+- **Après la refonte (demande du 31/12) : les animations de chargement**, site et application, en repartant du logo BM animé de la page d'accueil (plans 32 et 37). Maquettes animées à valider avant de coder. Jusque-là : la forme de la page en gris (`REGLES_UI.md` §5).
 - Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).
 - Après le 31 janvier : retirer le code des anciens liens personnels.
 - Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.

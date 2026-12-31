@@ -2,50 +2,31 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { forgetCachedAccount, setIgnoreClubSession } from "@/lib/account/client";
 import { signInAction } from "@/server/actions/auth";
 import type { AuthActionResult } from "@/lib/auth/service";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
+import { PasswordField } from "@/features/account/PasswordField";
 import { Notice } from "@/components/ui/Notice";
 
 const initialState: AuthActionResult = { error: null };
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [state, formAction, isPending] = useActionState(signInAction, initialState);
-  const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
 
   return (
     <form action={formAction} onSubmit={() => {
         setIgnoreClubSession(false);
         forgetCachedAccount();
-      }} className="flex w-full flex-col gap-5">
+      }} className="flex w-full flex-col gap-4">
       {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
-      <Field label="Email" required>
-        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" />}
+      <Field label="Adresse email" required>
+        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" variant="soft" />}
       </Field>
 
-      <Field label="Mot de passe" required>
-        {(props) => (
-          <span className="relative flex">
-            <Input {...props} name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" className="pr-12" />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-              aria-pressed={showPassword}
-              className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] text-muted transition-colors duration-150 hover:bg-surface-muted hover:text-foreground"
-            >
-              {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-            </button>
-          </span>
-        )}
-      </Field>
-
-      <Link href="/mot-de-passe-oublie" className="-mt-2 self-end text-[13px] text-muted underline underline-offset-4 hover:text-foreground">
-        Mot de passe oublié ?
-      </Link>
+      <PasswordField label="Mot de passe" name="password" value={password} onChange={setPassword} autoComplete="current-password" />
 
       {state.error ? (
         <Notice tone="danger" live>
@@ -53,9 +34,12 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         </Notice>
       ) : null}
 
-      <Button type="submit" variant="ink" size="lg" loading={isPending} iconRight={isPending ? undefined : <ArrowRight />} className="mt-1 w-full">
+      <Button type="submit" variant="primary" size="lg" loading={isPending} className="mt-1 w-full">
         {isPending ? "Connexion…" : "Se connecter"}
       </Button>
+      <Link href="/mot-de-passe-oublie" className="inline-flex min-h-11 items-center self-center text-[15px] font-medium text-muted hover:text-foreground">
+        Mot de passe oublié ?
+      </Link>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 # 38. Refaire l'application et le site avec la direction de la page d'accueil
 
-Statut : **validé le 31/12/2026**. Étape 1 et lots 1 et 2 de l'étape 2 codés (site et application), rien en ligne. **Tous les choix et leur raison : [`CHOIX.md`](../design-system/CHOIX.md).**
+Statut : **validé le 31/12/2026**. Étapes 1 et 2 codées (site et application), rien en ligne. **Tous les choix et leur raison : [`CHOIX.md`](../design-system/CHOIX.md).**
 Maquettes : [`38-maquettes/`](38-maquettes/index.html), données fictives. **Règles d'interface, à respecter ensuite dans toute évolution : [`REGLES_UI.md`](../design-system/REGLES_UI.md).**
 
 ## L'idée
@@ -113,7 +113,7 @@ Partout : score « 58 : 41 », le club qui reçoit à gauche.
 
 ### Lot 3 : choix du club, connexion, profil
 
-Statut : **maquettes complètes proposées le 31/12/2026, à valider**. Le chemin principal (`e1` à `e4`, `w-connexion`, `profil`) était déjà validé ; les cas autour sont nouveaux.
+Statut : **validé et codé le 31/12/2026**. Le chemin principal (`e1` à `e4`, `w-connexion`, `profil`) était déjà validé ; les cas autour sont nouveaux.
 
 | Écran | Ce qui change | Maquette |
 |---|---|---|

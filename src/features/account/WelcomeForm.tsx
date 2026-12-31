@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, MailWarning } from "lucide-react";
+import { MailWarning } from "lucide-react";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -62,7 +62,7 @@ export function WelcomeForm({ tokenHash, type, next, submitLabel }: { tokenHash:
         <Notice tone="warning" icon={<MailWarning />} title="Ce lien n'est plus valable">
           Il a déjà été utilisé ou il a expiré. Demande un nouveau lien : il arrive en quelques secondes.
         </Notice>
-        <ButtonLink href={next.startsWith("/public/") ? next : "/mot-de-passe-oublie"} variant="primary" size="lg" iconRight={<ArrowRight />} className="w-full">
+        <ButtonLink href={next.startsWith("/public/") ? next : "/mot-de-passe-oublie"} variant="primary" size="lg" className="w-full">
           Recevoir un nouveau lien
         </ButtonLink>
       </div>
@@ -78,7 +78,7 @@ export function WelcomeForm({ tokenHash, type, next, submitLabel }: { tokenHash:
           {error}
         </Notice>
       ) : null}
-      <Button type="submit" variant="primary" size="lg" loading={pending} iconRight={pending ? undefined : <ArrowRight />} className="mt-1 w-full">
+      <Button type="submit" variant="primary" size="lg" loading={pending} className="mt-1 w-full">
         {submitLabel}
       </Button>
     </form>

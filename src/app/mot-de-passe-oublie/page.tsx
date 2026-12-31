@@ -8,13 +8,8 @@ export const metadata: Metadata = { title: `Mot de passe oublié · ${PLATFORM_N
 export default function ForgotPasswordPage() {
   return (
     <AccountLayout
-      eyebrow="Mot de passe oublié"
-      title={
-        <>
-          Pas de panique
-        </>
-      }
-      lead="Indique ton email : tu reçois un lien pour choisir un nouveau mot de passe."
+      title="Mot de passe oublié"
+      lead="On t'envoie un lien pour en choisir un nouveau"
     >
       <ForgotPasswordForm />
     </AccountLayout>

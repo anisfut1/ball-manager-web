@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
+import { MailCheck } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
@@ -34,28 +34,28 @@ export function ForgotPasswordForm() {
         <Notice tone="success" icon={<MailCheck />} title="Regarde ta boîte mail">
           Si un compte existe pour <span className="font-medium text-foreground">{sentTo}</span>, un email « Nouveau mot de passe » vient de partir. Pas reçu d&apos;ici quelques minutes ? Regarde dans tes indésirables.
         </Notice>
-        <ButtonLink href="/login" variant="ghost" icon={<ArrowLeft />}>
-          Retour à la connexion
+        <ButtonLink href="/login" variant="ghost">
+          Revenir à la connexion
         </ButtonLink>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="flex w-full flex-col gap-5">
-      <Field label="Email" required>
-        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" value={email} onChange={(e) => setEmail(e.target.value)} />}
+    <form onSubmit={submit} className="flex w-full flex-col gap-4">
+      <Field label="Adresse email" required>
+        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@club.fr" value={email} onChange={(e) => setEmail(e.target.value)} variant="soft" />}
       </Field>
       {error ? (
         <Notice tone="danger" live>
           {error}
         </Notice>
       ) : null}
-      <Button type="submit" variant="primary" size="lg" loading={pending} iconRight={pending ? undefined : <ArrowRight />} disabled={!email.trim()} className="w-full">
-        Recevoir le lien
+      <Button type="submit" variant="primary" size="lg" loading={pending} disabled={!email.trim()} className="w-full">
+        Envoyer le lien
       </Button>
-      <ButtonLink href="/login" variant="ghost" icon={<ArrowLeft />}>
-        Retour à la connexion
+      <ButtonLink href="/login" variant="ghost">
+        Revenir à la connexion
       </ButtonLink>
     </form>
   );
