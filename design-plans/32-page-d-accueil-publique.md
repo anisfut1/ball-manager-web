@@ -1,6 +1,6 @@
 # 32. Une page d'accueil publique pour www.ball-manager.fr
 
-Statut : **à valider, avec ses maquettes** (version 2 du 31/12/2026 ; la première date du 27/12). Rien n'est codé. Le plan 33 (« Inscrire mon club ») est dans `ball-manager-back`, `docs/plans/`.
+Statut : **à valider, avec ses maquettes** (version 3 du 31/12/2026). Rien n'est codé. Le plan 33 (« Inscrire mon club ») est dans `ball-manager-back`, `docs/plans/`.
 
 ## Constat
 
@@ -10,36 +10,30 @@ Statut : **à valider, avec ses maquettes** (version 2 du 31/12/2026 ; la premi�
 
 ## Ce qui change
 
+Retour du club (31/12) : la page ne doit pas ressembler à une page fabriquée par une IA. Donc aucun slogan, aucune colonne d'arguments, aucune carte de démonstration : une question utile, de vrais résultats, un texte simple.
+
 Une personne **non connectée** voit, sur `/`, dans cet ordre :
 
-1. **En-tête** : la marque et « Se connecter ».
-2. **Titre** : « Votre club de basket, du calendrier FFBB à la table de marque », et une phrase.
-3. **Trouver mon club**, juste à côté sur ordinateur, juste en dessous sur téléphone : les clubs actifs, avec leur logo, vers leur page publique.
-4. **Logos des stores** (composant du plan 35).
-5. **Le tableau d'affichage** d'un match, en grand.
-6. **Familles, coachs, dirigeants** : un titre, une phrase et l'écran réel correspondant (convocation, match à préparer, tables du samedi).
-7. **Pied de page** : aide, confidentialité, suppression de compte, connexion, « service indépendant, sans lien avec la FFBB ».
+1. **En-tête** : la marque et « Se connecter » (lien souligné, pas un bouton).
+2. **Trouver mon club** : le titre de la page. Chaque club sur une ligne, avec son logo et trois liens : Matchs, Résultats, Créer mon compte. En dessous : « Pas besoin de compte pour voir les matchs. Il en faut un pour répondre au coach, s'inscrire à une table ou suivre ses enfants. »
+3. **Derniers résultats**, sur fond nuit, de bord à bord : cinq vrais résultats, présentés comme le tableau d'affichage du gymnase (`.night-scope`, `.team-caps`, `type-numeric` ; vainqueur en blanc, l'autre en `.board-dim`). « Tout voir » mène aux résultats du club.
+4. **À quoi sert Ball Manager** : deux courts paragraphes. **Sur téléphone** : une phrase et les logos des stores (plan 35).
+5. **Pied de page** : aide, confidentialité, suppression de compte, « indépendant de la FFBB ».
 
-Une personne **connectée** ne voit aucune différence : son club, son espace licencié, le choix ou l'espace plateforme.
+Une personne **connectée** ne voit aucune différence.
 
-`/login` : « la page de votre club » devient un lien vers la liste. « Aucun club pour l'instant » (compte sans club ni fiche) montre la même liste.
+`/login` : « la page de votre club » devient un lien vers la liste. « Aucun club pour l'instant » montre la même liste.
 
-### Trouver mon club, selon le nombre de clubs
+### Selon le nombre de clubs
 
-| Clubs | Affichage |
-|---|---|
-| 1 à 6 | Tous, une grande carte chacun |
-| 7 et plus | Champ « Nom de votre club », les 6 premiers par ordre alphabétique sur des lignes plus fines, « Voir les 50 clubs » |
+| Clubs | Liste | Derniers résultats |
+|---|---|---|
+| 1 | Une ligne | Les cinq derniers du club |
+| 2 à 6 | Une ligne chacun | Les cinq plus récents, tous clubs confondus |
+| 7 et plus | Champ « Nom du club », les 6 premiers par ordre alphabétique, « Voir les 50 clubs » | Masqués : il faudrait une route de l'API qui les réunisse, à faire à ce moment-là |
 
-- La recherche porte sur le nom, sans tenir compte des accents ni des majuscules, dans la liste déjà reçue : aucun appel de plus. Le nombre de résultats est annoncé aux lecteurs d'écran.
-- Rien trouvé : « Aucun club à ce nom » et « Vérifiez le nom, ou demandez à votre club s'il utilise Ball Manager. »
-- Elle apparaît d'elle-même au septième club. Chercher par ville demanderait de l'enregistrer : hors de ce plan.
-
-## Ce qui a changé depuis la version 1
-
-- « Trouver mon club » remonte tout en haut : c'est ce que cherchent les familles.
-- « Inscrire mon club » n'apparaît nulle part tant que le plan 33 n'est pas en ligne.
-- Titre qui parle à tous, plus seulement aux dirigeants ; logos des stores ; lien depuis `/login`.
+- La recherche porte sur le nom, sans accents ni majuscules, dans la liste déjà reçue. Le nombre de résultats est annoncé aux lecteurs d'écran. Rien trouvé : « Aucun club à ce nom ».
+- Résultats : `GET /public/clubs/{slug}/matches`, déjà publique, lue par le serveur et gardée cinq minutes. Ni nom de joueur, ni photo. Aucun résultat, ou API en panne : le bloc n'apparaît pas.
 
 ## Google et partage
 
@@ -50,7 +44,7 @@ Une personne **connectée** ne voit aucune différence : son club, son espace li
 
 ## Règles
 
-- Vrais composants (`Scoreboard`, `ConvocationCard`, `CoachMatchCard`, `SheetPreview`), données fictives, non cliquables, ignorés par les lecteurs d'écran (chaque texte dit l'essentiel).
+- Rien d'inventé : clubs et résultats viennent de l'API. Mêmes couleurs, police et chiffres que le reste du site (`src/app/globals.css`), aucun style nouveau.
 - Aucun chiffre, avis, prix ni promesse inventés. Logos des stores : ceux du plan 35.
 - Vouvoiement, comme sur `/login`.
 - La liste des clubs vient de `GET /public/clubs`, déjà publique (choix du club dans l'app). Le club de démonstration n'y est jamais. API en panne : la page s'affiche sans la liste.
@@ -71,7 +65,7 @@ Une personne **connectée** ne voit aucune différence : son club, son espace li
 
 1. `src/proxy.ts` et `src/config/site.ts` : `/` ouvert **à l'identique seulement** (`PUBLIC_PATHS` compare un début d'adresse : y ajouter `/` ouvrirait tout le site).
 2. `src/app/page.tsx` : page d'accueil sans session, comportement actuel avec.
-3. `src/features/landing/` : la page et ses données d'exemple.
+3. `src/features/landing/` : la page, la liste avec sa recherche, le tableau des résultats.
 4. `src/app/sitemap.ts`, `/login`, image partagée, `docs/FONCTIONNALITES.md`.
 
 Aucune modification de l'API, aucun script Supabase, rien dans l'app.

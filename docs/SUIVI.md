@@ -68,7 +68,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 
 | Plan | Sujet | État |
 |---|---|---|
-| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr` | **À valider**, version 2 avec maquettes (31/12) |
+| [32](../design-plans/32-page-d-accueil-publique.md) | Page d'accueil publique de `www.ball-manager.fr` | **À valider**, version 3 avec maquettes (31/12) |
 | 33 | « Inscrire mon club » | **En attente** ; surtout de l'API, rangé dans son dépôt (`docs/plans/`) |
 | [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **En ligne** ; lot 2 fait par le plan 36 |
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
