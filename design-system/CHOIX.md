@@ -155,6 +155,8 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |
 | Page Entraînements du coach, création et suivi des sondages | Étape 3 |
 | Application, différences voulues | Sondages de l'équipe tout en bas de la page (demande du club du 27/12) ; une séance s'ouvre pour tout le monde (elle a sa page) ; choix d'itinéraire et d'agenda par le menu du téléphone ; petits textes en 14 et titres de bloc en 23 |
+| Couleur de chaque club dans « Choisis ton club » | La liste publique de l'API ne la donne pas : orange pâle pour tous, sauf un club déjà ouvert sur le téléphone. À ajouter à l'API |
+| Profil de l'application | Le nom affiché est celui de la personne ouverte, l'email dit « Connecté avec » ; la suppression garde sa page détaillée (ce qui est effacé, ce qui reste) |
 | Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |
 | **Animations de chargement** | Demandé pour après la refonte : repartir du logo BM animé de la page d'accueil, maquettes d'abord |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
