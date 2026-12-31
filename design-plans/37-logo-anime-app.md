@@ -1,6 +1,6 @@
 # 37. Le logo BM s'anime à l'ouverture de l'application
 
-Statut : **validé et codé le 31/12/2026**, dans [`ball-manager-app`](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md). Reste l'essai sur de vrais appareils.
+Statut : **validé et codé le 31/12/2026**, dans [`ball-manager-app`](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md). Essayé avec succès sur un iPhone et un Android ; envoi en attente.
 Maquette à jouer : [`37-ouverture-app.html`](37-ouverture-app.html) (toucher pour rejouer).
 
 ## Constat
