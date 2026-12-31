@@ -24,6 +24,17 @@ Une personne **connectée** ne voit aucune différence : son club, son espace li
 
 `/login` : « la page de votre club » devient un lien vers la liste. « Aucun club pour l'instant » (compte sans club ni fiche) montre la même liste.
 
+### Trouver mon club, selon le nombre de clubs
+
+| Clubs | Affichage |
+|---|---|
+| 1 à 6 | Tous, une grande carte chacun |
+| 7 et plus | Champ « Nom de votre club », les 6 premiers par ordre alphabétique sur des lignes plus fines, « Voir les 50 clubs » |
+
+- La recherche porte sur le nom, sans tenir compte des accents ni des majuscules, dans la liste déjà reçue : aucun appel de plus. Le nombre de résultats est annoncé aux lecteurs d'écran.
+- Rien trouvé : « Aucun club à ce nom » et « Vérifiez le nom, ou demandez à votre club s'il utilise Ball Manager. »
+- Elle apparaît d'elle-même au septième club. Chercher par ville demanderait de l'enregistrer : hors de ce plan.
+
 ## Ce qui a changé depuis la version 1
 
 - « Trouver mon club » remonte tout en haut : c'est ce que cherchent les familles.
@@ -68,6 +79,7 @@ Aucune modification de l'API, aucun script Supabase, rien dans l'app.
 ## Validation
 
 - Tests : sans session, `/` s'affiche et toutes les autres pages privées redirigent encore ; avec session, comportement actuel ; API en panne.
+- Tests : 1, 6, 7 et 50 clubs ; recherche sans accent ; aucun résultat ; sans JavaScript, les premiers clubs restent accessibles.
 - 320, 390, 768 et 1 280 px, clavier, lecteur d'écran, `next build`.
 - Compatible avec la protection des scripts (CSP).
 
