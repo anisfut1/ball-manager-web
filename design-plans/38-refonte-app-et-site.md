@@ -129,6 +129,36 @@ Statut : **validé et codé le 31/12/2026**. Le chemin principal (`e1` à `e4`, 
 
 **À savoir.** « Ne plus suivre » n'avait aucune confirmation sur le site : elle en a une. Aucun texte de sécurité ni aucun droit ne change ; les étapes et l'API restent les mêmes. États déjà prévus et gardés : lien personnel expiré ou arrêté, compte sans fiche, site injoignable, notifications refusées par le téléphone, ancien lien à créer en compte.
 
+### Étape 3 en détail : les coachs
+
+Statut : **maquettes proposées le 31/12/2026, à valider**. Déjà validés : accueil du coach (`coach`), modèle de la page (`f4`), nouveau créneau (`b7`). Relevé complet des écrans actuels fait sur le site et l'application : chaque bouton et chaque information a sa place ci-dessous.
+
+| Écran | Aujourd'hui | Proposé | Maquette |
+|---|---|---|---|
+| Entraînements | Une longue page : défilé, créneaux, séances passées, puis prochaines séances tout en bas | Trois vues : À venir, Passés, Créneaux. La prochaine séance en tête ; ses flèches font défiler les suivantes et le match, comme aujourd'hui | `k1`, `k2`, `k3`, `w-k1` |
+| Assiduité | Une carte du défilé, coupée sur téléphone | En tête de Passés, cinq séances ; le tableau entier s'ouvre au toucher | `k2` |
+| Annuler une période | Bouton en bas de la page | Dans À venir et Créneaux | `k19` |
+| Séance | Compteurs, puis tout l'effectif | Compteurs et relance ensemble, sans réponse en premier | `k4` |
+| Appel | Trois boutons par joueur, vert et gris | Un sélecteur par joueur, « Valider » toujours visible | `k5`, `w-k5` |
+| Fiche de match, côté coach | Trois blocs séparés | « Préparer le match » : trois étapes cochées, un seul bouton noir, celui de l'étape à faire | `k6` |
+| Convocation | Site : 3 étapes dans un panneau. Application : 4 | **3 étapes partout** ; tout sur une page à l'ordinateur | `k8`, `k9`, `k10`, `w-k8` |
+| Convocation envoyée | Alerte parmi le reste | « Le match a changé » passe en premier, avec son bouton | `k7` |
+| Relancer | Envoi immédiat (match, séance), fenêtre (sondage) ou simple lien (défilé) | **Toujours le même panneau** : qui, message facultatif, « Envoyer la relance », copier pour WhatsApp | `k11` |
+| Maillots | Toucher un nom attribue aussitôt | On choisit, puis on valide. « Personne pour l'instant » retire (l'API le permet, aucun bouton ne le faisait) | `k12` |
+| Sondages | « En cours », puis « Terminés » dessous | Deux vues, « + » pour créer | `k13`, `k14`, `k15`, `w-k14` |
+| Dérogations | « Nouvelle demande » sous le titre | Même modèle ; « On attend ta réponse » en premier | `k16`, `k17`, `k18`, `w-k17` |
+
+**Gardé, même si la maquette ne le montre pas** : tri et photos des joueurs, conflits de deux matchs, blocages avant l'envoi, textes pour joueur majeur, numéro de mise à jour, limite et historique des relances, rang du lavage et « a vu l'information », précisions et visibilité d'un sondage, « Rouvrir », « En semaine », raison d'un créneau refusé, « Vérifier ce créneau », avertissement sans coordinateur, actions du coordinateur et boutons FBI (étape 4).
+
+**Mots uniques** : Relancer ; Annuler la séance, Arrêter le créneau, Annuler la demande (jamais deux « Annuler » côte à côte : l'abandon se dit « Retour ») ; Créer un sondage ; Nouvelle demande ; Refus.
+
+**Corrigé en même temps** (défauts trouvés pendant le relevé)
+- Convocation du site : fermée puis rouverte, l'heure, le lieu et le message revenaient aux valeurs de départ.
+- Application : « Arrêter » un créneau sans confirmation depuis un des deux écrans ; page qui charge sans fin pour qui n'a pas le droit ; maillots modifiables sur un match passé ; « Modifier » et « Annuler » sur une séance terminée ; gymnase tapé à la main au lieu d'être choisi ; dates et heures tapées.
+- Site : pas de « Réessayer » sur Entraînements, Séance et Dérogations ; « Touchez » au milieu du tutoiement.
+
+Trois lots : 1. entraînements, séance, appel ; 2. convocation, relance, maillots ; 3. sondages, dérogations. Aucun changement d'API ni de droit.
+
 ### L'administration, page par page (étape 4)
 
 Aucune n'est laissée dans l'ancien style. Les bases de l'étape 1 les habillent déjà ; chacune est ensuite reprise une par une.
