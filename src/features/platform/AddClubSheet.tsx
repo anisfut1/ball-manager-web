@@ -12,7 +12,7 @@ const PARIS = "Europe/Paris";
  * Nouveau club (`POST /v1/platform/clubs`). L'invitation du premier administrateur est envoyée par ball-manager-back ; si
  * elle ne part pas, le club existe quand même et on le dit.
  */
-export function AddClubSheet({ onClose, onAdded }: { onClose: () => void; onAdded: (result: { name: string; inviteError: string | null; invited: string | null }) => void }) {
+export function AddClubSheet({ onClose, onAdded }: { onClose: () => void; onAdded: (result: { name: string; slug: string; inviteError: string | null; invited: string | null }) => void }) {
   const [form, setForm] = useState({ name: "", ffbbClubId: "", adminEmail: "", timezone: PARIS, slug: "" });
   const set = (patch: Partial<typeof form>) => setForm((previous) => ({ ...previous, ...patch }));
   const name = form.name.trim();
@@ -27,7 +27,7 @@ export function AddClubSheet({ onClose, onAdded }: { onClose: () => void; onAdde
       problem={() => (name && form.ffbbClubId.trim() ? null : "Il manque le nom ou le code FFBB.")}
       onSave={async () => {
         const result = await browserApi.platform.createClub({ name, ffbbClubId: form.ffbbClubId.trim(), timezone: form.timezone, slug: form.slug.trim() || undefined, adminEmail: adminEmail || undefined });
-        onAdded({ name, inviteError: result.adminInviteError ?? null, invited: adminEmail || null });
+        onAdded({ name, slug: result.slug, inviteError: result.adminInviteError ?? null, invited: adminEmail || null });
       }}
       onClose={onClose}
     >

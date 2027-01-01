@@ -13,7 +13,7 @@ import type { PlatformClubDto } from "@/lib/api/platform";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
 /**
- * Maintenance du stockage (retour du club, 2026-09-29), pour toute la plateforme. Ce qui efface demande avant, en rouge, et
+ * Maintenance du stockage (retour du club, 2026-09-29), pour toute la plateforme. Ce qui supprime demande avant, en rouge, et
  * dit ce qui reste.
  */
 export function MaintenanceActions({ clubs }: { clubs: readonly PlatformClubDto[] }) {
@@ -28,17 +28,17 @@ export function MaintenanceActions({ clubs }: { clubs: readonly PlatformClubDto[
         run={async () => {
           const { matchesRetried, matchesExamined, matchesSkippedNoFile } = await browserApi.platform.retryFailedEmarqueImports();
           if (matchesExamined === 0) return "Aucune feuille en erreur.";
-          return `${plural(matchesRetried, "feuille")} à relire sur ${matchesExamined} en erreur${matchesSkippedNoFile > 0 ? `. ${plural(matchesSkippedNoFile, "fichier déjà effacé", "fichiers déjà effacés")} : à télécharger de nouveau` : ""}. La lecture se fait au prochain passage.`;
+          return `${plural(matchesRetried, "feuille")} à relire sur ${matchesExamined} en erreur${matchesSkippedNoFile > 0 ? `. ${plural(matchesSkippedNoFile, "fichier déjà supprimé", "fichiers déjà supprimés")} : à télécharger de nouveau` : ""}. La lecture se fait au prochain passage.`;
         }}
       />
       <Task
-        title="Effacer les fichiers des feuilles"
+        title="Supprimer les fichiers des feuilles"
         description="Libère de la place, pour tous les clubs. Les statistiques déjà lues restent."
-        label="Effacer les fichiers"
-        confirm={{ title: "Effacer les fichiers des feuilles de match ?", description: "Pour tous les clubs. Les statistiques, les compositions et les scores déjà lus restent. Les fichiers d'origine ne pourront plus être ouverts.", confirmLabel: "Effacer les fichiers", destructive: true }}
+        label="Supprimer les fichiers"
+        confirm={{ title: "Supprimer les fichiers des feuilles de match ?", description: "Pour tous les clubs. Les statistiques, les compositions et les scores déjà lus restent. Les fichiers d'origine ne pourront plus être ouverts.", confirmLabel: "Supprimer les fichiers", destructive: true }}
         run={async () => {
           const { documentsPurged, documentsExamined, errors } = await browserApi.platform.purgeEmarqueDocuments();
-          return `${plural(documentsPurged, "fichier effacé", "fichiers effacés")} sur ${documentsExamined}${errors > 0 ? `, ${errors} en échec` : ""}.`;
+          return `${plural(documentsPurged, "fichier supprimé", "fichiers supprimés")} sur ${documentsExamined}${errors > 0 ? `, ${errors} en échec` : ""}.`;
         }}
       />
       <Task
@@ -46,7 +46,7 @@ export function MaintenanceActions({ clubs }: { clubs: readonly PlatformClubDto[
         description="Supprime les matchs d'un club joués avant le 1er août de la saison en cours."
         label="Supprimer les saisons passées"
         disabled={!club}
-        confirm={club ? { title: `Supprimer les saisons passées de ${club.name} ?`, description: "Tous les matchs d'avant le 1er août de la saison en cours disparaissent, avec leurs compositions, statistiques, officiels, documents et dérogations. C'est définitif. La saison en cours reste.", confirmLabel: "Supprimer définitivement", destructive: true } : undefined}
+        confirm={club ? { title: `Supprimer les saisons passées de ${club.name} (${club.slug}) ?`, description: "Tous les matchs d'avant le 1er août de la saison en cours disparaissent, avec leurs compositions, statistiques, officiels, documents et dérogations. C'est définitif. La saison en cours reste.", confirmLabel: "Supprimer les saisons passées", destructive: true } : undefined}
         run={async () => {
           const { matchesDeleted, seasonStart } = await browserApi.platform.deleteOldSeasons(clubId);
           return `${plural(matchesDeleted, "match supprimé", "matchs supprimés")} pour ${club?.name ?? "ce club"}, avant le ${new Date(seasonStart).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}.`;
@@ -57,7 +57,7 @@ export function MaintenanceActions({ clubs }: { clubs: readonly PlatformClubDto[
             <Select {...props} value={clubId} onChange={(e) => setClubId(e.target.value)}>
               {clubs.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {c.name} ({c.slug})
                 </option>
               ))}
             </Select>

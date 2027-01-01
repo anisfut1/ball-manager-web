@@ -200,8 +200,7 @@ describe("envoyer", () => {
     const client = setup(makeClient({ create: vi.fn().mockRejectedValueOnce(new ApiError(400, "CLOSES_AT_PAST", "x")).mockRejectedValue(new Error("réseau")) }));
     fill();
     keep();
-    const message = await screen.findByText("La date de fin doit être à venir.");
-    expect(screen.getByLabelText(/^Date de fin/).getAttribute("aria-describedby")).toContain(message.id);
+    await waitFor(() => expect(screen.getByLabelText(/^Date de fin/).getAttribute("aria-invalid")).toBe("true"));
     keep();
     expect(await screen.findByText(/peut-être déjà enregistré/)).toBeTruthy();
     expect(client.send).not.toHaveBeenCalled();
@@ -245,6 +244,31 @@ describe("téléphone : trois étapes", () => {
     click("Voir l'aperçu");
     expect(window.location.search).toBe("?etape=3");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Tout est bon ?");
+  });
+});
+
+describe("téléphone : un refus se lit à l'étape où l'on est", () => {
+  const phone = async (client: PollFormClient, step: 2 | 3) => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+    setup(client);
+    fill();
+    click("Continuer");
+    if (step === 3) click("Voir l'aperçu");
+    await ready();
+  };
+
+  it("« Garder en brouillon » à l'étape 2 : l'échec s'écrit dans le formulaire", async () => {
+    await phone(makeClient({ create: vi.fn().mockRejectedValue(new ApiError(409, "X", "x")) }), 2);
+    fireEvent.click(screen.getAllByRole("button", { name: "Garder en brouillon" })[0]!);
+    const form = within(screen.getByRole("form"));
+    expect(await form.findByText(/n'a pas pu être enregistré/)).toBeTruthy();
+  });
+
+  it("envoi refusé sur un champ d'une autre étape : la raison est à côté du bouton", async () => {
+    await phone(makeClient({ create: vi.fn().mockRejectedValue(new ApiError(400, "CLOSES_AT_PAST", "x")) }), 3);
+    click("Envoyer le sondage");
+    const all = await screen.findAllByText("La date de fin doit être à venir.");
+    expect(all.some((el) => !screen.getByRole("form").contains(el))).toBe(true);
   });
 });
 

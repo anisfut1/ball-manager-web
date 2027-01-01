@@ -70,7 +70,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
     setError(null);
     steps.go(next);
   };
-  useLeaveGuard(!sent && (slot !== null || comment.trim() !== ""), () => confirm({ title: "Quitter sans envoyer ?", description: "Le créneau choisi et ton message seront perdus.", confirmLabel: "Quitter", cancelLabel: "Continuer la demande" }));
+  useLeaveGuard(!sent && (slot !== null || comment.trim() !== ""), () => confirm({ title: "Quitter sans envoyer ?", description: say("Le créneau choisi et ton message seront perdus.", "Le créneau choisi et votre message seront perdus."), confirmLabel: "Quitter", cancelLabel: "Continuer la demande" }));
 
   async function send() {
     if (!match || !slot || sending) return;
@@ -110,7 +110,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
       <EmptyState
         icon={<CalendarSearch />}
         title={say("Aucune équipe à ta charge", "Aucune équipe à votre charge")}
-        description="Seul un coach peut demander une dérogation pour les matchs de ses équipes. Demande à l'administrateur du club de t'attribuer le rôle Coach."
+        description={`Seul un coach peut demander une dérogation pour les matchs de ses équipes. ${say("Demande à l'administrateur du club de t'attribuer le rôle Coach.", "Demandez à l'administrateur du club de vous attribuer le rôle Coach.")}`}
       />
       </div>
     );
@@ -162,7 +162,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
         <p className="text-reflow text-[17px] leading-snug text-muted">{match && step > 1 ? `${requestTitle(match)}${match.venueName ? `, ${displayName(match.venueName)}` : ""}, au lieu du ${match.matchDatetime ? `${formatDayLong(match.matchDatetime, tz)} à ${formatTime(match.matchDatetime, tz)}` : "créneau à confirmer"}` : say("Celui que tu veux déplacer", "Celui à déplacer")}</p>
       </div>
 
-      {noCoordinator ? <Notice tone="warning">{NO_COORDINATOR_MESSAGE} Tu pourras préparer ta demande, mais pas l&apos;envoyer tant qu&apos;un coordinateur n&apos;est pas désigné par l&apos;administrateur.</Notice> : null}
+      {noCoordinator ? <Notice tone="warning">{NO_COORDINATOR_MESSAGE} {say("Tu pourras préparer ta demande", "Vous pourrez préparer votre demande")}, mais pas l&apos;envoyer tant qu&apos;un coordinateur n&apos;est pas désigné par l&apos;administrateur.</Notice> : null}
 
       {/* Créneau pris entre-temps : on est revenu à la liste. */}
       {error && !slot ? errorNotice : null}

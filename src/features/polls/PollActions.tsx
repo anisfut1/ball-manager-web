@@ -34,7 +34,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 /** Exporter (administrateur seulement, avec le filtre courant), clore, rouvrir, supprimer. */
-export function PollActions({ client, clubSlug, poll, closesAt, open, answered, canExport, timezone, selection }: { client: PollActionsClient; clubSlug: string; poll: PollMeta; closesAt: string; open: boolean; answered: number; canExport: boolean; timezone: string; selection: readonly (string | null)[] }) {
+export function PollActions({ client, clubSlug, poll, closesAt, open, answered, canExport, timezone, selection }: { client: PollActionsClient; clubSlug: string; poll: PollMeta; closesAt: string; open: boolean; /** Du sondage entier, même quand l'écran est filtré : tout est supprimé. */ answered: number; canExport: boolean; timezone: string; selection: readonly (string | null)[] }) {
   const router = useRouter();
   const [confirm, confirmDialog] = useConfirm();
   const [busy, setBusy] = useState<"export" | "close" | "delete" | null>(null);
@@ -48,9 +48,11 @@ export function PollActions({ client, clubSlug, poll, closesAt, open, answered, 
       await work();
     } catch {
       setError(failure);
-    } finally {
       setBusy(null);
+      return;
     }
+    // Supprimé : on quitte la page, le bouton ne doit plus servir.
+    if (action !== "delete") setBusy(null);
   }
 
   const exportCsv = () =>
@@ -82,6 +84,7 @@ export function PollActions({ client, clubSlug, poll, closesAt, open, answered, 
       async () => {
         await client.remove(poll.id);
         router.push(`/c/${clubSlug}/sondages?deleted=1`);
+        router.refresh();
       },
       "Le sondage n'a pas pu être supprimé. Réessayez dans un instant.",
     );

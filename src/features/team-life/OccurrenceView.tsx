@@ -251,7 +251,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                   <h2 id="roster-title" className="sr-only">
                     Joueurs
                   </h2>
-                  {t.counts ? <p className="px-1 text-sm text-muted">Réponses avant la séance : {countsSummary(t.counts).replaceAll(", ", ", ")}</p> : null}
+                  {t.counts ? <p className="px-1 text-sm text-muted">Réponses avant la séance : {countsSummary(t.counts)}</p> : null}
                 </>
               ) : (
                 <SectionHeader id="roster-title" title="Réponses" />

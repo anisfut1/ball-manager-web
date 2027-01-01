@@ -193,7 +193,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
       ) : null}
 
       <ol className="surface-card divide-y divide-border px-4 sm:px-5">
-        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts).replaceAll(", ", ", ") : `${they} répondent depuis leur accueil. Aucune convocation n'est créée à cette étape.`}>
+        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts) : `${they} répondent depuis leur accueil. Aucune convocation n'est créée à cette étape.`}>
           {!a.openedAt ? (
             closed ? null : (
               <Button className="sm:self-start" variant={next === "availability" ? "primary" : "secondary"} loading={busy} onClick={() => void openAvailability()}>

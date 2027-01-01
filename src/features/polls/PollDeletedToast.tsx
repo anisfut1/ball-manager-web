@@ -1,24 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Toast } from "@/components/ui/Toast";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
 
 /** Toast « Sondage supprimé » après retour sur la liste (`?deleted=1`), puis nettoie l'URL. */
 export function PollDeletedToast() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const deleted = searchParams.get("deleted") === "1";
+  const deleted = useSearchParams().get("deleted") === "1";
   const [visible, setVisible] = useState(deleted);
 
   useEffect(() => {
     if (!deleted) return;
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("deleted");
-    const rest = params.toString();
-    router.replace(rest ? `${pathname}?${rest}` : pathname);
-  }, [deleted, pathname, router, searchParams]);
+    // Sans naviguer : l'adresse nue peut être gardée 30 s, avec le sondage supprimé.
+    rememberInUrl({ deleted: null });
+  }, [deleted]);
 
   useEffect(() => {
     if (!visible) return;

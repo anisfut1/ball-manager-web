@@ -18,6 +18,7 @@ import { TeamTiles } from "@/features/licencies/TeamTiles";
 import { CountsRow } from "@/features/team-life/CountsRow";
 import { dateKeyOf, timeOf } from "@/features/team-life/labels";
 import { TeamGrid } from "@/features/teams/TeamGrid";
+import { useClubTimeHint } from "@/lib/ui/club-time";
 import { useLeaveGuard } from "@/lib/ui/use-leave-guard";
 import { useSteps } from "@/lib/ui/use-steps";
 import { autoReminderText } from "./auto-reminder";
@@ -134,12 +135,25 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
       await rewind();
       // `replace` : le retour arrière ne ramène jamais au formulaire d'un sondage déjà envoyé.
       router.replace(`/c/${clubSlug}/sondages/${saved.id}${action === "send" ? "?envoye=1" : ""}`);
+      // Pages gardées 30 s : sans relecture, l'ancien brouillon reviendrait.
+      router.refresh();
     } catch (error) {
       setServerErrors(toFieldError(error));
       setBusy(null);
     }
   }
 
+  /** Refus de l'API sur un champ d'une autre étape : sur téléphone, ce champ est caché, la raison s'écrit donc aussi près du bouton. */
+  const refused = (shown: readonly (keyof FieldErrors)[]) => Object.entries(serverErrors).find(([field, text]) => text && field !== "action" && !shown.includes(field as keyof FieldErrors))?.[1];
+  const wideFailure = errors.action ?? ((checked === "all" && !valid) || refused([]) ? "Corrigez les champs en rouge." : undefined);
+  /** Téléphone : dans la barre des boutons, qui recouvrirait un message placé au-dessus d'elle. */
+  const phoneFailure = (text: string | undefined) =>
+    text ? (
+      <div className="px-2 pb-1 lg:hidden">
+        <FormMessage tone="danger">{text}</FormMessage>
+      </div>
+    ) : null;
+  const clubTime = useClubTimeHint(timezone);
   const closesLabel = closesAt ? formatDateTime(closesAt, timezone) : null;
   const reminder = autoReminderText(closesAt, now, timezone);
   const summary = form.audienceType === "all" ? "tout le club" : audienceSummary(form, categories, groups, teams).label;
@@ -256,7 +270,7 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
                 ))}
               </div>
               <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
-                <Field label="Date de fin" required error={errors.closesAt}>
+                <Field label="Date de fin" required error={errors.closesAt} hint={clubTime}>
                   {(props) => <Input {...props} variant="soft" type="date" value={form.closeDate} onChange={(e) => change({ closeDate: e.target.value })} />}
                 </Field>
                 <Field label="Heure de fin" required>
@@ -321,6 +335,7 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
           </section>
 
           <StepFoot>
+            {step === 2 ? phoneFailure(errors.action ?? refused(["audience"])) : null}
             <Button type="submit" variant="primary" size="lg">
               {step === 1 ? "Continuer" : "Voir l'aperçu"}
             </Button>
@@ -330,20 +345,21 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
 
         <div className={cn("flex min-w-0 flex-col gap-4 lg:sticky lg:top-24", step !== 3 && "max-lg:hidden")}>
           <PhonePreview title={form.title} question={form.question} answerType={form.answerType} options={form.options} closesLabel={closesLabel} />
-          <div className="text-reflow px-1 text-sm text-muted">
-            {summary ? <p className="font-medium text-foreground">Pour {summary}</p> : null}
-            {preview ? (
-              `${plural(preview.reachable, "personne")} ${preview.reachable > 1 ? "recevront" : "recevra"} une notification. Vous ne pourrez plus modifier le sondage.`
-            ) : current ? (
-              <CountFailed onRetry={() => setAttempt((n) => n + 1)} />
-            ) : audience ? (
-              "On compte les personnes concernées…"
-            ) : (
-              "Choisissez à qui l'envoyer."
-            )}
-          </div>
-          {errors.action ? <FormMessage tone="danger">{errors.action}</FormMessage> : checked === "all" && !valid ? <FormMessage tone="danger">Corrigez les champs en rouge.</FormMessage> : null}
+          <div className="empty:hidden max-lg:hidden">{wideFailure ? <FormMessage tone="danger">{wideFailure}</FormMessage> : null}</div>
           <StepFoot always>
+            <div className="text-reflow px-1 text-sm text-muted">
+              {summary ? <p className="font-medium text-foreground">Pour {summary}</p> : null}
+              {preview ? (
+                `${plural(preview.reachable, "personne")} ${preview.reachable > 1 ? "recevront" : "recevra"} une notification. Vous ne pourrez plus modifier le sondage.`
+              ) : current ? (
+                <CountFailed onRetry={() => setAttempt((n) => n + 1)} />
+              ) : audience ? (
+                "On compte les personnes concernées…"
+              ) : (
+                "Choisissez à qui l'envoyer."
+              )}
+            </div>
+            {step === 3 ? phoneFailure(errors.action ?? refused([])) : null}
             <Button variant="primary" size="lg" loading={busy === "send"} disabled={busy !== null || (valid && !preview)} onClick={() => void finish("send")}>
               {busy === "send" ? "Envoi…" : "Envoyer le sondage"}
             </Button>

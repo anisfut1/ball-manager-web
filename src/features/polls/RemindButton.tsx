@@ -19,7 +19,7 @@ export interface RemindClient {
  * Bouton de relance d'un sondage ; il ouvre le panneau commun. Désactivé (avec la raison en libellé) tant que le délai
  * de 12 h n'est pas écoulé ou que la limite est atteinte ; les erreurs 409 s'affichent dans le panneau.
  */
-export function RemindButton({ client, pollId, quota, timezone, count, label, categories, licencieIds, variant = "primary", reasonBelow = false, now, onReminded, describeError }: { client: RemindClient; pollId: string; quota: ReminderQuota; timezone: string; count: number; label: string; categories?: readonly (string | null)[]; licencieIds?: readonly string[]; variant?: "primary" | "secondary"; /** Bouton toujours « Relancer », raison écrite dessous ; noir seulement s'il peut servir. */ reasonBelow?: boolean; now?: Date; /** Page chargée dans le navigateur : recharge ses données (sinon la page serveur est rafraîchie). */ onReminded?: () => void; describeError?: (error: unknown, timezone: string) => ReturnType<typeof remindError> }) {
+export function RemindButton({ client, pollId, quota, timezone, count, label, categories, licencieIds, variant = "primary", reasonBelow = false, now, announce, onReminded, describeError }: { client: RemindClient; pollId: string; quota: ReminderQuota; timezone: string; count: number; label: string; categories?: readonly (string | null)[]; licencieIds?: readonly string[]; variant?: "primary" | "secondary"; /** Bouton toujours « Relancer », raison écrite dessous ; noir seulement s'il peut servir. */ reasonBelow?: boolean; now?: Date; /** Le bouton disparaît après l'envoi : son écran montre le message à sa place. */ announce?: (message: string) => void; /** Page chargée dans le navigateur : recharge ses données (sinon la page serveur est rafraîchie). */ onReminded?: () => void; describeError?: (error: unknown, timezone: string) => ReturnType<typeof remindError> }) {
   const router = useRouter();
   const say = useSay();
   const [open, setOpen] = useState(false);
@@ -42,7 +42,7 @@ export function RemindButton({ client, pollId, quota, timezone, count, label, ca
     const result = await client.remind(pollId, body);
     setUsed(result.reminders.used);
     setNextAllowedAt(result.reminders.nextAllowedAt);
-    setToast(`${plural(result.reminded, "personne relancée", "personnes relancées")}`);
+    (announce ?? setToast)(`${plural(result.reminded, "personne relancée", "personnes relancées")}`);
     if (onReminded) onReminded();
     else router.refresh();
   }

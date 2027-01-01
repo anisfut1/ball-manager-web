@@ -10,7 +10,7 @@ import { FilterOptions } from "@/components/ui/FilterOptions";
 import { RetryButton } from "@/components/ui/RetryButton";
 import { EmptyState } from "@/components/ui/States";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
-import { displayStatus, formatDateTime, formatDay, pollHeading, STATUS_LABELS, STATUS_TONES, untilLabel, type PollDisplayStatus } from "./format";
+import { audienceLabel, displayStatus, formatDateTime, formatDay, pollHeading, STATUS_LABELS, STATUS_TONES, untilLabel, type PollDisplayStatus } from "./format";
 import { PollCard } from "./PollCard";
 
 const ALL = "";
@@ -21,7 +21,7 @@ const endOf = (poll: PollDto) => Date.parse(poll.closedAt ?? poll.closesAt);
 /** Dans une liste : qui a reçu le sondage. */
 function audienceOfPoll(poll: PollDto): string {
   if (poll.scope === "team") return poll.teams?.map((t) => t.name).join(", ") || "Sondage d'équipe";
-  return poll.audience.type === "all" ? "Tout le club" : "Une partie du club";
+  return audienceLabel(poll.audience, poll.teams?.map((t) => t.name));
 }
 
 /**

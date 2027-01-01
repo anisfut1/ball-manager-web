@@ -263,7 +263,7 @@ export function EmarquePanel({ match, documents, previousSheets = [], mode, isAd
         </Notice>
       ) : null}
 
-      {match.emarque.sheetScore ? <SheetScores score={match.emarque.sheetScore} home={homeName} away={awayName} /> : null}
+      {match.emarque.sheetScore ? <SheetScores score={match.emarque.sheetScore} home={homeName} away={awayName} canDownload={mode === "club" && isAdmin} /> : null}
 
       <div className="mt-6 flex flex-col gap-3">
         <p className="type-eyebrow">Documents</p>

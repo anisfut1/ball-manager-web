@@ -21,6 +21,7 @@ export function DraftActions({ clubId, clubSlug, pollId, heading }: { clubId: st
     try {
       await browserApi.polls.remove(clubId, pollId);
       router.push(`/c/${clubSlug}/sondages?deleted=1`);
+      router.refresh();
     } catch {
       setError("Le brouillon n'a pas pu être supprimé. Réessayez dans un instant.");
       setBusy(false);

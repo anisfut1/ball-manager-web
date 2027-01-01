@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field, FormMessage, Input } from "@/components/ui/Field";
 import { cn } from "@/components/ui/cn";
+import { useClubTimeHint } from "@/lib/ui/club-time";
 import { useSay } from "@/lib/ui/tone";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import { dateKeyOf, timeOf } from "@/features/team-life/labels";
@@ -16,6 +17,7 @@ type Mode = "keep" | "new";
 
 /** Bouton « Rouvrir » et sa boîte de dialogue : garder la date de fin d'origine (si elle est à venir) ou en choisir une nouvelle. */
 export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened, trigger, describeError }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void; /** Autre déclencheur que le bouton gris. */ trigger?: (open: () => void) => ReactNode; describeError?: (error: unknown) => string }) {
+  const clubTime = useClubTimeHint(timezone);
   const say = useSay();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("new");
@@ -97,7 +99,7 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
                   ))}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Date de fin" required>
+                  <Field label="Date de fin" required hint={clubTime}>
                     {(props) => <Input {...props} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}
                   </Field>
                   <Field label="Heure de fin" required>

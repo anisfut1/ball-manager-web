@@ -152,7 +152,7 @@ Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait de
 | Règle | Contrôle | Depuis |
 |---|---|---|
 | Jamais la fenêtre du navigateur pour confirmer | ESLint `no-alert` (site) | Étape 1 |
-| Aucun tutoiement dans l'espace du club ni la plateforme | `src/lib/ui/tone.test.tsx` (site) | Étape 4 |
+| Aucun tutoiement dans l'espace du club ni la plateforme, écrans partagés compris (le test suit les imports depuis ces pages) | `src/lib/ui/tone.test.tsx` (site) | Étape 4 |
 | Aucun mot « on n'écrit pas » (« Impossible de », « synchronisation », « Erreur », « OK », point au milieu) | `src/lib/ui/words.test.ts` (site) | Étape 4 |
 | Le bouton d'une confirmation dit toujours ce qu'il fait | Texte obligatoire dans `Dialog.tsx` (site) | Étape 4 |
 | Pas de date mise en forme hors de l'outil commun ; pas de couleur en dur dans un écran | À poser après la mise en ligne | |

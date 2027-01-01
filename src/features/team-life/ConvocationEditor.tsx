@@ -268,7 +268,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
       {!matchDay ? <Notice tone="warning">La date du match n&apos;est pas encore connue : la convocation pourra partir ensuite.</Notice> : null}
       {change ? (
         <Notice tone="warning" title={change.title}>
-          {change.detail}. {moved ? `Le rendez-vous suit la nouvelle salle : ${displayName(match.venueName!)}. ` : ""}Vérifie l&apos;heure et le lieu du rendez-vous, puis envoie la mise à jour.
+          {change.detail}. {moved ? `Le rendez-vous suit la nouvelle salle : ${displayName(match.venueName!)}. ` : ""}{say("Vérifie l'heure et le lieu du rendez-vous, puis envoie la mise à jour.", "Vérifiez l'heure et le lieu du rendez-vous, puis envoyez la mise à jour.")}
         </Notice>
       ) : null}
 
@@ -344,7 +344,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                   {custom || !quick.length ? <Input type="time" aria-label="Autre heure" variant="soft" value={meetingTime} step={300} onChange={(e) => e.target.value && setMeetingTime(e.target.value)} /> : null}
                   {matchTime ? <p className={cn("px-1 text-sm", late ? "font-medium text-danger" : "text-muted")}>{beforeLabel(meetingTime, matchTime)}</p> : null}
                 </div>
-                <Field label="Lieu de rendez-vous" required={away} error={pointError && !meetingPoint.trim() ? "Match à l'extérieur : indique le lieu de rendez-vous" : undefined} hint={away ? "Par exemple le parking du gymnase" : "Par défaut, le gymnase du match"}>
+                <Field label="Lieu de rendez-vous" required={away} error={pointError && !meetingPoint.trim() ? say("Match à l'extérieur : indique le lieu de rendez-vous", "Match à l'extérieur : indiquez le lieu de rendez-vous") : undefined} hint={away ? "Par exemple le parking du gymnase" : "Par défaut, le gymnase du match"}>
                   {(props) => <Input {...props} variant="soft" value={meetingPoint} maxLength={160} onChange={(e) => setMeetingPoint(e.target.value)} placeholder={away ? undefined : (match.venueName ?? undefined)} />}
                 </Field>
                 <Field label="Message du coach" optional>
@@ -387,7 +387,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                     <Line title="Message du coach" detail={message.trim() || "Aucun"} onEdit={() => go(2)} />
                   </dl>
                   {preview.data.unavailableSelected.length ? <Unavailable names={preview.data.unavailableSelected} /> : null}
-                  {late ? <Notice tone="danger">Le rendez-vous est après le début du match ({matchTime}) : change l&apos;heure.</Notice> : null}
+                  {late ? <Notice tone="danger">Le rendez-vous est après le début du match ({matchTime}) : {say("change l'heure", "changez l'heure")}.</Notice> : null}
                   {blockers.map((blocker) => (
                     <Notice key={blocker} tone="danger">
                       {blocker}

@@ -159,7 +159,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
         {request.permissions.canSubmitOfficial ? (
           <div className="flex flex-col gap-2 border-t border-border pt-4">
             <p className="type-meta">
-              Demande officielle : envoie la dérogation à la FFBB (FBI) avec la nouvelle date et l&apos;horaire déjà remplis. Puis « Marquer comme traitée ».
+              Demande officielle : {say("envoie", "envoyez")} la dérogation à la FFBB (FBI) avec la nouvelle date et l&apos;horaire déjà remplis. Puis « Marquer comme traitée ».
             </p>
             <CreateDerogationAction
               // Nouveau créneau pendant que le formulaire est ouvert : il repart de zéro, jamais avec l'ancien.
@@ -328,7 +328,7 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => P
   const say = useSay();
   const [text, setText] = useState("");
   const [confirm, confirmDialog] = useConfirm();
-  useLeaveGuard(text.trim() !== "", () => confirm({ title: "Quitter sans envoyer ?", description: "Ton message sera perdu.", confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
+  useLeaveGuard(text.trim() !== "", () => confirm({ title: "Quitter sans envoyer ?", description: say("Ton message sera perdu.", "Votre message sera perdu."), confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const body = text.trim();

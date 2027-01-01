@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -30,6 +31,7 @@ function memberName(m: Member): string {
  * il faut que je voie les admins, qui je mets admin »). Un club garde toujours au moins un administrateur.
  */
 export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto }) {
+  const router = useRouter();
   const [data, setData] = useState(initial);
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto
     try {
       setData(await action());
       setToast(success);
+      router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Le changement n'a pas pu être enregistré. Réessayez.");
     } finally {
@@ -59,7 +62,7 @@ export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto
   }
 
   async function revoke(m: Member) {
-    const ok = await confirm({ title: `Retirer ${memberName(m)} des administrateurs ?`, description: "Cette personne garde son accès au club et ses autres rôles, mais ne pourra plus le gérer.", confirmLabel: "Retirer des administrateurs", destructive: true });
+    const ok = await confirm({ title: `Retirer ${memberName(m)} des administrateurs ?`, description: "Cette personne garde son accès au club et ses autres rôles, mais ne pourra plus le gérer.", confirmLabel: "Retirer des administrateurs" });
     if (ok) await run(() => browserApi.platform.revokeClubAdmin(data.club.id, m.membershipId), `${memberName(m)} n'est plus administrateur`, m.membershipId);
   }
 
@@ -84,28 +87,23 @@ export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto
       >
         {admins.map((m) => (
           <MemberRow key={m.membershipId} member={m}>
-            {admins.length > 1 ? (
-              <Button loading={busyId === m.membershipId} disabled={busyId !== null} aria-label={`Retirer ${memberName(m)}`} onClick={() => void revoke(m)}>
+              <Button loading={busyId === m.membershipId} disabled={busyId !== null || admins.length === 1} aria-describedby={admins.length === 1 ? "last-admin" : undefined} aria-label={`Retirer ${memberName(m)}`} onClick={() => void revoke(m)}>
                 Retirer
               </Button>
-            ) : null}
           </MemberRow>
         ))}
       </Section>
       {admins.length === 0 ? <p className="px-1 text-[15px] text-muted">Personne ne gère ce club : nommez un administrateur avec « + ».</p> : null}
-      {admins.length === 1 ? <p className="type-meta px-1">Seul administrateur : nommez-en un autre avant de le retirer.</p> : null}
+      {admins.length === 1 ? <p id="last-admin" className="type-meta px-1">Seul administrateur : nommez-en un autre avant de le retirer.</p> : null}
 
       {others.length > 0 ? (
         <Section title="Autres comptes du club" count={others.length} description="Ils ont accès au club, sans le gérer">
           {others.map((m) => (
             <MemberRow key={m.membershipId} member={m}>
-              {m.email ? (
-                <Button loading={busyId === m.membershipId} disabled={busyId !== null} aria-label={`Nommer ${memberName(m)} administrateur`} onClick={() => void grant(m)}>
+              {m.email ? null : <span className="text-sm text-muted">Email inconnu</span>}
+                <Button loading={busyId === m.membershipId} disabled={busyId !== null || !m.email} aria-label={`Nommer ${memberName(m)} administrateur`} onClick={() => void grant(m)}>
                   Nommer
                 </Button>
-              ) : (
-                <span className="text-sm text-muted">Email inconnu</span>
-              )}
             </MemberRow>
           ))}
         </Section>
@@ -118,7 +116,8 @@ export function ClubAdminsManager({ initial }: { initial: PlatformClubMembersDto
           onGranted={(next, email) => {
             setData(next);
             setAdding(false);
-            setToast(`${email} est administrateur`);
+            setToast(`${email} est nommé·e administrateur`);
+            router.refresh();
           }}
         />
       ) : null}

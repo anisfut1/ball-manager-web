@@ -611,5 +611,5 @@ Les lignes s'adaptent à la largeur de leur **carte** (`@container`), pas à cel
 
 ### Ton et sondages (étape 4)
 - `lib/ui/tone.tsx` : `FormalTone` entoure l'espace du club et la plateforme ; `useSay()` rend `say("tu", "vous")` dans un composant partagé. Sans lui, on tutoie. Une fonction sans composant reçoit `say` en paramètre. Les phrases sans personne (« À réessayer dans un instant ») n'en ont pas besoin.
-- `lib/ui/tone.test.tsx` et `lib/ui/words.test.ts` lisent le code des écrans et refusent le tutoiement dans l'espace du club, et les mots abandonnés partout.
+- `lib/ui/tone.test.tsx` et `lib/ui/words.test.ts` lisent le code des écrans (le premier suit les imports depuis `app/c` et `app/platform`) et refusent le tutoiement dans l'espace du club, et les mots abandonnés partout.
 - `features/polls/` : `PollCard` (liste), `detail-blocks` (barres, lignes, blocs dépliés) servent aux sondages du club et à ceux des coachs ; seuls les appels d'API diffèrent. Les catégories du filtre viennent toujours des résultats sans filtre.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bell, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -34,7 +34,7 @@ export interface PollMeta {
  * Réponses d'un sondage, vues par le club (plan 38) : mêmes blocs que chez les coachs, plus le filtre par catégorie, la
  * relance d'une sélection et l'export. Le filtre vit dans l'adresse (`?categories=U11,_none`) : la page relit tout.
  */
-export function PollDetail({ clubId, clubSlug, poll, results, categories, timezone, canExport }: { clubId: string; clubSlug: string; poll: PollMeta; results: PollResultsDto; /** Catégories du sondage entier : filtrées, elles ne disparaissent pas du choix. */ categories: readonly { category: string | null; label: string; count: number }[]; timezone: string; canExport: boolean }) {
+export function PollDetail({ clubId, clubSlug, poll, results, categories, timezone, answeredInAll, canExport }: { clubId: string; clubSlug: string; poll: PollMeta; results: PollResultsDto; /** Catégories du sondage entier : filtrées, elles ne disparaissent pas du choix. */ categories: readonly { category: string | null; label: string; count: number }[]; timezone: string; /** Réponses du sondage entier, sans le filtre. */ answeredInAll: number; canExport: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -69,12 +69,14 @@ export function PollDetail({ clubId, clubSlug, poll, results, categories, timezo
       {categories.length > 1 ? (
         <FilterBar label={selection.length ? selection.map(labelOf).join(", ") : "Toutes les catégories"} resetHref={selection.length ? href([]) : null}>
           {(close) => (
-            <div className="flex flex-col gap-5">
-              <TeamTiles legend="Catégories" teams={categories.map((c) => ({ id: c.category ?? NO_CATEGORY, label: c.label, hint: plural(c.count, "personne") }))} selected={selection.map((c) => c ?? NO_CATEGORY)} onToggle={(id) => go(toggleCategory(selection, id === NO_CATEGORY ? null : id))} />
-              <Button variant="primary" size="lg" onClick={close}>
-                Voir les réponses
-              </Button>
-            </div>
+            <CategoryChoice
+              categories={categories}
+              selection={selection}
+              onApply={(next) => {
+                close();
+                go(next);
+              }}
+            />
           )}
         </FilterBar>
       ) : null}
@@ -102,14 +104,14 @@ export function PollDetail({ clubId, clubSlug, poll, results, categories, timezo
             <SectionHeader id="poll-bars" title="Résultats" description={results.answerType === "multiple" ? "Part des personnes qui ont répondu. Plusieurs choix possibles" : undefined} />
             {results.answerType === "text" ? <p className="text-[15px] text-muted">Réponses libres : elles se lisent dans « Qui a répondu quoi ».</p> : <PollBars options={results.options} answered={totals.answered} />}
             <div className="border-t border-border pt-2">
-              <ResultsVisibilitySwitch value={results.resultsVisibility} save={(next) => browserApi.polls.setResultsVisibility(clubId, poll.id, next)} />
+              <ResultsVisibilitySwitch value={results.resultsVisibility} save={(next) => browserApi.polls.setResultsVisibility(clubId, poll.id, next)} onSaved={() => router.refresh()} />
             </div>
           </section>
 
-          <PollActions client={client} clubSlug={clubSlug} poll={poll} closesAt={results.closesAt} open={results.open} answered={totals.answered} canExport={canExport} timezone={timezone} selection={selection} />
         </div>
 
-        <div className="surface-card min-w-0 divide-y divide-border px-5">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="surface-card divide-y divide-border px-5">
           <PollFold icon={<Users />} title="Qui a répondu quoi" detail={`${plural(totals.answered, "réponse")}, ${totals.noResponse} sans réponse`}>
             <RecipientsPanel client={client} pollId={poll.id} results={results} timezone={timezone} open={results.open} />
           </PollFold>
@@ -117,9 +119,24 @@ export function PollDetail({ clubId, clubSlug, poll, results, categories, timezo
             <ReminderEntries reminders={reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />
           </PollFold>
         </div>
+          <PollActions client={client} clubSlug={clubSlug} poll={poll} closesAt={results.closesAt} open={results.open} answered={answeredInAll} canExport={canExport} timezone={timezone} selection={selection} />
+        </div>
       </div>
 
       {results.byCategory.length > 0 ? <ResultsChart results={results} selection={selection} onToggleCategory={(category) => go(toggleCategory(selection, category))} onClearSelection={() => go([])} /> : null}
+    </div>
+  );
+}
+
+/** Le choix attend « Voir les réponses » : chaque application relit toute la page. */
+function CategoryChoice({ categories, selection, onApply }: { categories: readonly { category: string | null; label: string; count: number }[]; selection: readonly (string | null)[]; onApply: (next: readonly (string | null)[]) => void }) {
+  const [chosen, setChosen] = useState(selection);
+  return (
+    <div className="flex flex-col gap-5">
+      <TeamTiles legend="Catégories" teams={categories.map((c) => ({ id: c.category ?? NO_CATEGORY, label: c.label, hint: plural(c.count, "personne") }))} selected={chosen.map((c) => c ?? NO_CATEGORY)} onToggle={(id) => setChosen((previous) => toggleCategory(previous, id === NO_CATEGORY ? null : id))} />
+      <Button variant="primary" size="lg" onClick={() => onApply(chosen)}>
+        Voir les réponses
+      </Button>
     </div>
   );
 }

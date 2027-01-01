@@ -242,10 +242,10 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 
 **Écrire** : trois étapes sur téléphone (le sondage, « Pour qui ? », « Tout est bon ? »), côte à côte sur ordinateur. « Pour qui ? » : tout le club, catégories et encadrement (Staff, Coachs), ou équipes ; trois chiffres dessous (personnes, joignables, sans compte). On n'envoie que si l'écran a pu dire à combien de personnes. Pas de fenêtre en plus. L'aperçu tutoie : c'est ce que voit la personne.
 
-**Un sondage** : chiffres et relance, résultats, actions (exporter, clore ou rouvrir, supprimer), « Qui a répondu quoi » (un menu, une recherche, des cases pour relancer quelques personnes), relances, puis le détail par catégorie. Sur téléphone, le nom et les chiffres d'une catégorie sont sur une ligne, sa barre dessous, toute la largeur.
+**Un sondage** : chiffres et relance, résultats, « Qui a répondu quoi » (un menu, une recherche, des cases pour relancer quelques personnes), relances, actions (exporter, clore ou rouvrir, supprimer), puis le détail par catégorie. Sur téléphone, le nom et les chiffres d'une catégorie sont sur une ligne, sa barre dessous, toute la largeur.
 
 ### Plateforme
-« Clubs » et « Maintenance ». Une ligne par club : ce qui est connecté en mots, code, état. Les trois chiffres du haut ont disparu au profit de « 4 clubs, 3 actifs ». Maintenance : une carte par action, rouge pour celles qui effacent.
+« Clubs » et « Maintenance ». Une ligne par club : ce qui est connecté en mots, code, état. Les totaux du haut (FFBB, FBI, e-Marque) ont disparu au profit de « 4 clubs, 3 actifs ». L'adresse de la page publique se lit sur la fiche du club et à l'ajout. Maintenance : une carte par action, rouge pour celles qui suppriment.
 
 ### Le ton
 L'espace du club et la plateforme vouvoient, les familles et les coachs sont tutoyés dans l'espace public. Un écran partagé suit l'endroit où il s'ouvre. Ce qui s'adresse aux familles (aperçu d'une notification, d'un sondage) tutoie toujours, même montré à un administrateur.

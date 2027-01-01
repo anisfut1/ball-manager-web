@@ -37,7 +37,7 @@ describe("Clubs", () => {
   });
 
   it("ajouter : nom et code demandés ; l'invitation partie, ou pas, est dite", async () => {
-    api.createClub.mockResolvedValue({ adminInviteError: "L'email n'est pas parti." });
+    api.createClub.mockResolvedValue({ slug: "union-du-lac", adminInviteError: "L'email n'est pas parti." });
     render(<PlatformBoard clubs={CLUBS} />);
     click("Ajouter un club");
     click("Ajouter le club");
@@ -47,6 +47,7 @@ describe("Clubs", () => {
     fill(/^Email/, "a@exemple.test");
     click("Ajouter le club");
     expect(await screen.findByText("Le club est ajouté, mais l'invitation n'est pas partie")).toBeTruthy();
+    expect(screen.getByText("Union du Lac ajouté, sa page : /public/union-du-lac")).toBeTruthy();
     expect(api.createClub).toHaveBeenCalledWith({ name: "Union du Lac", ffbbClubId: "OCC1", timezone: "Europe/Paris", slug: undefined, adminEmail: "a@exemple.test" });
     expect(api.refresh).toHaveBeenCalled();
   });
@@ -63,21 +64,21 @@ describe("Maintenance", () => {
     show();
     fill(/^Club/, "b");
     click("Supprimer les saisons passées");
-    expect(await screen.findByRole("alertdialog", { name: "Supprimer les saisons passées de Cercle du Pont ?" })).toBeTruthy();
+    expect(await screen.findByRole("alertdialog", { name: "Supprimer les saisons passées de Cercle du Pont (b) ?" })).toBeTruthy();
     expect(api.deleteOldSeasons).not.toHaveBeenCalled();
-    fireEvent.click(dialog().getByRole("button", { name: "Supprimer définitivement" }));
+    fireEvent.click(dialog().getByRole("button", { name: "Supprimer les saisons passées" }));
     expect(await screen.findByText("12 matchs supprimés pour Cercle du Pont, avant le 1 août 2026.")).toBeTruthy();
     expect(api.deleteOldSeasons).toHaveBeenCalledWith("b");
   });
 
-  it("effacer les fichiers demande ; relire, non ; sans réponse, on n'annonce pas un échec", async () => {
+  it("supprimer les fichiers demande ; relire, non ; sans réponse, on n'annonce pas un échec", async () => {
     api.purgeEmarqueDocuments.mockRejectedValue(new Error("délai"));
     api.retryFailedEmarqueImports.mockResolvedValue({ matchesRetried: 2, matchesExamined: 3, matchesSkippedNoFile: 1 });
     show();
     click("Relire");
-    expect(await screen.findByText(/^2 feuilles à relire sur 3 en erreur\. 1 fichier déjà effacé/)).toBeTruthy();
-    click("Effacer les fichiers");
-    fireEvent.click((await screen.findAllByRole("button", { name: "Effacer les fichiers" })).at(-1)!);
+    expect(await screen.findByText(/^2 feuilles à relire sur 3 en erreur\. 1 fichier déjà supprimé/)).toBeTruthy();
+    click("Supprimer les fichiers");
+    fireEvent.click((await screen.findAllByRole("button", { name: "Supprimer les fichiers" })).at(-1)!);
     expect(await screen.findByText(/c'est peut-être encore en cours/)).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -89,7 +90,7 @@ describe("Administrateurs d'un club", () => {
 
   it("le dernier ne se retire pas ; sinon on demande, puis on le dit", async () => {
     render(<ClubAdminsManager initial={data(member("a", "Alix", true))} />);
-    expect(screen.queryByRole("button", { name: "Retirer Alix" })).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Retirer Alix" }).disabled).toBe(true);
     expect(screen.getByText(/Seul administrateur/)).toBeTruthy();
     cleanup();
     api.revokeClubAdmin.mockResolvedValue(data(member("b", "Camille", true)));
@@ -113,7 +114,7 @@ describe("Administrateurs d'un club", () => {
     click("Nommer administrateur");
     expect(await screen.findByText("Déjà administrateur.")).toBeTruthy();
     click("Nommer administrateur");
-    expect(await screen.findByText("lou@exemple.test est administrateur")).toBeTruthy();
+    expect(await screen.findByText("lou@exemple.test est nommé·e administrateur")).toBeTruthy();
   });
 
   it("un compte déjà dans le club : on demande avant de tout lui ouvrir", async () => {

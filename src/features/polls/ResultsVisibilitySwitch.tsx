@@ -7,7 +7,7 @@ import { useSay } from "@/lib/ui/tone";
 import type { PollResultsVisibility } from "@/lib/api/polls";
 
 /** Interrupteur d'un sondage envoyé ou clos : les totaux deviennent visibles (ou non) de ceux qui ont répondu, tout de suite. */
-export function ResultsVisibilitySwitch({ value, save, label = "Montrer les résultats à ceux qui ont répondu" }: { value: PollResultsVisibility; save: (next: PollResultsVisibility) => Promise<unknown>; label?: string }) {
+export function ResultsVisibilitySwitch({ value, save, onSaved, label = "Montrer les résultats à ceux qui ont répondu" }: { value: PollResultsVisibility; save: (next: PollResultsVisibility) => Promise<unknown>; onSaved?: () => void; label?: string }) {
   const say = useSay();
   const [current, setCurrent] = useState(value);
   const [saving, setSaving] = useState(false);
@@ -21,6 +21,7 @@ export function ResultsVisibilitySwitch({ value, save, label = "Montrer les rés
     setFailed(false);
     try {
       await save(next);
+      onSaved?.();
     } catch {
       setCurrent(previous);
       setFailed(true);

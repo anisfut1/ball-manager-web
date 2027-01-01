@@ -85,7 +85,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 ### 3.2 Plateforme
 - « Clubs » : ce qui est connecté (FFBB, FBI, e-Marque), code FFBB, état, recherche ; « + » ajoute un club et invite son premier administrateur. Si l'invitation ne part pas, le club existe et l'écran le dit.
 - Page par club : administrateurs, autres comptes, « + » pour nommer par email, « Retirer » (jamais le dernier administrateur, raison écrite).
-- « Maintenance » (`?vue=maintenance`) : relire les feuilles en erreur, effacer les fichiers des feuilles (tous les clubs), supprimer les saisons passées d'un club. Ce qui efface demande avant, en rouge.
+- « Maintenance » (`?vue=maintenance`) : relire les feuilles en erreur, supprimer les fichiers des feuilles (tous les clubs), supprimer les saisons passées d'un club. Ce qui supprime demande avant, en rouge.
 - Écrans : `/platform/clubs`, `/platform/clubs/{id}`.
 - API : `GET|POST /platform/clubs`, `GET /platform/clubs/{id}/members`, `POST|DELETE /platform/clubs/{id}/admins…`, `POST /platform/maintenance/*`.
 

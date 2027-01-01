@@ -192,6 +192,7 @@ Statut : **validé le 01/01/2027**, lot 1 fusionné dans la branche de refonte ;
 **Retiré ou déplacé (à valider)**
 - Accueil : « Accès rapides » (répète le menu) retiré ; les chiffres « Cette journée » et « À venir » passent dans la phrase sous la date ; « Résultats » et « Victoires », montrés à qui n'administre pas, restent pour eux.
 - « Synchronisation » quitte Suivi pour « Connexions » ; les douze statuts e-Marque deviennent un filtre en quatre groupes dans « Toutes » (à vérifier, en attente, sans feuille, publiées) ; l'état exact reste sur la fiche du match ; le texte d'erreur technique reste, dans le détail d'une mise à jour.
+- Plateforme : les totaux FFBB, FBI et e-Marque en haut de la page sont retirés (chaque ligne dit ce qui est connecté) ; sondages : le taux en pourcentage quitte la liste (la barre et « 20 réponses sur 21 » restent) et se lit sur le sondage.
 - « Stats » devient « Feuilles, Toutes ». Les anciennes adresses continuent de marcher.
 
 **Vouvoiement** dans tout l'espace du club et la plateforme. Les blocs partagés avec l'espace licencié reçoivent le ton en paramètre.

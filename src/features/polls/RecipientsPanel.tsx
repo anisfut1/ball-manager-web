@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { Mark } from "@/components/ui/Mark";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Toast } from "@/components/ui/Toast";
+import { useToast } from "@/lib/ui/use-toast";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import { formatDateTime, plural } from "./format";
 import { RemindButton, type RemindClient } from "./RemindButton";
@@ -50,6 +52,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   const [page, setPage] = useState<Page | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
+  const [toast, setToast] = useToast();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   // Une relance, une clôture ou une réponse changent les chiffres : la liste repart de la première page.
@@ -65,6 +68,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
     client.recipients(pollId, { status, categories: parseCategories(categoriesKey), q, limit: PAGE_SIZE }).then(
       (r) => {
         if (cancelled) return;
+        setFailedKey(null);
         setPage({ key, rows: r.recipients, next: r.nextCursor });
         setSelected(new Set());
         setMore("idle");
@@ -111,7 +115,8 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
         </Select>
         <Input type="search" aria-label="Rechercher une personne" placeholder="Rechercher un nom" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      {canSelect && selected.size > 0 ? <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={selected.size} label={`Relancer ${plural(selected.size, "personne")}`} licencieIds={[...selected]} categories={parseCategories(categoriesKey)} variant="secondary" /> : null}
+      {canSelect && selected.size > 0 ? <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={selected.size} label={`Relancer ${plural(selected.size, "personne")}`} licencieIds={[...selected]} categories={parseCategories(categoriesKey)} variant="secondary" announce={setToast} /> : null}
+      {toast ? <Toast message={toast} /> : null}
 
       {failedKey === key ? (
         <p role="alert" className="py-3 text-sm text-danger">

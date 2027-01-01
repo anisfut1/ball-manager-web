@@ -288,7 +288,7 @@ export function TeamTrainingsManager({
     <EmptyState
       icon={<Dumbbell />}
       title="Aucun entraînement planifié"
-      description="Indique les créneaux de la semaine une fois : les séances de toute la saison sont créées, et les joueurs peuvent répondre."
+      description={`${say("Indique", "Indiquez")} les créneaux de la semaine une fois : les séances de toute la saison sont créées, et les joueurs peuvent répondre.`}
       action={
         <Button variant="primary" icon={<CalendarPlus />} onClick={() => setPlanning(true)}>
           Planifier les entraînements
@@ -382,7 +382,7 @@ export function TeamTrainingsManager({
                     <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 min-w-0 flex-1 items-center gap-4 py-3.5 text-left">
                       <TimeMark start={timeOf(t.startsAt, timezone)} end={timeOf(t.endsAt, timezone)} struck={off} />
                       <span className="min-w-0 flex-1 @2xl:grid @2xl:grid-cols-2 @2xl:gap-4">
-                        <span className={cn("text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground", off && "text-muted")}>{off ? "Entraînement annulé" : t.counts ? countsSummary(t.counts).replaceAll(", ", ", ") : "Entraînement"}</span>
+                        <span className={cn("text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground", off && "text-muted")}>{off ? "Entraînement annulé" : t.counts ? countsSummary(t.counts) : "Entraînement"}</span>
                         <span className="text-reflow block text-sm text-muted @2xl:self-center">{[off ? t.cancelReason : null, locationLabel(t.location)].filter(Boolean).join(", ")}</span>
                       </span>
                       {off ? (

@@ -86,6 +86,7 @@ export default async function PollDetailPage({ params, searchParams }: { params:
         results={filtered ?? all}
         categories={all.byCategory.map((c) => ({ category: c.category, label: c.label, count: c.targeted }))}
         timezone={timezone}
+        answeredInAll={all.totals.answered}
         canExport={isClubAdmin(club.roles)}
       />
     </PageContainer>

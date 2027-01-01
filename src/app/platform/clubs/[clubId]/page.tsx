@@ -21,7 +21,7 @@ export default async function PlatformClubPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer className="gap-6">
-      <PageHeader back={{ href: "/platform/clubs", label: "Clubs" }} title={data.club.name} description="Qui gère ce club" actions={<ButtonLink href={`/c/${data.club.slug}/dashboard`}>Ouvrir l&apos;espace du club</ButtonLink>} />
+      <PageHeader back={{ href: "/platform/clubs", label: "Clubs" }} title={data.club.name} description={`Qui gère ce club. Sa page : /public/${data.club.slug}`} actions={<ButtonLink href={`/c/${data.club.slug}/dashboard`}>Ouvrir l&apos;espace du club</ButtonLink>} />
       <ClubAdminsManager initial={data} />
     </PageContainer>
   );

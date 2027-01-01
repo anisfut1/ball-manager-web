@@ -40,7 +40,7 @@ function address(query: string) {
   window.history.replaceState(null, "", `/c/demo/sondages/p1${query ? `?${query}` : ""}`);
 }
 const poll = { id: "p1", heading: "Repas", scope: "club" as const, closedAt: null, canReopen: false };
-const view = (r: PollResultsDto) => render(<PollDetail clubId="c" clubSlug="demo" poll={poll} results={r} categories={categoryOptions} timezone="Europe/Paris" canExport={false} />);
+const view = (r: PollResultsDto) => render(<PollDetail clubId="c" clubSlug="demo" poll={poll} results={r} categories={categoryOptions} timezone="Europe/Paris" answeredInAll={22} canExport={false} />);
 const counts = () => within(screen.getByRole("region", { name: "Réponses reçues" }));
 
 describe("chiffres", () => {
@@ -170,7 +170,7 @@ describe("filtre par catégories (URL)", () => {
     expect(push).toHaveBeenCalledWith("/c/demo/sondages/p1?categories=U11", { scroll: false });
   });
 
-  it("le filtre dit ce qui est choisi, l'enlève, et chaque appui relit la page en gardant le reste de l'adresse", () => {
+  it("le filtre dit ce qui est choisi, l'enlève, et s'applique en une fois, en gardant le reste de l'adresse", () => {
     address("categories=U11,_none&status=answered");
     view(results());
     const button = screen.getByRole("button", { name: "Filtrer : U11, Sans catégorie" });
@@ -179,6 +179,9 @@ describe("filtre par catégories (URL)", () => {
     const panel = within(screen.getByRole("dialog", { name: "Filtrer" }));
     expect(panel.getByRole("button", { name: /^U11/, pressed: true })).toBeTruthy();
     fireEvent.click(panel.getByRole("button", { name: /^U11/ }));
+    // Deux appuis rapprochés comptent tous les deux : rien ne se relit avant « Voir les réponses ».
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(panel.getByRole("button", { name: "Voir les réponses" }));
     expect(push).toHaveBeenLastCalledWith("/c/demo/sondages/p1?categories=_none&status=answered", { scroll: false });
   });
 

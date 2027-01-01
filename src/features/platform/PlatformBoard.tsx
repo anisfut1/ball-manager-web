@@ -7,7 +7,7 @@ import { Building2, ChevronRight, Plus, Search } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
-import { ClubLogo } from "@/components/ui/Logo";
+import { TeamLogo } from "@/components/ui/Logo";
 import { Notice } from "@/components/ui/Notice";
 import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
@@ -67,14 +67,16 @@ export function PlatformBoard({ clubs }: { clubs: readonly PlatformClubDto[] }) 
           {inviteError} Ouvrez le club pour nommer son administrateur.
         </Notice>
       ) : null}
-      {view === "maintenance" ? (
+      {/* Gardée en place : changer de vue pendant une action ne la fait pas oublier. */}
+      <div hidden={view !== "maintenance"}>
         <MaintenanceActions clubs={clubs} />
-      ) : shown.length > 0 ? (
+      </div>
+      {view === "maintenance" ? null : shown.length > 0 ? (
         <ul aria-label="Clubs" className="surface-card divide-y divide-border px-5 sm:px-6">
           {shown.map((club) => (
             <li key={club.id}>
               <Link href={`/platform/clubs/${club.id}`} className="focus-ring row-link flex min-h-[72px] items-center gap-4 py-3">
-                <ClubLogo name={club.name} size="md" />
+                <TeamLogo name={club.name} size="md" />
                 <span className="text-reflow min-w-0 flex-1">
                   <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{club.name}</span>
                   <span className="block text-sm text-muted">{[connectedText(club), club.ffbbClubId ? `code ${club.ffbbClubId}` : null].filter(Boolean).join(", ")}</span>
@@ -95,10 +97,10 @@ export function PlatformBoard({ clubs }: { clubs: readonly PlatformClubDto[] }) 
       {adding ? (
         <AddClubSheet
           onClose={() => setAdding(false)}
-          onAdded={({ name, inviteError: failed, invited }) => {
+          onAdded={({ name, slug, inviteError: failed, invited }) => {
             setAdding(false);
             setInviteError(failed);
-            setToast(failed ? `${name} ajouté` : invited ? `${name} ajouté, invitation envoyée à ${invited}` : `${name} ajouté`);
+            setToast(`${name} ajouté, sa page : /public/${slug}${invited && !failed ? `. Invitation envoyée à ${invited}` : ""}`);
             router.refresh();
           }}
         />
