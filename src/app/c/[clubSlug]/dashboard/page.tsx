@@ -13,7 +13,7 @@ import { countServicesToCheck, listDerogationsToAnswer, listPlanningIssues, list
 import { ListLink } from "@/features/dashboard/ListLink";
 import { RequestsPreview } from "@/features/dashboard/RequestsPreview";
 import { TodoList } from "@/features/dashboard/TodoList";
-import { dashboardMatches } from "@/features/dashboard/week";
+import { dashboardMatches, weekPreview } from "@/features/dashboard/week";
 import { TimelineRow } from "@/features/matches/HomeMatchesAgenda";
 import { NextMatchCard } from "@/features/public-home/NextMatchCard";
 import { summarizeTables } from "@/features/tables/table-weeks";
@@ -65,7 +65,7 @@ export default async function ClubDashboardPage({ params }: { params: Promise<{ 
   const season = matches ? dashboardMatches(matches, now) : null;
   const hasTodo = canTables || canReviewLinks;
   const days = new Map<string, NonNullable<typeof matches>>();
-  for (const match of season?.week.slice(0, WEEK_SHOWN) ?? []) days.set(dayOf(match.matchDatetime!), [...(days.get(dayOf(match.matchDatetime!)) ?? []), match]);
+  for (const match of season ? weekPreview(season.week, now, WEEK_SHOWN) : []) days.set(dayOf(match.matchDatetime!), [...(days.get(dayOf(match.matchDatetime!)) ?? []), match]);
 
   const week = season ? (
     <section aria-labelledby="week" className="flex flex-col gap-3">
@@ -116,7 +116,7 @@ export default async function ClubDashboardPage({ params }: { params: Promise<{ 
   const requestsBlock = requests ? (
     <RequestsPreview requests={requests.requests} manager={requests.manager} timezone={club.timezone} base={base} now={now} />
   ) : requests === null ? (
-    <Unreadable text="Les demandes de dérogation n'ont pas pu être lues." />
+    <Unreadable text="Demandes de dérogation indisponibles" />
   ) : null;
 
   return (
@@ -143,7 +143,7 @@ export default async function ClubDashboardPage({ params }: { params: Promise<{ 
         </div>
       ) : (
         <>
-          <Unreadable text="Les matchs n'ont pas pu être lus." />
+          <Unreadable text="Matchs indisponibles" />
           {requestsBlock}
         </>
       )}

@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, mayHaveSucceeded } from "@/lib/api/errors";
+import { MAYBE_SENT } from "./maybe-sent";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field, FormMessage, Textarea } from "@/components/ui/Field";
@@ -34,8 +35,8 @@ export function RespondToDerogationAction({
   derogationId: string;
   /** « U15 M contre Union du Lac ». */
   title: string;
-  /** Ce qui se passe si on accepte : « dimanche 10 janvier, 14:00 » ; `null` si FBI ne le dit pas. */
-  outcome?: string | null;
+  /** Tout ce qu'accepter entraîne (`acceptedSentence`). */
+  outcome: string;
   /** Match déjà prévu à cette heure. */
   warning?: string | null;
   /** Même envoi FBI depuis l'espace public (coordinateur / admin, retour du club 2026-10-02). */
@@ -67,13 +68,19 @@ export function RespondToDerogationAction({
         return;
       }
       // « unknown » n'est jamais traité comme un succès : ni confirmation ni erreur lue sur FBI. Souvent une réponse mise en file.
-      setStatus(result.outcome === "success" ? { kind: "success", text: decision === "accepted" ? "Dérogation acceptée sur FBI." : "Dérogation refusée sur FBI." } : { kind: "warning", text: result.message ?? "Résultat incertain : à vérifier sur FBI avant tout nouvel envoi." });
+      setStatus(result.outcome === "success" ? { kind: "success", text: decision === "accepted" ? "Dérogation acceptée sur FBI." : "Dérogation refusée sur FBI." } : { kind: "warning", text: result.message ?? MAYBE_SENT });
       setDone(true);
       setStep(null);
       router.refresh();
       onChanged?.();
     } catch (error) {
-      setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Envoi impossible. Rien n'a été confirmé par FBI." });
+      if (mayHaveSucceeded(error)) {
+        setStatus({ kind: "warning", text: MAYBE_SENT });
+        setDone(true);
+        setStep(null);
+        router.refresh();
+        onChanged?.();
+      } else setStatus({ kind: "error", text: error instanceof ApiError ? error.message : MAYBE_SENT });
     } finally {
       busy.current = false;
       setPending(false);
@@ -119,7 +126,7 @@ export function RespondToDerogationAction({
         description={
           <div className="flex flex-col gap-3">
             <p>
-              {outcome ? `${title} se jouera ${outcome}.` : `${title}.`} {FINAL}
+              {outcome} {FINAL}
             </p>
             {warning ? <Notice tone="warning">{warning}</Notice> : null}
             {failure}

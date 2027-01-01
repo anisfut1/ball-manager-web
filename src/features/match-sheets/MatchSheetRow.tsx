@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type DragEvent } from "react";
-import { Copy } from "lucide-react";
+import { ArrowUpRight, Copy } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, buttonClasses, IconButton } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -65,6 +65,7 @@ export function MatchSheetRow({ clubId, match, onCopy, onReceived }: MatchSheetR
           {numero ? (
             <a href={FBI_SEARCH_URL} target="_blank" rel="noopener noreferrer" onClick={() => onCopy(numero)} className={buttonClasses({ className: "flex-1 whitespace-nowrap" })} aria-label={`Copier le n° ${numero} et ouvrir FBI (nouvel onglet)`}>
               Copier le n°, ouvrir FBI
+              <ArrowUpRight aria-hidden />
             </a>
           ) : null}
           <Button loading={sending} onClick={() => input.current?.click()} aria-label={`Déposer la feuille du match ${title}`} className="flex-1">

@@ -78,7 +78,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Étape 3 (coachs) : maquettes validées, les trois lots sont codés (entraînements, séance, appel ; convocation, relance, maillots ; sondages, dérogations). Ensuite : étapes 4 (club et administration) et 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
-- étape 4, lot 1 (accueil, menu, Suivi) : codé. Reste pour le lot 3 : réunir Intégrations et Synchronisation dans « Connexions » ;
+- étape 4, lot 1 (accueil, menu, Suivi) : codé. Reste pour le lot 3 : réunir Intégrations et Synchronisation dans « Connexions » (d'ici là, Réglages a cinq pages) ;
 - fiche d'un match : l'API n'y dit pas qu'une réponse FBI est déjà en route ; elle refuse un second envoi, mais « Accepter » y reste actif après un rechargement. À ajouter à l'API ;
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
 - étape 4 : vouvoiement dans l'espace du club, où les écrans partagés avec les familles tutoient encore (entraînements, séance, dérogations) ;

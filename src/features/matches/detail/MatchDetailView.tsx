@@ -80,7 +80,7 @@ export function MatchDetailView({
               {requests ? (
                 <div className="flex min-w-0 flex-col gap-4">
                   {derogationRequest}
-                  {showDerogation ? <DerogationCard clubId={derogationClubId} matchId={match.id} title={derogationTitle(match)} derogation={derogation} isAdmin={admin} /> : null}
+                  {showDerogation ? <DerogationCard clubId={derogationClubId} matchId={match.id} matchDatetime={match.matchDatetime} title={derogationTitle(match)} derogation={derogation} isAdmin={admin} /> : null}
                 </div>
               ) : null}
             </div>

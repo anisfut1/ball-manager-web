@@ -23,7 +23,7 @@ export function FilterBar({ label, resetHref, add, children }: { label: string; 
   useEffect(() => {
     if (open !== "panel") return;
     const button = trigger.current;
-    root.current?.querySelector<HTMLElement>("[data-filter-panel] button, [data-filter-panel] a")?.focus();
+    root.current?.querySelector<HTMLElement>("[data-filter-panel] button, [data-filter-panel] a, [data-filter-panel] input:checked")?.focus();
     const onPointer = (event: PointerEvent) => !root.current?.contains(event.target as Node) && setOpen(null);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(null);

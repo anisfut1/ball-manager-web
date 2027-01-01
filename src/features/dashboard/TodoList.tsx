@@ -43,7 +43,7 @@ export function TodoList({ base, parts }: { base: string; parts: TodoParts }) {
       )}
       {failed ? (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-          <p className="text-[15px] text-muted">{rows.length ? "Une partie de la liste n'a pas pu être lue." : "La liste n'a pas pu être lue."}</p>
+          <p className="text-[15px] text-muted">{rows.length ? "Une partie de la liste est indisponible" : "Liste indisponible"}</p>
           <RetryButton />
         </div>
       ) : null}

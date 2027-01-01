@@ -28,7 +28,7 @@ const region = (name: string) => within(screen.getByRole("region", { name }));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const filter = (name: RegExp) => {
   fireEvent.click(button(/^Filtrer/));
-  fireEvent.click(screen.getByRole("radio", { name }));
+  fireEvent.click(screen.getByRole("radio", { name }), { detail: 1 });
 };
 
 beforeEach(() => {
@@ -91,11 +91,11 @@ it("toutes : date, rencontre, score, dernier essai, lecture, joueurs rattachés,
   expect(screen.getByRole("link", { name: "Ouvrir le match U15 F contre Adversaire p" }).getAttribute("href")).toBe("/c/club-a/matchs/p?tab=emarque");
 });
 
-it("US-04 : lecture en cours ou feuille déjà reçue, rien à relancer ; les plus récents d'abord", () => {
+it("une lecture en cours ne se relance pas, une feuille reçue si ; les plus récents d'abord", () => {
   show([match("vieux", "processing", { matchDatetime: "2026-12-01T15:00:00Z" }), match("recu", "waiting", { sheetReceived: true }), match("neuf", "waiting", { matchDatetime: "2026-12-21T15:00:00Z" })]);
   expect(screen.getAllByRole("link", { name: /^Ouvrir le match/ }).map((l) => l.getAttribute("href")!.match(/matchs\/(\w+)/)![1])).toEqual(["neuf", "recu", "vieux"]);
   expect(screen.getByText("Feuille reçue, statistiques pas encore lues")).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: /^Relancer/ }).map((b) => b.getAttribute("aria-label"))).toEqual(["Relancer, U15 F contre Adversaire neuf"]);
+  expect(screen.getAllByRole("button", { name: /^Relancer/ }).map((b) => b.getAttribute("aria-label"))).toEqual(["Relancer, U15 F contre Adversaire neuf", "Relancer, U15 F contre Adversaire recu"]);
 });
 
 it("vides et pannes : chaque vue le dit, sans gêner les autres", () => {
@@ -110,4 +110,14 @@ it("vides et pannes : chaque vue le dit, sans gêner les autres", () => {
   expect(refresh).toHaveBeenCalled();
   fireEvent.click(screen.getByRole("radio", { name: "Toutes" }));
   expect(screen.getByRole("heading", { name: "Publiées" })).toBeTruthy();
+});
+
+it("relecture ratée après un dépôt : la dernière liste connue reste sous le message", () => {
+  window.history.replaceState(null, "", "/feuilles");
+  const sheet = { matchId: "m1", homeTeam: "Club A", awayTeam: "Club B", numero: "12" } as never;
+  const board = (toCollect: [] | null) => <SheetsBoard clubId="c" clubSlug="a" toCollect={toCollect} toCheck={[]} tracking={[]} />;
+  const { rerender } = render(board([sheet] as never));
+  rerender(board(null));
+  expect(screen.getByText("Feuilles à récupérer indisponibles")).toBeTruthy();
+  expect(screen.getByRole("listitem", { name: "Club A – Club B" })).toBeTruthy();
 });

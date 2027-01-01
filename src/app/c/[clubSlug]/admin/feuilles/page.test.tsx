@@ -40,5 +40,5 @@ it("une lecture ratée ne cache que sa vue", async () => {
   render(await MatchSheetsPage(props));
   expect(screen.getByText("Aucune feuille à récupérer")).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "Toutes" }));
-  expect(screen.getByText("L'état des feuilles n'a pas pu être lu")).toBeTruthy();
+  expect(screen.getByText("État des feuilles indisponible")).toBeTruthy();
 });

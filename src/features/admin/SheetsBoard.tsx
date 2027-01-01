@@ -2,8 +2,8 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, CloudOff, ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
-import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
+import { useState, type ReactNode } from "react";
+import { StatusBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { FilterBar } from "@/components/ui/FilterBar";
@@ -24,11 +24,11 @@ type View = "collect" | "check" | "all";
 type Group = keyof ReturnType<typeof groupTracking>;
 
 const VIEW_PARAM: Record<View, string | null> = { collect: null, check: "verifier", all: "toutes" };
-const GROUPS: { key: Group; label: string; tone: BadgeTone }[] = [
-  { key: "toCheck", label: "À vérifier", tone: "danger" },
-  { key: "waiting", label: "En attente", tone: "neutral" },
-  { key: "missing", label: "Sans feuille", tone: "warning" },
-  { key: "published", label: "Publiées", tone: "success" },
+const GROUPS: { key: Group; label: string; }[] = [
+  { key: "toCheck", label: "À vérifier" },
+  { key: "waiting", label: "En attente" },
+  { key: "missing", label: "Sans feuille" },
+  { key: "published", label: "Publiées" },
 ];
 
 /**
@@ -36,6 +36,8 @@ const GROUPS: { key: Group; label: string; tone: BadgeTone }[] = [
  * arrêtées, et l'état de chaque match joué. Une partie en panne (`null`) le dit, les autres restent utilisables.
  */
 export function SheetsBoard({ clubId, clubSlug, toCollect, toCheck, tracking }: { clubId: string; clubSlug: string; toCollect: readonly MatchSheetToCollectDto[] | null; toCheck: readonly SheetToCheck[] | null; tracking: readonly EmarqueTrackingMatchDto[] | null }) {
+  const [known, setKnown] = useState(toCollect);
+  if (toCollect && toCollect !== known) setKnown(toCollect);
   const param = useSearchParams().get("vue");
   const view: View = param === "verifier" ? "check" : param === "toutes" ? "all" : "collect";
   const href = (matchId: string) => `/c/${clubSlug}/matchs/${matchId}?tab=emarque`;
@@ -52,16 +54,19 @@ export function SheetsBoard({ clubId, clubSlug, toCollect, toCheck, tracking }: 
           { value: "all", label: "Toutes" },
         ]}
       />
-      {/* Jamais retirée de la page : un envoi en cours continue quand on regarde une autre vue. */}
-      <div hidden={view !== "collect"}>{toCollect ? <MatchSheetsToCollect clubId={clubId} clubSlug={clubSlug} matches={toCollect} /> : <Unreadable what="La liste des feuilles à récupérer" />}</div>
-      {view === "check" ? toCheck ? <ToCheck sheets={toCheck} clubId={clubId} href={href} /> : <Unreadable what="La liste des feuilles à vérifier" /> : null}
-      {view === "all" ? tracking ? <All matches={tracking} clubId={clubId} href={href} /> : <Unreadable what="L'état des feuilles" /> : null}
+      {/* Jamais retirée de la page : un envoi en cours et son bilan restent, même si la relecture échoue. */}
+      <div hidden={view !== "collect"}>
+        {toCollect ? null : <Unreadable what="Feuilles à récupérer indisponibles" />}
+        {known ? <MatchSheetsToCollect clubId={clubId} clubSlug={clubSlug} matches={known} /> : null}
+      </div>
+      {view === "check" ? toCheck ? <ToCheck sheets={toCheck} clubId={clubId} href={href} /> : <Unreadable what="Feuilles à vérifier indisponibles" /> : null}
+      {view === "all" ? tracking ? <All matches={tracking} clubId={clubId} href={href} /> : <Unreadable what="État des feuilles indisponible" /> : null}
     </div>
   );
 }
 
 function Unreadable({ what }: { what: string }) {
-  return <EmptyState icon={<CloudOff />} title={`${what} n'a pas pu être lu${what.startsWith("La") ? "e" : ""}`} description="Le reste de la page fonctionne." action={<RetryButton />} />;
+  return <EmptyState icon={<CloudOff />} compact title={what} description="Le reste de la page fonctionne." action={<RetryButton />} />;
 }
 
 function ToCheck({ sheets, clubId, href }: { sheets: readonly SheetToCheck[]; clubId: string; href: (matchId: string) => string }) {
@@ -135,10 +140,8 @@ function All({ matches, clubId, href }: { matches: readonly EmarqueTrackingMatch
             label="État"
             value={filter.value}
             options={options}
-            onChange={(value) => {
-              close();
-              rememberInUrl({ etat: value || null });
-            }}
+            onDone={close}
+            onChange={(value) => rememberInUrl({ etat: value || null })}
           />
         )}
       </FilterBar>
@@ -177,8 +180,8 @@ function SheetLine({ match, group, clubId, href }: { match: EmarqueTrackingMatch
   const title = matchTitle(match);
   const unlinked = group.key === "published" ? unlinkedPlayers(match) : null;
   const status: ReactNode = group.key === "waiting" ? nextCheck(match) : group.key === "toCheck" ? reasons(match)[0] : unlinked;
-  // Feuille déjà reçue, ou lecture en cours : rien à relancer.
-  const relaunch = match.state !== "processing" && !(group.key === "waiting" && match.sheetReceived);
+  // Une lecture en cours ne se relance pas ; une feuille reçue et pas encore lue, si.
+  const relaunch = match.state !== "processing";
   const details = [...(group.key === "toCheck" ? reasons(match) : []), lastCheck(match), readingInfo(match)].filter((line): line is string => Boolean(line));
   return (
     <li>

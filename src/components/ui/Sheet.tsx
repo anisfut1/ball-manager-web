@@ -80,7 +80,7 @@ export function Sheet({
       <div
         className={cn(
           "fixed inset-0 z-[60] flex items-end justify-center",
-          desktopSide && "sm:items-stretch sm:justify-end",
+          desktopSide ? "sm:items-stretch sm:justify-end" : "sm:items-center",
         )}
         role="dialog"
         aria-modal="true"
@@ -104,7 +104,7 @@ export function Sheet({
                   "sm:h-[calc(100dvh-16px)] sm:max-h-none sm:self-center sm:rounded-[var(--radius-xl)] sm:mr-2 sm:[animation:sheet-left_var(--duration-slow)_var(--ease-out)]",
                   width === "wide" ? "sm:w-[min(900px,calc(100vw-16px))]" : "sm:w-[460px]",
                 )
-              : "sm:mb-4 sm:max-w-lg sm:rounded-[var(--radius-xl)]",
+              : "sm:max-w-lg sm:rounded-[var(--radius-xl)]",
           )}
         >
           <div
