@@ -190,6 +190,7 @@ Trois pages sœurs, chacune avec son nombre : **Anomalies**, **Dérogations FBI*
 
 **Feuilles** : « À récupérer » (dépôt de plusieurs ZIP en noir, puis semaine par semaine), « À vérifier » (« Ce qui ne va pas », « Ouvrir et vérifier » en noir, « Publier quand même » et « Relancer » en gris), « Toutes » (un filtre par état, une ligne par match qui s'ouvre). « Publier quand même » n'apparaît que si la feuille a été lue.
 
+<<<<<<< HEAD
 ### Joueurs (espace du club)
 Deux lignes qui attendent (« 6 demandes à traiter », « Licences FBI »), la recherche, un filtre (Tout le monde, Pas connectés, Sans email, Sans équipe, Coachs, Plus dans FBI), « + » en noir. Une carte par équipe, la première ouverte : effectif, coachs, « 2 pas connecté·es ».
 
@@ -201,6 +202,8 @@ Portrait, nom, équipes et licence. Trois lignes : **Équipes et rôles**, **Coo
 ### Accès : « Qui a son espace ? »
 « 168 personnes sur 214 ». Trois vues : **Demandes** (demandes d'accès, rattachements : « Accepter », « Refuser », ce qui est douteux en ambre), **À inviter** (anciens liens d'abord), **Avec un compte** (retirer un compte d'une personne, ou du club). Le lien d'inscription en bas. Un correspondant du club ne voit que les rattachements. Un rattachement déjà actif se « retire », il ne se « refuse » pas.
 
+=======
+>>>>>>> 454185d3c01570ce25452d241ed7be2e2167ebb0
 ### Entrer dans son espace
 **Un titre par étape**, porté par l'écran ; la carte ne le répète pas.
 
