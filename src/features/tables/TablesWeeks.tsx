@@ -103,7 +103,7 @@ export function TablesWeeks({
           label="Matchs affichés"
           value={view}
           onChange={(next) => rememberInUrl({ vue: VIEWS[next] })}
-          className={canManage ? "lg:w-[21rem]" : "lg:w-[16rem]"}
+          className={canManage ? "lg:w-[18.5rem]" : "lg:w-[16rem]"}
           items={[{ value: "all", label: "Tous" }, { value: "missing", label: canManage ? "À pourvoir" : "Postes libres" }, ...(canManage ? [{ value: "conflicts" as const, label: "Conflits" }] : [])]}
         />
         <FilterBar label={teamsLabel(teams, chosen)} resetHref={chosen.length ? href({ equipe: null }) : null}>
@@ -111,7 +111,7 @@ export function TablesWeeks({
         </FilterBar>
         <JourneePicker
           unit="Semaine"
-          className="lg:ml-auto lg:w-[20rem] lg:shrink-0"
+          className="lg:ml-auto lg:w-[21.5rem] lg:shrink-0"
           options={[...listed].sort(([a], [b]) => a.localeCompare(b)).map(([key, s]) => ({ saturday: key, label: formatWeekendLabel(key), count: s.matchCount, hint: s.matchCount === 0 ? "aucun match" : s.toAssign ? `${s.toAssign} à pourvoir` : "complet", href: weekHref(key), active: key === saturday, isCurrent: key === currentSaturday }))}
           prevHref={weekHref(before.at(-1) ?? addDaysToDateString(saturday, -7))}
           nextHref={weekHref(after[0] ?? addDaysToDateString(saturday, 7))}
