@@ -186,7 +186,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
       {error ? (
         <ErrorState title="Dérogations officielles indisponibles" description={error.message} action={<Button onClick={() => (setError(null), setVersion((v) => v + 1))}>Réessayer</Button>} />
       ) : derogations === null ? (
-        <ListSkeleton rows={4} />
+        <ListSkeleton rows={4} part />
       ) : (
         <DerogationsList informal derogations={derogations} matchBasePath={`/public/${clubSlug}/matchs`} respond={(derogationId, body) => respondPublicDerogation(clubSlug, identity.token, derogationId, body)} onChanged={() => setVersion((v) => v + 1)} />
       )}

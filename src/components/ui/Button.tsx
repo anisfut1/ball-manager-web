@@ -44,10 +44,13 @@ interface CommonProps {
   loading?: boolean;
 }
 
+/** L'anneau prend la taille des icônes du bouton : sa largeur ne change pas quand il en a une. */
+const RING_SIZES: Record<ButtonSize, string> = { sm: "size-4", md: "size-[18px]", lg: "size-5" };
+
 export function Button({ variant, size, icon, iconRight, loading, className, children, disabled, type = "button", ...props }: CommonProps & ComponentProps<"button">) {
   return (
-    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClasses({ variant, size, className })} {...props}>
-      {loading ? <Ring /> : icon}
+    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={cn(buttonClasses({ variant, size, className }), loading && "disabled:opacity-100")} {...props}>
+      {loading ? <Ring className={RING_SIZES[size ?? "md"]} /> : icon}
       {children}
       {iconRight}
     </button>

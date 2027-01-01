@@ -597,6 +597,8 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 | `ConvocationEditor` | `src/features/team-life/` | Page de convocation : brouillon enregistré 0,5 s après la dernière frappe, un envoi à la fois, aperçu de l'API relu ensuite ; « Envoyer » reste fermé tant que l'aperçu ne correspond pas |
 | `CountsRow` | `src/features/team-life/` | Les chiffres d'une séance ou d'un match, côte à côte |
 | `LicensedStage`, `STEP_TEXT` | `src/features/licensed-access/`, `src/features/accounts/AccountAuthForm.tsx` | L'étape remonte à l'écran, qui porte le titre ; dans un panneau, le formulaire écrit son titre lui-même |
+| `Ring` | `src/components/ui/` | Attente courte : anneau fin, de la taille des icônes du bouton |
+| `SlowLogo` | `src/components/brand/` | Logo d'attente, posé une fois dans `app/layout.tsx`. CSS seul : il suit `data-loading="page"` (`PageSkeleton`, `ListSkeleton`) après 1,5 s. `ListSkeleton part` : morceau d'une page déjà là, sans logo |
 | `CodeInput` | `src/components/ui/` | Six cases dessinées, un seul champ (`one-time-code`) |
 | `ClubSpaceEntry` | `src/components/public/` | L'entrée vers l'espace club, seulement pour qui y a droit ; menu du haut et Mon compte |
 | `ResultsFilter` | `src/features/results/` | Le bouton de filtre commun ; le choix est dans l'adresse |

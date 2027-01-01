@@ -40,7 +40,7 @@
 | Avancement | Barre noire sur gris de 6 de haut, la phrase dessous ; un seul concerné : un état | `CoachTasksManager` |
 | Champ | Filet gris sur fond blanc ; sur une carte blanche seule (connexion, compte) : fond gris, sans filet, 54 de haut. Le nom au-dessus, « (facultatif) » si besoin, jamais d'astérisque | `Input variant="soft"` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
-| Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf le gris de chargement | `globals.css` |
+| Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf une attente : le gris de chargement, le logo au reflet après 1,5 seconde (`SlowLogo`) et l'anneau des boutons (`Ring`) | `globals.css` |
 
 ## 3. Le logo BM et la page d'accueil publique
 

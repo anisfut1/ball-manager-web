@@ -36,17 +36,20 @@ export function PageSkeleton({ cards = 4, label = "Chargement" }: { cards?: numb
 /** Squelette de liste (lignes). Longue attente : le logo se pose au centre (`SlowLogo`), sauf pour un simple morceau de page (`part`) ou dans un panneau. */
 export function ListSkeleton({ rows = 5, part = false }: { rows?: number; /** La page est déjà là, seul ce bloc charge. */ part?: boolean }) {
   return (
-    <div aria-hidden data-loading={part ? undefined : "page"} className="surface-card divide-y divide-border">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 px-4 py-3.5">
-          <Skeleton className="size-8 rounded-full" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-3.5 w-2/5" />
-            <Skeleton className="h-3 w-1/4" />
+    <div role="status" data-loading={part ? undefined : "page"}>
+      <span className="sr-only">Chargement…</span>
+      <div aria-hidden className="surface-card divide-y divide-border">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 px-4 py-3.5">
+            <Skeleton className="size-8 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-3.5 w-2/5" />
+              <Skeleton className="h-3 w-1/4" />
+            </div>
+            <Skeleton className="h-6 w-16" />
           </div>
-          <Skeleton className="h-6 w-16" />
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

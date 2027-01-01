@@ -24,6 +24,7 @@ it("le logo d'attente ne suit que les squelettes de page, pas un morceau ni un p
   cleanup();
   render(<ListSkeleton />);
   expect(pages()).toBe(1);
+  expect(screen.getByRole("status").textContent).toBe("Chargement…");
   cleanup();
   render(<ListSkeleton part />);
   expect(pages()).toBe(0);
@@ -34,7 +35,9 @@ it("jamais avant 1,5 seconde, caché par défaut, ne bloque aucun toucher, ignor
   const rule = css.slice(css.indexOf("  .slow-logo {"), css.indexOf("}", css.indexOf("  .slow-logo {")));
   expect(rule).toContain("display: none");
   expect(rule).toContain("pointer-events: none");
-  expect(css).toMatch(/display: grid;\s+animation: fade-in 0\.3s var\(--ease-out\) 1\.5s both/);
+  expect(rule).toContain("opacity: var(--slow)");
+  // Un seul minuteur, sur `body` : deux attentes qui se suivent ne le relancent pas.
+  expect(css).toMatch(/body:has\(\[data-loading="page"\]:not\(\[role="dialog"\] \*\)\) \{\s+animation: slow-wait 0\.3s var\(--ease-out\) 1\.5s both/);
   const { container } = render(<SlowLogo />);
   expect(container.firstElementChild!.getAttribute("aria-hidden")).toBe("true");
 });
