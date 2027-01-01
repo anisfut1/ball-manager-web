@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { listPublicTableAssignments, type PublicTableAssignmentsForMatchDto } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
-import { addDaysToDateString, currentOrNextWeekendSaturday, weeksRangeFromSaturday } from "@/lib/timezone";
-import { CalendarCheck, ChevronDown, ChevronLeft, LogOut } from "lucide-react";
+import { currentOrNextWeekendSaturday, weeksRangeFromSaturday } from "@/lib/timezone";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState } from "@/components/ui/States";
@@ -15,7 +16,7 @@ import { MyTables } from "./MyTables";
 import { PublicMatchPosts } from "./PublicMatchPosts";
 import { TableMatchPosts } from "@/features/tables/TableMatchPosts";
 import { TablesWeeks } from "@/features/tables/TablesWeeks";
-import { WEEKS_SHOWN } from "@/features/tables/table-weeks";
+import { WEEKS_SHOWN, weekFromParam, windowStart } from "@/features/tables/table-weeks";
 import { publicTablesClient } from "@/features/tables/tables-client";
 
 /**
