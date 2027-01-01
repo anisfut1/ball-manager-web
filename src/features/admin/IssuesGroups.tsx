@@ -12,6 +12,7 @@ import type { IssueDto } from "@/lib/api/issues";
 import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { issueText } from "./issue-text";
 import { DismissIssueButton, RestoreIssueButton } from "./IssueActions";
 
 type RelatedMatch = IssueDto["relatedMatches"][number];
@@ -47,15 +48,16 @@ export function CoachCalls({ coaches }: { coaches: RelatedMatch["coaches"] }) {
 
 function IssueCard({ issue, clubId, clubSlug, timeZone }: { issue: IssueDto; clubId: string; clubSlug: string; timeZone: string }) {
   // Le gymnase est déjà dans le titre, sauf si les matchs ne sont pas au même endroit.
+  const { title, detail } = issueText(issue);
   const showVenue = issue.type === "team_double_booking";
   // « Du 10 octobre au 21 octobre… » : le jour de chaque match n'est pas dans le titre.
   const severalDays = issue.type === "venue_closure_conflict" && issue.context.startsWith("Du ");
   return (
-    <article aria-label={issue.title} className="surface-card flex flex-col gap-3 p-5 sm:p-6">
+    <article aria-label={title} className="surface-card flex flex-col gap-3 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="text-reflow min-w-0 flex-1 basis-52">
-          <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.02em] text-foreground">{issue.title}</h3>
-          <p className="text-sm text-muted">{issue.context}</p>
+          <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.02em] text-foreground">{title}</h3>
+          <p className="text-sm text-muted">{detail}</p>
         </div>
         <StatusBadge tone={issue.severity === "error" ? "danger" : "warning"} size="sm">
           {issue.severity === "error" ? "À corriger" : "À vérifier"}
@@ -80,7 +82,7 @@ function IssueCard({ issue, clubId, clubSlug, timeZone }: { issue: IssueDto; clu
           ))}
         </ul>
       ) : null}
-      <DismissIssueButton clubId={clubId} issueKey={issue.key} title={issue.title} />
+      <DismissIssueButton clubId={clubId} issueKey={issue.key} title={title} />
     </article>
   );
 }
@@ -110,8 +112,8 @@ export function IssuesGroups({ issues, dismissed, sheetsToCheck, clubId, clubSlu
               {dismissed.map((issue) => (
                 <li key={issue.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                   <div className="text-reflow min-w-0 flex-1 basis-52">
-                    <p className="text-base font-medium text-foreground">{issue.title}</p>
-                    <p className="text-sm text-muted">{issue.context}</p>
+                    <p className="text-base font-medium text-foreground">{issueText(issue).title}</p>
+                    <p className="text-sm text-muted">{issueText(issue).detail}</p>
                   </div>
                   <RestoreIssueButton clubId={clubId} issueKey={issue.key} title={issue.title} />
                 </li>

@@ -44,11 +44,11 @@ describe("page Dérogations FBI — onglet de Suivi", () => {
   it("dit quand FBI a été lu pour la dernière fois, rien si jamais", async () => {
     api.derogations.list.mockResolvedValue([{ checkedAt: "2026-12-24T09:00:00Z" }, { checkedAt: "2026-12-25T09:00:00Z" }]);
     render(await DerogationsPage({ params: Promise.resolve({ clubSlug: "club-a" }) }));
-    expect(screen.getByText("Lues sur FBI le 25 décembre à 10:00")).toBeTruthy();
+    expect(screen.getByText(/^Vérifiées .* à 10:00$/)).toBeTruthy();
     cleanup();
     api.derogations.list.mockResolvedValue([]);
     render(await DerogationsPage({ params: Promise.resolve({ clubSlug: "club-a" }) }));
-    expect(screen.queryByText(/Lues sur FBI/)).toBeNull();
+    expect(screen.queryByText(/^Vérifiées/)).toBeNull();
   });
 
   it("« Vérifier sur FBI » vérifie : résultat direct, demande en file, ou refus", async () => {

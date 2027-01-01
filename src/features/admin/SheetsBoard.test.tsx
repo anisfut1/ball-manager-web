@@ -59,7 +59,7 @@ it("à vérifier : ce qui bloque avant les remarques, le coach, et publier aprè
   fireEvent.click((await screen.findAllByRole("button", { name: "Annuler" }))[0]!);
   expect(resolve).not.toHaveBeenCalled();
   fireEvent.click(button("Publier quand même"));
-  fireEvent.click(await screen.findByRole("button", { name: "Publier" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Publier la feuille" }));
   await waitFor(() => expect(resolve).toHaveBeenCalledExactlyOnceWith("club-1", "r"));
   await waitFor(() => expect(refresh).toHaveBeenCalled());
 });

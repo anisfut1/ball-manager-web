@@ -82,4 +82,10 @@ describe("IssuesGroups", () => {
     show([issue(), issue({ key: "k2", integration: "fbi_schedule", type: "fbi_schedule_mismatch", severity: "warning", relatedMatches: [] })]);
     for (const part of ["À corriger", "À vérifier", /Deux matchs qui se gênent/, /FBI fait foi/]) expect(screen.getByText(part)).toBeTruthy();
   });
+
+  it("les mots de l'application : deux matchs dans la même salle, et ce qui diffère avec FBI", () => {
+    show([issue({ context: "Samedi 16 janvier · moins de 120 min d'écart" }), issue({ key: "k2", integration: "fbi_schedule", type: "fbi_schedule_mismatch", title: "15:00 sur la FFBB, 16:00 sur FBI", context: "Samedi 9 janvier", relatedMatches: [] })]);
+    expect(screen.getByRole("article", { name: "Deux matchs dans la même salle" }).textContent).toContain("Samedi 16 janvier, Clavel, moins de 120 min d'écart");
+    expect(screen.getByRole("article", { name: "Horaire différent" }).textContent).toContain("15:00 sur la FFBB, 16:00 sur FBI. Samedi 9 janvier");
+  });
 });
