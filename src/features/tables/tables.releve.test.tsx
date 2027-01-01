@@ -103,7 +103,7 @@ describe("Tables, espace club : rien ne disparaît", () => {
     expect(screen.getAllByRole("radio", { name: /Essai/ })).toHaveLength(1);
     fireEvent.click(screen.getByRole("radio", { name: /^Léo/ }));
     fireEvent.click(screen.getByRole("button", { name: "Choisir Léo" }));
-    const question = await screen.findByRole("alertdialog", { name: "Léo ne joue pas ce match ?" });
+    const question = await screen.findByRole("alertdialog", { name: "Choisir Léo quand même ?" });
     expect(api.assign).not.toHaveBeenCalled();
     fireEvent.click(within(question).getByRole("button", { name: "Choisir Léo quand même" }));
     await waitFor(() => expect(api.assign).toHaveBeenCalledWith("c", "m1", "CLUB_DELEGATE", { licencieId: "leo", ignoreMatchConflict: true }));

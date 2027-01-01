@@ -100,7 +100,7 @@ export function TableSuggestionsSheet({
     try {
       if (force) {
         setConfirming(true);
-        const ok = await confirm({ title: `${person.licencie.firstName} ne joue pas ce match ?`, description: `${person.reason}. ${person.licencie.firstName} peut tenir la table seulement sans jouer.`, confirmLabel: `Choisir ${person.licencie.firstName} quand même` });
+        const ok = await confirm({ title: `Choisir ${person.licencie.firstName} quand même ?`, description: `${person.reason}. Possible seulement si ${person.licencie.firstName} n'y va pas.`, confirmLabel: `Choisir ${person.licencie.firstName} quand même` });
         setConfirming(false);
         if (!ok) return;
       }
