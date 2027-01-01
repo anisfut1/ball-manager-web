@@ -131,7 +131,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - Espace public avec lien personnel : se positionner / se retirer ; coachs et admins désignent n'importe qui.
 - Photo de la fiche dans le rond de chaque affectation et suggestion.
 - **Classement** de la saison (tables tenues, ex æquo au même rang), podium en verre des trois premiers (la couleur suit le rang, ex æquo compris), visible de tous (photos réservées aux membres autorisés).
-- Écrans : `/tables`, `/tables/classement`, `/tables/public-access` (club) ; `/public/{club}/tables`, `/public/{club}/tables/classement`.
+- Écrans : `/tables` (`?weekend=`, `?vue=`, `?equipe=`), `/tables/classement` (club) ; `/public/{club}/tables`, `/public/{club}/tables/classement`.
 - API : `GET /clubs/{id}/table-assignments`, `GET …/table-suggestions`, `PUT|DELETE …/table-assignments/{role}`, `PUT …/referee-status`, `…/public-access…`, équivalents publics, `GET /public/clubs/{slug}/table-leaderboard`.
 
 ### 3.8 Dérogations
@@ -237,7 +237,8 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/joueurs/{id}` | membre | `licencies.get`, `clubs.teams`, `tables.listPublicAccess` (admin) |
 | `/tables` | admin, resp. tables | `tables.list` |
 | `/tables/classement` | membre | `GET /public/clubs/{slug}/table-leaderboard` |
-| `/tables/public-access` | admin | `tables.listPublicAccess`, `tables.claimRequests`, `tables.decideClaimRequest` |
+| `/joueurs/acces` | admin, correspondant | `accountLinks.queue` ; admin : `tables.listPublicAccess`, `tables.claimRequests`, `accountLinks.list`. `?vue=inviter`, `?vue=comptes` |
+| `/tables/public-access` | | renvoie vers `/joueurs/acces` |
 | `/derogations`, `/nouvelle`, `/{id}` | coach, coordinateur, admin | `derogationRequests.context`, `.list`, `.get` |
 | `/planning` | membre | `clubs.teams` ; puis `teamLife.planning` (navigateur) |
 | `/entrainements` | coach, admin | `clubs.teams` ; puis `teamLife.listSeries/listTrainings`, `derogationRequests.context` (gymnases) |
@@ -401,6 +402,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2027-01-01**
+- **Refonte, administration, lot 2** (plan 38, pas en ligne) : Joueurs, une ligne par personne et un seul filtre ; la fiche se lit, chaque ligne ouvre son panneau (équipes et rôles, coordonnées, accès), dix chiffres par match dépliés ; « Qui a son espace ? » (`/joueurs/acces`) réunit demandes, invitations et comptes ; Tables de marque, une semaine à la fois, filtre par équipe, on choisit une personne puis on valide.
 - **Refonte, administration, lot 1** (plan 38, pas en ligne) : l'accueil du club dit quoi faire (« À traiter », une ligne par sujet) ; Suivi passe de cinq onglets à trois pages ; une question avant tout envoi à la FFBB ; un match reporté, annulé ou forfait n'est plus « Prochain match ». « Synchronisation » est dans Réglages.
 
 **2026-12-31**

@@ -115,7 +115,11 @@ Nom, « 9 joueurs, 1 coach », « Ajouter à mon agenda ». Trois vues : Vue d'e
 Tout, Matchs, Entraînements ; semaine avec flèches ; une carte, jour par jour. Un match s'ouvre ; une séance seulement pour qui la gère.
 
 ### Tables de marque
-Titre, « Classement des tables », « Mes tables », puis les semaines : celle en cours est ouverte, les autres sont une ligne. Un match ouvert montre ses postes en tuiles grises : personne à gauche, actions à droite. « Pas besoin d'arbitre » est un interrupteur. Retirer quelqu'un demande confirmation avec son nom, bouton noir ; un refus est écrit dans la tuile.
+Les deux espaces ont la même page. Vues « Tous », « À pourvoir » (« Postes libres » pour un joueur) et « Conflits », filtre par équipe, puis **une semaine à la fois** : sous les dates, ce qui manque (« 8 postes à pourvoir, 1 conflit ») ; les flèches sautent à la prochaine semaine qui a un match, toucher les dates les liste. Sans choix, la première semaine qui a un match.
+
+Une ligne par match : l'heure, l'affiche, puis le conflit et ce qui manque. Ouverte, ses quatre postes, personne à gauche, bouton à droite : **seul le premier poste vide est noir**. « Modifier » ou « Remplacer » ouvre le panneau, où l'on retire aussi la personne.
+
+**« Qui chronomètre ? »** : on choisit une personne (Recommandés, Peut-être disponibles, Pas disponibles, chacune avec sa raison), puis « Choisir Noa ». Quelqu'un dont l'équipe joue au même moment : une question avant. Déjà pris ailleurs : pas de rond.
 
 ### Sondage
 Titre, question, détails, date limite à la couleur du club. « Je réponds pour » si l'on suit plusieurs personnes. Les choix dans une carte, bouton noir « Envoyer la réponse pour Lina ». Qui voit quoi est écrit dessous.
@@ -186,6 +190,17 @@ Trois pages sœurs, chacune avec son nombre : **Anomalies**, **Dérogations FBI*
 
 **Feuilles** : « À récupérer » (dépôt de plusieurs ZIP en noir, puis semaine par semaine), « À vérifier » (« Ce qui ne va pas », « Ouvrir et vérifier » en noir, « Publier quand même » et « Relancer » en gris), « Toutes » (un filtre par état, une ligne par match qui s'ouvre). « Publier quand même » n'apparaît que si la feuille a été lue.
 
+### Joueurs (espace du club)
+Deux lignes qui attendent (« 6 demandes à traiter », « Licences FBI »), la recherche, un filtre (Tout le monde, Pas connectés, Sans email, Sans équipe, Coachs, Plus dans FBI), « + » en noir. Une carte par équipe, la première ouverte : effectif, coachs, « 2 pas connecté·es ».
+
+**Une ligne par personne** : prénom et nom, puis licence, catégorie, autres équipes et rôles en gris. Son état en ambre **seulement s'il manque quelque chose**. Sur ordinateur, on change l'équipe sur la ligne ou en glissant ; sur téléphone, dans la fiche. Plus de corbeille ni de « Rôles » dans la liste : la fiche est à un appui.
+
+### Fiche d'une personne (espace du club)
+Portrait, nom, équipes et licence. Trois lignes : **Équipes et rôles**, **Coordonnées**, **Accès à son espace**, chacune ouvre son panneau avec un seul « Enregistrer ». Les équipes se choisissent en tuiles (« principale », « aussi »). La saison en trois chiffres, puis les matchs à déplier, avec leurs dix chiffres. « Supprimer Lina Exemple » tout en bas.
+
+### Accès : « Qui a son espace ? »
+« 168 personnes sur 214 ». Trois vues : **Demandes** (demandes d'accès, rattachements : « Accepter », « Refuser », ce qui est douteux en ambre), **À inviter** (anciens liens d'abord), **Avec un compte** (retirer un compte d'une personne, ou du club). Le lien d'inscription en bas. Un correspondant du club ne voit que les rattachements. Un rattachement déjà actif se « retire », il ne se « refuse » pas.
+
 ### Entrer dans son espace
 **Un titre par étape**, porté par l'écran ; la carte ne le répète pas.
 
@@ -213,7 +228,6 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | Sujet | Où on en est |
 |---|---|
 | Résultats | Le premier plan prévoyait deux vues ; la maquette validée ensuite les met l'une sous l'autre. C'est la maquette qui est codée |
-| Tables, filtre par équipe et une semaine à la fois | Prévus par le plan, absents de la maquette : à décider à l'étape 4, avec l'espace du club |
 | Checklist du coach sur téléphone | Avant « À faire » (la maquette la met après) : l'ordre de lecture reste celui du clavier et des lecteurs d'écran |
 | Équipe de chaque personne, dans le profil du site | L'API ne donne pas son nom : la ligne montre seulement la personne |
 | Séance d'entraînement côté famille | Page de l'application ; sur le site, on répond depuis « À faire » |

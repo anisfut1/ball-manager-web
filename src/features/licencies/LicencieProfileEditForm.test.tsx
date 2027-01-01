@@ -9,6 +9,8 @@ const { updateProfile } = vi.hoisted(() => ({ updateProfile: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { licencies: { updateProfile } } }));
 
+const onDirty = vi.fn();
+const onSaved = vi.fn();
 const licencie = {
   id: "lic-1",
   firstName: "Lina",
@@ -26,14 +28,17 @@ beforeEach(() => updateProfile.mockReset().mockResolvedValue({}));
 afterEach(cleanup);
 
 describe("LicencieProfileEditForm — corps du PATCH", () => {
-  it.each(["admin", "self"] as const)("mode %s : ne contient pas photoUrl", async (mode) => {
-    render(<LicencieProfileEditForm clubId="club-1" licencie={licencie} mode={mode} teams={[]} />);
+  it.each(["admin", "self"] as const)("mode %s : ni photoUrl, ni équipe : un vieux formulaire ne remet jamais l'ancienne", async (mode) => {
+    render(<LicencieProfileEditForm clubId="club-1" licencie={licencie} mode={mode} onDirty={onDirty} onSaved={onSaved} />);
     fireEvent.change(screen.getByLabelText(/Téléphone/), { target: { value: "0600000000" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
     const body = updateProfile.mock.calls[0]![2];
     expect(body).not.toHaveProperty("photoUrl");
+    expect(body).not.toHaveProperty("teamId");
+    expect(onDirty).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(body).toMatchObject({ email: "lina@exemple.test", phone: "0600000000" });
   });
 });

@@ -209,7 +209,7 @@ function SheetLine({ match, group, clubId, href }: { match: EmarqueTrackingMatch
             <ButtonLink href={href} aria-label={`Ouvrir le match ${title}`}>
               Ouvrir le match
             </ButtonLink>
-            {relaunch ? <RelaunchEmarqueButton clubId={clubId} matchId={match.matchId} title={title} /> : null}
+            {relaunch ? <RelaunchEmarqueButton clubId={clubId} matchId={match.matchId} title={title} published={group.key === "published"} /> : null}
           </div>
         </div>
       </details>

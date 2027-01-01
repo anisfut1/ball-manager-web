@@ -30,6 +30,7 @@ const row = (name: string) => screen.getByText(name).closest("li")!;
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  window.matchMedia = ((query: string) => ({ matches: true, media: query })) as never;
   for (const mock of Object.values(api)) mock.mockReset().mockResolvedValue({});
 });
 afterEach(cleanup);
@@ -39,22 +40,22 @@ describe("Page Joueurs : rien ne disparaît", () => {
     show();
     expect(within(region(/^U11/)).getByText("2")).toBeTruthy();
     expect(within(region(/^U13/)).getByText("1")).toBeTruthy();
-    expect(within(region(/^Sans équipe/)).getByText("EXEMPLE Sacha")).toBeTruthy();
+    expect(within(region(/^Sans équipe/)).getByText("Sacha EXEMPLE")).toBeTruthy();
   });
 
   it("ligne : fiche, n° de licence, catégorie, sexe, inactif, rôles et équipe coachée", () => {
     show();
-    expect(within(row("EXEMPLE Lina")).getByRole("link").getAttribute("href")).toBe("/c/demo/joueurs/p1");
-    expect(row("EXEMPLE Lina").textContent).toContain("VTp1 · U11 · M");
-    expect(row("EXEMPLE Noa").textContent).toContain("Inactif·ve");
-    for (const text of ["Admin", "Coach", "U13", "Coordinateur"]) expect(row("EXEMPLE Alix").textContent).toContain(text);
+    expect(within(row("Lina EXEMPLE")).getByRole("link").getAttribute("href")).toBe("/c/demo/joueurs/p1");
+    expect(row("Lina EXEMPLE").textContent).toContain("VTp1, U11, M");
+    expect(row("Noa EXEMPLE").textContent).toContain("Inactif·ve");
+    for (const text of ["Admin", "Coach", "U13", "Coordinateur"]) expect(row("Alix EXEMPLE").textContent).toContain(text);
   });
 
   it("recherche par nom ou n° de licence ; numéros masqués expliqués", () => {
     show();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "vtp2" } });
-    expect(screen.getByText("EXEMPLE Noa")).toBeTruthy();
-    expect(screen.queryByText("EXEMPLE Lina")).toBeNull();
+    expect(screen.getByText("Noa EXEMPLE")).toBeTruthy();
+    expect(screen.queryByText("Lina EXEMPLE")).toBeNull();
     cleanup();
     show(false, [person("p9", "Eden", { licenseNumber: null, sensitiveHidden: true })]);
     expect(screen.getByText(/n° de licence de certaines fiches est masqué/)).toBeTruthy();
@@ -62,62 +63,49 @@ describe("Page Joueurs : rien ne disparaît", () => {
 
   it("changer d'équipe par la liste, ou en glissant la carte ; retour en arrière si l'API refuse", async () => {
     show();
-    fireEvent.change(within(row("EXEMPLE Lina")).getByRole("combobox"), { target: { value: "t13" } });
+    fireEvent.change(within(row("Lina EXEMPLE")).getByRole("combobox"), { target: { value: "t13" } });
     await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p1", { teamId: "t13" }));
-    expect(within(region(/^U13/)).getByText("EXEMPLE Lina")).toBeTruthy();
+    expect(within(region(/^U13/)).getByText("Lina EXEMPLE")).toBeTruthy();
     api.updateProfile.mockRejectedValue(new Error("panne"));
-    fireEvent.dragStart(row("EXEMPLE Sacha"));
+    fireEvent.dragStart(row("Sacha EXEMPLE"));
     fireEvent.drop(region(/^U13/));
     await waitFor(() => expect(api.updateProfile).toHaveBeenLastCalledWith("c", "p3", { teamId: "t13" }));
     expect(await screen.findByText("Déplacement impossible.")).toBeTruthy();
-    expect(within(region(/^Sans équipe/)).getByText("EXEMPLE Sacha")).toBeTruthy();
+    expect(within(region(/^Sans équipe/)).getByText("Sacha EXEMPLE")).toBeTruthy();
   });
 
-  it("supprimer : jamais sans confirmation", async () => {
-    show();
-    const ask = () => fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Supprimer ce licencié" }));
-    ask();
-    fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Annuler" }));
-    expect(api.remove).not.toHaveBeenCalled();
-    ask();
-    fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Confirmer" }));
-    await waitFor(() => expect(api.remove).toHaveBeenCalledWith("c", "p1"));
-  });
-
-  it("répartir automatiquement, avec son résultat", async () => {
+  it("répartir par catégorie, après une question, avec son résultat", async () => {
     api.autoAssignTeams.mockResolvedValue({ total: 2, assigned: 1, skipped: 1 });
     show();
-    fireEvent.click(screen.getByRole("button", { name: /Répartir automatiquement/ }));
-    expect(await screen.findByText(/1 licencié·e·s affecté·e·s automatiquement sur 2/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Répartir par catégorie" }));
+    expect(api.autoAssignTeams).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Répartir" }));
+    expect(await screen.findByText("1 sur 2 ont rejoint une équipe. 1 à placer à la main.")).toBeTruthy();
   });
 
   it("membre du club : la liste, aucune action", () => {
     show(false);
-    expect(screen.getByText("EXEMPLE Lina")).toBeTruthy();
+    expect(screen.getByText("Lina EXEMPLE")).toBeTruthy();
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("button", { name: /Supprimer|Répartir|rôle|Rôles/ })).toBeNull();
   });
 });
 
-describe("Page Joueurs : rôles (plan 28)", () => {
-  it("un seul bouton « Rôles » ; la ligne montre aussitôt le nouveau rôle", async () => {
-    show();
-    fireEvent.click(within(row("EXEMPLE Lina")).getByRole("button", { name: "Équipes et rôles : EXEMPLE Lina" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /^Coach/ }));
-    fireEvent.click(within(screen.getByRole("group", { name: "Équipes coachées" })).getByRole("checkbox", { name: /^U11/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await within(row("EXEMPLE Lina")).findByText("Coach U11")).toBeTruthy();
-  });
-
-  it("coach déjà nommé sans équipe : signalé sur sa ligne", () => {
-    show(true, [person("p1", "Lina", { publicCoach: true })]);
-    expect(within(row("EXEMPLE Lina")).getByText("Coach sans équipe")).toBeTruthy();
-  });
+it("coach sans équipe : signalé sur sa ligne", () => {
+  show(true, [person("p1", "Lina", { publicCoach: true })]);
+  expect(within(row("Lina EXEMPLE")).getByText("Coach sans équipe")).toBeTruthy();
 });
 
 describe("Page Joueurs : équipes réduites et filtres (plan 28)", () => {
+  /** Tout fermé, comme après « Tout fermer ». */
+  beforeEach(() => window.sessionStorage.setItem("bm_joueurs:demo", JSON.stringify({ open: [] })));
+
   const teamButton = (name: RegExp) => within(region(name)).getAllByRole("button")[0]!;
-  const chips = () => within(screen.getByRole("group", { name: "Filtrer les joueurs" })).getAllByRole("button").map((b) => b.textContent);
+  const options = () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Filtrer/ }));
+    return within(screen.getByRole("radiogroup", { name: "Qui montrer" }));
+  };
+  const labels = () => options().getAllByRole("radio").map((r) => r.closest("label")!.textContent);
   const CLUB = [
     person("p1", "Lina", { reachable: true }),
     person("p2", "Noa", { teamId: "t13", reachable: false }),
@@ -126,11 +114,12 @@ describe("Page Joueurs : équipes réduites et filtres (plan 28)", () => {
     person("p5", "Eden", { active: false, email: null, reachable: false, publicCoach: true }),
   ];
 
-  it("à l'arrivée : tout est réduit ; chaque équipe dit son nombre, ses coachs, qui n'est pas connecté", () => {
+  it("à l'arrivée : la première équipe ouverte ; chaque équipe dit son nombre, ses coachs, qui n'est pas connecté", () => {
+    window.sessionStorage.clear();
     mount(true, CLUB);
-    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.queryAllByRole("listitem")).toHaveLength(3);
     expect(screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"))).toEqual(["U11", "U13 (F)", "Sans équipe"]);
-    expect(teamButton(/^U13/).textContent).toBe("U13 (F)1Coach : Alix EXEMPLE1 pas connecté");
+    expect(teamButton(/^U13/).textContent).toBe("U13 (F)1Coach : Alix EXEMPLE, 1 pas connecté·e");
     // Une fiche inactive ne compte pas parmi les personnes à connecter.
     expect(teamButton(/^U11/).textContent).toBe("U113Aucun coach");
   });
@@ -142,23 +131,23 @@ describe("Page Joueurs : équipes réduites et filtres (plan 28)", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Tout ouvrir" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
-    fireEvent.click(screen.getByRole("button", { name: "Tout réduire" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tout fermer" }));
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("au retour d'une fiche : mêmes équipes ouvertes, y compris celle trouvée par une recherche", () => {
     mount(true, CLUB);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "noa" } });
-    fireEvent.click(screen.getByText("EXEMPLE Noa"));
+    fireEvent.click(screen.getByText("Noa EXEMPLE"));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
     cleanup();
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     window.location.hash = "#joueur-p2";
     mount(true, CLUB);
-    expect(scroll.mock.contexts).toEqual([row("EXEMPLE Noa")]);
+    expect(scroll.mock.contexts).toEqual([row("Noa EXEMPLE")]);
     window.location.hash = "";
-    expect(row("EXEMPLE Noa").id).toBe("joueur-p2");
+    expect(row("Noa EXEMPLE").id).toBe("joueur-p2");
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 
@@ -170,33 +159,33 @@ describe("Page Joueurs : équipes réduites et filtres (plan 28)", () => {
     fireEvent.click(teamButton(/^U11/));
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
-    fireEvent.click(screen.getByRole("button", { name: "Voir tout le monde" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tout afficher" }));
     expect(screen.getAllByRole("region")).toHaveLength(3);
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("filtres avec leur nombre, sans les zéros ; « Plus dans FBI » donne les noms", () => {
     mount(true, CLUB, ["p1", "p5", "supprimee"]);
-    expect(chips()).toEqual(["Tous 5", "Pas connectés 2", "Sans email 1", "Sans équipe 1", "Coachs 1", "Plus dans FBI 1"]);
-    fireEvent.click(screen.getByRole("button", { name: /^Plus dans FBI/ }));
+    expect(labels()).toEqual(["Tout le monde5", "Pas connectés2", "Sans email1", "Sans équipe1", "Coachs1", "Plus dans FBI1"]);
+    fireEvent.click(screen.getByRole("radio", { name: /^Plus dans FBI/ }), { detail: 1 });
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(row("EXEMPLE Lina").textContent).toContain("Plus dans FBI");
+    expect(row("Lina EXEMPLE").textContent).toContain("Plus dans FBI");
     cleanup();
     window.sessionStorage.clear();
     mount(true, CLUB);
-    expect(chips()).not.toContain("Plus dans FBI 0");
+    expect(labels().some((label) => label?.startsWith("Plus dans FBI"))).toBe(false);
   });
 
-  it("API pas encore à jour : ni pastille, ni filtre « Pas connectés »", () => {
+  it("API pas encore à jour : ni mention, ni filtre « Pas connectés »", () => {
     mount(true, PEOPLE);
-    expect(chips().some((c) => c?.startsWith("Pas connectés"))).toBe(false);
+    expect(labels().some((c) => c?.startsWith("Pas connectés"))).toBe(false);
     expect(screen.queryByText(/pas connecté/i)).toBeNull();
   });
 
   it("glisser sur une équipe réduite", async () => {
     mount(true, CLUB);
     fireEvent.click(teamButton(/^U11/));
-    fireEvent.dragStart(row("EXEMPLE Lina"));
+    fireEvent.dragStart(row("Lina EXEMPLE"));
     fireEvent.drop(region(/^U13/));
     await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p1", { teamId: "t13" }));
     expect(teamButton(/^U13/).textContent).toContain("U13 (F)2");
@@ -204,7 +193,7 @@ describe("Page Joueurs : équipes réduites et filtres (plan 28)", () => {
 
   it("membre du club : équipes réductibles et recherche, sans filtre", () => {
     mount(false, CLUB.map((l) => ({ ...l, reachable: undefined, email: null })));
-    expect(screen.queryByRole("group", { name: "Filtrer les joueurs" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Filtrer/ })).toBeNull();
     expect(screen.queryByText(/pas connecté|Répartir/i)).toBeNull();
     expect(screen.getByRole("button", { name: "Tout ouvrir" })).toBeTruthy();
   });

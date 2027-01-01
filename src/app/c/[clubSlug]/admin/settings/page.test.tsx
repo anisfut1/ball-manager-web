@@ -29,7 +29,7 @@ describe("page Réglages — onglet Club", () => {
     const links = within(heading.closest("section")!).getAllByRole("link");
     expect(links.map((link) => [link.querySelector(".font-medium")?.textContent, link.getAttribute("href")])).toEqual([
       ["Rôles des membres", "/c/club-a/joueurs"],
-      ["Accès publics", "/c/club-a/tables/public-access"],
+      ["Accès", "/c/club-a/joueurs/acces"],
       ["Connexion FBI", "/c/club-a/admin/integrations/fbi"],
       ["Espace public", "/public/club-a/matchs"],
     ]);

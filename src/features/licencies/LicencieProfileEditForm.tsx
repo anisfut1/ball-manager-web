@@ -63,7 +63,7 @@ export function LicencieProfileEditForm({
   }
 
   return (
-    <form id="coordonnees" onSubmit={handleSubmit} onInput={() => onDirty(true)} className="flex flex-col gap-5">
+    <form id="coordonnees" onSubmit={handleSubmit} onChange={() => onDirty(true)} className="flex flex-col gap-5">
       {mode === "admin" ? (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

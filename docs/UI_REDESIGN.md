@@ -31,10 +31,10 @@ Légende : **R** = redesign effectué · **M** = largeurs réellement vérifiée
 | Accueil | `c/[clubSlug]/dashboard/page.tsx` | Prochain match, « À traiter », la semaine, demandes de dérogation, derniers résultats (plan 38) | [x] | 390 · 768 · 1440 |
 | Matchs | `c/[clubSlug]/matchs/page.tsx` | FilterBar, MatchCard, `HomeMatchesAgenda` | [x] | 390 · 768 · 1440 |
 | Détail match | `c/[clubSlug]/matchs/[id]/page.tsx` | Scoreboard, Tabs, `DerogationCard`, `CreateDerogationAction`, `RespondToDerogationAction` | [x] | 390 · 768 · 1440 |
-| Joueurs | `c/[clubSlug]/joueurs/page.tsx` | `RosterBoard`, `ImportLicenciesPanel` | [x] | 390 · 1440 |
+| Joueurs | `c/[clubSlug]/joueurs/page.tsx` | `RosterBoard`, `LicenceImportPanel`, `AccessRow` | [x] | 390 · 1440 |
 | Fiche joueur | `c/[clubSlug]/joueurs/[licencieId]/page.tsx` | `LicencieProfileEditForm` | [x] | 390 · 1440 |
-| Tables de marque | `c/[clubSlug]/tables/page.tsx` | `DaySummary`, `TablesBoard`, `TableMatchCard`, `TableAssignmentSlot`, `TableSuggestionsSheet` | [x] | 390 · 768 · 1440 |
-| Accès publics tables | `c/[clubSlug]/tables/public-access/page.tsx` | `PublicLinkBanner`, `PublicAccessList` | [x] | 390 · 1440 |
+| Tables de marque | `c/[clubSlug]/tables/page.tsx` | `TablesBoard`, `TablesWeeks`, `TableAssignmentSlot`, `TableSuggestionsSheet` | [x] | 390 · 768 · 1440 |
+| Accès | `c/[clubSlug]/joueurs/acces/page.tsx` | `AccessBoard`, `ToInvite`, `WithAccount`, `SignupLink` | [x] | 390 · 1440 |
 
 ### Administration club — `/c/[clubSlug]/admin/*`
 

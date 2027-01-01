@@ -98,7 +98,7 @@ export function TablesWeeks({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-4">
         <ChoiceSegments
           label="Matchs affichés"
           value={view}
@@ -111,12 +111,12 @@ export function TablesWeeks({
         </FilterBar>
         <JourneePicker
           unit="Semaine"
-          className="lg:ml-auto lg:w-[24rem]"
+          className="lg:ml-auto lg:w-[20rem] lg:shrink-0"
           options={[...listed].sort(([a], [b]) => a.localeCompare(b)).map(([key, s]) => ({ saturday: key, label: formatWeekendLabel(key), count: s.matchCount, hint: s.matchCount === 0 ? "aucun match" : s.toAssign ? `${s.toAssign} à pourvoir` : "complet", href: weekHref(key), active: key === saturday, isCurrent: key === currentSaturday }))}
           prevHref={weekHref(before.at(-1) ?? addDaysToDateString(saturday, -7))}
           nextHref={weekHref(after[0] ?? addDaysToDateString(saturday, 7))}
           currentHref={saturday === currentSaturday ? null : href({ weekend: currentSaturday })}
-          summary={<WeekSummary summary={summary} canManage={canManage} isCurrent={saturday === currentSaturday} />}
+          summary={<WeekSummary summary={summary} canManage={canManage} />}
         />
       </div>
 
@@ -148,16 +148,11 @@ export function TablesWeeks({
 }
 
 /** « 8 postes à pourvoir, 1 conflit », sous les dates. */
-function WeekSummary({ summary, canManage, isCurrent }: { summary: TablesSummary; canManage: boolean; isCurrent: boolean }) {
+function WeekSummary({ summary, canManage }: { summary: TablesSummary; canManage: boolean }) {
   const conflicts = canManage ? summary.conflictSlots : 0;
   const alert = [summary.toAssign ? `${plural(summary.toAssign, "poste")} à pourvoir` : null, conflicts ? plural(conflicts, "conflit") : null].filter(Boolean).join(", ");
   const calm = summary.matchCount === 0 ? "Aucun match" : summary.totalSlots ? `${plural(summary.assignedSlots, "poste")}, complet` : plural(summary.matchCount, "match");
-  return (
-    <span className={cn("text-sm", alert ? "font-medium text-warning" : "text-muted")}>
-      {alert || calm}
-      {isCurrent ? <span className="font-normal text-muted">, cette semaine</span> : null}
-    </span>
-  );
+  return <span className={cn("text-sm", alert ? "font-medium text-warning" : "text-muted")}>{alert || calm}</span>;
 }
 
 function TeamPanel({ teams, matches, initial, close }: { teams: { id: string; label: string }[]; matches: TableAssignmentsForMatchDto[]; initial: string[]; close: () => void }) {
@@ -194,11 +189,7 @@ function MatchRow({ match, timezone, canManage, open, onToggle, children }: { ma
   const venue = displayName(match.match.venueLabel) || "Lieu à confirmer";
   const detail = off
     ? `Aucune table à tenir${names.length ? `. Était prévu : ${names.join(", ")}` : ""}`
-    : conflicts.length
-      ? conflicts.map((slot) => `${slot.licencie.firstName} : ${slot.conflictReason ?? "conflit"}`).join(", ")
-      : missing.length
-        ? `Manque : ${missing.map((role) => TABLE_ROLE_LABELS[role].toLowerCase()).join(", ")}`
-        : names.join(", ");
+    : [conflicts.map((slot) => `${slot.licencie.firstName} : ${slot.conflictReason ?? "conflit"}`).join(", "), missing.length ? `Manque : ${missing.map((role) => TABLE_ROLE_LABELS[role].toLowerCase()).join(", ")}` : ""].filter(Boolean).join(". ") || names.join(", ");
   const bodyId = `postes-${match.match.id}`;
   return (
     <li id={`table-${match.match.id}`} className="scroll-mt-24">

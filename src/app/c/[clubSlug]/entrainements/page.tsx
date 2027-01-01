@@ -3,8 +3,9 @@ import { CalendarRange } from "lucide-react";
 import { requireAnyClubRoleContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { ButtonLink } from "@/components/ui/Button";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { sectionTabs } from "@/components/shell/club-sections";
+import { ListHeader } from "@/components/ui/ListHeader";
 import { ClubTrainingsApp } from "@/features/team-life/ClubTrainingsApp";
 import { teamDisplayName } from "@/features/team-life/labels";
 import { TEAM_LIFE_MANAGER_ROLES } from "@/features/team-life/roles";
@@ -22,8 +23,9 @@ export default async function ClubTrainingsPage({ params, searchParams }: { para
         initialView={query.vue ?? null}
         header={
           <>
-      <PageHeader
-        title="Entraînements"
+      <ListHeader
+        title="Équipes"
+        tabs={sectionTabs(clubSlug, "equipes", "entrainements", club.roles)}
         description="Séances, présences et créneaux"
         actions={
           <ButtonLink href={`/c/${clubSlug}/planning`} variant="ghost" icon={<CalendarRange />}>
@@ -31,7 +33,6 @@ export default async function ClubTrainingsPage({ params, searchParams }: { para
           </ButtonLink>
         }
       />
-      <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="entrainements" roles={club.roles} />
           </>
         }
       />

@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Hourglass, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/Field";
 import { SectionHeader } from "@/components/ui/PageHeader";
-import { PersonAvatar } from "@/components/ui/Avatar";
+import { PersonRow } from "@/features/access/PersonRow";
 import { useConfirm } from "@/components/ui/Dialog";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
 import type { ClaimRequestDto } from "@/lib/api/tables";
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 /**
  * Demandes de lien que l'admin doit trancher (retour du club, 2026-10-08 :
@@ -21,7 +20,7 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "sh
  * ou adresse différente de celle de la fiche. Rien n'est envoyé à la personne
  * avant l'approbation. Masqué quand il n'y en a aucune.
  */
-export function ClaimRequestsPanel({ clubId, requests }: { clubId: string; requests: ClaimRequestDto[] }) {
+export function ClaimRequestsPanel({ clubId, clubSlug, requests }: { clubId: string; clubSlug: string; requests: ClaimRequestDto[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,16 +33,16 @@ export function ClaimRequestsPanel({ clubId, requests }: { clubId: string; reque
     const ok = await confirm(
       decision === "approve"
         ? {
-            title: `Valider l'accès de ${name} ?`,
+            title: `Accepter l'accès de ${name} ?`,
             description: `${
               request.licencieHasEmail
                 ? `${request.requestedEmail ?? "L'adresse demandée"} remplace l'adresse de sa fiche, et reçoit une invitation à créer son compte.`
-                : `Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera ${request.requestedEmail ?? "l'adresse du demandeur"} et lui enverra une invitation à créer son compte.`
-            } Approuvez seulement si cette adresse est bien la sienne.`,
-            confirmLabel: "Approuver et inviter",
+                : `Cette fiche n'a pas encore d'adresse email. Accepter enregistrera ${request.requestedEmail ?? "l'adresse du demandeur"} et lui enverra une invitation à créer son compte.`
+            } Acceptez seulement si cette adresse est bien la sienne.`,
+            confirmLabel: "Accepter et inviter",
           }
         : {
-            title: "Refuser la demande ?",
+            title: `Refuser la demande de ${name} ?`,
             description: `Rien n'est envoyé et l'adresse saisie est effacée. ${request.licencie.firstName} pourra refaire une demande.`,
             confirmLabel: "Refuser",
             destructive: true,
@@ -64,39 +63,30 @@ export function ClaimRequestsPanel({ clubId, requests }: { clubId: string; reque
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <SectionHeader
-        title="Demandes à valider"
-        description={`${requests.length} demande${requests.length > 1 ? "s" : ""} d'accès à vérifier. Rien n'est envoyé avant votre décision.`}
-      />
+    <section aria-labelledby="claims" className="flex flex-col gap-3">
+      <SectionHeader id="claims" title={`${requests.length} demande${requests.length > 1 ? "s" : ""} d'accès`} description="Rien n'est envoyé avant votre décision" className="px-1" />
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
-      <ul className="surface-card divide-y divide-border overflow-hidden">
+      <ul className="surface-card divide-y divide-border px-5 sm:px-6">
         {requests.map((request) => {
           const name = `${request.licencie.firstName} ${request.licencie.lastName}`;
           return (
-            <li key={request.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <PersonAvatar name={name} size="sm" />
-              <div className="flex min-w-0 flex-1 basis-48 flex-col">
-                <span className="truncate text-sm font-medium text-foreground">{name}</span>
-                <span className="type-meta truncate">
-                  <Hourglass className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
-                  {request.requestedEmail ?? "Adresse inconnue"} · {dateFormat.format(new Date(request.createdAt))}
-                </span>
-                <span className="type-meta">
-                  {request.licencieHasEmail
-                    ? "Demande avec une adresse différente de celle de la fiche."
-                    : "Cette fiche n'a pas encore d'adresse e-mail. La valider enregistrera l'adresse du demandeur et lui enverra une invitation à créer son compte."}
-                </span>
-              </div>
-              <div className="ml-auto flex gap-2">
-                <Button variant="secondary" size="sm" icon={<X />} loading={busy === `${request.id}:reject`} disabled={busy !== null} onClick={() => decide(request, "reject")}>
-                  Refuser
-                </Button>
-                <Button variant="primary" size="sm" icon={<Check />} loading={busy === `${request.id}:approve`} disabled={busy !== null} onClick={() => decide(request, "approve")}>
-                  Approuver
-                </Button>
-              </div>
-            </li>
+            <PersonRow
+              key={request.id}
+              name={name}
+              href={`/c/${clubSlug}/joueurs/${request.licencie.id}`}
+              detail={`${request.requestedEmail ?? "Adresse inconnue"}, ${dateFormat.format(new Date(request.createdAt))}`}
+              warning={request.licencieHasEmail ? "Adresse différente de celle de la fiche" : "La fiche n'a pas encore d'adresse"}
+              actions={
+                <>
+                  <Button loading={busy === `${request.id}:approve`} disabled={busy !== null} aria-label={`Accepter, ${name}`} onClick={() => void decide(request, "approve")}>
+                    Accepter
+                  </Button>
+                  <Button loading={busy === `${request.id}:reject`} disabled={busy !== null} aria-label={`Refuser, ${name}`} onClick={() => void decide(request, "reject")}>
+                    Refuser
+                  </Button>
+                </>
+              }
+            />
           );
         })}
       </ul>

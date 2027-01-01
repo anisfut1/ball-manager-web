@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Save, Search, UserPlus, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
@@ -58,12 +58,12 @@ export function TeamCoachesSheet({ clubId, team, people, teams, onClose, onSaved
       title={`Coachs : ${team.title}`}
       description="Une équipe peut avoir plusieurs coachs. Ils ont tous les mêmes droits et reçoivent les mêmes messages."
       footer={
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
-            Annuler
-          </Button>
-          <Button variant="primary" icon={<Save />} loading={saving} disabled={changed.length === 0} onClick={() => void save()}>
+        <div className="flex flex-col gap-2">
+          <Button variant="primary" size="lg" loading={saving} disabled={changed.length === 0} onClick={() => void save()}>
             Enregistrer
+          </Button>
+          <Button size="lg" onClick={onClose} disabled={saving}>
+            Annuler
           </Button>
         </div>
       }
@@ -102,9 +102,7 @@ export function TeamCoachesSheet({ clubId, team, people, teams, onClose, onSaved
               <PersonLine key={l.id} person={l} others={l.publicCoach ? coachedTeamNames(l, teams.filter((t) => t.id !== team.id)) : []}>
                 <Button
                   variant="secondary"
-                  size="sm"
-                  icon={<UserPlus />}
-                  disabled={saving}
+                                    disabled={saving}
                   aria-label={`Ajouter ${fullName(l)}`}
                   onClick={() => {
                     setChosen([...chosen, l.id]);
