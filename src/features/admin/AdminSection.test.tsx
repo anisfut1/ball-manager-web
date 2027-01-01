@@ -23,7 +23,7 @@ describe("AdminSection", () => {
     expect(activeTabs("Suivi")).toEqual(["Dérogations"]);
   });
 
-  it("Réglages : Club, Équipes, Gymnases, Intégrations, Synchronisation", () => {
+  it("Réglages : Club, Équipes, Gymnases, Connexions", () => {
     render(<AdminSection clubSlug="club-a" section="reglages" active="settings" description="Identité du club" />);
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Club"]);
     expect(screen.getByText("Identité du club")).toBeTruthy();
@@ -31,8 +31,7 @@ describe("AdminSection", () => {
       ["Club", "/c/club-a/admin/settings"],
       ["Équipes", "/c/club-a/admin/teams"],
       ["Gymnases", "/c/club-a/admin/gymnases"],
-      ["Intégrations", "/c/club-a/admin/integrations"],
-      ["Synchronisation", "/c/club-a/admin/sync"],
+      ["Connexions", "/c/club-a/admin/integrations"],
     ]);
     expect(activeTabs("Réglages")).toEqual(["Club"]);
   });

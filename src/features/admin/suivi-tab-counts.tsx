@@ -11,5 +11,5 @@ export function suiviTabCounts(clubId: string) {
 
 /** Compteurs des onglets de « Réglages ». */
 export function settingsTabCounts(clubId: string) {
-  return { sync: <SuiviCount clubId={clubId} of="services" /> };
+  return { integrations: <SuiviCount clubId={clubId} of="services" /> };
 }

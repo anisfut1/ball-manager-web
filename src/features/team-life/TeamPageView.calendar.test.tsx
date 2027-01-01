@@ -37,4 +37,14 @@ describe("Page Équipe — Ajouter à mon agenda", () => {
     render(<ClubTeamPageApp clubId="c1" clubSlug="sete" clubName="SC Sète Basket" teamId="t1" timezone="Europe/Paris" tab="apercu" canManageTrainings={false} />);
     expect(await screen.findByRole("button", { name: "Ajouter à mon agenda" })).toBeTruthy();
   });
+
+  it("« Modifier l'équipe » : administrateur du club seulement", async () => {
+    const page = (isAdmin: boolean) => <ClubTeamPageApp clubId="c1" clubSlug="sete" clubName="SC Sète Basket" teamId="t1" timezone="Europe/Paris" tab="apercu" canManageTrainings isAdmin={isAdmin} />;
+    const { unmount } = render(page(true));
+    expect((await screen.findByRole("link", { name: "Modifier l'équipe" })).getAttribute("href")).toBe("/c/sete/admin/teams?equipe=t1");
+    unmount();
+    render(page(false));
+    await screen.findByRole("button", { name: "Ajouter à mon agenda" });
+    expect(screen.queryByRole("link", { name: "Modifier l'équipe" })).toBeNull();
+  });
 });

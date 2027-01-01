@@ -1,19 +1,16 @@
 import Link from "next/link";
-import { ArrowLeft, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ButtonLink } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ClubLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
 import { AutoPrintBooking, PrintBookingButton } from "@/features/matches/PrintBookingButton";
-import { buildBookingGrid, monthKey, monthLabel, monthRange, parseBookingMonth, shiftMonth, shortVenue, type BookingCell } from "@/features/matches/venue-booking";
+import { buildBookingGrid, monthKey, monthRange, parseBookingMonth, shiftMonth, shortVenue, type BookingCell } from "@/features/matches/venue-booking";
 
-/** Mois d'une saison de basket (septembre → juin) autour du mois affiché. */
-function seasonMonths(year: number, month: number) {
-  const startYear = month >= 7 ? year : year - 1;
-  return Array.from({ length: 10 }, (_, i) => shiftMonth(startYear, 9, i));
-}
+const arrow = "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-raised text-foreground transition-colors duration-150 hover:bg-surface-hover [&_svg]:size-5";
 
 /**
  * « Réservation salle » (admins du club, demande du 2026-10-20) : le
@@ -27,6 +24,7 @@ export default async function VenueBookingPage({ params, searchParams }: { param
   const club = await requireClubAdminContext(clubSlug);
   const timeZone = club.timezone || "Europe/Paris";
   const { year, month } = parseBookingMonth(typeof query.mois === "string" ? query.mois : undefined, timeZone, new Date());
+  const today = parseBookingMonth(undefined, timeZone, new Date());
   const homeOnly = query.lieu !== "tous";
 
   const [teams, matches] = await Promise.all([api.clubs.teams(club.id), api.matches.list(club.id, monthRange(year, month))]);
@@ -43,62 +41,51 @@ export default async function VenueBookingPage({ params, searchParams }: { param
       {query.pdf === "1" ? <AutoPrintBooking /> : null}
       <div className="booking-screen-only flex flex-col gap-5">
         <PageHeader
-         
-          title="Réservation salle"
-          description="Le planning du mois, équipe par équipe, prêt à envoyer pour réserver les gymnases"
-          actions={
-            <>
-              <ButtonLink href={`/c/${clubSlug}/matchs`} variant="secondary" icon={<ArrowLeft />}>
-                Matchs
-              </ButtonLink>
-              <PrintBookingButton />
-            </>
-          }
+          back={{ href: `/c/${clubSlug}/matchs`, label: "Matchs" }}
+          title="Réservation de salle"
+          description="Le planning du mois, équipe par équipe, à envoyer pour réserver les gymnases"
+          actions={<PrintBookingButton />}
         />
 
-        <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-border bg-surface-raised p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-1">
-            <Link href={href(shiftMonth(year, month, -1))} aria-label="Mois précédent" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-surface-muted">
-              <ChevronLeft className="size-5" />
-            </Link>
-            <div className="flex gap-1 overflow-x-auto">
-              {seasonMonths(year, month).map((m) => {
-                const active = m.year === year && m.month === month;
-                return (
-                  <Link
-                    key={monthKey(m.year, m.month)}
-                    href={href(m)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors", active ? "bg-accent text-accent-ink" : "text-muted hover:bg-surface-muted hover:text-foreground")}
-                  >
-                    {monthLabel(m.year, m.month).split(" ")[0]}
-                  </Link>
-                );
-              })}
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <SegmentedControl
+            label="Matchs affichés"
+            className="w-full md:w-[16rem]"
+            items={[
+              { href: href(current, null), label: "À domicile", active: homeOnly },
+              { href: href(current, "tous"), label: "Tous", active: !homeOnly },
+            ]}
+          />
+          <nav aria-label="Choisir le mois" className="flex flex-col items-center gap-1 md:w-[21.5rem]">
+            <div className="flex w-full items-center gap-2">
+              <Link href={href(shiftMonth(year, month, -1))} scroll={false} aria-label="Mois précédent" className={arrow}>
+                <ChevronLeft aria-hidden />
+              </Link>
+              <p className="min-w-0 flex-1 text-center leading-tight">
+                <span className="block text-lg font-semibold tracking-[-0.024em] text-foreground">{grid.monthLabel}</span>
+                <span className="text-sm text-muted">{grid.matchCount ? `${grid.matchCount} match${grid.matchCount > 1 ? "s" : ""}` : "Aucun match"}</span>
+              </p>
+              <Link href={href(shiftMonth(year, month, 1))} scroll={false} aria-label="Mois suivant" className={arrow}>
+                <ChevronRight aria-hidden />
+              </Link>
             </div>
-            <Link href={href(shiftMonth(year, month, 1))} aria-label="Mois suivant" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-surface-muted">
-              <ChevronRight className="size-5" />
-            </Link>
-          </div>
-          <div className="flex rounded-full bg-surface-muted p-1 text-sm font-medium" role="group" aria-label="Matchs affichés">
-            <Link href={href(current, null)} aria-current={homeOnly ? "true" : undefined} className={cn("rounded-full px-3 py-1.5", homeOnly ? "bg-surface-raised text-foreground shadow-1" : "text-muted")}>
-              À domicile
-            </Link>
-            <Link href={href(current, "tous")} aria-current={!homeOnly ? "true" : undefined} className={cn("rounded-full px-3 py-1.5", !homeOnly ? "bg-surface-raised text-foreground shadow-1" : "text-muted")}>
-              Tous les matchs
-            </Link>
-          </div>
+            {monthKey(year, month) !== monthKey(today.year, today.month) ? (
+              <Link href={href(today)} scroll={false} className={buttonClasses({ variant: "ghost", size: "sm", className: "min-h-11 md:min-h-9" })}>
+                Ce mois-ci
+              </Link>
+            ) : null}
+          </nav>
         </div>
       </div>
 
       <section className="booking-sheet mt-5 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-raised shadow-2">
-        <header className="booking-head flex items-center gap-4 bg-accent px-5 py-4 text-accent-ink">
+        <header className="booking-head flex flex-wrap items-center gap-x-4 gap-y-3 bg-accent px-5 py-4 text-accent-ink">
           <ClubLogo name={clubName} src={club.logoUrl} size="md" className="bg-white" />
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium opacity-80">{clubName} · Planning des matchs</p>
             <h2 className="text-2xl font-medium leading-tight">{grid.monthLabel}</h2>
           </div>
-          <div className="text-right text-xs leading-relaxed opacity-90">
+          <div className="w-full text-xs leading-relaxed opacity-90 sm:w-auto sm:text-right">
             <p className="font-medium">{homeOnly ? "Matchs à domicile" : "Tous les matchs"}</p>
             <p>
               {grid.matchCount} match{grid.matchCount > 1 ? "s" : ""}

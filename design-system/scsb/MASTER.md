@@ -36,7 +36,8 @@
 | Étapes d'une tâche | Rond de 28 : numéro sur gris, ✓ sur noir quand c'est fait. Dans un parcours, trois traits en haut de l'écran | `MatchTeamLifePanel`, `StepBars`, `StepFoot` |
 | Choisir dans une liste | Rond de 26 à droite : ✓ sur noir, ou filet gris | `Mark` |
 | Choisir plusieurs équipes | Tuiles de 54 de haut, noires quand elles sont choisies, un mot dessous si besoin (« principale », « aussi ») | `TeamTiles`, `TeamGrid` |
-| Lire puis changer | Une fiche se lit ; chaque ligne ouvre son panneau, avec un seul « Enregistrer » | `PersonActions` |
+| Lire puis changer | Une fiche ou un réglage se lit ; chaque ligne ouvre son panneau, avec un seul « Enregistrer » | `RowLine`, `FormSheet` |
+| Avancement | Barre noire sur gris de 6 de haut, la phrase dessous ; un seul concerné : un état | `CoachTasksManager` |
 | Champ | Filet gris sur fond blanc ; sur une carte blanche seule (connexion, compte) : fond gris, sans filet, 54 de haut. Le nom au-dessus, « (facultatif) » si besoin, jamais d'astérisque | `Input variant="soft"` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
 | Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf le gris de chargement | `globals.css` |

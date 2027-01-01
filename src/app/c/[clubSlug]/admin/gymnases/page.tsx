@@ -1,30 +1,27 @@
+import type { Metadata } from "next";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
+import { part } from "@/lib/api/part";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { settingsTabCounts } from "@/features/admin/suivi-tab-counts";
-import { VenuesManager } from "@/features/admin/VenuesManager";
-import { VenueClosuresManager } from "@/features/admin/VenueClosuresManager";
+import { VenuesBoard } from "@/features/admin/VenuesBoard";
+
+export const metadata: Metadata = { title: "Gymnases" };
 
 /**
- * Gymnases proposés dans le planning des demandes de dérogation (club_admin)
- * et leurs indisponibilités (journée ou demi-journée, conflits avec matchs et
- * entraînements — demande du club, 2026-10-22).
- * Les rôles Coach / Coordinateur se posent depuis la liste des joueurs
- * (retour du club, 2026-10-01 : « comme on a fait pour l'admin »).
+ * Gymnases du club : leurs fermetures (journée ou demi-journée, avec ce qu'il faut déplacer ; demande du club, 2026-10-22)
+ * et ceux proposés dans le planning des demandes de dérogation.
  */
 export default async function ClubVenuesAdminPage({ params }: { params: Promise<{ clubSlug: string }> }) {
   const { clubSlug } = await params;
   const club = await requireClubAdminContext(clubSlug);
-  const [venues, closures] = await Promise.all([api.members.venues(club.id), api.members.venueClosures(club.id)]);
+  const [venues, closures] = await Promise.all([part(api.members.venues(club.id)), part(api.members.venueClosures(club.id))]);
 
   return (
-    <PageContainer>
-      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" counts={settingsTabCounts(club.id)} description="Les gymnases arrivent seuls de la FFBB, avec vos matchs à domicile." />
-      <div className="flex flex-col gap-8">
-        <VenueClosuresManager clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone || "Europe/Paris"} venues={venues} initialClosures={closures} />
-        <VenuesManager clubId={club.id} initialVenues={venues} />
-      </div>
+    <PageContainer className="gap-6">
+      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" counts={settingsTabCounts(club.id)} description="Ils arrivent de la FFBB avec vos matchs" />
+      <VenuesBoard clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone || "Europe/Paris"} venues={venues} closures={closures} />
     </PageContainer>
   );
 }

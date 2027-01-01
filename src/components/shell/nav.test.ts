@@ -89,7 +89,7 @@ describe("Administration — 3 entrées", () => {
     expect(isActive(`/c/demo/${path}`, entry("Suivi"))).toBe(false);
   });
 
-  it.each(["admin/settings", "admin/teams", "admin/gymnases", "admin/integrations", "admin/integrations/fbi", "admin/sync"])("Réglages est actif sur %s", (path) => {
+  it.each(["admin/settings", "admin/teams", "admin/gymnases", "admin/integrations", "admin/integrations/fbi"])("Réglages est actif sur %s", (path) => {
     expect(isActive(`/c/demo/${path}`, entry("Réglages"))).toBe(true);
   });
 

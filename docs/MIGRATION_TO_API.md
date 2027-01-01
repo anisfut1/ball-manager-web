@@ -86,13 +86,7 @@ implémentation de la logique métier côté Next.js (§9 de la demande).
 Rien n'a été supprimé avant d'avoir un remplacement fonctionnel (§1 de la
 demande). Un seul point restant :
 
-- **`src/features/admin/ClubSettingsForm.tsx` + `src/server/actions/club-settings.ts`**
-  — écrit encore directement sur `clubs` (nom, nom court, fuseau horaire)
-  via un client Supabase lié à la session (RLS, **pas** service role).
-  Aucun secret ni privilège élevé n'est utilisé ; c'est une dérogation
-  d'architecture documentée, pas une faille de sécurité. Bloqué par
-  l'absence d'une route `PATCH /v1/clubs/:clubId` côté ball-manager-back
-  (voir gap ci-dessous).
+- **Réglages du club** : fait. `PATCH /v1/clubs/:clubId` depuis le navigateur (`ClubNameSheet`, `ClubLookSheet`) ; l'action serveur `club-settings` a disparu au lot 3 du plan 38.
 
 ## BACKEND_API_GAP — manques identifiés côté ball-manager-back
 

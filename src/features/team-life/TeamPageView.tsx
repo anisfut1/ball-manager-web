@@ -38,6 +38,7 @@ export function TeamPageView({
   matchHref,
   trainingHref,
   manageTrainingsHref,
+  editHref,
   calendar,
   pollsSection,
   playerHref,
@@ -58,6 +59,8 @@ export function TeamPageView({
   resultsSection?: (team: { id: string; name: string }) => ReactNode;
   /** Coach / admin : gestion des entraînements de l'équipe. */
   manageTrainingsHref?: string;
+  /** Administrateur : renommer, reclasser ou désactiver l'équipe. */
+  editHref?: string;
   /** Espace public : affiche « Ajouter à mon agenda » (flux .ics des matchs de l'équipe). */
   calendar?: { clubSlug: string; clubName: string };
   /** Espace public : sondages de l'équipe, montrés seulement à qui la gère. */
@@ -101,7 +104,10 @@ export function TeamPageView({
             {coaches.length ? `, ${coaches.length} coach${coaches.length > 1 ? "s" : ""}` : ""}
           </p>
         </div>
-        {calendar ? <AddToCalendarMenu clubSlug={calendar.clubSlug} clubName={calendar.clubName} teamId={team.team.id} teamName={team.team.name} /> : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {calendar ? <AddToCalendarMenu clubSlug={calendar.clubSlug} clubName={calendar.clubName} teamId={team.team.id} teamName={team.team.name} /> : null}
+          {editHref ? <ButtonLink href={editHref}>Modifier l&apos;équipe</ButtonLink> : null}
+        </div>
       </header>
       <SegmentedControl
         label="Sections de l'équipe"

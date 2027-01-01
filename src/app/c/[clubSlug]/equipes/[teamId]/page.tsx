@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireClubContext } from "@/lib/tenancy/club-context";
-import { hasAnyRole } from "@/lib/permissions/roles";
+import { hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { ClubTeamPageApp } from "@/features/team-life/ClubTeamPageApp";
 import { teamTabOf } from "@/features/team-life/team-tab";
@@ -14,7 +14,7 @@ export default async function ClubTeamPage({ params, searchParams }: { params: P
   const club = await requireClubContext(clubSlug);
   return (
     <PageContainer className="gap-6">
-      <ClubTeamPageApp clubId={club.id} clubSlug={clubSlug} clubName={club.name} teamId={teamId} timezone={club.timezone} tab={teamTabOf(query.vue)} canManageTrainings={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES)} />
+      <ClubTeamPageApp clubId={club.id} clubSlug={clubSlug} clubName={club.name} teamId={teamId} timezone={club.timezone} tab={teamTabOf(query.vue)} canManageTrainings={hasAnyRole(club.roles, TEAM_LIFE_MANAGER_ROLES)} isAdmin={isClubAdmin(club.roles)} />
     </PageContainer>
   );
 }

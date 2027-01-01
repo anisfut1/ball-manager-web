@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, CalendarSearch, Download, PlugZap, ScanText } from "lucide-react";
 import { ActionStatus, type ActionStatusValue } from "@/components/ui/ActionStatus";
 import { Button } from "@/components/ui/Button";
 import { browserApi } from "@/lib/api/browserClient";
@@ -56,41 +56,49 @@ async function readDocuments(clubId: string): Promise<ActionStatusValue> {
   return errors > 0 ? failure(`${parts.join(", ")}.`) : success(`${parts.join(", ")}.`);
 }
 
-const ACTIONS: { title: string; description: string; label: string; icon: ReactNode; run: (clubId: string) => Promise<ActionStatusValue> }[] = [
+interface FbiActionItem {
+  title: string;
+  description: string;
+  label: string;
+  /** Page où le résultat se lit, sous la section Suivi. */
+  result?: { segment: string; label: string };
+  run: (clubId: string) => Promise<ActionStatusValue>;
+}
+
+const ACTIONS: readonly FbiActionItem[] = [
+  { title: "Feuilles téléchargées", description: "Lit tout de suite celles déjà reçues, sans l'ordinateur du club. Sinon, elles sont cherchées seules après chaque match joué, pendant 7 jours.", label: "Lire", result: { segment: "feuilles?vue=toutes", label: "Voir les feuilles" }, run: readDocuments },
+  { title: "Calendrier", description: "Dates, horaires et salles : en cas d'écart, FBI fait foi. Comparé seul une fois par jour.", label: "Comparer", result: { segment: "issues", label: "Voir les anomalies" }, run: compareSchedule },
   {
-    title: "Tester la connexion",
-    description: "Vérifie la connexion ouverte sur l'ordinateur du club",
+    title: "Dérogations",
+    description: "Leur état officiel, vérifié seul une fois par jour. Pour une seule demande, ouvrez son match.",
+    label: "Vérifier",
+    result: { segment: "derogations", label: "Voir les dérogations" },
+    run: async (clubId) => success(derogationsCheckSummary(await browserApi.integrations.checkAllDerogations(clubId))),
+  },
+  { title: "Demandes en attente", description: "Ce que l'ordinateur du club a encore à faire", label: "Voir", run: queueState },
+  {
+    title: "Connexion",
+    description: "Vérifie que l'ordinateur du club entre bien dans FBI",
     label: "Tester",
-    icon: <PlugZap />,
     run: async (clubId) => {
       const result = await browserApi.integrations.testFbi(clubId);
       return result.success ? success(result.message) : failure(result.message);
     },
   },
-  { title: "Lancer les opérations FBI en attente", description: "Feuilles e-Marque, dérogations et calendrier en file", label: "Lancer", icon: <Download />, run: queueState },
-  { title: "Lire les documents téléchargés", description: "Composition, statistiques et officiels. Fait tout de suite, sans l'ordinateur du club", label: "Lire", icon: <ScanText />, run: readDocuments },
-  { title: "Comparer le calendrier maintenant", description: "Dates, horaires et salles : en cas d'écart, FBI fait foi. Les écarts apparaissent dans Anomalies", label: "Comparer", icon: <CalendarSearch />, run: compareSchedule },
-  {
-    title: "Vérifier toutes les dérogations maintenant",
-    description: "Le résultat apparaît dans Dérogations FBI. Pour une seule demande, ouvrez son match puis « Vérifier sur FBI »",
-    label: "Vérifier",
-    icon: <CalendarClock />,
-    run: async (clubId) => success(derogationsCheckSummary(await browserApi.integrations.checkAllDerogations(clubId))),
-  },
 ];
 
-/** Actions FBI à la demande. Une demande mise en attente est une information, pas une erreur. */
-export function FbiActions({ clubId }: { clubId: string }) {
+/** Actions FBI à la demande. Une demande mise en attente est une information, pas une erreur. `sheetsOff` : lecture automatique des feuilles désactivée. */
+export function FbiActions({ clubId, adminHref, sheetsOff = false }: { clubId: string; adminHref: string; sheetsOff?: boolean }) {
   return (
-    <ul className="divide-y divide-border">
+    <ul className="surface-card divide-y divide-border px-5 sm:px-6">
       {ACTIONS.map((action) => (
-        <FbiAction key={action.title} clubId={clubId} {...action} />
+        <FbiAction key={action.title} clubId={clubId} adminHref={adminHref} {...action} description={sheetsOff && action.run === readDocuments ? "La recherche automatique est désactivée. Pour changer ce réglage, contactez l'équipe Ball Manager." : action.description} />
       ))}
     </ul>
   );
 }
 
-function FbiAction({ clubId, title, description, label, icon, run }: (typeof ACTIONS)[number] & { clubId: string }) {
+function FbiAction({ clubId, adminHref, title, description, label, result, run }: FbiActionItem & { clubId: string; adminHref: string }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState<ActionStatusValue | null>(null);
@@ -102,20 +110,25 @@ function FbiAction({ clubId, title, description, label, icon, run }: (typeof ACT
         setStatus(await run(clubId));
       } catch (error) {
         if (isQueuedForClubComputer(error)) setStatus(info(error.message));
-        else setStatus(failure(error instanceof ApiError ? error.message : "Action impossible. Réessayez."));
+        else setStatus(failure(error instanceof ApiError ? error.message : "Pas de réponse pour l'instant. Réessayez dans un moment."));
       }
       router.refresh();
     });
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-5">
-      <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-        <p className="text-sm font-medium text-foreground">{title}</p>
-        <p className="type-meta">{description}</p>
+    <li className="flex items-center justify-between gap-4 py-4">
+      <div className="text-reflow flex min-w-0 flex-1 flex-col gap-1">
+        <h3 className="text-base font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+        <p className="text-sm text-muted">{description}</p>
+        {result ? (
+          <Link href={`${adminHref}/${result.segment}`} className="focus-ring inline-flex min-h-8 w-fit items-center rounded-full text-sm font-medium text-foreground underline underline-offset-4">
+            {result.label}
+          </Link>
+        ) : null}
         <ActionStatus status={status} />
       </div>
-      <Button variant="secondary" size="sm" icon={icon} loading={isPending} onClick={handleClick} aria-label={title}>
+      <Button loading={isPending} onClick={handleClick} aria-label={`${label}, ${title}`}>
         {label}
       </Button>
     </li>

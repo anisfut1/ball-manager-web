@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, ContactRound, MonitorSmartphone, Shirt } from "lucide-react";
+import { ContactRound, MonitorSmartphone, Shirt } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { useConfirm } from "@/components/ui/Dialog";
 import { RetryButton } from "@/components/ui/RetryButton";
+import { RowLine } from "@/components/ui/RowLine";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toast } from "@/components/ui/Toast";
 import type { TeamDto } from "@/lib/api/clubs";
@@ -65,16 +66,16 @@ export function PersonActions({ clubId, clubSlug, licencie, mode, teams, access,
     <>
       <ul className="surface-card divide-y divide-border px-5 sm:px-6">
         {mode === "admin" ? (
-          <Line icon={<Shirt />} title="Équipes et rôles" detail={[played.length ? `Joue en ${played.join(", ")}` : "Ne joue dans aucune équipe", ...roles].join(", ")} onOpen={() => setPanel("roles")}>
+          <RowLine icon={<Shirt />} title="Équipes et rôles" detail={[played.length ? `Joue en ${played.join(", ")}` : "Ne joue dans aucune équipe", ...roles].join(", ")} onOpen={() => setPanel("roles")}>
             {isCoachWithoutTeam(licencie, teams) ? (
               <StatusBadge size="sm" tone="warning">
                 Coach sans équipe
               </StatusBadge>
             ) : null}
-          </Line>
+          </RowLine>
         ) : null}
-        <Line icon={<ContactRound />} title="Coordonnées" detail={[licencie.email ?? "Sans email", licencie.phone ?? "sans téléphone"].join(", ")} onOpen={() => setPanel("coordonnees")} />
-        {access ? <Line icon={<MonitorSmartphone />} title="Accès à son espace" detail={accessText(access)} onOpen={() => setPanel("acces")} /> : null}
+        <RowLine icon={<ContactRound />} title="Coordonnées" detail={[licencie.email ?? "Sans email", licencie.phone ?? "sans téléphone"].join(", ")} onOpen={() => setPanel("coordonnees")} />
+        {access ? <RowLine icon={<MonitorSmartphone />} title="Accès à son espace" detail={accessText(access)} onOpen={() => setPanel("acces")} /> : null}
         {access === null ? (
           <li className="flex flex-wrap items-center justify-between gap-3 py-3">
             <span className="text-base text-muted">Accès à son espace indisponible</span>
@@ -120,23 +121,5 @@ export function PersonActions({ clubId, clubSlug, licencie, mode, teams, access,
       {confirmDialog}
       {toast ? <Toast message={toast} /> : null}
     </>
-  );
-}
-
-function Line({ icon, title, detail, onOpen, children }: { icon: ReactNode; title: string; detail: string; onOpen: () => void; children?: ReactNode }) {
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className="focus-ring row-link flex min-h-16 w-full items-center gap-4 py-3 text-left">
-        <span aria-hidden className="inline-flex shrink-0 text-foreground [&_svg]:size-5 [&_svg]:stroke-[1.8]">
-          {icon}
-        </span>
-        <span className="text-reflow min-w-0 flex-1">
-          <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{title}</span>
-          <span className="block text-sm text-muted">{detail}</span>
-          {children}
-        </span>
-        <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-[18px] shrink-0 text-subtle" />
-      </button>
-    </li>
   );
 }
