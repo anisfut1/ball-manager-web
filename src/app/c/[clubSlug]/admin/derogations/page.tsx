@@ -3,8 +3,7 @@ import { PageContainer } from "@/components/ui/PageHeader";
 import { AdminSection } from "@/features/admin/AdminSection";
 import { listClubDerogations } from "@/features/admin/suivi";
 import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
-import { CheckDerogationsButton } from "@/features/admin/CheckDerogationsButton";
-import { DerogationsList } from "@/features/admin/DerogationsList";
+import { ClubDerogations } from "@/features/admin/ClubDerogations";
 import { lastCheckLabel } from "@/features/admin/derogation-groups";
 
 /**
@@ -27,16 +26,15 @@ export default async function DerogationsPage({ params }: { params: Promise<{ cl
   const derogations = await listClubDerogations(club.id);
 
   return (
-    <PageContainer width="default">
+    <PageContainer width="wide">
       <AdminSection
         clubSlug={clubSlug}
         section="suivi"
         active="derogations"
         counts={suiviTabCounts(club.id)}
-        description={`Acceptez ou refusez ici les demandes marquées « Action requise » : la réponse part réellement à la FFBB et n'est jamais annulable depuis cet outil.${lastCheckLabel(derogations)}`}
-        actions={<CheckDerogationsButton clubId={club.id} />}
+        description={lastCheckLabel(derogations)}
       />
-      <DerogationsList clubId={club.id} matchBasePath={`/c/${clubSlug}/matchs`} derogations={derogations} />
+      <ClubDerogations clubId={club.id} clubSlug={clubSlug} derogations={derogations} />
     </PageContainer>
   );
 }

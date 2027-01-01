@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { DataList } from "@/components/ui/DataList";
 import { Notice } from "@/components/ui/Notice";
 import { AdminSection } from "@/features/admin/AdminSection";
+import { settingsTabCounts } from "@/features/admin/suivi-tab-counts";
 import { IntegrationCard } from "@/features/admin/IntegrationCard";
 import { since } from "@/features/admin/ServicesStatus";
 import { syncStatusLabel } from "@/features/admin/sync-status";
@@ -30,7 +31,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ c
 
   return (
     <PageContainer width="default">
-      <AdminSection clubSlug={clubSlug} section="reglages" active="integrations" description={`D'où viennent les données de ${club.name}. Tout est automatique.`} />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="integrations" counts={settingsTabCounts(club.id)} description={`D'où viennent les données de ${club.name}. Tout est automatique.`} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <IntegrationCard

@@ -54,7 +54,7 @@ export function TimelineRow({ match, href, club, showVenue = false, lead = "time
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex min-w-0 items-center gap-2">
           <TeamLogo name={club.name} src={club.logoUrl} size="xs" accent />
-          <span className="truncate text-[15px] font-semibold text-foreground">{clubSideLabel(match, club.name)}</span>
+          <span className={cn("truncate text-[15px] font-semibold", calledOff ? "text-subtle line-through" : "text-foreground")}>{clubSideLabel(match, club.name)}</span>
         </span>
         <span className="flex min-w-0 items-center gap-2">
           <TeamLogo name={match.opponentName ?? "?"} src={match.opponentLogoUrl} size="xs" />

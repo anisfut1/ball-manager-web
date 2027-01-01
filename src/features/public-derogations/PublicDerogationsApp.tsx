@@ -188,7 +188,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
       ) : derogations === null ? (
         <ListSkeleton rows={4} />
       ) : (
-        <DerogationsList derogations={derogations} matchBasePath={`/public/${clubSlug}/matchs`} respond={(derogationId, body) => respondPublicDerogation(clubSlug, identity.token, derogationId, body)} onChanged={() => setVersion((v) => v + 1)} />
+        <DerogationsList informal derogations={derogations} matchBasePath={`/public/${clubSlug}/matchs`} respond={(derogationId, body) => respondPublicDerogation(clubSlug, identity.token, derogationId, body)} onChanged={() => setVersion((v) => v + 1)} />
       )}
     </section>
   );

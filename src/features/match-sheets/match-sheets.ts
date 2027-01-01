@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/ui/display-name";
 import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
 
 /**
@@ -9,13 +10,15 @@ import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
 export const FBI_SEARCH_URL = "https://extranet.ffbb.com/fbi/rechercherRencontreSaisieResultat.fbi";
 
 export function sheetTitle(match: MatchSheetToCollectDto): string {
-  return `${match.homeTeam ?? "Équipe inconnue"} – ${match.awayTeam ?? "Équipe inconnue"}`;
+  return `${displayName(match.homeTeam) || "Équipe inconnue"} – ${displayName(match.awayTeam) || "Équipe inconnue"}`;
 }
 
-/** « sam. 19 déc. 2026, 20:00 » */
+/** « Samedi 19 décembre, 20:00 » */
 export function sheetDate(match: MatchSheetToCollectDto): string {
   if (!match.matchDatetime) return "Date inconnue";
-  return new Date(match.matchDatetime).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const date = new Date(match.matchDatetime);
+  const day = date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" });
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${date.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })}`;
 }
 
 /** Mots d'un nom d'équipe ou de fichier, sans accent : « St Gély Basketball - 3 » donne ST, GELY, BASKETBALL, 3. */

@@ -53,6 +53,7 @@ Maquettes : [`design-plans/38-maquettes/`](../design-plans/38-maquettes/index.ht
 | Heure d'une ligne | `TimeMark` | idem | Colonne de 48 ; début 17 px 600, fin 13 px gris dessous ; barrée si annulé ou reporté |
 | Une chose à faire | `TodoRow`, `TodoTitle`, `TodoPlace` | idem | Titre 16 px 600 ; lieu 13 px avec épingle. Réponses : colonne de 312 à droite si la carte dépasse 672, dessous sinon |
 | Réponses | `ChoiceButtons` | idem | Boutons ronds de 44 de haut, gris. Choisi : plein vert, rouge ou ambre, texte blanc. « Je confirme » noir tant que rien n'est répondu |
+| Filtre à un seul choix | `FilterBar` + `FilterOptions` | même panneau | Une ligne de 52 par choix, son nombre à droite, rond noir coché |
 | Ligne de match | `TimelineRow` | `MatchRow` | Voir `REGLES_UI.md` §1 |
 | Personne | Rond, nom en 15 px 600, détail en 13 px gris, puis › | idem | Ligne de 64 au moins |
 | Titre d'un bloc | `SectionHeader`, au-dessus de la carte | idem | 22 px 600 ; ce qui va avec est à droite, en gris |
@@ -168,6 +169,23 @@ Qui fait les deux voit sa propre demande à revoir comme un coach.
 
 **Conversation** : « Aujourd'hui » barré → « Demandé » (« Au départ » si le calendrier officiel a changé entre-temps), chacun avec sa salle ; mes messages en noir à droite, « Proposer un autre créneau » en noir seulement quand c'est au coach.
 
+### Accueil du club (espace du club, vouvoiement)
+Le jour en titre ; dessous, « 8 matchs ce week-end, dont 6 à domicile. 74 d'ici la fin de saison » (« cette semaine » s'il y a un match en semaine). Puis :
+1. **Prochain match** en photo, la même plaque que chez les familles, avec « Prochain match » écrit dessus. Jamais un match reporté, annulé ou forfait.
+2. **À traiter** : une ligne par sujet, jamais à zéro. Ordre : dérogations FBI, anomalies, demandes d'accès, feuilles à vérifier, feuilles à récupérer, postes de table, services. Chacun n'y voit que ce que son rôle ouvre ; rien à faire : « Tout est à jour, rien ne vous attend. »
+3. Ce week-end, jour par jour ; demandes de dérogation (celles qui attendent la personne d'abord) ; derniers résultats, avec « 12 victoires sur 20 matchs ».
+
+« Accès rapides » est retiré : il répétait le menu. Un bloc qui ne se lit pas le dit, les autres restent.
+
+### Suivi (administration)
+Trois pages sœurs, chacune avec son nombre : **Anomalies**, **Dérogations FBI** (« Dérogations » dans le sélecteur), **Feuilles**.
+
+**Anomalies** : vues « À traiter » et « Retirées ». Une carte par problème, une ligne par match, « Appeler Alix » dessous (le numéro se lit sur ordinateur). « Retirer » en gris, sans question : cela se défait. Les feuilles à vérifier sont une ligne qui mène à Feuilles.
+
+**Dérogations FBI** : « En cours » et « Archives », un filtre, « Vérifier ». « On attend votre réponse » : ancienne date barrée → nouvelle, motif, match déjà prévu en ambre, **« Accepter » en noir, « Refuser » en gris** (ni vert ni rouge), « Tous les détails » replié. Le reste tient sur une ligne qui s'ouvre. Une fenêtre commune avant tout envoi, avec le match et la nouvelle date : « Accepter et envoyer à la FFBB », « Refuser et envoyer à la FFBB » (motif obligatoire).
+
+**Feuilles** : « À récupérer » (dépôt de plusieurs ZIP en noir, puis semaine par semaine), « À vérifier » (« Ce qui ne va pas », « Ouvrir et vérifier » en noir, « Publier quand même » et « Relancer » en gris), « Toutes » (un filtre par état, une ligne par match qui s'ouvre). « Publier quand même » n'apparaît que si la feuille a été lue.
+
 ### Entrer dans son espace
 **Un titre par étape**, porté par l'écran ; la carte ne le répète pas.
 
@@ -206,6 +224,7 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |
 | **Animations de chargement** | Demandé pour après la refonte : repartir du logo BM animé de la page d'accueil, maquettes d'abord |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
+| Feuilles à récupérer | Les équipes y gardent leur nom FFBB (« Basket Club 1 – Cercle du Pont ») : c'est celui qu'on cherche dans FBI |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
 
 ## Tenir ce document à jour

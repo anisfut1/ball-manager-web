@@ -2,6 +2,7 @@ import { requireClubAdminContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { AdminSection } from "@/features/admin/AdminSection";
+import { settingsTabCounts } from "@/features/admin/suivi-tab-counts";
 import { VenuesManager } from "@/features/admin/VenuesManager";
 import { VenueClosuresManager } from "@/features/admin/VenueClosuresManager";
 
@@ -19,7 +20,7 @@ export default async function ClubVenuesAdminPage({ params }: { params: Promise<
 
   return (
     <PageContainer>
-      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" description="Les gymnases arrivent seuls de la FFBB, avec vos matchs à domicile." />
+      <AdminSection clubSlug={clubSlug} section="reglages" active="gymnases" counts={settingsTabCounts(club.id)} description="Les gymnases arrivent seuls de la FFBB, avec vos matchs à domicile." />
       <div className="flex flex-col gap-8">
         <VenueClosuresManager clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone || "Europe/Paris"} venues={venues} initialClosures={closures} />
         <VenuesManager clubId={club.id} initialVenues={venues} />

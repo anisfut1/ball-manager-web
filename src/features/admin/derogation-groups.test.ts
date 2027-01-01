@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
 import { changesKnown, derogationVerdict, isRetainedSchedule, supersededBy, describeRequestedChanges, etatTone, groupDerogationsByMatch, hasDerogationDetail, parisSlot, parseFbiDate, requestMatchesOfficial, requestedSchedule } from "./derogation-groups";
 
@@ -164,11 +164,17 @@ describe("remplacement d'une salle (n°25 vs Sauvian : salle → Lido le 14/09, 
 });
 
 describe("requestedSchedule", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T09:00:00Z") }));
+  afterEach(() => void vi.useRealTimers());
+
+  it("l'année ne s'écrit que hors de la saison en cours", () => {
+    expect(ask({ matchDatetime: "2027-10-16T14:00:00Z", modifierHoraire: true, heureDemandee: "16:30" }).schedule).toBe("Samedi 16 octobre 2027, 16:30");
+  });
   const ask = (over: Partial<DerogationListItemDto>) => requestedSchedule(derogation({ matchDatetime: "2027-01-16T14:00:00Z", ...over }));
 
   it("une seule valeur changée : l'autre vient de l'horaire officiel si FBI dit qu'elle ne change pas", () => {
-    expect(ask({ modifierHoraire: true, heureDemandee: "16:30" })).toEqual({ schedule: "Samedi 16 janvier 2027 à 16h30", notes: ["Même salle"] });
-    expect(ask({ modifierDate: true, dateRencontreDemandee: "17/01/2027" })).toEqual({ schedule: "Dimanche 17 janvier 2027 à 15h00", notes: ["Même salle"] });
+    expect(ask({ modifierHoraire: true, heureDemandee: "16:30" })).toEqual({ schedule: "Samedi 16 janvier, 16:30", notes: ["Même salle"] });
+    expect(ask({ modifierDate: true, dateRencontreDemandee: "17/01/2027" })).toEqual({ schedule: "Dimanche 17 janvier, 15:00", notes: ["Même salle"] });
   });
 
   it("cases non lues ou valeur manquante : rien n'est supposé", () => {

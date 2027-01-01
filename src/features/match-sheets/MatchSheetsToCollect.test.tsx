@@ -41,7 +41,7 @@ describe("US-01 — liste des feuilles à récupérer", () => {
   it("CA-04 : saison, division, date, équipes et numéro de rencontre sur la ligne", () => {
     show([match(1)]);
     const text = row(1).textContent;
-    for (const value of ["Équipe 1 – Visiteurs", "2026-2027", "DMU15 · Départementale U15", "19 déc. 2026", "20:00", "1001"]) expect(text).toContain(value);
+    for (const value of ["Équipe 1 – Visiteurs", "2026-2027", "DMU15, Départementale U15", "Samedi 19 décembre", "20:00", "1001"]) expect(text).toContain(value);
   });
 
   it("CA-05 : les 15 matchs du week-end sont affichés", () => {

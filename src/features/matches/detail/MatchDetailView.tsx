@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { DerogationStatusDto, MatchDetailsDto } from "@/lib/api/matches";
 import { displayName } from "@/lib/ui/display-name";
+import { derogationTitle } from "@/features/admin/derogation-groups";
 import { DerogationCard } from "../DerogationCard";
 import { clubSideLabel } from "../match-display";
 import { MATCH_TABS, type MatchSection, type MatchTab } from "./labels";
@@ -79,7 +80,7 @@ export function MatchDetailView({
               {requests ? (
                 <div className="flex min-w-0 flex-col gap-4">
                   {derogationRequest}
-                  {showDerogation ? <DerogationCard clubId={derogationClubId} matchId={match.id} derogation={derogation} isAdmin={admin} /> : null}
+                  {showDerogation ? <DerogationCard clubId={derogationClubId} matchId={match.id} matchDatetime={match.matchDatetime} title={derogationTitle(match)} derogation={derogation} isAdmin={admin} /> : null}
                 </div>
               ) : null}
             </div>

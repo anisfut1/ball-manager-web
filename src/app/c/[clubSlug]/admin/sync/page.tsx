@@ -6,7 +6,7 @@ import { PageContainer, SectionHeader } from "@/components/ui/PageHeader";
 import { StatusBadge, type BadgeTone } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { AdminSection } from "@/features/admin/AdminSection";
-import { suiviTabCounts } from "@/features/admin/suivi-tab-counts";
+import { settingsTabCounts } from "@/features/admin/suivi-tab-counts";
 import { SYNC_STATUS_LABELS } from "@/features/admin/sync-status";
 import { countEmarqueGroups, EMARQUE_GROUPS } from "@/features/admin/emarque-groups";
 import { EMARQUE_STATUS } from "@/features/matches/detail/labels";
@@ -54,9 +54,9 @@ export default async function SyncDashboardPage({ params }: { params: Promise<{ 
     <PageContainer width="wide">
       <AdminSection
         clubSlug={clubSlug}
-        section="suivi"
+        section="reglages"
         active="sync"
-        counts={suiviTabCounts(club.id)}
+        counts={settingsTabCounts(club.id)}
         description={`Les derniers échanges automatiques avec la FFBB et FBI pour ${club.name}. Tout se fait seul, vous n'avez rien à lancer ici.`}
         meta={
           lastRun ? (

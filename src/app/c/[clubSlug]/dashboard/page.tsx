@@ -1,288 +1,161 @@
-import {
-  AlertTriangle,
-  ArrowRight,
-  CalendarClock,
-  CalendarDays,
-  CalendarRange,
-  ClipboardList,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { CalendarDays, Trophy } from "lucide-react";
 import { requireClubContext } from "@/lib/tenancy/club-context";
-import {
-  DEROGATION_REQUEST_ROLES,
-  hasAnyRole,
-  isClubAdmin,
-} from "@/lib/permissions/roles";
+import { DEROGATION_REQUEST_ROLES, hasAnyRole, isClubAdmin } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
+import { part } from "@/lib/api/part";
 import { currentSeasonStart } from "@/lib/season";
+import { currentOrNextWeekendSaturday, weeksRangeFromSaturday } from "@/lib/timezone";
 import { getShellIdentity } from "@/components/shell/session";
 import { PageContainer, SectionHeader } from "@/components/ui/PageHeader";
-import { StatCard, StatStrip } from "@/components/ui/StatCard";
-import { ButtonLink } from "@/components/ui/Button";
+import { RetryButton } from "@/components/ui/RetryButton";
 import { EmptyState } from "@/components/ui/States";
-import { MatchTicket } from "@/features/matches/MatchTicket";
+import { countServicesToCheck, listDerogationsToAnswer, listPlanningIssues, listSheetsToCheck, listSheetsToCollect } from "@/features/admin/suivi";
+import { ListLink } from "@/features/dashboard/ListLink";
+import { RequestsPreview } from "@/features/dashboard/RequestsPreview";
+import { TodoList } from "@/features/dashboard/TodoList";
+import { dashboardMatches, weekPreview } from "@/features/dashboard/week";
 import { TimelineRow } from "@/features/matches/HomeMatchesAgenda";
-import {
-  defaultWeekend,
-  matchWeekendKey,
-} from "@/features/matches/match-filters";
-import { listDerogationsToAnswer, listIssuesToHandle } from "@/features/admin/suivi";
-import { QuickLink } from "@/features/dashboard/QuickLink";
-import { DashboardRequestsCard } from "@/features/derogation-requests/DashboardRequestsCard";
-import { hasResult } from "@/features/matches/match-display";
+import { NextMatchCard } from "@/features/public-home/NextMatchCard";
+import { summarizeTables } from "@/features/tables/table-weeks";
 
-function greetingDate(): string {
-  return new Date().toLocaleDateString("fr-FR", {
-    timeZone: "Europe/Paris",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-}
+const WEEK_SHOWN = 8;
+const RESULTS_SHOWN = 6;
+
+const today = (now: Date) => now.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" });
+const dayOf = (iso: string) => today(new Date(iso));
 
 /**
- * Tableau de bord : uniquement des données réelles déjà exposées par
- * ball-manager-back (matchs de la saison, anomalies, dérogations). Les
- * indicateurs admin ne sont chargés — et affichés — que pour un club_admin ;
- * les raccourcis ne mènent qu'aux pages que le rôle peut réellement ouvrir.
+ * Accueil du club (plan 38) : le prochain match, ce qui attend la personne, la semaine, les derniers résultats. Chaque
+ * bloc ne lit que ce que le rôle peut ouvrir ; un bloc en panne le dit, les autres s'affichent.
  */
-export default async function ClubDashboardPage({
-  params,
-}: {
-  params: Promise<{ clubSlug: string }>;
-}) {
+export default async function ClubDashboardPage({ params }: { params: Promise<{ clubSlug: string }> }) {
   const { clubSlug } = await params;
   const club = await requireClubContext(clubSlug);
   const admin = isClubAdmin(club.roles);
-  const canTables = hasAnyRole(club.roles, [
-    "club_admin",
-    "responsable_tables",
-  ]);
+  const canTables = hasAnyRole(club.roles, ["club_admin", "responsable_tables"]);
+  const canReviewLinks = hasAnyRole(club.roles, ["club_admin", "correspondant_club"]);
   const canRequests = hasAnyRole(club.roles, DEROGATION_REQUEST_ROLES);
+  const now = new Date();
 
-  const [identity, matches, openIssues, derogationsToAnswer, requests] = await Promise.all([
+  const accessToReview = async () => {
+    const [queue, claims] = await Promise.all([api.accountLinks.queue(club.id), admin ? api.tables.claimRequests(club.id) : []]);
+    return queue.filter((item) => item.status === "pending" && item.canDecide).length + claims.length;
+  };
+  const tablesToFill = async () => summarizeTables(await api.tables.list(club.id, weeksRangeFromSaturday(currentOrNextWeekendSaturday(club.timezone, now), 1, club.timezone))).toAssign;
+  const readRequests = async () => {
+    const [context, { requests }] = await Promise.all([api.derogationRequests.context(club.id), api.derogationRequests.list(club.id, { limit: 200 })]);
+    return { manager: context.canManage, requests };
+  };
+
+  const [identity, matches, derogations, issues, toCollect, toCheck, services, access, tables, requests] = await Promise.all([
     getShellIdentity(),
-    api.matches.list(club.id, { from: currentSeasonStart().toISOString() }),
-    admin ? listIssuesToHandle(club.id) : Promise.resolve(null),
-    admin ? listDerogationsToAnswer(club.id) : Promise.resolve(null),
-    // Bloc secondaire : une panne du module ne casse jamais l'accueil.
-    canRequests
-      ? Promise.all([
-          api.derogationRequests.context(club.id),
-          api.derogationRequests.list(club.id, { limit: 200 }),
-        ]).catch(() => null)
-      : Promise.resolve(null),
+    part(api.matches.list(club.id, { from: currentSeasonStart().toISOString() })),
+    admin ? part(listDerogationsToAnswer(club.id)) : undefined,
+    admin ? part(listPlanningIssues(club.id)) : undefined,
+    admin ? part(listSheetsToCollect(club.id)) : undefined,
+    admin ? part(listSheetsToCheck(club.id)) : undefined,
+    admin ? part(countServicesToCheck(club.id)) : undefined,
+    canReviewLinks ? part(accessToReview()) : undefined,
+    canTables ? part(tablesToFill()) : undefined,
+    canRequests ? part(readRequests()) : undefined,
   ]);
 
-  const now = new Date();
-  const thisWeekend = defaultWeekend(now);
-  const dated = matches.filter((m) => m.matchDatetime !== null);
-  const weekend = dated.filter(
-    (m) => matchWeekendKey(m.matchDatetime!) === thisWeekend,
-  );
-  const upcoming = dated
-    .filter((m) => new Date(m.matchDatetime!) >= now)
-    .sort(
-      (a, b) =>
-        new Date(a.matchDatetime!).getTime() -
-        new Date(b.matchDatetime!).getTime(),
-    );
-  const results = dated
-    .filter(
-      (m) =>
-        new Date(m.matchDatetime!) < now && hasResult(m),
-    )
-    .sort(
-      (a, b) =>
-        new Date(b.matchDatetime!).getTime() -
-        new Date(a.matchDatetime!).getTime(),
-    );
-
-  const cardClub = {
-    name: club.shortName ?? club.name,
-    logoUrl: club.logoUrl,
-    showDerogation: admin || identity.isPlatformAdmin,
-  };
+  const cardClub = { name: club.shortName ?? club.name, logoUrl: club.logoUrl, showDerogation: admin || identity.isPlatformAdmin };
   const base = `/c/${clubSlug}`;
+  const season = matches ? dashboardMatches(matches, now) : null;
+  const hasTodo = canTables || canReviewLinks;
+  const days = new Map<string, NonNullable<typeof matches>>();
+  for (const match of season ? weekPreview(season.week, now, WEEK_SHOWN) : []) days.set(dayOf(match.matchDatetime!), [...(days.get(dayOf(match.matchDatetime!)) ?? []), match]);
 
-  return (
-    <PageContainer width="wide" className="gap-10">
-      <header className="enter flex flex-col gap-2">
-        <p className="text-[15px] text-muted">{club.name}, saison en cours</p>
-        <h1 className="type-display text-foreground first-letter:uppercase">{greetingDate()}</h1>
-      </header>
-
-      <div className={upcoming[0] ? "grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : "contents"}>
-      {upcoming[0] ? (
-        <MatchTicket match={upcoming[0]} href={`${base}/matchs/${upcoming[0].id}`} club={cardClub} className="enter" now={now} />
-      ) : null}
-
-      <StatStrip label="Indicateurs" className={upcoming[0] ? "xl:grid-cols-2 xl:[&>*:nth-child(2n+1)]:border-l-0 xl:[&>*:nth-child(n+3)]:border-t" : undefined}>
-        <StatCard
-          bare
-          label="Cette journée"
-          value={weekend.length}
-          icon={<CalendarDays />}
-          hint={`dont ${weekend.filter((m) => m.isHome === true).length} à domicile`}
-          href={`${base}/matchs`}
-        />
-        <StatCard
-          bare
-          label="À venir"
-          value={upcoming.length}
-          icon={<CalendarRange />}
-          hint="d'ici la fin de saison"
-          href={`${base}/matchs?when=upcoming`}
-          tone="neutral"
-        />
-        {openIssues ? (
-          <StatCard
-            bare
-            label="Anomalies"
-            value={openIssues.length}
-            icon={<AlertTriangle />}
-            hint={openIssues.length ? "à examiner" : "rien à signaler"}
-            href={`${base}/admin/issues`}
-            tone={openIssues.length ? "warning" : "success"}
-          />
-        ) : (
-          <StatCard
-            bare
-            label="Résultats"
-            value={results.length}
-            icon={<Trophy />}
-            hint="matchs joués"
-            href={`${base}/matchs?when=past`}
-            tone="neutral"
-          />
-        )}
-        {derogationsToAnswer ? (
-          <StatCard
-            bare
-            label="Dérogations FBI"
-            value={derogationsToAnswer.length}
-            icon={<CalendarClock />}
-            hint={
-              derogationsToAnswer.length
-                ? "attendent votre réponse"
-                : "aucune réponse attendue"
-            }
-            href={`${base}/admin/derogations`}
-            tone={derogationsToAnswer.length ? "warning" : "neutral"}
-          />
-        ) : (
-          <StatCard
-            bare
-            label="Victoires"
-            value={
-              results.filter((m) =>
-                m.isHome
-                  ? m.scoreHome! > m.scoreAway!
-                  : m.scoreAway! > m.scoreHome!,
-              ).length
-            }
-            icon={<Trophy />}
-            hint={`sur ${results.length} match${results.length > 1 ? "s" : ""} joué${results.length > 1 ? "s" : ""}`}
-            tone="success"
-          />
-        )}
-      </StatStrip>
-      </div>
-
-      {/* Mobile/tablette : les demandes en attente passent avant les résultats (dans la colonne latérale sur desktop). */}
-      {requests ? (
-        <div className="-mt-4 xl:hidden">
-          <DashboardRequestsCard
-            requests={requests[1].requests}
-            manager={requests[0].canManage}
-            href={`${base}/derogations`}
-          />
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="flex flex-col gap-4">
-          {/* Retour du club, 2026-10-01 : « sur la page accueil enlève prochains matchs, mets juste derniers résultats ». */}
-          <SectionHeader
-            title="Derniers résultats"
-            action={
-              <ButtonLink
-                href={`${base}/resultats`}
-                variant="ghost"
-                size="sm"
-                iconRight={<ArrowRight />}
-              >
-                Tout voir
-              </ButtonLink>
-            }
-          />
-          {results.length === 0 ? (
-            <EmptyState
-              icon={<Trophy />}
-              title="Aucun résultat pour l'instant"
-              description="Les scores apparaissent ici dès qu'ils sont publiés par la FFBB"
-              compact
-            />
-          ) : (
-            <ul className="surface-card stagger divide-y divide-border overflow-hidden">
-              {results.slice(0, 8).map((match) => (
+  const week = season ? (
+    <section aria-labelledby="week" className="flex flex-col gap-3">
+      <SectionHeader id="week" title={season.weekName === "ce week-end" ? "Ce week-end" : "Cette semaine"} className="px-1" action={<ListLink href={`${base}/matchs`} label="Tous les matchs" name="Tous les matchs" />} />
+      {season.week.length === 0 ? (
+        <EmptyState icon={<CalendarDays />} title={`Aucun match ${season.weekName}`} description="Les prochains sont dans Matchs." compact />
+      ) : (
+        [...days].map(([day, list]) => (
+          <div key={day} className="flex flex-col gap-2">
+            <p className="px-1 text-[15px] font-semibold text-muted first-letter:uppercase">{day}</p>
+            <ul className="surface-card divide-y divide-border overflow-hidden">
+              {list.map((match) => (
                 <li key={match.id}>
-                  <TimelineRow
-                    match={match}
-                    href={`${base}/matchs/${match.id}`}
-                    club={cardClub}
-                    lead="date"
-                  />
+                  <TimelineRow match={match} href={`${base}/matchs/${match.id}`} club={cardClub} showVenue details />
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </div>
+        ))
+      )}
+      {season.week.length > WEEK_SHOWN ? <p className="px-1 text-sm text-muted">{`${season.week.length - WEEK_SHOWN} de plus dans Matchs`}</p> : null}
+    </section>
+  ) : null;
 
-        <aside className="flex flex-col gap-4">
-          {requests ? (
-            <div className="hidden xl:block">
-              <DashboardRequestsCard
-                requests={requests[1].requests}
-                manager={requests[0].canManage}
-                href={`${base}/derogations`}
-              />
-            </div>
-          ) : null}
-          <SectionHeader title="Accès rapides" />
-          <nav aria-label="Accès rapides" className="surface-card flex flex-col divide-y divide-border overflow-hidden">
-            <QuickLink
-              href={`${base}/matchs`}
-              icon={<CalendarDays />}
-              title="Matchs"
-              description="Calendrier et scores FFBB"
-            />
-            <QuickLink
-              href={`${base}/joueurs`}
-              icon={<Users />}
-              title="Joueurs"
-              description="Fiches, matchs joués, statistiques"
-            />
-            {canTables ? (
-              <QuickLink
-                href={`${base}/tables`}
-                icon={<ClipboardList />}
-                title="Tables de marque"
-                description="Postes à pourvoir pour les matchs à domicile"
-              />
-            ) : null}
-            {admin ? (
-              <QuickLink
-                href={`${base}/admin/derogations`}
-                icon={<CalendarClock />}
-                title="Dérogations FBI"
-                description="Statut officiel sur FBI"
-              />
-            ) : null}
-          </nav>
-        </aside>
-      </div>
+  const results = season ? (
+    <section aria-labelledby="results" className="flex flex-col gap-3">
+      <SectionHeader
+        id="results"
+        title="Derniers résultats"
+        description={season.results.length ? `${season.wins} victoire${season.wins > 1 ? "s" : ""} sur ${season.results.length} match${season.results.length > 1 ? "s" : ""}` : undefined}
+        className="px-1"
+        action={<ListLink href={`${base}/resultats`} label="Tous" name="Tous les résultats" />}
+      />
+      {season.results.length === 0 ? (
+        <EmptyState icon={<Trophy />} title="Aucun résultat pour l'instant" description="Les scores apparaissent ici dès que la FFBB les publie." compact />
+      ) : (
+        <ul className="surface-card divide-y divide-border overflow-hidden">
+          {season.results.slice(0, RESULTS_SHOWN).map((match) => (
+            <li key={match.id}>
+              <TimelineRow match={match} href={`${base}/matchs/${match.id}`} club={cardClub} lead="date" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ) : null;
+
+  const requestsBlock = requests ? (
+    <RequestsPreview requests={requests.requests} manager={requests.manager} timezone={club.timezone} base={base} now={now} />
+  ) : requests === null ? (
+    <Unreadable text="Demandes de dérogation indisponibles" />
+  ) : null;
+
+  return (
+    <PageContainer width="wide" className="gap-10">
+      <header className="enter flex flex-col gap-1.5">
+        <h1 className="text-[2rem] font-semibold leading-[1.06] tracking-[-0.042em] text-foreground first-letter:uppercase lg:text-[3.25rem]">{today(now)}</h1>
+        <p className="text-reflow text-[15px] leading-snug text-muted sm:text-[17px]">{season?.sentence ?? club.name}</p>
+      </header>
+
+      {season?.next || hasTodo ? (
+        <div className={season?.next && hasTodo ? "grid gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "grid"}>
+          {season?.next ? <NextMatchCard named match={season.next} href={`${base}/matchs/${season.next.id}`} club={cardClub} timezone={club.timezone} /> : null}
+          {hasTodo ? <TodoList base={base} parts={{ derogations, issues, access, toCollect, toCheck, tables, services }} /> : null}
+        </div>
+      ) : null}
+
+      {season ? (
+        <div className="grid items-start gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          {week}
+          <div className="flex flex-col gap-10">
+            {requestsBlock}
+            {results}
+          </div>
+        </div>
+      ) : (
+        <>
+          <Unreadable text="Matchs indisponibles" />
+          {requestsBlock}
+        </>
+      )}
     </PageContainer>
+  );
+}
+
+function Unreadable({ text }: { text: string }) {
+  return (
+    <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-5">
+      <p className="text-base text-muted">{text}</p>
+      <RetryButton />
+    </div>
   );
 }
