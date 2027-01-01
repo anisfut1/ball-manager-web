@@ -158,8 +158,7 @@ Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait de
 
 | Constat | Preuve | À faire |
 |---|---|---|
-| Confirmer de plusieurs façons | Fenêtre commune `useConfirm` ; dans la ligne (`RosterBoard.tsx:105`, `TableSuggestionsSheet.tsx:114`) ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application. La fenêtre du navigateur a disparu à l'étape 1 | Un seul composant par dépôt, tableau 3 |
-| Supprimer un licencié : deux confirmations | Dans la ligne depuis la liste (`RosterBoard.tsx:105`), en fenêtre depuis la fiche (`DeletePersonButton.tsx`) | La fenêtre, partout |
+| Confirmer de plusieurs façons | Fenêtre commune `useConfirm`  ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application. La fenêtre du navigateur a disparu à l'étape 1 | Un seul composant par dépôt, tableau 3 |
 | « C'est fait » : flottant sur le site, bandeau en haut dans l'application | `Toast.tsx` (16 fichiers) ; `Banner` vert (`tables/index.tsx:71`, `derogations/[requestId].tsx:81`) | Message flottant dans l'application aussi |
 | Ouvrir une page : flèche ou chevron | Site : 24 fichiers avec flèche, 24 avec chevron | Chevron |
 | Trois façons d'annoncer une panne | « Planning indisponible », « Impossible de charger les demandes », « n'a pas pu être chargé » | « … indisponible » |

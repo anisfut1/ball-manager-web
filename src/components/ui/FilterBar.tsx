@@ -13,7 +13,7 @@ const WIDE = "(min-width: 768px)";
  * croix dès qu'un filtre est posé. Le panneau monte du bas sur téléphone, s'ouvre sous le bouton sur ordinateur.
  * `add` : l'action « + » de la page, toujours à sa droite.
  */
-export function FilterBar({ label, resetHref, add, children }: { label: string; /** Adresse sans aucun filtre ; `null` : rien n'est filtré. */ resetHref: string | null; add?: ReactNode; children: (close: () => void) => ReactNode }) {
+export function FilterBar({ label, resetHref, onReset, add, children }: { label: string; /** Adresse sans aucun filtre ; `null` : rien n'est filtré. */ resetHref: string | null; /** À la place de l'adresse, quand le filtre n'y est pas (Joueurs). */ onReset?: () => void; add?: ReactNode; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState<"sheet" | "panel" | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -38,7 +38,13 @@ export function FilterBar({ label, resetHref, add, children }: { label: string; 
     };
   }, [open]);
 
-  const on = resetHref !== null;
+  const on = resetHref !== null || onReset !== undefined;
+  const resetClass = "mr-[3px] inline-flex size-11 shrink-0 items-center justify-center rounded-full md:size-10";
+  const cross = (
+    <span aria-hidden className="inline-flex size-[34px] items-center justify-center rounded-full bg-white/20">
+      <X className="size-[17px]" />
+    </span>
+  );
   return (
     <div
       ref={root}
@@ -60,11 +66,21 @@ export function FilterBar({ label, resetHref, add, children }: { label: string; 
           <span className="min-w-0 flex-1 truncate">{label}</span>
           {on ? null : <ChevronDown aria-hidden className="mr-2 size-[18px] shrink-0 text-muted" />}
         </button>
-        {on ? (
-          <Link href={resetHref} scroll={false} onClick={() => setOpen(null)} aria-label="Enlever les filtres" className="mr-[3px] inline-flex size-11 shrink-0 items-center justify-center rounded-full md:size-10">
-            <span aria-hidden className="inline-flex size-[34px] items-center justify-center rounded-full bg-white/20">
-              <X className="size-[17px]" />
-            </span>
+        {onReset ? (
+          <button
+            type="button"
+            aria-label="Enlever les filtres"
+            className={resetClass}
+            onClick={() => {
+              setOpen(null);
+              onReset();
+            }}
+          >
+            {cross}
+          </button>
+        ) : resetHref !== null ? (
+          <Link href={resetHref} scroll={false} onClick={() => setOpen(null)} aria-label="Enlever les filtres" className={resetClass}>
+            {cross}
           </Link>
         ) : null}
       </div>

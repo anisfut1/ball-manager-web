@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { FormMessage } from "@/components/ui/Field";
@@ -17,7 +16,7 @@ export function DeletePersonButton({ clubId, licencieId, name, backHref }: { clu
   const [confirm, confirmDialog] = useConfirm();
 
   async function remove() {
-    if (!(await confirm({ title: `Supprimer ${name} ?`, description: "La fiche et les accès de cette personne sont supprimés définitivement. Les feuilles de match déjà enregistrées ne changent pas.", confirmLabel: "Supprimer", destructive: true }))) return;
+    if (!(await confirm({ title: `Supprimer ${name} ?`, description: "La fiche, les accès, les tables, les réponses et les convocations de cette personne sont supprimés définitivement. Les feuilles de match déjà enregistrées ne changent pas.", confirmLabel: `Supprimer ${name}`, destructive: true }))) return;
     setDeleting(true);
     setError(null);
     try {
@@ -31,9 +30,9 @@ export function DeletePersonButton({ clubId, licencieId, name, backHref }: { clu
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button variant="danger-ghost" icon={<Trash2 />} loading={deleting} onClick={() => void remove()}>
-        Supprimer cette personne
+    <div className="flex flex-col items-center gap-2">
+      <Button variant="danger-ghost" loading={deleting} onClick={() => void remove()}>
+        Supprimer {name}
       </Button>
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       {confirmDialog}

@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { listPublicTableAssignments, type PublicTableAssignmentsForMatchDto } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
-import { addDaysToDateString, currentOrNextWeekendSaturday, weeksRangeFromSaturday } from "@/lib/timezone";
-import { CalendarCheck, ChevronDown, ChevronLeft, LogOut } from "lucide-react";
+import { currentOrNextWeekendSaturday, weeksRangeFromSaturday } from "@/lib/timezone";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState } from "@/components/ui/States";
@@ -15,7 +16,7 @@ import { MyTables } from "./MyTables";
 import { PublicMatchPosts } from "./PublicMatchPosts";
 import { TableMatchPosts } from "@/features/tables/TableMatchPosts";
 import { TablesWeeks } from "@/features/tables/TablesWeeks";
-import { WEEKS_SHOWN } from "@/features/tables/table-weeks";
+import { WEEKS_SHOWN, weekFromParam, windowStart } from "@/features/tables/table-weeks";
 import { publicTablesClient } from "@/features/tables/tables-client";
 
 /**
@@ -48,17 +49,22 @@ export function BoardView({
   const client = useMemo(() => publicTablesClient(clubSlug, token), [clubSlug, token]);
   const [now] = useState(() => new Date());
   const currentSaturday = currentOrNextWeekendSaturday(clubTimezone, now);
-  /** Première semaine montrée, et combien. */
-  const [period, setPeriod] = useState({ saturday: currentSaturday, weeks: WEEKS_SHOWN });
-  const [matches, setMatches] = useState<PublicTableAssignmentsForMatchDto[] | null>(null);
+  const start = windowStart(weekFromParam(useSearchParams().get("weekend"), clubTimezone), currentSaturday);
+  /** Matchs lus, et la période à laquelle ils appartiennent : ceux d'une autre période ne disent rien de celle-ci. */
+  const [read, setRead] = useState<{ start: string; matches: PublicTableAssignmentsForMatchDto[] } | null>(null);
+  const matches = read?.start === start ? read.matches : null;
+  const latest = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
-    const { from, to } = weeksRangeFromSaturday(period.saturday, period.weeks, clubTimezone);
+    // Deux changements rapprochés : seule la dernière demande a le droit de répondre.
+    const request = ++latest.current;
+    const { from, to } = weeksRangeFromSaturday(start, WEEKS_SHOWN, clubTimezone);
     listPublicTableAssignments(clubSlug, token, { from, to, calledOff: true })
       .then((result) => {
-        setMatches(result.matches);
+        if (request !== latest.current) return;
+        setRead({ start, matches: result.matches });
         setError(null);
       })
       .catch((err: unknown) => {
@@ -66,14 +72,15 @@ export function BoardView({
           onTokenRefused();
           return;
         }
+        if (request !== latest.current) return;
         setError(err instanceof ApiError ? err.message : "Impossible de charger les matchs.");
       });
-  }, [clubSlug, clubTimezone, period, token, onTokenRefused]);
+  }, [clubSlug, clubTimezone, start, token, onTokenRefused]);
 
   useEffect(() => {
     refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `refresh` change avec `period`, on ne veut relancer QUE sur ces dépendances explicites.
-  }, [clubSlug, token, period]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `refresh` change avec `start`, on ne veut relancer QUE sur ces dépendances explicites.
+  }, [clubSlug, token, start]);
 
   useEffect(() => {
     if (!toast) return;
@@ -85,8 +92,6 @@ export function BoardView({
     setToast(message);
     refresh();
   }
-
-  const current = period.saturday === currentSaturday;
 
   return (
     <div className="flex flex-col gap-6">
@@ -108,40 +113,25 @@ export function BoardView({
       <LeaderboardLink clubSlug={clubSlug} />
 
       {toast ? <Toast message={toast} /> : null}
-      {error ? <ErrorState title="Chargement impossible" description={error} /> : null}
+      {error ? <ErrorState title="Chargement impossible" description={error} action={<Button onClick={refresh}>Réessayer</Button>} /> : null}
 
       {matches === null ? (
-        <ListSkeleton rows={3} />
+        error ? null : <ListSkeleton rows={3} />
       ) : (
         <>
-          {current ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}
+          {start === currentSaturday ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}
           <TablesWeeks
-            key={period.saturday}
             matches={matches}
             timezone={clubTimezone}
             currentSaturday={currentSaturday}
             canManage={canManage}
             focusMatchId={focusMatchId}
             renderPosts={(match) =>
-              canManage ? <TableMatchPosts client={client} match={match} onChanged={handleChanged} /> : <PublicMatchPosts clubSlug={clubSlug} token={token} meId={me.id} match={match} onChanged={handleChanged} />
+              canManage ? <TableMatchPosts client={client} match={match} onChanged={handleChanged} onStale={refresh} /> : <PublicMatchPosts clubSlug={clubSlug} token={token} meId={me.id} match={match} onChanged={handleChanged} />
             }
           />
         </>
       )}
-      <nav aria-label="Autres semaines" className="flex flex-wrap justify-between gap-2">
-        <Button variant="ghost" icon={<ChevronLeft />} onClick={() => setPeriod({ saturday: addDaysToDateString(period.saturday, -7 * WEEKS_SHOWN), weeks: WEEKS_SHOWN })}>
-          Semaines passées
-        </Button>
-        {current ? (
-          <Button variant="ghost" icon={<ChevronDown />} onClick={() => setPeriod({ ...period, weeks: period.weeks + WEEKS_SHOWN })}>
-            Voir plus loin
-          </Button>
-        ) : (
-          <Button variant="secondary" icon={<CalendarCheck />} onClick={() => setPeriod({ saturday: currentSaturday, weeks: WEEKS_SHOWN })}>
-            Revenir à cette semaine
-          </Button>
-        )}
-      </nav>
     </div>
   );
 }

@@ -40,7 +40,7 @@ export function rosterGroups(people: readonly LicencieDto[], teams: readonly Tea
 export function rosterFilters(notInFbiIds: readonly string[]): { key: RosterFilter; label: string; test: (l: LicencieDto) => boolean }[] {
   const gone = new Set(notInFbiIds);
   return [
-    { key: "all", label: "Tous", test: () => true },
+    { key: "all", label: "Tout le monde", test: () => true },
     { key: "off", label: "Pas connectés", test: isNotConnected },
     { key: "mail", label: "Sans email", test: (l) => l.active && !l.email },
     { key: "team", label: "Sans équipe", test: (l) => l.active && !l.teamId },

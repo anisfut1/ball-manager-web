@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { Field, Input, Select } from "@/components/ui/Field";
@@ -63,7 +63,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
       });
       setOpen(false);
       setForm({ firstName: "", lastName: "", email: "", phone: "", teamId: NO_TEAM, publicCoach: true, publicCoordinator: false, publicAdmin: false, coachedTeamIds: [] });
-      setToast(`${created.firstName} ${created.lastName} ajouté·e.`);
+      setToast(`${created.firstName} ${created.lastName} ajouté·e`);
       setTimeout(() => setToast(null), 4000);
       router.refresh();
     } catch (err) {
@@ -78,21 +78,21 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
   return (
     <>
       {toast ? <Toast message={toast} /> : null}
-      <Button variant="secondary" icon={<UserPlus />} onClick={() => setOpen(true)}>
-        Ajouter une personne
+      <Button variant="primary" className="max-md:size-[50px] max-md:p-0 md:ml-auto" icon={<Plus />} onClick={() => setOpen(true)}>
+        <span className="max-md:sr-only">Ajouter une personne</span>
       </Button>
       <Sheet
         open={open}
         onClose={() => (confirming ? undefined : setOpen(false))}
         title="Ajouter une personne"
-        description="Pour quelqu'un qui n'est pas licencié dans ce club (ex. un coach). Elle apparaît dans la liste des joueurs et peut créer son compte."
+        description="Pour quelqu'un qui n'est pas licencié dans ce club (un coach par exemple). Elle apparaît dans la liste des joueurs et peut créer son compte."
         footer={
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Annuler
-            </Button>
-            <Button variant="primary" icon={<UserPlus />} loading={saving} disabled={!ready} onClick={() => submit()}>
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" size="lg" loading={saving} disabled={!ready} onClick={() => submit()}>
               Ajouter
+            </Button>
+            <Button size="lg" disabled={saving} onClick={() => setOpen(false)}>
+              Annuler
             </Button>
           </div>
         }
@@ -117,7 +117,7 @@ export function AddPersonButton({ clubId, teams }: { clubId: string; teams: Team
           <Field label="Téléphone" optional>
             {(props) => <Input {...props} type="tel" inputMode="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="off" />}
           </Field>
-          <Field label="Équipe où il/elle joue" optional>
+          <Field label="Équipe où cette personne joue" optional>
             {(props) => (
               <Select {...props} value={form.teamId} onChange={(e) => set("teamId", e.target.value)}>
                 <option value={NO_TEAM}>Sans équipe</option>

@@ -52,11 +52,11 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Feuilles), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Feuilles), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès (« Qui a son espace ? »), depuis Joueurs, Réglages et Tables |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
-> **Fin des liens personnels.** On entre avec un compte (email et mot de passe). Plus aucun lien n'est envoyé ; ceux qui existent s'arrêtent le 31 janvier 2027 (date réglée côté API). L'espace club (Tables → Accès publics, fiche joueur) invite à créer un compte. Les mentions « lien personnel » ci-dessous décrivent les accès encore ouverts d'ici là.
+> **Fin des liens personnels.** On entre avec un compte (email et mot de passe). Plus aucun lien n'est envoyé ; ceux qui existent s'arrêtent le 31 janvier 2027 (date réglée côté API). L'espace club (Joueurs → Accès, fiche joueur) invite à créer un compte. Les mentions « lien personnel » ci-dessous décrivent les accès encore ouverts d'ici là.
 
 **Espace public** (`/public/{club}/…`, sans compte) : matchs, résultats, fiches joueurs, classement des tables, en lecture libre. Avec un **lien personnel** reçu par email (jeton, pas de mot de passe) : accueil personnel, se positionner sur une table, demandes de dérogation. Ce que le lien permet dépend des drapeaux de la fiche licencié : coach, coordinateur, admin public.
 
@@ -95,7 +95,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - Raccourcis « Membres et accès », dans l'onglet Club : rôles (Joueurs), accès publics, connexion FBI, espace public.
 - Équipes : créées par la synchro FFBB ou à la main, modifiables (nom, catégorie, sexe, numéro, active) ; le sexe désambiguïse les noms (« U15 (F) »).
 - Gymnases : salles de la saison en cours (nom, active, ordre d'affichage), utilisées par le planning et les dérogations.
-- Rôles du quotidien (coach, coordinateur, admin de l'espace public) : posés par l'admin directement dans la liste **Joueurs**. Comptes de connexion et rôles de l'espace club : API complète (lister, inviter, rôles avec portée par équipe), pilotée depuis la plateforme.
+- Rôles du quotidien (coach, coordinateur, admin de l'espace public) : posés par l'admin dans la fiche de chacun, « Équipes et rôles ». Comptes de connexion et rôles de l'espace club : API complète (lister, inviter, rôles avec portée par équipe), pilotée depuis la plateforme.
 - Écrans : `/admin/settings`, `/admin/teams`, `/admin/gymnases`.
 - API : `GET|PATCH /clubs/{id}`, `GET|POST /clubs/{id}/teams`, `PATCH …/teams/{teamId}`, `GET|PATCH …/venues…`, `GET|POST …/members`, `PUT …/members/{id}/roles`, `GET …/capabilities`.
 
@@ -125,13 +125,13 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - API : `GET /clubs/{id}/standings`, `GET /public/clubs/{slug}/standings`.
 
 ### 3.7 Tables de marque
-- Matchs à domicile par journée (week-end), 4 postes : marqueur, chronométreur, délégué de club, arbitre (« pas besoin d'arbitre » possible).
+- Matchs à domicile, une semaine à la fois (`?weekend=`), vues « Tous », « À pourvoir », « Conflits » et filtre par équipe ; 4 postes : marqueur, chronométreur, délégué de club, arbitre (« pas besoin d'arbitre » possible).
 - **Suggestions expliquées** : priorité aux personnes dont l'équipe joue juste avant/après au même endroit, équité sur la saison ; indisponibles listés avec la raison (conflit de match, déjà affecté ailleurs).
 - « **Me positionner quand même** » : un joueur dont l'équipe joue sur le créneau peut s'inscrire ; le conflit reste affiché.
 - Espace public avec lien personnel : se positionner / se retirer ; coachs et admins désignent n'importe qui.
 - Photo de la fiche dans le rond de chaque affectation et suggestion.
 - **Classement** de la saison (tables tenues, ex æquo au même rang), podium en verre des trois premiers (la couleur suit le rang, ex æquo compris), visible de tous (photos réservées aux membres autorisés).
-- Écrans : `/tables`, `/tables/classement`, `/tables/public-access` (club) ; `/public/{club}/tables`, `/public/{club}/tables/classement`.
+- Écrans : `/tables` (`?weekend=`, `?vue=`, `?equipe=`), `/tables/classement` (club) ; `/public/{club}/tables`, `/public/{club}/tables/classement`.
 - API : `GET /clubs/{id}/table-assignments`, `GET …/table-suggestions`, `PUT|DELETE …/table-assignments/{role}`, `PUT …/referee-status`, `…/public-access…`, équivalents publics, `GET /public/clubs/{slug}/table-leaderboard`.
 
 ### 3.8 Dérogations
@@ -233,11 +233,12 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/matchs` | membre | `clubs.teams`, `matches.list` |
 | `/matchs/{id}` | membre | `matches.get`, `matches.documents`, `matches.derogation`, `derogationRequests.context/list` |
 | `/resultats` | membre | `matches.list`, `standings.list` |
-| `/joueurs` | membre | `licencies.list`, `clubs.teams` ; selon le rôle : `licencies.importStatus`, `tables.claimRequests`, `accountLinks.list/queue` |
+| `/joueurs` | membre | `licencies.list`, `clubs.teams` ; selon le rôle : `licencies.importStatus`, `tables.claimRequests`, `accountLinks.queue` |
 | `/joueurs/{id}` | membre | `licencies.get`, `clubs.teams`, `tables.listPublicAccess` (admin) |
 | `/tables` | admin, resp. tables | `tables.list` |
 | `/tables/classement` | membre | `GET /public/clubs/{slug}/table-leaderboard` |
-| `/tables/public-access` | admin | `tables.listPublicAccess`, `tables.claimRequests`, `tables.decideClaimRequest` |
+| `/joueurs/acces` | admin, correspondant | `accountLinks.queue` ; admin : `tables.listPublicAccess`, `tables.claimRequests`, `accountLinks.list`. `?vue=inviter`, `?vue=comptes` |
+| `/tables/public-access` | | renvoie vers `/joueurs/acces` |
 | `/derogations`, `/nouvelle`, `/{id}` | coach, coordinateur, admin | `derogationRequests.context`, `.list`, `.get` |
 | `/planning` | membre | `clubs.teams` ; puis `teamLife.planning` (navigateur) |
 | `/entrainements` | coach, admin | `clubs.teams` ; puis `teamLife.listSeries/listTrainings`, `derogationRequests.context` (gymnases) |
@@ -358,7 +359,7 @@ Variables : `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_REPLY_TO` (facultative), `P
 | # | Constat | Gravité | Proposition |
 |---|---|---|---|
 | A-1 | Contrat OpenAPI annonçait `GET /clubs/{id}/sync-runs` alors que la route est `/integrations/sync-runs` | Faible | **Corrigé** le 2026-10-08 ; l'inventaire généré signale désormais tout écart |
-| A-2 | Gestion des membres et rôles côté club : API sans écran dédié | Info | **Couvert** : les rôles du quotidien se posent dans la liste Joueurs (décision du 2026-10-08) |
+| A-2 | Gestion des membres et rôles côté club : API sans écran dédié | Info | **Couvert** : les rôles du quotidien se posent dans la fiche d'une personne (décision du 2026-10-08) |
 | A-3 | Routes sans appelant dans le site : `GET /clubs/{id}/emarque-imports`, `POST /clubs/{id}/matches/{mid}/derogation/respond` (doublon de `/derogations/{did}/respond`) | Faible | Garder (outil) ou retirer après vérification |
 | A-4 | Nom d'expéditeur des emails de compte affiché « noreply@… » dans Gmail malgré `Ball Manager <…>` dans le code | Moyen | En cours : relire l'en-tête `From:` d'un email reçu |
 | A-5 | Accès FBI dépendant du Mac du club (FBI bloque les adresses des hébergeurs) | Élevé | Worker dédié toujours allumé (mini-PC / VPS dont l'IP est acceptée), supervision |
@@ -366,7 +367,7 @@ Variables : `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_REPLY_TO` (facultative), `P
 | A-7 | Recherche d'un compte par email en parcourant les comptes (`listUsers`) | Faible | Fonction SQL dédiée quand le nombre de comptes grandira |
 | A-8 | Photos de licenciés, joueurs souvent mineurs | Info | **Accès restreint** (lot P-4) : photos réservées aux membres du club autorisés, jamais à un visiteur non connecté ; celle d'un mineur, ou d'une fiche sans date de naissance, à son équipe, ses coachs, les admins du club et les comptes rattachés à sa fiche ; URL signées valables 1 h |
 | A-13 | Annuaire complet des licenciés lisible sans compte (`GET …/licencies`, risque R-013 de `docs/migration/`) | Élevé | **Corrigé** le 2026-10-08 : recherche prénom + nom (5 résultats max, initiale du nom), ancien endpoint fermé (`410`) |
-| A-14 | Revendication d'une fiche sans adresse connue : le lien part à l'adresse saisie sans validation (risque R-018 de `docs/migration/11` §7.9) | Moyen | **Corrigé** le 2026-10-08 : aucun envoi automatique, la demande attend la décision d'un admin (« Demandes à valider » sur `/tables/public-access`, expiration 14 jours, 5 demandes/h par IP) |
+| A-14 | Revendication d'une fiche sans adresse connue : le lien part à l'adresse saisie sans validation (risque R-018 de `docs/migration/11` §7.9) | Moyen | **Corrigé** le 2026-10-08 : aucun envoi automatique, la demande attend la décision d'un admin (« Demandes à valider » sur `/joueurs/acces`, expiration 14 jours, 5 demandes/h par IP) |
 | A-9 | Tables de diagnostic encore présentes (`debug_image_captures`, `emarque_debug_cells`, `fbi_probe_*`, `fbi_session_traces`) | Faible | Purge planifiée ou suppression |
 | A-10 | `match_change_history` ~40 000 lignes et en croissance | Faible | Rétention (ex. saison en cours) |
 | A-11 | Vérification de chaque appel API par aller-retour Supabase Auth (`getUser`) | Faible | Vérification locale du JWT (clés asymétriques) si la latence le justifie |
@@ -401,6 +402,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2027-01-01**
+- **Refonte, administration, lot 2** (plan 38, pas en ligne) : Joueurs, une ligne par personne et un seul filtre ; la fiche se lit, chaque ligne ouvre son panneau (équipes et rôles, coordonnées, accès), dix chiffres par match dépliés ; « Qui a son espace ? » (`/joueurs/acces`) réunit demandes, invitations et comptes ; Tables de marque, une semaine à la fois, filtre par équipe, on choisit une personne puis on valide.
 - **Refonte, administration, lot 1** (plan 38, pas en ligne) : l'accueil du club dit quoi faire (« À traiter », une ligne par sujet) ; Suivi passe de cinq onglets à trois pages ; une question avant tout envoi à la FFBB ; un match reporté, annulé ou forfait n'est plus « Prochain match ». « Synchronisation » est dans Réglages.
 
 **2026-12-31**

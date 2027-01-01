@@ -27,3 +27,13 @@ it("montre l'erreur de l'API et permet de réessayer", async () => {
   // React affiche l'erreur dans un premier rendu, puis réactive le bouton à la fin de la transition : on attend ce second rendu.
   await waitFor(() => expect((screen.getByRole("button", { name: /^Relancer/ }) as HTMLButtonElement).disabled).toBe(false));
 });
+
+it("statistiques déjà publiées : demande avant de les relire", async () => {
+  relaunch.mockReset().mockResolvedValue({});
+  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" title="U15 F contre Agde" published />);
+  fireEvent.click(screen.getByRole("button", { name: /^Relancer,/ }));
+  const confirm = await screen.findByRole("button", { name: "Relancer la lecture" });
+  expect(relaunch).not.toHaveBeenCalled();
+  fireEvent.click(confirm);
+  await waitFor(() => expect(relaunch).toHaveBeenCalledWith("club-1", "m1"));
+});

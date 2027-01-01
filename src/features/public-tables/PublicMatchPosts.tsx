@@ -5,7 +5,7 @@ import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/Field";
 import { useConfirm } from "@/components/ui/Dialog";
-import { calledOffLabel } from "@/features/tables/table-weeks";
+import { calledOffLabel, missingRoles } from "@/features/tables/table-weeks";
 import { PostTile } from "@/features/tables/TableAssignmentSlot";
 import { deletePublicTableAssignment, putPublicTableAssignment, type PublicTableAssignmentsForMatchDto, type TableAssignmentRole } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
@@ -73,11 +73,14 @@ export function PublicMatchPosts({
     }
   }
 
+  const firstFree = missingRoles(match)[0];
+  /** Un seul poste par personne et par match : l'API refuse le second. */
+  const mine = TABLE_ROLES.some((role) => slotByRole[role]?.licencie.id === meId);
   const roles = calledOffLabel(match) ? TABLE_ROLES.filter((role) => slotByRole[role]) : TABLE_ROLES;
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
         {roles.map((role) => {
           const slot = slotByRole[role];
           const isMe = slot?.licencie.id === meId;
@@ -95,11 +98,11 @@ export function PublicMatchPosts({
               detail={refereeSkipped && !slot ? "Arbitre officiel FFBB déjà désigné" : slot?.hasConflict ? slot.conflictReason : null}
               actions={
                 isMe ? (
-                  <Button variant="secondary" size="sm" className="bg-surface-raised" loading={busy} onClick={() => remove(role)}>
+                  <Button loading={busy} onClick={() => remove(role)}>
                     Se retirer
                   </Button>
-                ) : slot || refereeSkipped ? null : (
-                  <Button variant="primary" size="sm" loading={busy} onClick={() => choose(role)}>
+                ) : slot || refereeSkipped || mine ? null : (
+                  <Button variant={role === firstFree ? "primary" : "secondary"} loading={busy} onClick={() => choose(role)}>
                     Se positionner
                   </Button>
                 )
@@ -114,7 +117,7 @@ export function PublicMatchPosts({
                         {roleError.message}, ton équipe joue sur ce créneau. Si tu ne joues pas ce match, tu peux quand même faire la table.
                       </span>
                     </p>
-                    <Button variant="secondary" size="sm" loading={busy} onClick={() => choose(role, true)}>
+                    <Button loading={busy} onClick={() => choose(role, true)}>
                       Me positionner quand même
                     </Button>
                   </div>
