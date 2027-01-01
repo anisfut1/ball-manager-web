@@ -1,3 +1,4 @@
+import { issueText } from "@/features/admin/issue-text";
 import { parseFbiDate } from "@/features/admin/derogation-groups";
 import type { SheetToCheck } from "@/features/admin/stats-groups";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
@@ -46,7 +47,7 @@ export function todoRows(base: string, parts: TodoParts): { rows: TodoRow[]; fai
   const { derogations, issues, access, toCollect, toCheck, tables, services } = parts;
   const candidates: (TodoRow | null)[] = [
     derogations ? { key: "derogations", count: derogations.length, title: plural(derogations.length, "dérogation FBI", "dérogations FBI"), detail: oldest(derogations), href: `${base}/admin/derogations` } : null,
-    issues ? { key: "issues", count: issues.length, title: plural(issues.length, "anomalie"), detail: issues[0]?.title ?? "", href: `${base}/admin/issues` } : null,
+    issues ? { key: "issues", count: issues.length, title: plural(issues.length, "anomalie"), detail: issues[0] ? issueText(issues[0]).title : "", href: `${base}/admin/issues` } : null,
     access ? { key: "access", count: access, title: plural(access, "demande d'accès", "demandes d'accès"), detail: access > 1 ? "Des personnes attendent leur espace" : "Une personne attend son espace", href: `${base}/joueurs` } : null,
     toCheck ? { key: "check", count: toCheck.length, title: `${plural(toCheck.length, "feuille")} de match à vérifier`, detail: toCheck[0]?.title ?? "", href: `${base}/admin/feuilles?vue=verifier` } : null,
     toCollect ? { key: "collect", count: toCollect.length, title: `${plural(toCollect.length, "feuille")} de match à récupérer`, detail: groupByWeek(toCollect)[0]?.label ?? "", href: `${base}/admin/feuilles` } : null,

@@ -283,9 +283,13 @@ export function derogationTitle(match: Pick<DerogationListItemDto, "teamName" | 
   return `${match.teamName ?? match.categoryLabel ?? "Équipe inconnue"} ${against(match.isHome, match.opponentName)}`;
 }
 
-/** « Lues sur FBI le 25 décembre à 10:00 », ou rien de lu encore. */
+/** « Vérifiées aujourd'hui à 10:00 », ou rien de lu encore. */
 export function lastCheckLabel(derogations: readonly DerogationListItemDto[]): string {
   const latest = derogations.reduce<string | null>((max, d) => (max === null || d.checkedAt > max ? d.checkedAt : max), null);
   if (!latest) return "Réponses et demandes connues de la FFBB";
-  return `Lues sur FBI le ${new Date(latest).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" })} à ${parisSlot(latest)!.time}`;
+const key = (date: Date) => date.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+  const ago = (days: number) => key(new Date(Date.now() - days * 86_400_000));
+  const read = key(new Date(latest));
+  const day = read === ago(0) ? "aujourd'hui" : read === ago(1) ? "hier" : `le ${new Date(latest).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" })}`;
+  return `Vérifiées ${day} à ${parisSlot(latest)!.time}`;
 }

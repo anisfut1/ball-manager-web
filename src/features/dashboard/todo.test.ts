@@ -15,7 +15,7 @@ it("une ligne par sujet, dans l'ordre, avec sa page ; zéro ne s'affiche pas", (
   expect(
     titles({
       derogations: [derogation("04/01/2027"), derogation("02/01/2027 10:00")],
-      issues: [{ title: "Deux matchs dans la même salle" } as IssueDto],
+      issues: [{ type: "team_double_booking", title: "U13 F joue deux fois", context: "Samedi", relatedMatches: [] } as unknown as IssueDto],
       access: 2,
       toCheck: [{ title: "U13 F contre Agde" } as SheetToCheck],
       toCollect: [sheet("2027-01-05T19:00:00Z"), sheet("2026-12-29T19:00:00Z")],
@@ -24,7 +24,7 @@ it("une ligne par sujet, dans l'ordre, avec sa page ; zéro ne s'affiche pas", (
     }),
   ).toEqual([
     ["2 dérogations FBI", "La plus ancienne date du 2 janvier", "/c/a/admin/derogations"],
-    ["1 anomalie", "Deux matchs dans la même salle", "/c/a/admin/issues"],
+    ["1 anomalie", "U13 F joue deux fois", "/c/a/admin/issues"],
     ["2 demandes d'accès", "Des personnes attendent leur espace", "/c/a/joueurs"],
     ["1 feuille de match à vérifier", "U13 F contre Agde", "/c/a/admin/feuilles?vue=verifier"],
     ["2 feuilles de match à récupérer", expect.stringMatching(/^Semaine du (4 janvier|28 décembre)$/), "/c/a/admin/feuilles"],

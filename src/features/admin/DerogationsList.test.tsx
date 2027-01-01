@@ -125,7 +125,7 @@ describe("rien ne disparaît de la page", () => {
     expect(text()).toContain("Aucune dérogation archivée");
     view("En cours");
     choose(/^Conflits/);
-    expect(text()).toContain("Aucun conflit de créneau");
+    expect(text()).toContain("Aucun conflit d'horaire");
     fireEvent.click(screen.getByRole("button", { name: "Tout afficher" }));
     expect(numbers()).toEqual(["9510"]);
   });

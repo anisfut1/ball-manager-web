@@ -58,7 +58,7 @@ export function PublishSheetButton({ clubId, matchId, title }: { clubId: string;
   const [confirm, confirmDialog] = useConfirm();
 
   async function handleClick() {
-    const ok = await confirm({ title: `Publier la feuille ${title} ?`, description: "Les statistiques seront visibles par tout le club, telles qu'elles ont été lues.", confirmLabel: "Publier" });
+    const ok = await confirm({ title: `Publier la feuille ${title} ?`, description: "Les statistiques seront visibles par tout le club, telles qu'elles ont été lues.", confirmLabel: "Publier la feuille" });
     if (ok) run();
   }
 

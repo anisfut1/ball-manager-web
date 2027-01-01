@@ -175,7 +175,7 @@ export function DerogationsList({
         <EmptyState
           compact={derogations.length > 0}
           icon={<CalendarClock />}
-          title={filter.value === CONFLICTS ? "Aucun conflit de créneau" : filter.value !== ALL ? "Aucune dérogation dans cet état" : archives ? "Aucune dérogation archivée" : derogations.length ? "Aucune dérogation en cours" : "Aucune dérogation connue"}
+          title={filter.value === CONFLICTS ? "Aucun conflit d'horaire" : filter.value !== ALL ? "Aucune dérogation dans cet état" : archives ? "Aucune dérogation archivée" : derogations.length ? "Aucune dérogation en cours" : "Aucune dérogation connue"}
           description={
             filter.value !== ALL
               ? "Les autres sont masquées par le filtre."
