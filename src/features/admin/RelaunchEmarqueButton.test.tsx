@@ -26,7 +26,6 @@ it("montre l'erreur de l'API et permet de réessayer", async () => {
   expect(await screen.findByText("Match introuvable.")).toBeTruthy();
   // React affiche l'erreur dans un premier rendu, puis réactive le bouton à la fin de la transition : on attend ce second rendu.
   await waitFor(() => expect((screen.getByRole("button", { name: /^Relancer/ }) as HTMLButtonElement).disabled).toBe(false));
-<<<<<<< HEAD
 });
 
 it("statistiques déjà publiées : demande avant de les relire", async () => {
@@ -37,6 +36,4 @@ it("statistiques déjà publiées : demande avant de les relire", async () => {
   expect(relaunch).not.toHaveBeenCalled();
   fireEvent.click(confirm);
   await waitFor(() => expect(relaunch).toHaveBeenCalledWith("club-1", "m1"));
-=======
->>>>>>> 454185d3c01570ce25452d241ed7be2e2167ebb0
 });
