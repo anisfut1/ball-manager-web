@@ -45,7 +45,7 @@ function summary(result: LicenceSyncResultDto): string {
 type Feedback = { tone: "success" | "info" | "warning" | "danger"; title: string; text?: string } | null;
 
 /**
- * Licenciés à jour depuis FBI, sans rien de technique (retour du club,
+ * Joueurs à jour depuis FBI, sans rien de technique (retour du club,
  * 2026-10-08 : « c'est une galère de le faire manuellement, faut être
  * technique, faut que tout soit pour les nuls »). Remplace le copier-coller
  * depuis Excel :
@@ -78,10 +78,10 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
     if (watchedJob.current && job?.id === watchedJob.current && !ACTIVE.has(job.status)) {
       watchedJob.current = null;
       if (job.status === "succeeded" && next.lastRun) {
-        setFeedback({ tone: "success", title: "Licenciés à jour depuis FBI", text: summary(next.lastRun) });
+        setFeedback({ tone: "success", title: "Joueurs à jour depuis FBI", text: summary(next.lastRun) });
         router.refresh();
       } else {
-        setFeedback({ tone: "danger", title: "La mise à jour depuis FBI n'a pas abouti", text: `${job.error ?? "Erreur inconnue."} Vous pouvez réessayer plus tard, ou déposer le fichier Excel ci-dessous.` });
+        setFeedback({ tone: "danger", title: "La mise à jour depuis FBI n'a pas abouti", text: `${job.error ?? "La cause n'est pas connue."} Vous pouvez réessayer plus tard, ou déposer le fichier Excel ci-dessous.` });
       }
     }
   }, [clubId, router]);
@@ -115,7 +115,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
     setFeedback(null);
     try {
       const result = await browserApi.licencies.importFile(clubId, file);
-      setFeedback({ tone: "success", title: "Licenciés à jour", text: summary(result) });
+      setFeedback({ tone: "success", title: "Joueurs à jour", text: summary(result) });
       await refreshStatus();
       router.refresh();
     } catch (error) {

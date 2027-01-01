@@ -2,20 +2,20 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { PollResultsDto } from "@/lib/api/polls";
-import { ReminderHistory } from "./ReminderHistory";
+import { ReminderEntries } from "./ReminderHistory";
 
 afterEach(cleanup);
 
 type History = NonNullable<PollResultsDto["reminders"]["history"]>;
 const entry = (over: Partial<History[number]>): History[number] => ({ id: "r1", at: "2027-01-08T17:02:00.000Z", automatic: false, by: { kind: "user", firstName: "Camille" }, count: 13, message: null, recipients: 13, answeredSince: 4, ...over });
 const quota = (history: History, used = history.length) => ({ used, max: 3, nextAllowedAt: null, history });
-const view = (history: History, nextAutoAt: string | null = null) => render(<ReminderHistory reminders={quota(history)} nextAutoAt={nextAutoAt} timezone="Europe/Paris" />);
+const view = (history: History, nextAutoAt: string | null = null) => render(<ReminderEntries reminders={quota(history)} nextAutoAt={nextAutoAt} timezone="Europe/Paris" />);
 
 describe("historique des relances", () => {
   it("auteur, date, effectif, répondants depuis et message entre guillemets", () => {
     view([entry({ message: "Merci de répondre" })]);
     expect(screen.getByText("8 janv., 18:02, Camille")).toBeTruthy();
-    expect(screen.getByText("13 licenciés relancés, 4 ont répondu depuis")).toBeTruthy();
+    expect(screen.getByText("13 personnes relancées, 4 ont répondu depuis")).toBeTruthy();
     expect(screen.getByText(/«.*Merci de répondre.*»/)).toBeTruthy();
   });
 

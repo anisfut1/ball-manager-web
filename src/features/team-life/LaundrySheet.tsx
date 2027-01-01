@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import type { LaundryCandidateDto, LaundryDto } from "@/lib/api/teamLife";
 import type { TeamLifeClient } from "./team-life-client";
+import { useSay } from "@/lib/ui/tone";
 
 const STATUS: Record<LaundryCandidateDto["status"], string> = {
   CONFIRMED: "convocation confirmée",
@@ -31,6 +32,7 @@ export function laundryCountLabel(n: number): string {
  * l'instant » retire la personne désignée.
  */
 export function LaundrySheet({ client, matchId, current, adults, onClose, onSaved }: { client: TeamLifeClient; matchId: string; current: LaundryDto["assignee"]; /** Seniors : « joueurs » et pas « familles ». */ adults: boolean; onClose: () => void; onSaved: (dto: LaundryDto) => void }) {
+  const say = useSay();
   const currentId = current?.licencie.id ?? null;
   const [candidates, setCandidates] = useState<LaundryCandidateDto[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(currentId);
@@ -59,7 +61,7 @@ export function LaundrySheet({ client, matchId, current, adults, onClose, onSave
       onSaved(chosen ? await client.assignLaundry(matchId, chosen) : await client.removeLaundry(matchId));
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Le choix n'a pas pu être enregistré. Réessaie.");
+      setError(err instanceof Error ? err.message : "Le choix n'a pas pu être enregistré. À réessayer.");
       setBusy(false);
     }
   }
@@ -96,7 +98,7 @@ export function LaundrySheet({ client, matchId, current, adults, onClose, onSave
       footer={
         candidates?.length ? (
           <Button variant="primary" size="lg" className="w-full" loading={busy} disabled={chosen === currentId} onClick={() => void save()}>
-            {busy ? "Enregistrement…" : chosen === currentId ? (chosen ? "Déjà désigné·e" : "Choisis une personne") : chosen && person ? `Choisir ${label.startsWith("Parent de ") ? "la famille de " : ""}${person.firstName}` : `Retirer ${current?.licencie.firstName ?? ""}`}
+            {busy ? "Enregistrement…" : chosen === currentId ? (chosen ? "Déjà désigné·e" : say("Choisis une personne", "Choisissez une personne")) : chosen && person ? `Choisir ${label.startsWith("Parent de ") ? "la famille de " : ""}${person.firstName}` : `Retirer ${current?.licencie.firstName ?? ""}`}
           </Button>
         ) : undefined
       }

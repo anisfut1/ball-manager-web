@@ -51,7 +51,7 @@ export function PollActionCard({ action, timezone, href }: { action: ClubPollCar
         <TodoTitle>{heading}</TodoTitle>
         {sub ? <p className="text-reflow text-sm text-foreground">{sub}</p> : null}
         <p className="text-reflow text-[13px] text-muted">
-          Pour {joinNames(action.people.map((p) => p.firstName))} · {closed ? "Visible jusqu'au" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
+          Pour {joinNames(action.people.map((p) => p.firstName))}, {closed ? "Visible jusqu'au" : "Jusqu'au"} {dayOf(poll.closesAt, timezone)} à {timeOf(poll.closesAt, timezone)}
         </p>
       </div>
     </TodoRow>

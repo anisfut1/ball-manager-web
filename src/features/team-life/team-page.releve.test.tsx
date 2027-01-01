@@ -72,7 +72,7 @@ describe("Page Équipe : rien ne disparaît", () => {
     await show();
     expect(document.body.textContent).toContain("18:00 à 19:30");
     expect(screen.getByText("Salle B")).toBeTruthy();
-    expect(document.body.textContent).toContain("8 présents · 2 absents · 1 incertain · 3 sans réponse");
+    expect(document.body.textContent).toContain("8 présents, 2 absents, 1 incertain, 3 sans réponse");
     expect(href(/Gérer les entraînements/)).toBe("/public/demo/entrainements?equipe=t1");
   });
 
@@ -96,7 +96,7 @@ describe("Page Équipe : rien ne disparaît", () => {
     expect(within(screen.getByRole("region", { name: "Encadrement" })).getAllByRole("listitem")).toHaveLength(1);
     expect(within(screen.getByRole("region", { name: "Joueurs" })).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByText("Assiduité sur les 6 dernières séances relevées.")).toBeTruthy();
-    expect(screen.getByText("2 absences · 1 retard")).toBeTruthy();
+    expect(screen.getByText("2 absences, 1 retard")).toBeTruthy();
   });
 
   it("famille : ni gestion, ni sondages, ni état des accès", async () => {

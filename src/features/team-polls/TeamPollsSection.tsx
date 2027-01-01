@@ -33,7 +33,7 @@ function Section({ clubSlug, teamId, timezone, activeToken }: { clubSlug: string
         id="sondages-equipe"
         title="Sondages de l'équipe"
         action={
-          <Link href={teamPollsHref(clubSlug, `/nouveau?equipe=${teamId}`)} aria-label="Créer un sondage" className={LINK}>
+          <Link href={teamPollsHref(clubSlug, `/nouveau?equipe=${teamId}`)} aria-label="Nouveau sondage" className={LINK}>
             Créer
           </Link>
         }

@@ -29,7 +29,7 @@ function PhoneExample() {
       <div className="relative h-full overflow-hidden rounded-[46px] border-4 border-[#0b0b0c] bg-[#f3f4f7] px-3.5 pt-[52px]">
         <span className="absolute left-1/2 top-[11px] h-6 w-[84px] -translate-x-1/2 rounded-full bg-[#0b0b0c]" />
         <div className="rounded-[18px] bg-white p-4 shadow-[0_1px_3px_rgb(0_0_0/0.07)]">
-          <p className="text-[12.5px] font-medium text-[#b8460f]">Convocation · Lina</p>
+          <p className="text-[12.5px] font-medium text-[#b8460f]">Convocation, Lina</p>
           <p className="mt-0.5 text-[17px] font-semibold tracking-[-0.02em]">U13 F contre Étoile du Port</p>
           <p className="text-[12.5px] text-[#6e6e73]">Samedi, 15:00</p>
           <div className="my-3 flex flex-col gap-1.5 rounded-xl bg-[#f1f2f5] px-3 py-2.5 text-[13px] leading-normal">

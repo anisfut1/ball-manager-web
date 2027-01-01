@@ -66,7 +66,7 @@ function useHome(clubSlug: string, token: string) {
     let cancelled = false;
     getPublicHome(clubSlug, token)
       .then((home) => !cancelled && setState({ token, home, error: null }))
-      .catch((err: unknown) => !cancelled && setState({ token, home: null, error: err instanceof Error ? err : new Error("Chargement impossible.") }));
+      .catch((err: unknown) => !cancelled && setState({ token, home: null, error: err instanceof Error ? err : new Error("À réessayer dans un instant.") }));
     return () => {
       cancelled = true;
     };
@@ -148,7 +148,7 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
           </ButtonLink>
           {home?.roles.coach ? (
             <ButtonLink href={`${base}/sondages/nouveau`} variant="secondary" icon={<Vote />}>
-              Créer un sondage
+              Nouveau sondage
             </ButtonLink>
           ) : null}
         </div>

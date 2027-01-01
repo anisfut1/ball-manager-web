@@ -35,7 +35,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
           ))}
         </ul>
       ) : (
-        <EmptyState title="Aucune équipe" description="Les équipes apparaissent après la synchronisation FFBB" />
+        <EmptyState title="Aucune équipe" description="Les équipes apparaissent avec la prochaine mise à jour de la FFBB" />
       )}
     </PageContainer>
   );

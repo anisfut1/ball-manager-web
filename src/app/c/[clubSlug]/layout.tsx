@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { requireClubContext, listUserClubs } from "@/lib/tenancy/club-context";
+import { FormalTone } from "@/lib/ui/tone";
 import { AppShell } from "@/components/shell/AppShell";
 import { buildClubNav } from "@/components/shell/nav";
 import { getShellIdentity, licenseeHref } from "@/components/shell/session";
@@ -37,7 +38,7 @@ export default async function ClubLayout({ children, params }: { children: React
       licenseeHref={licenseeHref(identity, club.slug)}
       publicHref={`/public/${club.slug}/matchs`}
     >
-      {children}
+      <FormalTone>{children}</FormalTone>
     </AppShell>
   );
 }

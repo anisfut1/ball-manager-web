@@ -20,7 +20,7 @@ import { useSteps } from "@/lib/ui/use-steps";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { formatDateTime } from "@/features/polls/format";
 import { PhonePreview } from "@/features/polls/PhonePreview";
-import { ChoiceChip } from "@/features/polls/PickerDisclosure";
+import { ChoiceChip } from "@/features/polls/ChoiceChip";
 import { publicTeamPolls } from "@/lib/api/polls";
 import { CoachGate } from "./CoachGate";
 import { teamPollError } from "./errors";

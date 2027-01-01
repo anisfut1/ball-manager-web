@@ -32,6 +32,7 @@ import { TrainingPlannerSheet } from "./TrainingPlannerSheet";
 import { countsSummary, formatDateKey, locationLabel, longDay, seasonEndKey, seriesLabel, timeOf } from "./labels";
 import type { TeamLifeClient } from "./team-life-client";
 import { zonedIso } from "@/features/derogation-requests/labels";
+import { useSay } from "@/lib/ui/tone";
 
 type View = "next" | "past" | "slots";
 const VIEW_PARAM: Record<View, string | null> = { next: null, past: "passes", slots: "creneaux" };
@@ -74,6 +75,7 @@ export function TeamTrainingsManager({
   /** Titre de la page : laisse la place à la séance ouverte. */
   header?: ReactNode;
 }) {
+  const say = useSay();
   // L'adresse d'abord : revenir d'un match rend la page d'origine du serveur, pas la vue qu'on avait.
   const params = useSearchParams();
   const asked = (key: string, fallback: string | null | undefined) => (params ? params.get(key) : (fallback ?? null));
@@ -126,7 +128,7 @@ export function TeamTrainingsManager({
         const past = p.trainings.filter((x) => x.status === "scheduled").sort((a, b) => b.startsAt.localeCompare(a.startsAt));
         setData({ teamId, series: s.series, trainings: t.trainings, past, error: null });
       })
-      .catch((err: unknown) => !cancelled && setData({ teamId, series: [], trainings: [], past: [], error: err instanceof Error ? err.message : "Chargement impossible." }));
+      .catch((err: unknown) => !cancelled && setData({ teamId, series: [], trainings: [], past: [], error: err instanceof Error ? err.message : "À réessayer dans un instant." }));
     return () => {
       cancelled = true;
     };
@@ -225,7 +227,7 @@ export function TeamTrainingsManager({
       flash("Créneau arrêté.");
       reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Le créneau n'a pas pu être arrêté. Réessaie.");
+      setActionError(err instanceof Error ? err.message : "Le créneau n'a pas pu être arrêté. À réessayer.");
     }
   }
 
@@ -237,7 +239,7 @@ export function TeamTrainingsManager({
       flash("Séance rétablie.");
       reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "La séance n'a pas pu être rétablie. Réessaie.");
+      setActionError(err instanceof Error ? err.message : "La séance n'a pas pu être rétablie. À réessayer.");
     } finally {
       setRestoring(null);
     }
@@ -247,7 +249,7 @@ export function TeamTrainingsManager({
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <EmptyState icon={<Dumbbell />} title="Aucune équipe à gérer" description="Les entraînements se planifient pour les équipes que tu coaches. Un administrateur du club peut t'y associer depuis la liste des joueurs." />
+        <EmptyState icon={<Dumbbell />} title="Aucune équipe à gérer" description={say("Les entraînements se planifient pour les équipes que tu coaches. Un administrateur du club peut t'y associer, dans ta fiche.", "Les entraînements se planifient pour les équipes qu'on coache. Un administrateur du club peut vous y associer, dans votre fiche.")} />
       </div>
     );
   }
@@ -380,7 +382,7 @@ export function TeamTrainingsManager({
                     <button type="button" data-occurrence={t.id} onClick={() => openTraining(t.id)} className="row-link flex min-h-16 min-w-0 flex-1 items-center gap-4 py-3.5 text-left">
                       <TimeMark start={timeOf(t.startsAt, timezone)} end={timeOf(t.endsAt, timezone)} struck={off} />
                       <span className="min-w-0 flex-1 @2xl:grid @2xl:grid-cols-2 @2xl:gap-4">
-                        <span className={cn("text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground", off && "text-muted")}>{off ? "Entraînement annulé" : t.counts ? countsSummary(t.counts).replaceAll(" · ", ", ") : "Entraînement"}</span>
+                        <span className={cn("text-reflow block text-base font-semibold tracking-[-0.02em] text-foreground", off && "text-muted")}>{off ? "Entraînement annulé" : t.counts ? countsSummary(t.counts).replaceAll(", ", ", ") : "Entraînement"}</span>
                         <span className="text-reflow block text-sm text-muted @2xl:self-center">{[off ? t.cancelReason : null, locationLabel(t.location)].filter(Boolean).join(", ")}</span>
                       </span>
                       {off ? (

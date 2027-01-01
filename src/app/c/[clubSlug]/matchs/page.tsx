@@ -51,7 +51,7 @@ export default async function MatchsPage({
       <ListHeader
         title="Matchs"
         tabs={sectionTabs(clubSlug, "matchs", "matchs", club.roles)}
-        description="Calendrier, résultats et compositions, synchronisés depuis la FFBB et FBI"
+        description="Calendrier, résultats et compositions, à jour avec la FFBB et FBI"
         actions={
           <>
             {isAdmin ? (

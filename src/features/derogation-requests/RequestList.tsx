@@ -18,6 +18,7 @@ import type { DerogationSource } from "./client";
 import { DeleteRequestButton } from "./DeleteRequestButton";
 import { ACTIVE_STATUSES, awaitsMe, briefDateTime, formatRelative, isArchivedRequest, requestTitle, statusMeta } from "./labels";
 import { RequestStatusBadge } from "./parts";
+import { useSay } from "@/lib/ui/tone";
 
 const ALL: readonly DerogationRequestStatus[] = [...ACTIVE_STATUSES, "COMPLETED", "CANCELLED"];
 
@@ -46,6 +47,7 @@ export function RequestSections({
   /** Heure du serveur, quand c'est lui qui dessine la page : même « il y a 5 min » des deux côtés. */
   now?: string;
 }) {
+  const say = useSay();
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -140,7 +142,7 @@ export function RequestSections({
                   ? "Les demandes terminées sont dans les archives."
                   : manager
                     ? "Les demandes des coachs apparaîtront ici dès leur envoi."
-                    : "Besoin de déplacer un match ? Choisis le match et le créneau : le coordinateur reçoit ta demande."
+                    : say("Besoin de déplacer un match ? Choisis le match et le créneau : le coordinateur reçoit ta demande.", "Besoin de déplacer un match ? Choisissez le match et le créneau : le coordinateur reçoit votre demande.")
           }
           action={
             status ? (
@@ -154,7 +156,7 @@ export function RequestSections({
 
       {waiting.length ? (
         <section aria-labelledby="sec-waiting" className="flex flex-col gap-3">
-          <SectionHeader id="sec-waiting" title="On attend ta réponse" className="px-1" action={<Count n={waiting.length} />} />
+          <SectionHeader id="sec-waiting" title={say("On attend ta réponse", "On attend votre réponse")} className="px-1" action={<Count n={waiting.length} />} />
           {list(waiting)}
         </section>
       ) : null}

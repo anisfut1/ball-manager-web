@@ -83,9 +83,9 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 - API : `POST /account/password-reset`, `GET /me` (dont `licenseeClubs`), `POST /account/sign-out-everywhere`.
 
 ### 3.2 Plateforme
-- Liste des clubs avec état des intégrations (FFBB, FBI, e-Marque), création d'un club avec invitation de son premier admin.
-- Page par club : administrateurs, autres membres, « Nommer administrateur » par email, « Retirer » (jamais le dernier admin).
-- Maintenance : purge des documents e-Marque stockés, suppression des saisons passées d'un club (irréversible), relance des imports e-Marque en erreur.
+- « Clubs » : ce qui est connecté (FFBB, FBI, e-Marque), code FFBB, état, recherche ; « + » ajoute un club et invite son premier administrateur. Si l'invitation ne part pas, le club existe et l'écran le dit.
+- Page par club : administrateurs, autres comptes, « + » pour nommer par email, « Retirer » (jamais le dernier administrateur, raison écrite).
+- « Maintenance » (`?vue=maintenance`) : relire les feuilles en erreur, effacer les fichiers des feuilles (tous les clubs), supprimer les saisons passées d'un club. Ce qui efface demande avant, en rouge.
 - Écrans : `/platform/clubs`, `/platform/clubs/{id}`.
 - API : `GET|POST /platform/clubs`, `GET /platform/clubs/{id}/members`, `POST|DELETE /platform/clubs/{id}/admins…`, `POST /platform/maintenance/*`.
 
@@ -405,6 +405,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2027-01-01**
+- **Refonte, administration, lot 4** (plan 38, pas en ligne) : Sondages du club en trois vues (en cours, brouillons, terminés) ; création en trois étapes sur téléphone, qui dit à combien de personnes le sondage part ; résultats, personnes et relances sur une page ; Plateforme en deux vues (clubs, maintenance), ajout d'un club dans un panneau. Tout l'espace du club vouvoie, y compris les écrans partagés avec les coachs ; « synchronisation » et « Impossible de » disparaissent des écrans.
 - **Refonte, administration, lot 3** (plan 38, pas en ligne) : Réglages passe de cinq à quatre pages, « Connexions » réunit Intégrations et Synchronisation ; le club se lit, chaque ligne ouvre son panneau ; Gymnases en deux vues ; Tâches des coachs avec avancement, filtre par coach et historique ; Réservation de salle, un mois à la fois, sans compter les matchs annulés ou reportés. Une mise à jour FFBB ratée n'est plus annoncée en vert.
 - **Refonte, administration, lot 2** (plan 38, pas en ligne) : Joueurs, une ligne par personne et un seul filtre ; la fiche se lit, chaque ligne ouvre son panneau (équipes et rôles, coordonnées, accès), dix chiffres par match dépliés ; « Qui a son espace ? » (`/joueurs/acces`) réunit demandes, invitations et comptes ; Tables de marque, une semaine à la fois, filtre par équipe, on choisit une personne puis on valide.
 - **Refonte, administration, lot 1** (plan 38, pas en ligne) : l'accueil du club dit quoi faire (« À traiter », une ligne par sujet) ; Suivi passe de cinq onglets à trois pages ; une question avant tout envoi à la FFBB ; un match reporté, annulé ou forfait n'est plus « Prochain match ». « Synchronisation » est dans Réglages.
@@ -467,7 +468,7 @@ Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et 
 - **Deux matchs en même temps** : un joueur ou un coach de plusieurs équipes est prévenu sur son accueil ; le coach le voit sur la page du match et en choisissant les convoqués. Jamais bloquant.
 - **Coachs d'une équipe** : bouton « Coachs » de la page Joueurs (admins). Plusieurs coachs par équipe, plusieurs équipes par coach, mêmes droits pour tous.
 - Sondages du club : création, envoi, réponse depuis l'espace licencié, résultats par catégorie, relances, export, réouverture. Titre obligatoire, publics « staff » et « coachs ».
-- **Sondages d'équipe sur le site** (coachs, espace public) : créer et envoyer (un choix, plusieurs, texte libre ; une ou plusieurs équipes ; fin en 24 h, 3 jours, 1 ou 2 semaines, ou autre date), suivre qui a répondu quoi, relancer (3 fois au plus, 12 h d'écart), clore, rouvrir, supprimer. Rien ne part avant l'aperçu ; quitter un formulaire commencé demande. Mêmes règles que l'app. Écrans : `/public/{club}/sondages`, `/public/{club}/sondages/nouveau?equipe=…`, `/public/{club}/sondages/{id}/resultats`, bouton « Créer un sondage » et raccourci « Sondages » de l'accueil du coach, « Sondages de l'équipe » de la page de l'équipe. `/public/{club}/sondages/{id}` reste l'écran de réponse. API : `POST /v1/public/clubs/{slug}/team-polls` (`/list`, `/{id}/results`, `/recipients`, `/remind`, `/close`, `/reopen`, `/delete`).
+- **Sondages d'équipe sur le site** (coachs, espace public) : créer et envoyer (un choix, plusieurs, texte libre ; une ou plusieurs équipes ; fin en 24 h, 3 jours, 1 ou 2 semaines, ou autre date), suivre qui a répondu quoi, relancer (3 fois au plus, 12 h d'écart), clore, rouvrir, supprimer. Rien ne part avant l'aperçu ; quitter un formulaire commencé demande. Mêmes règles que l'app. Écrans : `/public/{club}/sondages`, `/public/{club}/sondages/nouveau?equipe=…`, `/public/{club}/sondages/{id}/resultats`, bouton « Nouveau sondage » et raccourci « Sondages » de l'accueil du coach, « Sondages de l'équipe » de la page de l'équipe. `/public/{club}/sondages/{id}` reste l'écran de réponse. API : `POST /v1/public/clubs/{slug}/team-polls` (`/list`, `/{id}/results`, `/recipients`, `/remind`, `/close`, `/reopen`, `/delete`).
 - Relance des réponses aux entraînements, avec historique et limites.
 - Message facultatif d'une relance (entraînement, disponibilité, convocation) : lu sur l'accueil, « Relance de ton coach », par les personnes relancées qui n'ont pas encore répondu. Jamais dans la notification.
 

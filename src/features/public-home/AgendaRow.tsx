@@ -21,7 +21,7 @@ function describe(item: AgendaItem, clubName: string) {
       title: `${clubSideLabel(match, clubName)} ${against(match.isHome, match.opponentName)}`,
       isHome: match.isHome,
       place: displayName(match.venueLabel) || "Salle à confirmer",
-      detail: [journeeLabel(match.journee), match.competitionName].filter(Boolean).join(" · "),
+      detail: [journeeLabel(match.journee), match.competitionName].filter(Boolean).join(", "),
       endsAt: null,
       calledOff: match.status === "cancelled" || match.status === "postponed",
       status: matchStatusBadge(match.status),
@@ -63,7 +63,7 @@ export function AgendaRow({ item, href, clubName, timezone, showRelations }: { i
       )}
       <span className="min-w-0 flex-1">
         <span className={cn("text-reflow block text-[15px] font-semibold leading-snug text-foreground", d.calledOff && "line-through")}>{d.title}</span>
-        <span className="text-reflow block text-[13px] text-muted">{[d.isMatch && d.isHome !== null ? (d.isHome ? "Domicile" : "Extérieur") : null, d.place].filter(Boolean).join(" · ")}</span>
+        <span className="text-reflow block text-[13px] text-muted">{[d.isMatch && d.isHome !== null ? (d.isHome ? "Domicile" : "Extérieur") : null, d.place].filter(Boolean).join(", ")}</span>
         {d.detail ? <span className="text-reflow block text-[13px] text-muted">{d.detail}</span> : null}
         {d.status || (showRelations && d.relations.length) ? (
           <span className="mt-1 flex flex-wrap gap-1.5">

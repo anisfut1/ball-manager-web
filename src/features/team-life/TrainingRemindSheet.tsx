@@ -22,7 +22,7 @@ export function TrainingRemindSheet({ occurrenceId, client, timezone, onClose, o
     client
       .detail(occurrenceId)
       .then((detail) => !cancelled && setLoaded({ detail, blocked: blockedLabel(detail.reminders, new Date(), timezone) }))
-      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : "Réessaie dans un instant."));
+      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : "À réessayer dans un instant."));
     return () => {
       cancelled = true;
     };

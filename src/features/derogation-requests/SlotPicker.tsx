@@ -14,6 +14,7 @@ import type { ClubVenueDto, DerogationAvailabilityDto } from "@/lib/api/derogati
 import { derogationClient, type DerogationSource } from "./client";
 import { formatDayLongCapitalized, formatTime, localDateKey, upcomingWeekendDays, zonedIso } from "./labels";
 import { AwaySlots, VenuePlanning, type SlotSelection } from "./VenuePlanning";
+import { useSay } from "@/lib/ui/tone";
 
 export const AWAY_NOTICE = "Match à l'extérieur, le créneau devra être confirmé avec le club adverse.";
 export const PENDING_WARNING = "Une autre demande en cours vise ce créneau.";
@@ -99,6 +100,7 @@ export function SlotChooser({
   value: SlotSelection | null;
   onChange: (selection: SlotSelection | null) => void;
 }) {
+  const say = useSay();
   const [reload, setReload] = useState(0);
   // Résultat indexé par requête : un changement de date affiche le squelette sans setState synchrone dans l'effet.
   const requestKey = `${matchId}|${date}|${reload}`;
@@ -113,7 +115,7 @@ export function SlotChooser({
         if (!cancelled) setLoaded({ key: requestKey, availability: result, error: null });
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoaded({ key: requestKey, availability: null, error: err instanceof ApiError ? err.message : "Réessaie dans un instant." });
+        if (!cancelled) setLoaded({ key: requestKey, availability: null, error: err instanceof ApiError ? err.message : "À réessayer dans un instant." });
       });
     return () => {
       cancelled = true;
@@ -157,7 +159,7 @@ export function SlotChooser({
     <div className="flex flex-col gap-4">
       <h2 className="type-section px-1 text-foreground">{formatDayLongCapitalized(`${date}T12:00:00Z`, "UTC")}</h2>
       {home ? null : <Notice tone="info">{AWAY_NOTICE}</Notice>}
-      {home && noRule ? <Notice tone="neutral">Aucune plage horaire n&apos;est définie par le club pour ce jour : choisis l&apos;heure qui convient, les conflits restent vérifiés.</Notice> : null}
+      {home && noRule ? <Notice tone="neutral">{say("Aucune plage horaire n'est définie par le club pour ce jour : choisis l'heure qui convient, les conflits restent vérifiés.", "Aucune plage horaire n'est définie par le club pour ce jour : choisissez l'heure qui convient, les conflits restent vérifiés.")}</Notice> : null}
       {home && !noRule ? (
         <p className="px-1 text-sm text-muted">
           Le club fait débuter les matchs entre {availability.rules.earliestStart} et {availability.rules.latestStart} ce jour-là. On compte {availability.rules.durationMinutes / 60} h par match.
@@ -171,7 +173,7 @@ export function SlotChooser({
           <VenuePlanning availability={availability} selected={value} onSelect={onChange} localTime={localTime} />
         )
       ) : availability.awayCandidateStartTimes.length === 0 ? (
-        <p className="type-meta">Aucune heure suggérée ce jour-là : choisis une heure précise ci-dessous.</p>
+        <p className="type-meta">{say("Aucune heure suggérée ce jour-là : choisis une heure précise ci-dessous.", "Aucune heure suggérée ce jour-là : choisissez une heure précise ci-dessous.")}</p>
       ) : (
         <AwaySlots slots={availability.awayCandidateStartTimes} selected={value} onSelect={onChange} localTime={localTime} />
       )}

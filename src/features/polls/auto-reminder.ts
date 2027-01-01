@@ -24,11 +24,11 @@ export function autoReminderAt(closesAt: string, now: Date, timezone: string): s
 
 /** Texte sous « Relance automatique » ; `closesAt` nul tant que la fin n'est pas choisie. */
 export function autoReminderText(closesAt: string | null, now: Date, timezone: string, informal = false): { text: string; tooShort: boolean } {
-  if (!closesAt || Date.parse(closesAt) <= now.getTime()) return { text: informal ? "48 h avant la fin, à ceux qui n'ont pas répondu." : "48 h avant la clôture, aux licenciés sans réponse.", tooShort: false };
+  if (!closesAt || Date.parse(closesAt) <= now.getTime()) return { text: "48 h avant la fin, à ceux qui n'ont pas répondu.", tooShort: false };
   const at = autoReminderAt(closesAt, now, timezone);
   if (!at) return { text: `Trop court pour une relance automatique. ${informal ? "Tu pourras" : "Vous pourrez"} relancer à la main.`, tooShort: true };
   // Fin proche : l'heure dépend du moment de l'envoi, on ne promet pas une heure qui aura changé.
-  if (Date.parse(closesAt) - 48 * HOUR < now.getTime() + 24 * HOUR) return { text: `Environ 24 h après l'envoi, ${informal ? "à ceux qui n'ont pas répondu" : "aux licenciés sans réponse"}.`, tooShort: false };
+  if (Date.parse(closesAt) - 48 * HOUR < now.getTime() + 24 * HOUR) return { text: `Environ 24 h après l'envoi, à ceux qui n'ont pas répondu.`, tooShort: false };
   const when = `${dayOf(at, timezone)} à ${timeOf(at, timezone)}`;
-  return { text: `${when.charAt(0).toLocaleUpperCase("fr")}${when.slice(1)}, ${informal ? "à ceux qui n'ont pas répondu" : "aux licenciés sans réponse"}.`, tooShort: false };
+  return { text: `${when.charAt(0).toLocaleUpperCase("fr")}${when.slice(1)}, à ceux qui n'ont pas répondu.`, tooShort: false };
 }

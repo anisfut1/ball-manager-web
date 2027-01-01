@@ -76,7 +76,7 @@ describe("signOut", () => {
 
     const result = await signOut(supabase);
 
-    expect(result.error).toBe("La déconnexion a échoué, réessaie.");
+    expect(result.error).toBe("La déconnexion n'a pas abouti. À réessayer.");
   });
 
   it("seulement ce navigateur : l'app du téléphone reste connectée", async () => {

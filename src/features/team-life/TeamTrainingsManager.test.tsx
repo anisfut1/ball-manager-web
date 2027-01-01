@@ -375,7 +375,7 @@ describe("Relever les présences", () => {
   it("envoi raté : retour en arrière, toujours à valider", async () => {
     const { sheet } = await openPast(makeClient({ markSheet: vi.fn().mockRejectedValue(new Error("panne")) }));
     fireEvent.click(within(sheet.getByRole("radiogroup", { name: "Présence de Noa" })).getByRole("radio", { name: "Retard" }));
-    expect(await sheet.findByText("La présence n'a pas pu être enregistrée. Réessaie.")).toBeTruthy();
+    expect(await sheet.findByText("La présence n'a pas pu être enregistrée. À réessayer.")).toBeTruthy();
     expect(pressed(sheet, "Noa")).toBe("Présent·e");
     expect(sheet.getByRole("button", { name: "Valider les présences" })).toBeTruthy();
   });

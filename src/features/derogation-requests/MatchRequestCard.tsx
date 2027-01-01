@@ -5,6 +5,7 @@ import { displayName } from "@/lib/ui/display-name";
 import type { DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
 import { formatDayLongCapitalized, formatRelative, formatTime, isActive } from "./labels";
 import { RequestStatusBadge } from "./parts";
+import { useSay } from "@/lib/ui/tone";
 
 /**
  * Bloc « Demande de dérogation » de la fiche match (demande INTERNE coach →
@@ -27,6 +28,7 @@ export function MatchRequestCard({
   /** Coordinateur : « À traiter », « Chez le coach ». */
   manager?: boolean;
 }) {
+  const say = useSay();
   const current = requests.find((r) => isActive(r.status)) ?? requests[0] ?? null;
   if (!current && !canCreate) return null;
   const newHref = `${basePath}/nouvelle?match=${matchId}`;
@@ -34,7 +36,7 @@ export function MatchRequestCard({
   if (!current) {
     return (
       <Card className="flex flex-col gap-4">
-        <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Besoin de déplacer ce match ? Choisis un créneau libre : le coordinateur du club reçoit ta demande" />
+        <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description={say("Besoin de déplacer ce match ? Choisis un créneau libre : le coordinateur du club reçoit ta demande", "Besoin de déplacer ce match ? Choisissez un créneau libre : le coordinateur du club reçoit votre demande")} />
         <ButtonLink href={newHref} variant="primary" icon={<CalendarPlus />} className="self-start">
           Nouvelle demande
         </ButtonLink>

@@ -20,7 +20,7 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirmer",
+  confirmLabel,
   cancelLabel = "Annuler",
   destructive,
   confirmDisabled,
@@ -31,7 +31,8 @@ export function ConfirmDialog({
   open: boolean;
   title: string;
   description?: ReactNode;
-  confirmLabel?: string;
+  /** Répète l'action : « Supprimer Noa », jamais « Oui » ni « Confirmer ». */
+  confirmLabel: string;
   cancelLabel?: string;
   destructive?: boolean;
   confirmDisabled?: boolean;
@@ -104,10 +105,11 @@ export function ConfirmDialog({
   );
 }
 
-interface ConfirmOptions {
+export interface ConfirmOptions {
   title: string;
   description?: ReactNode;
-  confirmLabel?: string;
+  /** Répète l'action : « Supprimer Noa », jamais « Oui » ni « Confirmer ». */
+  confirmLabel: string;
   /** « Annuler » par défaut. */
   cancelLabel?: string;
   destructive?: boolean;
@@ -148,7 +150,7 @@ export function useConfirm(): [
       open={state !== null}
       title={state?.title ?? ""}
       description={state?.description}
-      confirmLabel={state?.confirmLabel}
+      confirmLabel={state?.confirmLabel ?? ""}
       cancelLabel={state?.cancelLabel}
       destructive={state?.destructive}
       onConfirm={onConfirm}

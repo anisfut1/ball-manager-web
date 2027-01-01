@@ -187,7 +187,7 @@ export function PollAnswerScreen({ initial, client, timezone }: { initial: PollP
               Envoyer la réponse pour {person.firstName}
             </Button>
             <div className="flex flex-col gap-0.5 px-1">
-              <p className="type-meta">Tu peux changer ta réponse jusqu&apos;à la clôture.</p>
+              <p className="type-meta">Tu peux changer ta réponse jusqu&apos;à la fin.</p>
               <p className="type-meta">{detail.resultsVisibility === "respondents" ? "Les totaux sont visibles par ceux qui ont répondu, jamais les noms." : team ? "Seuls les coachs et les responsables du club voient les réponses." : "Seuls les responsables du club voient les réponses."}</p>
             </div>
           </div>

@@ -16,7 +16,7 @@ describe("ConfirmDialog — focus", () => {
       return (
         <>
           <button onClick={() => setCount(count + 1)}>Rendre</button>
-          <ConfirmDialog open title="Supprimer ?" onConfirm={() => undefined} onCancel={() => undefined} />
+          <ConfirmDialog open confirmLabel="Confirmer" title="Supprimer ?" onConfirm={() => undefined} onCancel={() => undefined} />
           <output>{count}</output>
         </>
       );

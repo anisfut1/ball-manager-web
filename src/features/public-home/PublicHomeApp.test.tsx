@@ -174,7 +174,7 @@ describe("Accueil : rien ne disparaît", () => {
 
   it("coach : réponses au prochain entraînement, avec le lien vers la séance", async () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], actions: [f.coachTrainingAction()] }) });
-    expect(text()).toContain("6 présents · 2 absents");
+    expect(text()).toContain("6 présents, 2 absents");
     expect(href(/Entraînement, U13 \(F\)/)).toEqual(["/public/demo/entrainements?equipe=t13&seance=e1"]);
   });
 
@@ -353,9 +353,9 @@ describe("Accueil : comptes et pannes", () => {
     expect(href(/^Créer mon compte/)).toEqual(["/public/demo/compte"]);
   });
 
-  it("« Créer un sondage » en haut pour un coach, jamais pour un joueur", async () => {
+  it("« Nouveau sondage » en haut pour un coach, jamais pour un joueur", async () => {
     await show({ home: f.COACH_HOME });
-    expect(href(/^Créer un sondage/)).toEqual(["/public/demo/sondages/nouveau"]);
+    expect(href(/^Nouveau sondage/)).toEqual(["/public/demo/sondages/nouveau"]);
     cleanup();
     await show();
     expect(screen.queryByRole("link", { name: /sondage/i })).toBeNull();

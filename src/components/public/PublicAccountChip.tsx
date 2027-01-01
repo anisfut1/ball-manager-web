@@ -18,7 +18,7 @@ function roleOf(identity: NonNullable<PublicIdentityState>): { label: string; ad
   const account = isAccountToken(identity.token);
   if (identity.isClubAdmin) return ADMIN;
   if (identity.derogationRequests.canManage) return { label: "Coordinateur des dérogations", admin: true };
-  if (identity.derogationRequests.canCreate) return { label: account ? "Coach · connecté·e avec ton compte" : "Coach · reconnu·e via ton ancien lien personnel", admin: false };
+  if (identity.derogationRequests.canCreate) return { label: account ? "Coach, connecté·e avec ton compte" : "Coach, reconnu·e avec ton ancien lien personnel", admin: false };
   return { label: account ? "Connecté·e avec ton compte" : "Reconnu·e via ton ancien lien personnel", admin: false };
 }
 

@@ -70,7 +70,7 @@ export function stackedSegments(row: ChartRow): Segment[] {
     .filter((p) => p.value > 0)
     .map((p) => {
       const share = total > 0 ? (p.value / total) * 100 : 0;
-      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label} · ${p.label} : ${p.value} sur ${row.expected}, ${percent(p.value, row.expected)} %` };
+      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label}, ${p.label} : ${p.value} sur ${row.expected}, ${percent(p.value, row.expected)} %` };
     });
 }
 
@@ -85,6 +85,6 @@ export function rateSegments(row: ChartRow): Segment[] {
     .filter((p) => p.value > 0)
     .map((p) => {
       const share = total > 0 ? (p.value / total) * 100 : 0;
-      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label} · ${p.label} : ${p.value} sur ${row.expected}, ${percent(p.value, row.expected)} %` };
+      return { ...p, share, showValue: share >= MIN_LABEL_SHARE, detail: `${row.label}, ${p.label} : ${p.value} sur ${row.expected}, ${percent(p.value, row.expected)} %` };
     });
 }

@@ -56,7 +56,7 @@ export function derogationBadge(status: MatchListItemDto["derogationStatus"]): {
 /** « n° 1502 · J9 · Départementale » : de quoi retrouver la rencontre sur la FFBB ou FBI. */
 export function matchReference(match: Pick<MatchListItemDto, "numero" | "journee" | "competitionName">): string {
   const journee = match.journee?.trim();
-  return [match.numero ? `n° ${match.numero}` : null, journee ? (/^\d+$/.test(journee) ? `J${journee}` : journee) : null, match.competitionName].filter(Boolean).join(" · ");
+  return [match.numero ? `n° ${match.numero}` : null, journee ? (/^\d+$/.test(journee) ? `J${journee}` : journee) : null, match.competitionName].filter(Boolean).join(", ");
 }
 
 /** Statut exceptionnel d'une rencontre (reporté/annulé/forfait) — `null` pour un match normal. */
@@ -129,5 +129,5 @@ export function journeeLabel(journee: string | null): string | null {
  */
 export function clubSideLabel(match: { teamName: string | null; categoryLabel?: string | null }, clubName: string): string {
   if (match.teamName) return match.teamName;
-  return match.categoryLabel ? `${clubName} · ${match.categoryLabel}` : clubName;
+  return match.categoryLabel ? `${clubName}, ${match.categoryLabel}` : clubName;
 }

@@ -52,7 +52,7 @@ export function PublicMatchPosts({
     } catch (err) {
       // Son équipe joue sur ce créneau (retour du club, 2026-10-08) : avertissement, mais il peut ne pas jouer et faire la table.
       const canForce = err instanceof ApiError && err.code === "MATCH_CONFLICT";
-      setRoleError({ role, message: err instanceof ApiError ? err.message : "Impossible de te positionner.", canForce });
+      setRoleError({ role, message: err instanceof ApiError ? err.message : "Tu n'as pas pu être positionné·e. Réessaie.", canForce });
     } finally {
       setPendingRole(null);
     }

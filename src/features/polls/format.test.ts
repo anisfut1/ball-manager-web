@@ -27,11 +27,12 @@ describe("pollHeading", () => {
 
 describe("audienceLabel", () => {
   it("groupes (Staff, Coachs) avant les catégories", () => {
-    expect(audienceLabel({ type: "categories", categories: ["U11", null], groups: ["coaches", "staff"] })).toBe("catégories et groupes (Staff, Coachs, U11, Sans catégorie)");
-    expect(audienceLabel({ type: "categories", categories: ["U11"], groups: [] })).toBe("catégories et groupes (U11)");
+    expect(audienceLabel({ type: "categories", categories: ["U11", null], groups: ["coaches", "staff"] })).toBe("Staff, Coachs, U11, Sans catégorie");
+    expect(audienceLabel({ type: "categories", categories: ["U11"], groups: [] })).toBe("U11");
   });
-  it("ancien « staff » signalé, autres types inchangés", () => {
+  it("ancien « staff » signalé, tout le club, équipes par leur nom", () => {
     expect(audienceLabel({ type: "staff", categories: [], groups: [] })).toBe("Staff (ancienne définition, coachs compris)");
-    expect(audienceLabel({ type: "all", categories: [], groups: [] })).toBe("tous les licenciés");
+    expect(audienceLabel({ type: "all", categories: [], groups: [] })).toBe("Tout le club");
+    expect(audienceLabel({ type: "teams", categories: [] }, ["U13 F", "U15 M"])).toBe("U13 F, U15 M");
   });
 });

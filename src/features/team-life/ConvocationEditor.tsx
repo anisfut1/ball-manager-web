@@ -26,6 +26,7 @@ import { conflictsByPerson } from "./match-conflicts";
 import { joinNames } from "./reach";
 import { audience } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
+import { useSay } from "@/lib/ui/tone";
 
 type Step = 1 | 2 | 3;
 const TITLES: Record<Step, string> = { 1: "Qui joue ?", 2: "Le rendez-vous", 3: "Tout est bon ?" };
@@ -65,6 +66,7 @@ export function beforeLabel(meeting: string, match: string): string {
  * l'aperçu est celui de l'API ; les familles ne voient rien avant l'envoi.
  */
 export function ConvocationEditor({ client, data, timezone, matchHref }: { client: TeamLifeClient; data: MatchTeamLifeDto; timezone: string; matchHref: string }) {
+  const say = useSay();
   const router = useRouter();
   const match = data.match;
   const away = match.isHome === false;
@@ -118,7 +120,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
         saved.current = keyOfRef.current(dto.convocation.draft);
         setDraft(dto.convocation.draft);
       })
-      .catch((err: unknown) => !cancelled && setStartError(err instanceof Error ? err.message : "Réessaie dans un instant."));
+      .catch((err: unknown) => !cancelled && setStartError(err instanceof Error ? err.message : "À réessayer dans un instant."));
     return () => {
       cancelled = true;
     };
@@ -155,7 +157,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
         setPreview({ key: now.key, data: next });
         setSyncError(null);
       } catch (err) {
-        if (latest.current.key === now.key) setSyncError(err instanceof Error ? err.message : "Réessaie dans un instant.");
+        if (latest.current.key === now.key) setSyncError(err instanceof Error ? err.message : "À réessayer dans un instant.");
       }
     });
   }, [client, match.id, write]);
@@ -206,7 +208,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
       leaving.current = true;
       router.push(`${matchHref}?envoi=${revision > 0 ? "maj" : "convocation"}#vie-equipe`);
     } catch (err) {
-      setSendError(err instanceof Error ? err.message : "L'envoi a échoué. Réessaie.");
+      setSendError(err instanceof Error ? err.message : "La convocation n'est pas partie. À réessayer.");
       setSending(false);
     }
   }
@@ -313,7 +315,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
               </ul>
             )}
             {unavailable.length ? <Unavailable names={unavailable} /> : null}
-            <StepFoot note={count ? players : "Choisis au moins un joueur"}>
+            <StepFoot note={count ? players : say("Choisis au moins un joueur", "Choisissez au moins un joueur")}>
               <Button variant="primary" size="lg" disabled={count === 0} onClick={() => go(2)}>
                 Continuer
               </Button>

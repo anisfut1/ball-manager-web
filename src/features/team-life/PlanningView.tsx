@@ -88,7 +88,7 @@ export function PlanningView({
     const to = zonedIso(addDaysToDateString(week, 7), "00:00", timezone);
     load({ from, to, teamId: teamId || undefined })
       .then((data) => !cancelled && setResult({ key: requestKey, data, error: null }))
-      .catch((err: unknown) => !cancelled && setResult({ key: requestKey, data: null, error: err instanceof Error ? err : new Error("Chargement impossible.") }));
+      .catch((err: unknown) => !cancelled && setResult({ key: requestKey, data: null, error: err instanceof Error ? err : new Error("À réessayer dans un instant.") }));
     return () => {
       cancelled = true;
     };

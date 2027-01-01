@@ -3,63 +3,84 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { PollActions, type PollActionsClient } from "./PollActions";
+import { FormalTone } from "@/lib/ui/tone";
 import { DraftActions } from "./DraftActions";
 
+vi.mock("@/lib/api/browserClient", () => ({ browserApi: { polls: { remove: vi.fn() } } }));
+
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 
 beforeEach(() => {
   refresh.mockClear();
+  push.mockClear();
   URL.createObjectURL = vi.fn(() => "blob:x");
   URL.revokeObjectURL = vi.fn();
 });
 afterEach(cleanup);
 
-const client = (): PollActionsClient => ({ close: vi.fn().mockResolvedValue({}), reopen: vi.fn().mockResolvedValue({ open: true }), remind: vi.fn(), exportCsv: vi.fn().mockResolvedValue(new Blob(["a"], { type: "text/csv" })) });
-const quota = { used: 0, max: 3, nextAllowedAt: null };
-const view = (over: { canExport: boolean; open?: boolean; c?: PollActionsClient }) =>
-  render(<PollActions client={over.c ?? client()} pollId="p1" open={over.open ?? true} canExport={over.canExport} timezone="Europe/Paris" noResponse={13} quota={quota} selection={["U11"]} />);
+const client = () => ({ close: vi.fn().mockResolvedValue({}), reopen: vi.fn().mockResolvedValue({ open: true }), remove: vi.fn().mockResolvedValue(undefined), exportCsv: vi.fn().mockResolvedValue(new Blob(["a"], { type: "text/csv" })) });
+const poll = (canReopen = false) => ({ id: "p1", heading: "Repas", scope: "club" as const, closedAt: null, canReopen });
+const view = (over: { canExport?: boolean; open?: boolean; c?: PollActionsClient; answered?: number }) =>
+  render(
+    <FormalTone>
+      <PollActions client={over.c ?? client()} clubSlug="demo" poll={poll()} closesAt="2026-12-20T19:00:00.000Z" open={over.open ?? true} answered={over.answered ?? 12} canExport={over.canExport ?? false} timezone="Europe/Paris" selection={["U11"]} />
+    </FormalTone>,
+  );
 
 describe("export CSV", () => {
-  it("absent pour le correspondant, présent pour club_admin", () => {
+  it("administrateur seulement ; télécharge sondage-<date>.csv avec le filtre courant", async () => {
     view({ canExport: false });
-    expect(screen.queryByRole("button", { name: "Exporter en CSV" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Exporter/ })).toBeNull();
     cleanup();
-    view({ canExport: true });
-    expect(screen.getByRole("button", { name: "Exporter en CSV" })).toBeTruthy();
-  });
-
-  it("télécharge le Blob sous sondage-<date>.csv, avec le filtre courant", async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const c = client();
     view({ canExport: true, c });
-    fireEvent.click(screen.getByRole("button", { name: "Exporter en CSV" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Exporter les réponses/ }));
     await waitFor(() => expect(c.exportCsv).toHaveBeenCalledWith("p1", ["U11"]));
     await waitFor(() => expect(click).toHaveBeenCalled());
-    const anchor = click.mock.instances[0] as unknown as HTMLAnchorElement;
-    expect(anchor.download).toMatch(/^sondage-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect((click.mock.instances[0] as unknown as HTMLAnchorElement).download).toMatch(/^sondage-\d{4}-\d{2}-\d{2}\.csv$/);
     click.mockRestore();
   });
 });
 
-describe("clôture et relance", () => {
-  it("Clore demande confirmation, puis clôt et rafraîchit", async () => {
+describe("clore et supprimer", () => {
+  it("clore demande, en nommant le sondage, puis relit ; clos : plus de « Clore »", async () => {
     const c = client();
-    view({ canExport: false, c });
-    fireEvent.click(screen.getByRole("button", { name: "Clore" }));
+    view({ c });
+    fireEvent.click(screen.getByRole("button", { name: /^Clore le sondage/ }));
     expect(c.close).not.toHaveBeenCalled();
-    fireEvent.click(within(screen.getByRole("alertdialog", { name: "Clore ce sondage ?" })).getByRole("button", { name: "Clore" }));
+    fireEvent.click(within(screen.getByRole("alertdialog", { name: "Clore « Repas » ?" })).getByRole("button", { name: "Clore le sondage" }));
     await waitFor(() => expect(c.close).toHaveBeenCalledWith("p1"));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
+    cleanup();
+    view({ open: false });
+    expect(screen.queryByRole("button", { name: /^Clore/ })).toBeNull();
   });
 
-  it("« Relancer les N sans réponse » ; clos : ni Clore ni Relancer", () => {
-    view({ canExport: false });
-    expect(screen.getByRole("button", { name: "Relancer les 13 sans réponse" })).toBeTruthy();
-    cleanup();
-    view({ canExport: false, open: false });
-    expect(screen.queryByRole("button", { name: "Clore" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Relancer/ })).toBeNull();
+  it.each([
+    [12, "Ses 12 réponses et ses relances seront effacés, pour tout le monde. C'est définitif."],
+    [1, "Sa réponse et ses relances seront effacés, pour tout le monde. C'est définitif."],
+  ])("supprimer, %i réponse(s) : dit ce qui part, puis revient à la liste", async (answered, text) => {
+    const c = client();
+    view({ c, answered });
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer le sondage" }));
+    const dialog = within(screen.getByRole("alertdialog", { name: "Supprimer « Repas » ?" }));
+    expect(dialog.getByText(text)).toBeTruthy();
+    expect(c.remove).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole("button", { name: "Supprimer le sondage" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/c/demo/sondages?deleted=1"));
+  });
+
+  it("échec : écrit à côté, on reste sur la page", async () => {
+    const c = client();
+    c.remove.mockRejectedValue(new Error("boom"));
+    view({ c });
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer le sondage" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Supprimer le sondage" }));
+    expect(await screen.findByText("Le sondage n'a pas pu être supprimé. Réessayez dans un instant.")).toBeTruthy();
+    expect(push).not.toHaveBeenCalled();
   });
 });
 
@@ -75,27 +96,27 @@ describe("rouvrir", () => {
 
   const reopenView = (over: { c?: PollActionsClient; closesAt?: string; open?: boolean; canReopen?: boolean } = {}) => {
     const c = over.c ?? client();
-    render(<PollActions client={c} pollId="p1" open={over.open ?? false} canReopen={over.canReopen ?? true} closesAt={over.closesAt ?? FUTURE} canExport={false} timezone="Europe/Paris" noResponse={4} quota={quota} selection={[]} />);
+    render(<PollActions client={c} clubSlug="demo" poll={poll(over.canReopen ?? true)} open={over.open ?? false} closesAt={over.closesAt ?? FUTURE} answered={4} canExport={false} timezone="Europe/Paris" selection={[]} />);
     return c;
   };
   const dialog = () => screen.getByRole("alertdialog", { name: "Rouvrir ce sondage ?" });
   const confirmButton = () => within(dialog()).getByRole("button", { name: "Rouvrir" }) as HTMLButtonElement;
-  const openDialog = () => fireEvent.click(screen.getByRole("button", { name: "Rouvrir" }));
+  const openDialog = () => fireEvent.click(screen.getByRole("button", { name: /^Rouvrir le sondage/ }));
 
   it("visible pour un sondage clos ou échu ; absent s'il est ouvert ; jamais sur un brouillon", () => {
     reopenView();
-    expect(screen.getByRole("button", { name: "Rouvrir" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Rouvrir le sondage/ })).toBeTruthy();
     cleanup();
     reopenView({ open: true });
-    expect(screen.queryByRole("button", { name: "Rouvrir" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Rouvrir/ })).toBeNull();
     cleanup();
     reopenView({ canReopen: false });
-    expect(screen.queryByRole("button", { name: "Rouvrir" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Rouvrir/ })).toBeNull();
   });
 
   it("sentinelle : aucun « Rouvrir » sur un brouillon", () => {
-    render(<DraftActions clubSlug="demo" pollId="p1" remove={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Rouvrir" })).toBeNull();
+    render(<DraftActions clubId="c" clubSlug="demo" pollId="p1" heading="Repas" />);
+    expect(screen.queryByRole("button", { name: /^Rouvrir/ })).toBeNull();
   });
 
   it("sentinelle : aucun appel sans confirmation (ouverture et annulation)", () => {
@@ -111,7 +132,7 @@ describe("rouvrir", () => {
   it("date d'origine à venir : « Garder » coché par défaut, l'appel part sans closesAt, puis toast et rechargement", async () => {
     const c = reopenView();
     openDialog();
-    expect(within(dialog()).getByText(/Les licenciés pourront de nouveau répondre\. Les réponses reçues sont conservées\. Ceux qui n'ont pas répondu seront prévenus\./)).toBeTruthy();
+    expect(within(dialog()).getByText(/Chacun pourra de nouveau répondre\. Les réponses reçues sont gardées\. Ceux qui n'ont pas répondu seront prévenus\./)).toBeTruthy();
     expect((within(dialog()).getByRole("radio", { name: /Garder la date de fin \(.* 24 déc\. à 20:00\)/ }) as HTMLInputElement).checked).toBe(true);
     expect(confirmButton().disabled).toBe(false);
     fireEvent.click(confirmButton());

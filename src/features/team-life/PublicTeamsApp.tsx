@@ -54,7 +54,7 @@ export function PublicTeamsApp({ clubSlug }: { clubSlug: string; clubName: strin
     Promise.all([Promise.allSettled(tokens.map((t) => getPublicHome(clubSlug, t))), all]).then(([results, clubTeams]) => {
       if (cancelled) return;
       const homes = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-      if (!homes.length) return setState({ teams: null, others: [], error: "Impossible de charger tes équipes." });
+      if (!homes.length) return setState({ teams: null, others: [], error: "Tes équipes sont indisponibles pour le moment." });
       const teams = collectTeams(homes);
       const mine = new Set(teams.map((t) => t.id));
       const others = clubTeams.filter((t) => t.active && !mine.has(t.id)).map((t) => ({ id: t.id, name: teamDisplayName(t) })).sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));

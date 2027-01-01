@@ -63,7 +63,7 @@ function Lists({ clubSlug, timezone, tokens, teams }: { clubSlug: string; timezo
         description="Pose une question aux joueurs et aux parents de tes équipes, puis suis leurs réponses ici."
         action={
           <ButtonLink href={newHref} variant="primary" icon={<Plus />}>
-            Créer un sondage
+            Nouveau sondage
           </ButtonLink>
         }
       />
@@ -78,7 +78,7 @@ function Lists({ clubSlug, timezone, tokens, teams }: { clubSlug: string; timezo
   const team = teams.find((t) => t.id === teamId);
   const add = (
     <ButtonLink href={newHref} variant="primary" className="max-md:size-[50px] max-md:p-0 md:ml-auto" icon={<Plus />}>
-      <span className="max-md:sr-only">Créer un sondage</span>
+      <span className="max-md:sr-only">Nouveau sondage</span>
     </ButtonLink>
   );
   return (

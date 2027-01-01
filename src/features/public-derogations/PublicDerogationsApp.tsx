@@ -80,7 +80,7 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
         if (!cancelled) setData({ context, requests: list.requests });
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err : new Error("Impossible de charger les demandes."));
+        if (!cancelled) setError(err instanceof Error ? err : new Error("À réessayer dans un instant."));
       });
     return () => {
       cancelled = true;
@@ -166,7 +166,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
         if (!cancelled) setDerogations(result);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err : new Error("Impossible de charger les dérogations."));
+        if (!cancelled) setError(err instanceof Error ? err : new Error("À réessayer dans un instant."));
       });
     return () => {
       cancelled = true;

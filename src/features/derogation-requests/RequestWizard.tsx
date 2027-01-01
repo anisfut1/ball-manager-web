@@ -23,6 +23,7 @@ import { formatDayLong, formatDayLongCapitalized, formatTime, localDateKey, requ
 import { MatchLine } from "./parts";
 import { AWAY_NOTICE, DateChooser, PENDING_WARNING, SlotChooser } from "./SlotPicker";
 import type { SlotSelection } from "./VenuePlanning";
+import { useSay } from "@/lib/ui/tone";
 
 export const NO_COORDINATOR_MESSAGE = "Aucun coordinateur n'est actuellement configuré pour recevoir les demandes de dérogation.";
 
@@ -42,6 +43,7 @@ function firstDay(matchDatetime: string | null, timezone: string): string | null
  * seulement une demande interne que le coordinateur traitera lui-même.
  */
 export function RequestWizard({ source, basePath, context, initialMatchId }: { source: DerogationSource; basePath: string; context: DerogationContextDto; initialMatchId: string | null }) {
+  const say = useSay();
   const router = useRouter();
   const base = basePath;
   const initial = context.eligibleMatches.find((m) => m.id === initialMatchId && !m.activeRequestId) ?? null;
@@ -95,7 +97,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
       } else if (err instanceof ApiError && err.code === "DEROGATION_REQUEST_ALREADY_ACTIVE") {
         setError({ message: err.message, requestId: typeof err.details?.requestId === "string" ? err.details.requestId : undefined });
       } else {
-        setError({ message: err instanceof ApiError ? err.message : "Impossible d'envoyer la demande pour le moment. Réessaie dans quelques minutes." });
+        setError({ message: err instanceof ApiError ? err.message : "La demande n'est pas partie. À réessayer dans quelques minutes." });
       }
       setSending(false);
     }
@@ -107,7 +109,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
         <BackButton href={base} label="Dérogations" />
       <EmptyState
         icon={<CalendarSearch />}
-        title="Aucune équipe à ta charge"
+        title={say("Aucune équipe à ta charge", "Aucune équipe à votre charge")}
         description="Seul un coach peut demander une dérogation pour les matchs de ses équipes. Demande à l'administrateur du club de t'attribuer le rôle Coach."
       />
       </div>
@@ -157,7 +159,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
           <span className={step === 3 ? "lg:hidden" : undefined}>{TITLES[step]}</span>
           {step === 3 ? <span className="max-lg:hidden">{TITLES[2]}</span> : null}
         </h1>
-        <p className="text-reflow text-[17px] leading-snug text-muted">{match && step > 1 ? `${requestTitle(match)}${match.venueName ? `, ${displayName(match.venueName)}` : ""}, au lieu du ${match.matchDatetime ? `${formatDayLong(match.matchDatetime, tz)} à ${formatTime(match.matchDatetime, tz)}` : "créneau à confirmer"}` : "Celui que tu veux déplacer"}</p>
+        <p className="text-reflow text-[17px] leading-snug text-muted">{match && step > 1 ? `${requestTitle(match)}${match.venueName ? `, ${displayName(match.venueName)}` : ""}, au lieu du ${match.matchDatetime ? `${formatDayLong(match.matchDatetime, tz)} à ${formatTime(match.matchDatetime, tz)}` : "créneau à confirmer"}` : say("Celui que tu veux déplacer", "Celui à déplacer")}</p>
       </div>
 
       {noCoordinator ? <Notice tone="warning">{NO_COORDINATOR_MESSAGE} Tu pourras préparer ta demande, mais pas l&apos;envoyer tant qu&apos;un coordinateur n&apos;est pas désigné par l&apos;administrateur.</Notice> : null}
@@ -167,7 +169,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
 
       {step === 1 ? (
         context.eligibleMatches.length === 0 ? (
-          <EmptyState compact icon={<CalendarSearch />} title="Aucun match à venir" description="Aucun match à venir n'est programmé pour tes équipes" />
+          <EmptyState compact icon={<CalendarSearch />} title="Aucun match à venir" description={say("Aucun match à venir n'est programmé pour tes équipes", "Aucun match à venir n'est programmé pour ces équipes")} />
         ) : (
           <ul className="surface-card divide-y divide-border px-5">
             {context.eligibleMatches.map((m) => (
@@ -213,7 +215,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
               }}
             />
             {date ? <SlotChooser key={`${match.id}-${planning}`} source={source} matchId={match.id} date={date} timezone={tz} venues={context.venues} value={slot} onChange={setSlot} /> : null}
-            <StepFoot note={chosen ? `${chosen}, ${place}` : "Choisis un créneau"}>
+            <StepFoot note={chosen ? `${chosen}, ${place}` : say("Choisis un créneau", "Choisissez un créneau")}>
               <Button variant="primary" size="lg" disabled={!slot} onClick={() => go(3)}>
                 Continuer
               </Button>
@@ -232,7 +234,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
                     </p>
                   </>
                 ) : (
-                  <p className="mt-1 text-[15px] text-muted">Choisis une heure dans la liste</p>
+                  <p className="mt-1 text-[15px] text-muted">{say("Choisis une heure dans la liste", "Choisissez une heure dans la liste")}</p>
                 )}
               </div>
               {/* Ordinateur : déjà dit à côté de la liste. */}
@@ -247,7 +249,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
                 </div>
               ) : null}
               {askName ? (
-                <Field label="Ton prénom" required hint="Le coordinateur verra qui fait la demande">
+                <Field label={say("Ton prénom", "Votre prénom")} required hint="Le coordinateur verra qui fait la demande">
                   {(props) => <Input {...props} variant="soft" value={requesterName} maxLength={80} onChange={(e) => setRequesterName(e.target.value)} autoComplete="given-name" />}
                 </Field>
               ) : null}

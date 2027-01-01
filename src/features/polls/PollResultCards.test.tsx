@@ -12,7 +12,7 @@ it("une carte par sondage ouvert aux répondants, avec le lien vers ses résulta
   expect(container.innerHTML).toBe("");
   rerender(<PollResultCards results={[result("p1"), result("p2", { scope: "team", teamName: "U15 (F)", title: "Minibus" })]} clubSlug="demo" timezone="Europe/Paris" />);
   expect(screen.getByRole("heading", { name: "Résultats de sondages" })).toBeTruthy();
-  expect(screen.getAllByText(/Terminé vendredi 15 janv\. · 58 réponses/)).toHaveLength(2);
+  expect(screen.getAllByText(/Terminé vendredi 15 janv\., 58 réponses/)).toHaveLength(2);
   expect(screen.getByText("Sondage du club")).toBeTruthy();
   expect(screen.getByText("U15 (F)")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Voir les résultats : Stage" }).getAttribute("href")).toBe("/public/demo/sondages/p1");

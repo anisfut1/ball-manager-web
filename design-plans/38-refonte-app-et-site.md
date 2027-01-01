@@ -161,7 +161,7 @@ Trois lots : 1. entraînements, séance, appel ; 2. convocation, relance, maillo
 
 ### Étape 4 en détail : le club, l'administration, la plateforme
 
-Statut : **validé le 01/01/2027**, lot 1 fusionné dans la branche de refonte ; lot 2 (joueurs, fiche, accès, tables) fusionné aussi ; lot 3 (réglages, connexions, tâches, réservation) codé, à relire. Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
+Statut : **validé le 01/01/2027**, lot 1 fusionné dans la branche de refonte ; lot 2 (joueurs, fiche, accès, tables) fusionné aussi ; lot 3 (réglages, connexions, tâches, réservation) fusionné ; lot 4 (sondages du club, plateforme, ton et mots) codé, à relire. Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
 
 **Les trois idées**
 1. **L'accueil dit quoi faire** : une liste « À traiter », une ligne par sujet, qui ouvre la bonne page.

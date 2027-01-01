@@ -72,7 +72,7 @@ export function MatchesView({
         </div>
         {filters.when !== "weekend" ? (
           <p className="px-1 text-[15px] text-muted" aria-live="polite">
-            <span className="type-numeric font-semibold text-foreground">{matches.length}</span> match{matches.length > 1 ? "s" : ""} · {periodLabel}
+            <span className="type-numeric font-semibold text-foreground">{matches.length}</span> match{matches.length > 1 ? "s" : ""}, {periodLabel}
           </p>
         ) : null}
         {calledOff ? <p className="px-1 text-center text-[15px] font-medium text-warning md:text-left">{calledOff} cette journée</p> : null}

@@ -19,6 +19,7 @@ import { LocationPicker, locationBody, type LocationValue, type VenueOption } fr
 import { countsSummary, dateKeyOf, dayOf, locationLabel, longDay, responseLabel, timeOf } from "./labels";
 import { RemindBlock, trainingReminderText } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
+import { useSay } from "@/lib/ui/tone";
 
 type Marks = Record<string, TrainingAttendanceValue | null>;
 type Mode = "view" | "edit" | "cancel";
@@ -30,6 +31,7 @@ type Mode = "view" | "edit" | "cancel";
  * la page devient l'appel.
  */
 export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone, onChanged, onFailure }: { occurrenceId: string; onClose: () => void; client: TeamLifeClient; venues: VenueOption[]; timezone: string; onChanged: (training: TrainingOccurrenceDto, silent?: boolean) => void; /** Envoi raté après la fermeture : dit dans la liste. */ onFailure: (message: string) => void }) {
+  const say = useSay();
   const [detail, setDetail] = useState<TrainingOccurrenceDetailDto | null>(null);
   // L'heure, relue au début et à la fin de la séance (jamais `Date.now()` pendant le rendu).
   const [now, setNow] = useState(0);
@@ -82,7 +84,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
         setReminders(d.reminders);
         setDetail(d);
       })
-      .catch((err: unknown) => !cancelled && setLoadError(err instanceof Error ? err.message : "Chargement impossible."));
+      .catch((err: unknown) => !cancelled && setLoadError(err instanceof Error ? err.message : "À réessayer dans un instant."));
     return () => {
       cancelled = true;
     };
@@ -164,7 +166,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
           current.current = { ...current.current, [change.licencieId]: saved.current[change.licencieId] ?? null };
           setMarks(current.current);
         }
-        const message = change ? "La présence n'a pas pu être enregistrée. Réessaie." : "Les présences n'ont pas pu être enregistrées. Réessaie.";
+        const message = change ? "La présence n'a pas pu être enregistrée. À réessayer." : "Les présences n'ont pas pu être enregistrées. À réessayer.";
         if (mounted.current) setError(message);
         else onFailure(message);
       } finally {
@@ -249,7 +251,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
                   <h2 id="roster-title" className="sr-only">
                     Joueurs
                   </h2>
-                  {t.counts ? <p className="px-1 text-sm text-muted">Réponses avant la séance : {countsSummary(t.counts).replaceAll(" · ", ", ")}</p> : null}
+                  {t.counts ? <p className="px-1 text-sm text-muted">Réponses avant la séance : {countsSummary(t.counts).replaceAll(", ", ", ")}</p> : null}
                 </>
               ) : (
                 <SectionHeader id="roster-title" title="Réponses" />
@@ -298,7 +300,7 @@ export function OccurrenceView({ occurrenceId, onClose, client, venues, timezone
               <p ref={status} tabIndex={-1} role="status" className="px-2 text-center text-sm font-medium text-foreground outline-none lg:px-0 lg:text-left">
                 {recorded ? `Présences enregistrées : ${summary}` : summary}
               </p>
-              <p className={cn("text-sm text-muted lg:block", recorded ? "text-center lg:text-left" : "hidden")}>{recorded ? "Toute correction est enregistrée aussitôt" : "Rempli d'après les réponses. Corrige ce qui a changé, puis valide."}</p>
+              <p className={cn("text-sm text-muted lg:block", recorded ? "text-center lg:text-left" : "hidden")}>{recorded ? "Toute correction est enregistrée aussitôt" : say("Rempli d'après les réponses. Corrige ce qui a changé, puis valide.", "Rempli d'après les réponses. Corrigez ce qui a changé, puis validez.")}</p>
               {recorded ? null : (
                 <Button
                   variant="primary"
