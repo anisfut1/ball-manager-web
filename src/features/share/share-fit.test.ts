@@ -9,10 +9,10 @@ describe("texte d'une image de partage", () => {
   });
 
   it("un texte court garde la taille voulue, un long rétrécit, un démesuré est coupé", () => {
-    const room = { width: 360, max: 46, min: 28, lines: 2, condensed: true };
+    const room = { width: 360, max: 46, min: 28, lines: 2 };
     expect(fitText("MAUGUIO", room)).toEqual({ text: "MAUGUIO", fontSize: 46, lines: 1 });
-    const long = fitText("MONTPELLIER METROPOLE BASKETBALL", room);
-    expect(long).toMatchObject({ text: "MONTPELLIER METROPOLE BASKETBALL", lines: 2 });
+    const long = fitText("Montpellier Métropole Basketball", room);
+    expect(long).toMatchObject({ text: "Montpellier Métropole Basketball", lines: 2 });
     expect(long.fontSize).toBeLessThan(46);
     for (const name of ["VILLENEUVELESMAGUELONNAISES".repeat(2), "ASSOCIATION SPORTIVE ".repeat(6)]) {
       const cut = fitText(name, room);

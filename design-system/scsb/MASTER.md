@@ -66,3 +66,7 @@ couleurs d'un club, ni incliné, ni ombré.
 
 La liste des essais refusés, avec leur raison, est dans [`CHOIX.md`](../CHOIX.md) §1 et §2. En bref : Bloc bleu nuit, bouton de la couleur du club, bordure autour des cartes, étiquette colorée pour un état, carte qui se soulève au survol,
 capitales, médaillon d'icône, dégradé de couleur, une deuxième police, une rangée de filtres à faire glisser.
+
+## Images de partage et page hors ligne (plan 40)
+
+Fond `#fbfbfd` vers `#ececf0`, encre `#1c1c1e`, gris `#63636a`, Inter 500 et 600. Blason dans un rond blanc de 168 px (220 sur le club et l'équipe), filet `#ececf0`. **Pas d'ombre floue** : elle quadruple le temps de dessin. Score de 128 px, 104 dès qu'un côté a trois chiffres. La page hors ligne reprend ces couleurs, sans dépendre d'une police téléchargée.

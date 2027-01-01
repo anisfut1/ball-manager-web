@@ -278,6 +278,11 @@ L'espace du club et la plateforme vouvoient, les familles et les coachs sont tut
 - **Réserver une salle est le travail du coordinateur** : il ouvre le planning et le PDF sans compte administrateur. L'administrateur garde l'accès ; un coach ou une famille ne voit rien.
 - Application : « Partager le PDF », créé sur le téléphone. Site : « Exporter en PDF », par l'impression du navigateur.
 
+### Ce qui sort du site : emails, images, stores (plan 40, 01/01/2027)
+- **Images de partage** : fond clair, le club qui reçoit à gauche, le perdant en gris, victoire en noir. Sans blason, notre club garde la marque BM (demande du 27/12) et un adversaire ses initiales. Le fond nuit est abandonné.
+- **Emails** : blason et nom du club, carte blanche, bouton noir ; la couleur du club n'y est plus. Le code est en grand, sans bouton. « Tu » aux familles et aux coachs, « vous » à l'administration.
+- **Stores** : jamais « l'app officielle » ; c'est « l'application des clubs qui utilisent Ball Manager ».
+
 ## Tenir ce document à jour
 
 Un choix fait par le club s'ajoute **dans la même PR** : ce qui a été montré, ce qui a été retenu, sa raison en quelques mots. Un écran refait ajoute ou corrige son paragraphe, des deux côtés s'il existe des deux côtés.

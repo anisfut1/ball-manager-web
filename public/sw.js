@@ -9,7 +9,8 @@
  * Mise à jour : le nouveau worker reste « en attente » jusqu'à ce que l'utilisateur
  * accepte (message SKIP_WAITING envoyé par PwaRegister), pour ne pas recharger en pleine saisie.
  */
-const VERSION = "bm-v1";
+/** À augmenter quand `offline.html` ou une icône change : sinon les appareils gardent l'ancienne. */
+const VERSION = "bm-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 

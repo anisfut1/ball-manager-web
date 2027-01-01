@@ -1,6 +1,6 @@
 # Plan 40 : emails, images de partage, fiche des stores (étape 5 de la refonte)
 
-Statut : **proposé le 01/01/2027**, à valider. Dernière étape du [plan 38](38-refonte-app-et-site.md) avant la mise en ligne.
+Statut : **validé le 01/01/2027**, maquettes comprises. Lot B (images, hors ligne) codé dans la branche de refonte ; lot A (emails) sur une branche de l'API, gardée pour la mise en ligne ; lot C après l'essai. Dernière étape du [plan 38](38-refonte-app-et-site.md) avant la mise en ligne.
 
 Maquettes (données fictives) : [emails](40-maquettes/emails.jpg), [images de partage](40-maquettes/partage.jpg). Les captures des stores sont montrées au club à part.
 
@@ -48,6 +48,6 @@ Faites **après l'essai sur téléphones** : un écran corrigé rendrait une cap
 
 **Ensuite, à part** : animations de chargement à partir du logo BM, et film de présentation.
 
-## Retiré, à valider
+## Retiré, avec accord
 - La couleur du club dans les emails : elle reste sur son blason.
 - Le bouton de l'email du code.
