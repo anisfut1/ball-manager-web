@@ -51,5 +51,10 @@ export function slotRows(lane: Lane, { all, selected, localTime }: { all: boolea
     if (previous !== text) rows.push({ kind: "busy", key: `refus-${slot.startAt}`, time: slot.localStart, text, order: start });
     previous = text;
   }
+  // Une demande qu'aucune heure libre ne porte se voit quand même.
+  for (const p of lane.pendingRequests) {
+    if (lane.candidateStartTimes.some((c) => c.available && c.warnings.some((w) => w.requestId === p.requestId))) continue;
+    rows.push({ kind: "busy", key: `demande-${p.requestId}`, time: p.localStart, text: `Demande en cours${p.teamName ? `, ${p.teamName}` : ""}, jusqu'à ${p.localEnd}`, order: at(p.startAt) });
+  }
   return { rows: rows.sort((a, b) => a.order - b.order), hidden };
 }

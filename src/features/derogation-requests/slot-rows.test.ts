@@ -16,6 +16,11 @@ describe("la journée d'un gymnase", () => {
     });
   });
 
+  it("autre demande à une heure sans créneau libre : elle se voit quand même", () => {
+    const { matchId: requestId, ...p } = busyMatch("p2", "08:30", "10:30", "U18 F");
+    expect(read({ ...availability().venues[0]!, pendingRequests: [{ requestId, ...p }] }).rows).toContain("08:30 · Demande en cours, U18 F, jusqu'à 10:30");
+  });
+
   it("aucun créneau libre ne disparaît : les demi-heures se montrent, celle qui est choisie reste visible", () => {
     const lane = availability().venues[0]!;
     const free = lane.candidateStartTimes.filter((c) => c.available);

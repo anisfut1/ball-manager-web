@@ -63,7 +63,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
       if (!ok) return;
     }
     if (action === "COMPLETE") {
-      const ok = await confirm({ title: "Marquer comme traitée ?", description: "La conversation se ferme et la demande passe dans les archives. Le calendrier officiel se met à jour par la FFBB.", confirmLabel: "Marquer comme traitée" });
+      const ok = await confirm({ title: "Marquer comme traitée ?", description: "La demande passe dans les archives. Le calendrier officiel se met à jour par la FFBB.", confirmLabel: "Marquer comme traitée" });
       if (!ok) return;
     }
     setBusy(action);
