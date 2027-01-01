@@ -7,6 +7,7 @@ import { ClubLogo } from "@/components/ui/Logo";
 import { cn } from "@/components/ui/cn";
 import type { TeamDto } from "@/lib/api/clubs";
 import type { ListMatchesParams, MatchListItemDto } from "@/lib/api/matches";
+import { teamDisplayName } from "@/features/team-life/labels";
 import { displayName } from "@/lib/ui/display-name";
 import { AutoPrintBooking, PrintBookingButton } from "./PrintBookingButton";
 import { buildBookingGrid, monthKey, monthRange, parseBookingMonth, shiftMonth, shortVenue, type BookingCell } from "./venue-booking";
@@ -26,7 +27,8 @@ export async function VenueBookingView({ base, query, club, timeZone, load }: { 
   const pdf = query.pdf === "1";
 
   const [teams, matches] = await Promise.all([load.teams(), load.matches(monthRange(year, month))]);
-  const grid = buildBookingGrid({ matches, teams: teams.filter((t) => t.active).map((t) => t.name), year, month, timeZone, homeOnly });
+  // Le nom que portent ses matchs (« U15 (F) ») : sinon une équipe aurait deux colonnes, dont une vide.
+  const grid = buildBookingGrid({ matches, teams: teams.filter((t) => t.active).map(teamDisplayName), year, month, timeZone, homeOnly });
 
   const href = (target: { year: number; month: number }, lieu = homeOnly ? null : "tous") => `${base}/reservation-salle?mois=${monthKey(target.year, target.month)}${lieu ? `&lieu=${lieu}` : ""}`;
   const current = { year, month };

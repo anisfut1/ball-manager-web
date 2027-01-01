@@ -49,10 +49,12 @@ it("espace du club : coordinateur et administrateur, jamais un coach", () => {
 });
 
 it("la feuille : lit le mois demandé, liens et retour dans l'espace d'où l'on vient", async () => {
-  const match = { id: "m1", teamName: "U13 F", opponentName: "CERCLE DU PONT", matchDatetime: "2027-01-09T14:00:00.000Z", isHome: true, status: "scheduled", venueName: "GYMNASE MUNICIPAL" } as unknown as MatchListItemDto;
+  const match = { id: "m1", teamName: "U13 (F)", opponentName: "CERCLE DU PONT", matchDatetime: "2027-01-09T14:00:00.000Z", isHome: true, status: "scheduled", venueName: "GYMNASE MUNICIPAL" } as unknown as MatchListItemDto;
   const matches = vi.fn().mockResolvedValue([match]);
-  render(await VenueBookingView({ base: "/public/demo/matchs", query: { mois: "2027-01" }, club: { name: "Club Démo", logoUrl: null }, timeZone: "Europe/Paris", load: { teams: async () => [{ id: "t", name: "U13 F", active: true }] as never, matches } }));
+  render(await VenueBookingView({ base: "/public/demo/matchs", query: { mois: "2027-01" }, club: { name: "Club Démo", logoUrl: null }, timeZone: "Europe/Paris", load: { teams: async () => [{ id: "t", name: "U13", sexe: "F", active: true }] as never, matches } }));
   expect(matches).toHaveBeenCalledWith(expect.objectContaining({ from: "2026-12-31T00:00:00.000Z" }));
+  // Une seule colonne par équipe, même quand son nom ne dit pas « (F) ».
+  expect(screen.getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["Jour", "U13 (F)"]);
   expect(screen.getByRole("link", { name: /15h/ }).getAttribute("href")).toBe("/public/demo/matchs/m1");
   expect(screen.getByRole("link", { name: "Mois suivant" }).getAttribute("href")).toBe("/public/demo/matchs/reservation-salle?mois=2027-02");
   expect(screen.getByRole("link", { name: "Matchs" }).getAttribute("href")).toBe("/public/demo/matchs");

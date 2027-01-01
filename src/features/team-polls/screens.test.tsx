@@ -244,6 +244,8 @@ describe("suivre les réponses", () => {
 
   it("filtre par réponse : personne, réponse et date ; « Voir plus » ajoute la suite", async () => {
     await open();
+    // La première liste d'abord : sinon c'est elle qui reçoit la réponse préparée pour le filtre.
+    await screen.findByText("Lina Exemple");
     api.recipients.mockResolvedValueOnce({ recipients: [person("Noa", { response: { optionIds: ["o1"], optionLabels: ["Oui"], text: null }, answeredAt: "2026-12-21T17:00:00.000Z" })], total: 2, nextCursor: "suite" });
     fireEvent.change(screen.getByRole("combobox", { name: "Filtrer les personnes" }), { target: { value: "option:o1" } });
     expect(await screen.findByText("Noa Exemple")).toBeTruthy();
