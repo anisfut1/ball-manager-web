@@ -32,11 +32,17 @@ it("tout va bien : les actions, les licences et les identifiants ; l'ordinateur 
 });
 
 it("opération en cours, erreur, lecture des feuilles désactivée", async () => {
-  await show({ connected: false, lastError: "Identifiants refusés.", autoImportEmarque: false, activeJob: { type: "import_licences", startedAt: new Date().toISOString() } });
+  await show({ connected: false, lastError: "Identifiants refusés, à vérifier dans Intégrations.", autoImportEmarque: false, activeJob: { type: "import_licences", startedAt: new Date().toISOString() } });
   expect(screen.getByText("En erreur")).toBeTruthy();
-  expect(screen.getByText(/Identifiants refusés/)).toBeTruthy();
+  expect(screen.getByText(/Identifiants refusés, à vérifier ci-dessous/)).toBeTruthy();
   expect(screen.getByText("Mise à jour des licences en cours")).toBeTruthy();
   expect(screen.getByText(/recherche automatique est désactivée/)).toBeTruthy();
+});
+
+it("identifiants juste enregistrés : pas encore vérifié, aucune erreur annoncée", async () => {
+  await show({ connected: false });
+  expect(screen.getByText("Pas encore vérifié")).toBeTruthy();
+  expect(screen.queryByText(/ne fonctionne plus/)).toBeNull();
 });
 
 it("jamais connecté : facultatif, et un seul bouton", async () => {

@@ -42,6 +42,9 @@ const CONTACT = "Si cela dure, prévenez la personne qui gère l'application.";
 /** Même délai que l'alerte de l'API : l'ordinateur du club passe toutes les 15 minutes. */
 const SILENT_AFTER_MS = 45 * 60_000;
 
+/** Identifiants enregistrés, mais l'ordinateur du club n'est pas encore passé : ni « En marche », ni « En erreur ». */
+export const fbiUnchecked = (fbi: IntegrationStatusDto["fbi"]): boolean => fbi.configured && !fbi.connected && !fbi.lastLoginAt && !fbi.lastError;
+
 /**
  * Les cinq choses dont vit le club (plan 38). Chaque lecture peut manquer (`null`) : sa ligne le dit, les autres restent.
  * `now` : heure du serveur.
@@ -62,9 +65,9 @@ export function connections({ integrations, services, tracking, now }: { integra
     {
       key: "fbi",
       title: "FBI",
-      badge: !fbi ? null : !fbi.configured ? { label: "Pas connecté", tone: "neutral" } : fbi.connected ? ON : { label: "En erreur", tone: "danger" },
+      badge: !fbi ? null : !fbi.configured ? { label: "Pas connecté", tone: "neutral" } : fbi.connected ? ON : fbiUnchecked(fbi) ? { label: "Pas encore vérifié", tone: "neutral" } : { label: "En erreur", tone: "danger" },
       detail: !fbi ? UNKNOWN : !fbi.configured ? "Facultatif : feuilles de match, statistiques et dérogations" : fbi.activeJob ? "Une opération est en cours" : last("Dernier accès", fbi.lastLoginAt, "Aucun accès pour l'instant"),
-      action: fbi?.configured && !fbi.connected ? "Ouvrez FBI pour voir l'erreur et vérifier les identifiants." : null,
+      action: fbi?.configured && !fbi.connected && !fbiUnchecked(fbi) ? "Ouvrez FBI pour voir l'erreur et vérifier les identifiants." : null,
     },
   ];
   if (!services) {

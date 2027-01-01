@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/client";
 import type { ClubVenueAdminDto, VenueClosureDto } from "@/lib/api/members";
 
 const { createVenueClosure, deleteVenueClosure, updateVenue, refresh } = vi.hoisted(() => ({ refresh: vi.fn(), createVenueClosure: vi.fn(), deleteVenueClosure: vi.fn(), updateVenue: vi.fn() }));
@@ -82,6 +83,15 @@ describe("Gymnases : fermetures", () => {
     expect(await screen.findByText("Aucune fermeture à venir")).toBeTruthy();
     // Sans relecture, « Retour » ramènerait la fermeture supprimée.
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("déjà supprimée ailleurs : elle quitte la liste, sans erreur", async () => {
+    deleteVenueClosure.mockRejectedValue(new ApiError(404, "NOT_FOUND", "Introuvable."));
+    show([closure()]);
+    click(/^Supprimer la fermeture, Le Lido/);
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Supprimer la fermeture" }));
+    expect(await screen.findByText("Aucune fermeture à venir")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("sans gymnase, rien à ajouter ; lecture en panne, dite dans sa vue, même après un ajout", async () => {

@@ -9,7 +9,7 @@ import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { RetryButton } from "@/components/ui/RetryButton";
 import { RowLine } from "@/components/ui/RowLine";
 import { ErrorState } from "@/components/ui/States";
-import { connections, since } from "@/features/admin/connections";
+import { connections, fbiUnchecked, since } from "@/features/admin/connections";
 import { FbiActions } from "@/features/admin/FbiActions";
 import { FbiCredentials } from "@/features/admin/FbiCredentials";
 import { getServicesStatus } from "@/features/admin/suivi";
@@ -48,7 +48,7 @@ export default async function FbiPage({ params }: { params: Promise<{ clubSlug: 
   const rows = connections({ integrations, services, tracking: null, now });
   const badge = rows.find((row) => row.key === "fbi")!.badge!;
   const computer = services ? rows.find((row) => row.key === "computer") : undefined;
-  const failing = fbi.configured && !fbi.connected;
+  const failing = fbi.configured && !fbi.connected && !fbiUnchecked(fbi);
 
   return (
     <PageContainer className="gap-6">
@@ -65,7 +65,7 @@ export default async function FbiPage({ params }: { params: Promise<{ clubSlug: 
 
       {failing ? (
         <Notice tone="danger" title={fbi.lastError ? "Dernière erreur" : "La connexion à FBI ne fonctionne plus"}>
-          {fbi.lastError ?? "Vérifiez les identifiants ci-dessous, puis testez la connexion."} Le calendrier et les résultats restent disponibles.
+          {fbi.lastError?.replace("dans Intégrations", "ci-dessous") ?? "Vérifiez les identifiants ci-dessous, puis testez la connexion."} Le calendrier et les résultats restent disponibles.
         </Notice>
       ) : null}
       {fbi.activeJob ? (

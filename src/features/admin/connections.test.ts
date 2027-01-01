@@ -47,6 +47,7 @@ describe("connexions", () => {
     expect(row("fbi", without).badge?.label).toBe("Pas connecté");
     expect(row("sheets", without).detail).toBe("Elles arrivent par FBI");
     expect(row("fbi", fbi({ connected: false }))).toMatchObject({ badge: { label: "En erreur", tone: "danger" }, action: expect.stringContaining("Ouvrez FBI") });
+    expect(row("fbi", fbi({ connected: false, lastLoginAt: null }))).toMatchObject({ badge: { label: "Pas encore vérifié", tone: "neutral" }, action: null });
     expect(row("sheets", fbi({ autoImportEmarque: false })).badge?.label).toBe("Désactivé");
     expect(row("fbi", fbi({ activeJob: { type: "x", startedAt: NOW } })).detail).toBe("Une opération est en cours");
     expect(row("ffbb", { integrations: { ...INTEGRATIONS, ffbb: { ...INTEGRATIONS.ffbb, enabled: false } } }).badge?.label).toBe("Désactivé");

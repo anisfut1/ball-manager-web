@@ -32,6 +32,8 @@ export function VenueClosures({ clubId, clubSlug, timeZone, closures, filtered, 
       await browserApi.members.deleteVenueClosure(clubId, closure.id);
       onDeleted(closure);
     } catch (err) {
+      // Déjà supprimée ailleurs : le résultat voulu est là.
+      if (err instanceof ApiError && err.isNotFound) return onDeleted(closure);
       setError(err instanceof ApiError ? err.message : "Suppression impossible pour le moment.");
     } finally {
       setDeleting(null);

@@ -84,6 +84,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 - étape 4 : vouvoiement dans l'espace du club, où les écrans partagés avec les familles tutoient encore (entraînements, séance, dérogations) ;
 - étape 4, lot 2 (joueurs, fiche, accès, tables) : codé. Manques de l'API à décider : « Responsable des tables » n'est pas un rôle de la fiche ; une notification de table ne dit pas la semaine du match ;
 - étape 4, lot 3 (réglages, connexions, tâches, réservation) : codé. L'API ne donne ni date ni résultat par action FBI (la maquette en montrait) ; seules les mises à jour FFBB ont un historique ;
+- **à faire dans l'API au moment de la mise en ligne** : ses messages parlent encore de « Intégrations », « synchronisation » et « poste du club » ; les nouveaux mots sont « Connexions », « mise à jour » et « ordinateur du club » ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).

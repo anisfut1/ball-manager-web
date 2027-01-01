@@ -233,7 +233,10 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
           onEdit={() => setPanel({ kind: "edit", id: opened.id })}
           onHistory={() => setPanel({ kind: "history", id: opened.id })}
           onRemove={async () => {
-            await client.remove(opened.id);
+            await client.remove(opened.id).catch((err: unknown) => {
+              // Déjà supprimée ailleurs : le résultat voulu est là.
+              if (!(err instanceof ApiError && err.isNotFound)) throw err;
+            });
             void done("Tâche supprimée");
           }}
         />
