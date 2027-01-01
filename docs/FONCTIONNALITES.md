@@ -222,7 +222,7 @@ Deux circuits distincts :
 - Logos App Store et Google Play en bas des pages publiques, sur `/login` et sur `/support` : celui du téléphone, les deux sur ordinateur. Bannière de Safari sur iPhone.
 - Titre et description par page de club, aperçu d'un lien partagé (affiche ou score d'un match, bilan d'une équipe, club), plan du site. Jamais un nom de personne.
 - Écrans : `/public/{club}/resultats`, `/public/{club}/matchs` (seules pages de club montrées à Google, sauf pour le club de démonstration), `…/partage`, `/sitemap.xml`, `/robots.txt`.
-- Images sur le tableau d'affichage, signées « Propulsé par Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.
+- Images claires, aux couleurs du site, signées « Ball Manager ». Sans logo : marque Ball Manager pour le club, initiales pour un adversaire.
 - API : `GET /public/clubs`, `GET /public/logos/{id}` (logos FFBB), puis celles des matchs et des classements.
 
 ## 4. Pages du site et appels API
@@ -406,6 +406,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2027-01-01**
+- **Images de partage et page hors ligne** (plan 40, pas en ligne) : fond clair, Inter, blasons ronds, perdant en gris ; mêmes adresses et mêmes informations, plus « À domicile » ou « À l'extérieur » (quand on le sait) et le gymnase d'un résultat. WhatsApp garde parfois l'ancienne image plusieurs jours. La version du service worker passe à `bm-v2` : à augmenter à chaque changement de `offline.html`.
 - **Relance au choix et réservation de salle** (plan 39, pas en ligne) : les coachs cochent, parmi les « Sans réponse », les personnes à relancer (`licencieIds`, déjà accepté par l'API) ; « Tout choisir » ne prend que les personnes affichées ; une telle relance compte pour tout le sondage. « Réservation de salle » s'ouvre aux coordinateurs, dans l'espace du club (`VENUE_BOOKING_ROLES`) et dans celui des licenciés (`/public/{club}/matchs/reservation-salle`, `canBookVenues`), avec les matchs publics.
 - **Refonte, administration, lot 4** (plan 38, pas en ligne) : Sondages du club en trois vues (en cours, brouillons, terminés) ; création en trois étapes sur téléphone, qui dit à combien de personnes le sondage part ; résultats, personnes et relances sur une page ; Plateforme en deux vues (clubs, maintenance), ajout d'un club dans un panneau. Tout l'espace du club vouvoie, y compris les écrans partagés avec les coachs ; « synchronisation » et « Impossible de » disparaissent des écrans.
 - **Refonte, administration, lot 3** (plan 38, pas en ligne) : Réglages passe de cinq à quatre pages, « Connexions » réunit Intégrations et Synchronisation ; le club se lit, chaque ligne ouvre son panneau ; Gymnases en deux vues ; Tâches des coachs avec avancement, filtre par coach et historique ; Réservation de salle, un mois à la fois, sans compter les matchs annulés ou reportés. Une mise à jour FFBB ratée n'est plus annoncée en vert.

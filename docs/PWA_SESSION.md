@@ -56,7 +56,7 @@ Prérequis : preview HTTPS avec `SESSION_SECRET`. Lien personnel de test dans l'
 4. Lancer l'icône : ouverture directe sur l'accueil du club, sans barre Safari, barre du bas non coupée par la barre d'accueil. Reconnu sans action = copie de cookies OK.
 5. Réouvrir la PWA 2–3 jours plus tard (et Safari après > 7 jours) : toujours reconnu.
 6. Cas dégradé (lien ouvert dans WhatsApp, ou iOS < 17.2) : la PWA affiche « Me reconnaître » → nom → e-mail → lien à ouvrir **dans la PWA**.
-7. Mode avion dans la PWA : page « Vous êtes hors ligne », puis « Réessayer » au retour du réseau.
+7. Mode avion dans la PWA : page « Pas de connexion », puis « Réessayer » au retour du réseau.
 8. Menu compte → « Oublier ce navigateur » : retour à l'état inconnu, et la session serveur est effacée (réouvrir l'URL : non reconnu).
 9. Appareil partagé : oublier, puis ouvrir le lien d'une autre personne : c'est ce profil qui s'affiche, pas le précédent.
 
