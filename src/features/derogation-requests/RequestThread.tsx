@@ -12,6 +12,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Toast } from "@/components/ui/Toast";
 import { displayName } from "@/lib/ui/display-name";
 import { cn } from "@/components/ui/cn";
+import { useLeaveGuard } from "@/lib/ui/use-leave-guard";
 import { derogationClient, type DerogationSource } from "./client";
 import { ApiError } from "@/lib/api/client";
 import type { ClubVenueDto, DerogationAction, DerogationMessageDto, DerogationRequestDetailDto } from "@/lib/api/derogationRequests";
@@ -79,6 +80,8 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
       setChangeOpen(false);
     } catch (err) {
       setError({ at: action, text: err instanceof ApiError ? err.message : "Ça n'a pas marché. Réessaie dans un instant." });
+      // Quelqu'un a déjà agi : on relit, pour ne pas laisser des boutons qui ne marchent plus.
+      if (err instanceof ApiError && err.status === 409) void derogationClient(source).get(request.id).then(setRequest, () => undefined);
     } finally {
       setBusy(null);
     }
@@ -317,6 +320,8 @@ function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; ti
 
 function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => Promise<boolean> }) {
   const [text, setText] = useState("");
+  const [confirm, confirmDialog] = useConfirm();
+  useLeaveGuard(text.trim() !== "", () => confirm({ title: "Quitter sans envoyer ?", description: "Ton message sera perdu.", confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const body = text.trim();
@@ -346,6 +351,7 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => P
       <IconButton label="Envoyer le message" type="submit" variant="primary" disabled={!text.trim() || busy}>
         <SendHorizontal />
       </IconButton>
+      {confirmDialog}
     </form>
   );
 }

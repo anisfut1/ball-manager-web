@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/api/client";
 import type { DerogationRequestDetailDto } from "@/lib/api/derogationRequests";
 import { detail, VENUES } from "./derogations.fixture";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
-const api = vi.hoisted(() => ({ action: vi.fn(), message: vi.fn(), propose: vi.fn(), official: vi.fn(), availability: vi.fn() }));
+const api = vi.hoisted(() => ({ action: vi.fn(), get: vi.fn(), message: vi.fn(), propose: vi.fn(), official: vi.fn(), availability: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav }));
 vi.mock("./client", () => ({ derogationClient: () => api }));
 const { RequestThread } = await import("./RequestThread");
@@ -91,6 +92,25 @@ it("refus avec message : l'échec s'écrit dans le panneau, le message reste", a
   fireEvent.change(panel.getByRole("textbox"), { target: { value: "Tournoi ce jour-là" } });
   fireEvent.click(panel.getByRole("button", { name: "Demander un autre créneau" }));
   expect(await panel.findByText(/Ça n'a pas marché/)).toBeTruthy();
+});
+
+it("déjà traitée par quelqu'un d'autre : dit, et la demande est relue", async () => {
+  api.action.mockRejectedValue(new ApiError(409, "INVALID_TRANSITION", "Cette demande a déjà changé."));
+  api.get.mockResolvedValue(detail({ status: "IN_PROGRESS", permissions: { canMessage: true, canPropose: false, actions: ["COMPLETE"], canSubmitOfficial: false } }));
+  show({ permissions: { canMessage: true, canPropose: false, actions: ["TAKE_IN_CHARGE"], canSubmitOfficial: false } }, true);
+  fireEvent.click(button("Je m'en occupe"));
+  expect(await screen.findByText("Cette demande a déjà changé.")).toBeTruthy();
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Je m'en occupe" })).toBeNull());
+});
+
+it("message commencé : quitter demande", async () => {
+  show();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Dimanche" } });
+  document.body.append(Object.assign(document.createElement("a"), { href: "/ailleurs", textContent: "Ailleurs" }));
+  fireEvent.click(screen.getByText("Ailleurs"));
+  fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Quitter" }));
+  await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/ailleurs"));
+  screen.getByText("Ailleurs").remove();
 });
 
 it("calendrier officiel changé depuis : l'ancienne date n'est plus « Aujourd'hui »", () => {

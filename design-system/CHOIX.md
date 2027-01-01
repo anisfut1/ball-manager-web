@@ -146,7 +146,7 @@ On choisit, puis on valide. Suggérés d'abord ; les autres en un appui. « Pers
 ### Sondages
 **Liste** : « En cours » et « Terminés » (moins de 30 jours), filtre d'équipe, « + ». Une carte par sondage : titre et état, question, équipes, barre noire, « 8 réponses sur 11 », fin. La fin la plus proche d'abord. **Fin** : « Jusqu'à 19:00 » le jour même, « Jusqu'à demain, 19:00 », « Jusqu'à dimanche, 19:00 » dans les six jours, puis la date.
 
-**Résultats** : trois chiffres et « Relancer », puis les barres (« 8 voix, 57 % ») et l'interrupteur qui les montre aux joueurs. « Qui a répondu quoi » et « Relances » s'ouvrent sur place au téléphone, restent ouverts à droite sur ordinateur. « Clore » et « Supprimer » en bas, au même endroit partout (la maquette les mettait en haut sur ordinateur).
+**Résultats** : trois chiffres et « Relancer », puis les barres (« 8 voix, 57 % ») et l'interrupteur qui les montre aux joueurs. « Qui a répondu quoi » et « Relances » s'ouvrent sur place au téléphone, restent ouverts à droite sur ordinateur ; dans l'application, ce sont des panneaux (›). « Clore » et « Supprimer » en bas, au même endroit partout (la maquette les mettait en haut sur ordinateur).
 
 **Créer** : on écrit, puis « Voir l'aperçu », puis « Envoyer le sondage » ; côte à côte sur ordinateur. Pas de fenêtre en plus : la phrase au-dessus du bouton dit qui le reçoit, et qu'on ne pourra plus le modifier. Quitter un formulaire commencé demande.
 

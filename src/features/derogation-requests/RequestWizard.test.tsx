@@ -94,6 +94,18 @@ it("jour changé pendant la vérification : la réponse en retard ne choisit rie
   expect((screen.getByRole("button", { name: "Continuer" }) as HTMLButtonElement).disabled).toBe(true);
 });
 
+it("autre heure choisie dans la liste pendant la vérification : elle est gardée", async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  api.checkSlot.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Choisir une autre heure" }));
+  fireEvent.change(screen.getByLabelText("Heure de début"), { target: { value: "14:15" } });
+  click("Vérifier ce créneau");
+  await pick(/^11:00/);
+  await act(async () => answer({ ok: true, startAt: "2099-01-18T13:15:00.000Z", endAt: "2099-01-18T15:15:00.000Z", warnings: [] }));
+  expect((screen.getByRole("radio", { name: /^11:00/ }) as HTMLInputElement).checked).toBe(true);
+});
+
 it("« Autre date » : plus aucune heure tant que le jour n'est pas choisi ; le jour saisi reste écrit", async () => {
   show();
   await screen.findByRole("radio", { name: /^11:00/ });

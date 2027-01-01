@@ -6,6 +6,7 @@ import { Field, Input, Select } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
+import { useLatestRef } from "@/components/ui/useLatestRef";
 import { cn } from "@/components/ui/cn";
 import { displayName } from "@/lib/ui/display-name";
 import { ApiError } from "@/lib/api/client";
@@ -185,6 +186,7 @@ export function SlotChooser({
         timezone={timezone}
         venues={home ? (availability.venues.length ? availability.venues.map((v) => v.venue) : venues) : []}
         home={home}
+        current={value?.startAt ?? null}
         onSelect={onChange}
       />
     </div>
@@ -198,6 +200,7 @@ function CustomTime({
   timezone,
   venues,
   home,
+  current,
   onSelect,
 }: {
   source: DerogationSource;
@@ -206,6 +209,8 @@ function CustomTime({
   timezone: string;
   venues: ClubVenueDto[];
   home: boolean;
+  /** Heure choisie dans la liste. */
+  current: string | null;
   onSelect: (selection: SlotSelection) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -214,6 +219,7 @@ function CustomTime({
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState<{ tone: "danger" | "success"; text: string } | null>(null);
   // Jour ou match changé pendant la vérification : cette réponse ne concerne plus ce qui est à l'écran.
+  const chosen = useLatestRef(current);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -234,10 +240,12 @@ function CustomTime({
     if (!time) return;
     setChecking(true);
     setMessage(null);
+    const before = chosen.current;
     try {
       const startAt = zonedIso(date, time, timezone);
       const result = await derogationClient(source).checkSlot(matchId, startAt, home ? venueId || null : null);
-      if (!alive.current) return;
+      // Une autre heure choisie dans la liste pendant ce temps : c'est elle qui compte.
+      if (!alive.current || chosen.current !== before) return;
       if (!result.ok) {
         setMessage({ tone: "danger", text: result.message ?? "Créneau impossible." });
         return;
