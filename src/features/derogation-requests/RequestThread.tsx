@@ -160,6 +160,8 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
               Demande officielle : envoie la dérogation à la FFBB (FBI) avec la nouvelle date et l&apos;horaire déjà remplis. Puis « Marquer comme traitée ».
             </p>
             <CreateDerogationAction
+              // Nouveau créneau pendant que le formulaire est ouvert : il repart de zéro, jamais avec l'ancien.
+              key={`${request.requestedStartAt}|${request.requestedVenue?.id ?? ""}`}
               clubId={source.kind === "club" ? source.clubId : ""}
               matchId={request.match.id}
               openLabel="Faire la demande officielle (FBI)"

@@ -9,6 +9,8 @@ vi.mock("@/features/admin/ClubSettingsForm", () => ({ ClubSettingsForm: () => <d
 vi.mock("@/features/admin/ClubAppearanceForm", () => ({ ClubAppearanceForm: () => <div data-testid="appearance" /> }));
 vi.mock("@/features/admin/ReminderPausePanel", () => ({ ReminderPausePanel: () => <div data-testid="pause" /> }));
 
+vi.mock("@/features/admin/SuiviCount", () => ({ SuiviCount: () => null }));
+
 const { default: ClubSettingsPage } = await import("./page");
 
 afterEach(cleanup);
@@ -17,7 +19,7 @@ describe("page Réglages — onglet Club", () => {
   it("garde les formulaires et la pause des rappels, puis propose les raccourcis « Membres et accès »", async () => {
     render(await ClubSettingsPage({ params: Promise.resolve({ clubSlug: "club-a" }) }));
 
-    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Réglages"]);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Club"]);
     expect(screen.getByRole("link", { name: "Club" }).getAttribute("aria-current")).toBe("page");
 
     const heading = screen.getByRole("heading", { level: 2, name: "Membres et accès" });

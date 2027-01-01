@@ -44,7 +44,7 @@ function resolveDemandeurTeam(derogation: { demandeur: string | null; domicile: 
  * affiche aussi le bouton Accepter/Refuser (`RespondToDerogationAction`)
  * — ÉCRIT réellement sur FBI/FFBB, jamais annulable depuis cet outil.
  */
-export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubId: string; matchId: string; derogation: DerogationStatusDto | null; isAdmin: boolean }) {
+export function DerogationCard({ clubId, matchId, title, derogation, isAdmin }: { clubId: string; /** « U15 M contre Union du Lac ». */ title: string; matchId: string; derogation: DerogationStatusDto | null; isAdmin: boolean }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState<Status | null>(null);
@@ -108,7 +108,7 @@ export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubI
             </div>
           ) : null}
 
-          {isAdmin && derogation.actionRequired && derogation.id ? <RespondToDerogationAction clubId={clubId} derogationId={derogation.id} /> : null}
+          {isAdmin && derogation.actionRequired && derogation.id ? <RespondToDerogationAction clubId={clubId} derogationId={derogation.id} title={title} outcome={[derogation.dateRencontreDemandee ? `le ${derogation.dateRencontreDemandee}` : null, derogation.heureDemandee ? `à ${derogation.heureDemandee}` : null].filter(Boolean).join(" ") || null} /> : null}
         </div>
       ) : (
         <p className="type-meta">Aucune dérogation connue pour ce match pour l&apos;instant.</p>

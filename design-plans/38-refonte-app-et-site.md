@@ -161,7 +161,7 @@ Trois lots : 1. entraînements, séance, appel ; 2. convocation, relance, maillo
 
 ### Étape 4 en détail : le club, l'administration, la plateforme
 
-Statut : **à valider** (maquettes du 01/01/2027). Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
+Statut : **validé le 01/01/2027**, lot 1 codé (site), à relire. Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
 
 **Les trois idées**
 1. **L'accueil dit quoi faire** : une liste « À traiter », une ligne par sujet, qui ouvre la bonne page.
@@ -198,7 +198,7 @@ Statut : **à valider** (maquettes du 01/01/2027). Relevé complet des écrans f
 
 **Corrigé en même temps** (défauts du relevé, 21 sur le site et 19 dans l'application) : formulaire officiel prérempli avec l'ancien créneau ; nouvel envoi possible après « résultat incertain » ; profil qui remet l'ancienne équipe ; match annulé en « Prochain match » ou compté dans la réservation ; compteurs « À venir » et « Archives » faux ; saisie perdue au retour dans l'application ; une lecture ratée qui fait tomber toute la page ; « 2026-02-31 » accepté ; échecs affichés en vert.
 
-**À décider par le club**
+**Choix validés avec les maquettes**
 1. Dans l'application, déposer une feuille de match et importer le fichier Excel des licences : proposé par un lien vers le site (un téléphone n'a pas ces fichiers).
 2. Dans l'application, un compte administrateur sans fiche « Admin » voit le nombre de dérogations mais pas la page. Proposé : lui ouvrir la page, l'API vérifiant le droit comme aujourd'hui.
 

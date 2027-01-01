@@ -1,15 +1,23 @@
 import { cache, Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
-import { countServicesToCheck, listDerogationsToAnswer, listIssuesToHandle } from "./suivi";
+import { countServicesToCheck, listDerogationsToAnswer, listIssuesToHandle, listPlanningIssues, listSheetsToCheck, listSheetsToCollect } from "./suivi";
 
 const COUNTERS = {
-  issues: async (clubId: string) => (await listIssuesToHandle(clubId)).length,
+  issues: async (clubId: string) => (await listPlanningIssues(clubId)).length,
   derogations: async (clubId: string) => (await listDerogationsToAnswer(clubId)).length,
-  services: countServicesToCheck,
-  total: async (clubId: string) => {
-    const [issues, derogations, services] = await Promise.all([listIssuesToHandle(clubId), listDerogationsToAnswer(clubId), countServicesToCheck(clubId)]);
-    return issues.length + derogations.length + services;
+  /** À récupérer et à vérifier. */
+  sheets: async (clubId: string) => {
+    const [collect, check] = await Promise.all([listSheetsToCollect(clubId), listSheetsToCheck(clubId)]);
+    return collect.length + check.length;
   },
+  services: countServicesToCheck,
+  /** Pastille du menu, sur chaque page : ce qui attend une décision, sans la liste des feuilles à aller chercher. */
+  total: async (clubId: string) => {
+    const [issues, derogations] = await Promise.all([listIssuesToHandle(clubId), listDerogationsToAnswer(clubId)]);
+    return issues.length + derogations.length;
+  },
+  /** Pastille de Réglages : services à vérifier. */
+  settings: countServicesToCheck,
 };
 
 /** Identifiant de la requête serveur courante. */
@@ -22,7 +30,7 @@ interface SuiviCountProps {
 
 /**
  * Compteur de « Suivi », chargé sans retarder l'affichage de la page.
- * `total` est la pastille du menu, les autres le chiffre d'un onglet.
+ * `total` et `settings` sont les pastilles du menu, les autres le chiffre d'un onglet.
  *
  * `key` par requête : après un `router.refresh()`, React attendrait sinon le
  * compteur avant d'afficher la page à jour (il garde un `<Suspense>` déjà révélé).
@@ -42,11 +50,11 @@ export async function SuiviCountValue({ clubId, of }: SuiviCountProps) {
     return 0;
   });
   if (count === 0) return null;
-  if (of !== "total") return <>{count}</>;
+  if (of !== "total" && of !== "settings") return <>{count}</>;
   return (
     <span className="type-numeric inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-border-strong bg-surface-raised px-1.5 text-xs font-medium text-foreground">
       {count}
-      <span className="sr-only"> à traiter</span>
+      <span className="sr-only">{of === "settings" ? " à vérifier" : " à traiter"}</span>
     </span>
   );
 }

@@ -52,7 +52,7 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Synchronisation, Feuilles à récupérer, Stats), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Feuilles), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès publics, depuis la page Tables de marque |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
@@ -150,9 +150,11 @@ Deux circuits distincts :
 - **FBI** : identifiants chiffrés en base (jamais réaffichés), test de connexion, file de jobs (`fbi_jobs`), rapprochement du calendrier officiel, interrupteur de pause global (`platform_settings.fbi_paused_until`).
 - **Feuilles e-Marque à récupérer** (Suivi, admin du club) : matchs de championnat et de coupe joués cette saison et sans feuille (ni plateaux, ni brassages, ni 3x3), avec saison, division, date, équipes et numéro à copier ; liste par semaine, avec les dates à copier et le code de division affiché par FBI ; bouton par match qui copie le numéro et ouvre FBI (FBI ignore les critères passés dans l'adresse) ; dépôt de tous les ZIP d'un coup, rangés d'après leur nom (division, numéro et adversaire doivent concorder, sinon dépôt à la main), ou d'une feuille sur la ligne de son match. La personne télécharge elle-même dans FBI, le site n'envoie aucune requête à FBI. La feuille est conservée ; depuis la fiche du match, un admin peut en déposer une autre, et reprendre une feuille remplacée pendant 30 jours. Elle est lue dès le dépôt : score final et score de chaque période (admins), compositions et statistiques. Un fichier qui n'est pas une feuille e-Marque est refusé.
 - **e-Marque** : téléchargement de la feuille de match, lecture (texte + OCR), compositions, officiels, stats ; contrôle qualité (somme des points = score, maillots en double) ; document purgé après lecture ; suivi match par match et relance.
-- **Anomalies** : planning (gymnase fermé, matchs en même temps, équipe qui joue deux fois), feuilles de match, différences avec FBI. Une anomalie de planning ou FBI se retire et se remet ; une feuille se publie (confirmation) ou se relance.
-- **Compteurs de Suivi** (admin) : pastille du menu (anomalies à traiter + dérogations FBI à répondre) et chiffre sur les onglets Anomalies et Dérogations FBI. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
-- Écrans : `/admin/integrations`, `/admin/integrations/fbi`, `/admin/sync`, `/admin/stats`, `/admin/issues`.
+- **Anomalies** : planning (gymnase fermé, matchs en même temps, équipe qui joue deux fois) et différences avec FBI ; deux vues, « À traiter » et « Retirées » (`?vue=retirees`). Une anomalie se retire et se remet.
+- **Feuilles** (`/admin/feuilles`) : trois vues, « À récupérer », « À vérifier » (`?vue=verifier` : ce qui bloque, publier après confirmation, relancer) et « Toutes » (`?vue=toutes`, filtre `etat`). Une feuille à vérifier réunit ce que disent `emarque-tracking` et `issues`, une ligne par match. `/admin/stats` y renvoie.
+- **Dérogations FBI** : « En cours » et « Archives » (`?fbi=archives`), un filtre (`etatfbi` : conflits, puis les états FBI présents). Accepter, refuser et créer passent par une question avant l'envoi à la FFBB ; après un résultat incertain, pas de second envoi depuis la page.
+- **Compteurs** (admin) : pastille de Suivi (anomalies et feuilles à vérifier + dérogations FBI à répondre), pastille de Réglages (services à vérifier), et un chiffre sur chaque onglet. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
+- Écrans : `/admin/integrations`, `/admin/integrations/fbi`, `/admin/sync`, `/admin/feuilles`, `/admin/issues`.
 - API : `/clubs/{id}/integrations…` (FBI, FFBB, sync-runs, process-jobs, parse-documents, reconcile-schedule), `GET …/emarque-tracking`, `POST …/emarque-tracking/{mid}/relaunch`, `GET|POST …/issues…`, `GET /jobs/{jobId}`.
 
 ### 3.11 Vie d'équipe — entraînements, planning, réponses (Lot 1)
@@ -227,7 +229,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 ### Espace club (`/c/{club}`)
 | Page | Accès | Appels au chargement |
 |---|---|---|
-| `/dashboard` | membre | `matches.list`, `derogations.list`, `derogationRequests.context/list`, `issues.list` |
+| `/dashboard` | membre | `matches.list` ; selon le rôle : `derogations.list`, `issues.list`, `matchSheets.toCollect`, `emarqueTracking.list`, `services.status`, `tables.claimRequests` (admin), `accountLinks.queue` (admin, correspondant), `tables.list` (admin, responsable des tables), `derogationRequests.context/list`. Chaque lecture en panne ne touche que son bloc |
 | `/matchs` | membre | `clubs.teams`, `matches.list` |
 | `/matchs/{id}` | membre | `matches.get`, `matches.documents`, `matches.derogation`, `derogationRequests.context/list` |
 | `/resultats` | membre | `matches.list`, `standings.list` |
@@ -249,19 +251,19 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/admin/integrations` | admin | `integrations.get`, `clubs.capabilities` |
 | `/admin/integrations/fbi` | admin | `integrations.get` |
 | `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
-| `/admin/stats` | admin | `emarqueTracking.list`, compteurs |
-| `/admin/feuilles` | admin | `matchSheets.toCollect`, compteurs |
+| `/admin/stats` | admin | renvoie vers `/admin/feuilles?vue=toutes` |
+| `/admin/feuilles` | admin | `matchSheets.toCollect`, `emarqueTracking.list`, `issues.list`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
 | `/admin/teams` | admin | `clubs.teams` |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
 | `/admin/derogations` | admin | `derogations.list`, compteurs |
 | `/admin/settings` | admin | (données du club déjà chargées) |
 
-**Compteurs** (`club_admin`) : `issues.list` et `derogations.list`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club, pour la pastille de « Suivi » ; les onglets de Suivi réutilisent la même réponse.
+**Compteurs** (`club_admin`) : `issues.list`, `derogations.list` et `services.status`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club ; les onglets réutilisent la même réponse et ajoutent `matchSheets.toCollect` et `emarqueTracking.list` sur les pages de Suivi.
 
 **Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les pages sœurs de « Matchs » (sélecteur en verre à côté du titre) ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (pages sœurs Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
-Dans le menu, `/admin/issues`, `/admin/derogations`, `/admin/sync`, `/admin/feuilles` et `/admin/stats` sont les onglets de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` ceux de « Réglages ».
+Dans le menu, `/admin/issues`, `/admin/derogations` et `/admin/feuilles` sont les pages sœurs de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases`, `/admin/integrations` et `/admin/sync` celles de « Réglages ».
 
 ### Plateforme, compte, public
 | Page | Appels au chargement |
@@ -397,6 +399,9 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 ## 10. Journal des évolutions
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
+
+**2027-01-01**
+- **Refonte, administration, lot 1** (plan 38, pas en ligne) : l'accueil du club dit quoi faire (« À traiter », une ligne par sujet) ; Suivi passe de cinq onglets à trois pages ; une question avant tout envoi à la FFBB ; un match reporté, annulé ou forfait n'est plus « Prochain match ». « Synchronisation » est dans Réglages.
 
 **2026-12-31**
 - **Refonte, coachs, lot 2** (plan 38, pas en ligne) : « Préparer le match » sur la fiche, trois étapes, un seul bouton noir ; la convocation a sa page (`/matchs/{id}/convocation`), trois étapes sur téléphone, tout d'un coup sur ordinateur, brouillon enregistré au fil de l'eau ; un seul panneau de relance (match, séance, sondage), le message se copie même quand la relance est bloquée ; maillots : on choisit puis on valide, « Personne pour l'instant » retire.

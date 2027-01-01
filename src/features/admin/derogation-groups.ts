@@ -1,4 +1,5 @@
 import type { DerogationListItemDto } from "@/lib/api/derogations";
+import { against } from "@/lib/ui/against";
 
 /**
  * Regroupement des dérogations FBI PAR MATCH — retour du club, 2026-10-07 :
@@ -225,13 +226,31 @@ export function requestedSchedule(d: DerogationListItemDto): { schedule: string 
   if (d.inverserEquipe) notes.push("Inversion des équipes seulement");
   if (!asksSchedule || at === null || time === null) return { schedule: null, notes: notes.filter((note) => note === "Même salle") };
 
-  const day = new Date(at).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  return { schedule: `${day.charAt(0).toUpperCase()}${day.slice(1)} à ${time.replace(":", "h")}`, notes };
+  return { schedule: `${dayLabel(new Date(at), "UTC")}, ${time}`, notes };
 }
 
-/** « Dernière vérification sur FBI le 25/12/2026 à 10:00. », vide si rien n'a encore été lu. */
+/** Saison (de juillet à juin) d'une date : l'année ne s'écrit que hors de la saison en cours (REGLES_UI.md §8). */
+const seasonOf = (date: Date) => date.getUTCFullYear() - (date.getUTCMonth() < 6 ? 1 : 0);
+
+function dayLabel(date: Date, timeZone: string): string {
+  const day = date.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long", ...(seasonOf(date) === seasonOf(new Date()) ? {} : { year: "numeric" }) });
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}`;
+}
+
+/** « Samedi 16 janvier, 15:00 », heure française : le fuseau du serveur ou du navigateur ne compte jamais. */
+export function officialSchedule(iso: string | null | undefined): string | null {
+  const slot = parisSlot(iso);
+  return iso && slot ? `${dayLabel(new Date(iso), "Europe/Paris")}, ${slot.time}` : null;
+}
+
+/** « U15 M contre Union du Lac ». L'équipe (« Seniors 2 ») plutôt que la catégorie : le club en a plusieurs par âge. */
+export function derogationTitle(match: Pick<DerogationListItemDto, "teamName" | "categoryLabel" | "opponentName" | "isHome">): string {
+  return `${match.teamName ?? match.categoryLabel ?? "Équipe inconnue"} ${against(match.isHome, match.opponentName)}`;
+}
+
+/** « Lues sur FBI le 25 décembre à 10:00 », ou rien de lu encore. */
 export function lastCheckLabel(derogations: readonly DerogationListItemDto[]): string {
   const latest = derogations.reduce<string | null>((max, d) => (max === null || d.checkedAt > max ? d.checkedAt : max), null);
-  const slot = parisSlot(latest);
-  return slot ? ` Dernière vérification sur FBI le ${slot.date} à ${slot.time}.` : "";
+  if (!latest) return "Réponses et demandes connues de la FFBB";
+  return `Lues sur FBI le ${new Date(latest).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" })} à ${parisSlot(latest)!.time}`;
 }

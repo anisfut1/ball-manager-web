@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Copy, ExternalLink, ShieldCheck } from "lucide-react";
+import { Copy, ShieldCheck } from "lucide-react";
 import { ButtonLink, buttonClasses, IconButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
@@ -66,13 +66,9 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
       {/* Reste affiché liste vide : le bilan du dernier dépôt doit rester lisible. */}
       {matches.length > 0 || received.length > 0 ? <BulkSheetDeposit clubId={clubId} missing={missing} onReceived={(match) => setReceived((current) => [match, ...current])} onDone={() => router.refresh()} /> : null}
       <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="type-section flex items-center gap-2 text-foreground">
-            À récupérer
-            <span className="type-numeric text-sm text-muted">{missing.length}</span>
-          </h2>
-          <a href={FBI_SEARCH_URL} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "primary" })}>
-            <ExternalLink aria-hidden />
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <p className="text-reflow min-w-0 flex-1 basis-72 text-[15px] text-muted">Dans FBI, collez un numéro pour un seul match, ou les deux dates pour toute une semaine.</p>
+          <a href={FBI_SEARCH_URL} target="_blank" rel="noopener noreferrer" className={buttonClasses()}>
             Ouvrir FBI
             <span className="sr-only">(nouvel onglet)</span>
           </a>
@@ -81,9 +77,12 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
           <EmptyState icon={<ShieldCheck />} title="Aucune feuille à récupérer" description="Un match de championnat ou de coupe apparaît ici dès que la FFBB l'indique comme joué" />
         ) : (
           groupByWeek(missing).map((week) => (
-            <section key={week.key} className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-sm font-medium text-foreground">{week.label}</h3>
+            <section key={week.key} className="flex flex-col gap-2.5 pt-2">
+              <div className="flex flex-col gap-0.5 px-1">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="type-section text-foreground">{week.label}</h3>
+                  <span className="type-numeric text-sm text-muted">{week.matches.length}</span>
+                </div>
                 {week.from ? (
                   <div className="type-meta flex flex-wrap items-center gap-x-3">
                     <span>Dates dans FBI</span>
@@ -91,7 +90,7 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
                       date ? (
                         <span key={index} className="flex items-center gap-1">
                           {index === 0 ? "du" : "au"} {date}
-                          <IconButton size="sm" className="-my-2" label={`Copier la date de ${index === 0 ? "début" : "fin"}, ${date}`} onClick={() => void copy(date, "Date")}>
+                          <IconButton className="-my-2" label={`Copier la date de ${index === 0 ? "début" : "fin"}, ${date}`} onClick={() => void copy(date, "Date")}>
                             <Copy aria-hidden />
                           </IconButton>
                         </span>
@@ -112,8 +111,7 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
 
       {received.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="type-section flex items-center gap-2 text-foreground">
-            <CheckCircle2 aria-hidden className="size-4 text-success" />
+          <h2 className="type-section flex items-baseline justify-between gap-4 px-1 text-foreground">
             Reçues à l&apos;instant
             <span className="type-numeric text-sm text-muted">{received.length}</span>
           </h2>
@@ -121,11 +119,11 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
             {received.map((match) => (
               <li key={match.matchId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <div className="text-reflow min-w-0 flex-1 basis-56">
-                  <p className="text-sm font-medium text-foreground">{sheetTitle(match)}</p>
+                  <p className="text-base font-semibold text-foreground">{sheetTitle(match)}</p>
                   <p className="type-meta">{sheetDate(match)}</p>
                 </div>
                 <StatusBadge tone="success">Feuille reçue</StatusBadge>
-                <ButtonLink href={`/c/${clubSlug}/matchs/${match.matchId}?tab=emarque`} size="sm" aria-label={`Ouvrir le match ${sheetTitle(match)}`}>
+                <ButtonLink href={`/c/${clubSlug}/matchs/${match.matchId}?tab=emarque`} aria-label={`Ouvrir le match ${sheetTitle(match)}`}>
                   Ouvrir le match
                 </ButtonLink>
               </li>

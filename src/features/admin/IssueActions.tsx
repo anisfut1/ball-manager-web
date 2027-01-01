@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { FormMessage } from "@/components/ui/Field";
@@ -32,8 +31,8 @@ function useIssueAction(action: () => Promise<unknown>) {
 export function DismissIssueButton({ clubId, issueKey, title }: { clubId: string; issueKey: string; title: string }) {
   const { run, pending, message } = useIssueAction(() => browserApi.issues.dismiss(clubId, issueKey));
   return (
-    <div className="flex flex-col items-end gap-1.5">
-      <Button variant="ghost" size="sm" onClick={run} loading={pending} icon={<X />} aria-label={`Retirer : ${title}`}>
+    <div className="flex flex-col gap-2 md:items-start">
+      <Button onClick={run} loading={pending} aria-label={`Retirer : ${title}`}>
         Retirer
       </Button>
       {message}
@@ -45,7 +44,7 @@ export function RestoreIssueButton({ clubId, issueKey, title }: { clubId: string
   const { run, pending, message } = useIssueAction(() => browserApi.issues.restore(clubId, issueKey));
   return (
     <div className="flex flex-col items-end gap-1.5">
-      <Button variant="secondary" size="sm" onClick={run} loading={pending} icon={<Undo2 />} aria-label={`Remettre : ${title}`}>
+      <Button onClick={run} loading={pending} aria-label={`Remettre : ${title}`}>
         Remettre
       </Button>
       {message}
@@ -64,9 +63,9 @@ export function PublishSheetButton({ clubId, matchId, title }: { clubId: string;
   }
 
   return (
-    <div className="flex flex-col items-start gap-1.5">
+    <div className="flex flex-1 flex-col gap-2 md:flex-none">
       {confirmDialog}
-      <Button variant="secondary" size="sm" onClick={() => void handleClick()} loading={pending}>
+      <Button onClick={() => void handleClick()} loading={pending}>
         Publier quand même
       </Button>
       {message}

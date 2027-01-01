@@ -2,42 +2,54 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, CalendarClock, CheckCircle2, ChevronDown, Clock3 } from "lucide-react";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { usePathname, useSearchParams } from "next/navigation";
+import { CalendarClock, ChevronDown, ChevronRight } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { DataList } from "@/components/ui/DataList";
-import { EmptyState } from "@/components/ui/States";
+import { FilterBar } from "@/components/ui/FilterBar";
+import { FilterOptions } from "@/components/ui/FilterOptions";
 import { Notice } from "@/components/ui/Notice";
+import { SectionHeader } from "@/components/ui/PageHeader";
+import { EmptyState } from "@/components/ui/States";
 import { cn } from "@/components/ui/cn";
+import { against } from "@/lib/ui/against";
+import { displayName } from "@/lib/ui/display-name";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import type { DerogationListItemDto, RespondToDerogationDto, RespondToDerogationResultDto } from "@/lib/api/derogations";
 import { RespondToDerogationAction } from "@/features/derogations/RespondToDerogationAction";
-import { changesKnown, derogationStage, derogationVerdict, describeRequestedChanges, etatTone, groupDerogationsByMatch, hasDerogationDetail, isRetainedSchedule, requestedSchedule, supersededBy, type DerogationMatchGroup, type DerogationStage, type DerogationVerdict } from "./derogation-groups";
+import {
+  changesKnown,
+  derogationStage,
+  derogationTitle,
+  derogationVerdict,
+  describeRequestedChanges,
+  etatTone,
+  groupDerogationsByMatch,
+  hasDerogationDetail,
+  isRetainedSchedule,
+  officialSchedule,
+  parisSlot,
+  requestedSchedule,
+  supersededBy,
+  type DerogationMatchGroup,
+  type DerogationStage,
+  type DerogationVerdict,
+} from "./derogation-groups";
 import { DerogationResponseNotice } from "./DerogationResponseNotice";
 
-// `timeZone: "Europe/Paris"` explicite partout ci-dessous — jamais le
-// fuseau ambiant du runtime (UTC côté rendu serveur Vercel, potentiellement
-// différent aussi côté navigateur) : demande du club, 2026-09-27,
-// "elle est a 18h sur notre outil" alors que FBI/FFBB disent 20h pour la
-// MÊME rencontre — `match_datetime` était pourtant déjà stocké juste en
-// UTC, seul l'affichage oubliait de reconvertir en heure française. Le
-// basket géré ici n'existe qu'en France : toujours Europe/Paris.
+/** Heure française partout (demande du club, 2026-09-27) : jamais le fuseau du serveur ou du navigateur. */
 function formatDateTime(value: string | null | undefined): string {
-  return value ? new Date(value).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) : "—";
+  return value ? new Date(value).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Inconnue";
 }
 
-/**
- * "en prenant le créneau du match de 15h" (demande du club, 2026-09-26) —
- * affiche la plage 2h COMPLÈTE du match déjà prévu, jamais juste son heure
- * de début, pour que l'alerte explique elle-même pourquoi il y a conflit.
- */
-function formatSlotRange(matchDatetimeIso: string): string {
-  const start = new Date(matchDatetimeIso);
-  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
-  const dateLabel = start.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
-  const startLabel = start.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
-  const endLabel = end.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
-  return `le ${dateLabel} de ${startLabel} à ${endLabel}`;
+/** La plage de 2 h COMPLÈTE du match déjà prévu (demande du club, 2026-09-26) : l'alerte explique elle-même le conflit. */
+function conflictText(derogation: DerogationListItemDto): string | null {
+  const conflict = derogation.scheduleConflict;
+  if (!conflict) return null;
+  const end = parisSlot(new Date(Date.parse(conflict.matchDatetime) + 2 * 3_600_000).toISOString())!.time;
+  return `Un match est déjà prévu : ${conflict.teamName ?? "une équipe du club"} ${against(true, conflict.opponentName)} (rencontre ${conflict.numero ?? "sans numéro"}), ${officialSchedule(conflict.matchDatetime)!.toLowerCase()} à ${end}${conflict.venueLabel ? `, ${displayName(conflict.venueLabel)}` : ""}`;
 }
 
 /**
@@ -57,166 +69,156 @@ function resolveDemandeurTeam(derogation: Pick<DerogationListItemDto, "demandeur
   return null;
 }
 
+const ALL = "";
+const CONFLICTS = "conflits";
+
 /**
- * "sur la page dérogation met moi un filtre avec des boutons pour choisir
- * par état" — les boutons sont générés DYNAMIQUEMENT à partir des `etat`
- * réellement présents dans la liste reçue de ball-manager-back (jamais un
- * libellé FBI deviné/codé en dur : voir docs/FBI.md côté ball-manager-back,
- * les vraies valeurs — "En Cours", "Acceptée par...", "Refusée" — ne sont
- * connues qu'à l'exécution). Filtre 100% client (la liste complète est déjà
- * chargée), aucun aller-retour serveur par clic.
+ * Dérogations officielles connues du club, une carte ou une ligne par match, historique complet à l'intérieur (retour du
+ * club, 2026-10-07). Deux vues, un filtre : conflits, puis les états FBI réellement présents, jamais un libellé deviné.
+ * Partagée avec l'espace licencié (`informal`), d'où des paramètres d'adresse à elle : la page en a d'autres.
  */
 export function DerogationsList({
   clubId,
   derogations,
   matchBasePath,
   readOnly = false,
+  informal = false,
   respond,
   onChanged,
+  action,
+  notice,
 }: {
   /** Requis pour répondre à une dérogation — absent en lecture seule. */
   clubId?: string;
   derogations: DerogationListItemDto[];
   /** Préfixe des liens vers la fiche match (`/c/{slug}/matchs` ou `/public/{slug}/matchs`). */
   matchBasePath: string;
-  /**
-   * Espace public (licencié admin reconnu par lien personnel, retour du
-   * club, 2026-10-01) : consultation uniquement, jamais d'accepter/refuser
-   * — une écriture FBI exige une vraie session club_admin.
-   */
+  /** Consultation seule : une écriture FBI exige un droit que l'API revérifie. */
   readOnly?: boolean;
+  /** Espace licencié : on tutoie. */
+  informal?: boolean;
   /** Espace public, coordinateur / admin (2026-10-02) : accepter / refuser via le lien personnel. */
   respond?: (derogationId: string, body: RespondToDerogationDto) => Promise<RespondToDerogationResultDto>;
   /** Espace public : la liste vient du navigateur, à recharger après une réponse. */
   onChanged?: () => void;
+  /** À droite du filtre : « Vérifier sur FBI ». */
+  action?: ReactNode;
+  /** Où en est cette action, sous la barre. */
+  notice?: ReactNode;
 }) {
-  const CONFLICTS = "__conflits__";
-  const [selectedEtat, setSelectedEtat] = useState<string | null>(null);
-  // Matchs passés archivés (retour du club, 2026-10-08) : masqués par défaut.
-  const [showArchives, setShowArchives] = useState(false);
-  // Instant de référence "match passé / à venir", figé au montage.
+  const params = useSearchParams();
+  const pathname = usePathname();
+  // Instant de référence « match passé / à venir », figé au montage.
   const [now] = useState(() => Date.now());
-
-  // Une carte par match, historique complet à l'intérieur (retour du club, 2026-10-07).
+  const archives = params.get("fbi") === "archives";
   const allGroups = useMemo(() => groupDerogationsByMatch(derogations), [derogations]);
-  const isPast = (group: DerogationMatchGroup) => (group.match.matchDatetime ? Date.parse(group.match.matchDatetime) < now : false);
-  const archivedCount = allGroups.filter(isPast).length;
-  // Une dérogation qui attend la réponse du club n'est jamais archivée.
-  const groups = allGroups.filter((group) => (showArchives ? isPast(group) && !group.actionRequired : !isPast(group) || group.actionRequired));
-
-  // Filtre par état : compte les MATCHS ayant au moins une dérogation dans cet état.
-  const etatCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const group of groups) {
-      for (const etat of new Set(group.derogations.map((d) => d.etat).filter((e): e is string => Boolean(e)))) {
-        counts.set(etat, (counts.get(etat) ?? 0) + 1);
-      }
-    }
-    // Tri alphabétique — pas d'ordre de priorité FBI connu/confirmé, jamais deviné.
-    return Array.from(counts.entries()).sort(([a], [b]) => a.localeCompare(b, "fr"));
-  }, [groups]);
-
-  // Conflits de créneau (retour du club, 2026-10-08 : "un filtre conflits pour voir les conflits").
   const hasConflict = (group: DerogationMatchGroup) => group.derogations.some((d) => d.scheduleConflict);
-  const conflictCount = groups.filter(hasConflict).length;
+  // Un match passé est archivé (retour du club, 2026-10-08), sauf s'il attend encore une réponse du club.
+  const groups = allGroups.filter((group) => !group.actionRequired && isPast(group, now) === archives || (group.actionRequired && !archives));
 
-  const filtered =
-    selectedEtat === null
-      ? groups
-      : selectedEtat === CONFLICTS
-        ? groups.filter(hasConflict)
-        : groups.filter((group) => group.derogations.some((d) => d.etat === selectedEtat));
+  const states = new Map<string, number>();
+  for (const group of groups) for (const etat of new Set(group.derogations.map((d) => d.etat).filter((e): e is string => Boolean(e)))) states.set(etat, (states.get(etat) ?? 0) + 1);
+  const options = [
+    { value: ALL, label: "Toutes", count: groups.length },
+    { value: CONFLICTS, label: "Conflits", count: groups.filter(hasConflict).length },
+    // Ordre alphabétique : FBI ne dit pas lequel compte le plus.
+    ...[...states].sort(([a], [b]) => a.localeCompare(b, "fr")).map(([etat, count]) => ({ value: etat, label: etat, count })),
+  ];
+  const filter = options.find((o) => o.value === (params.get("etatfbi") ?? ALL)) ?? options[0]!;
+  const shown = filter.value === ALL ? groups : filter.value === CONFLICTS ? groups.filter(hasConflict) : groups.filter((group) => group.derogations.some((d) => d.etat === filter.value));
+  const choose = (value: string) => rememberInUrl({ etatfbi: value || null });
+  const reset = new URLSearchParams(params.toString());
+  reset.delete("etatfbi");
 
-  if (derogations.length === 0) {
-    return (
-      <EmptyState
-        icon={<CalendarClock />}
-        title="Aucune dérogation connue"
-        description={
-          readOnly
-            ? "Aucune demande de dérogation n'a encore été récupérée depuis FBI pour ce club."
-            : "Les demandes de dérogation apparaîtront après une vérification globale, à lancer depuis Intégrations → FBI."
-        }
-      />
-    );
-  }
+  const stages: { key: DerogationStage; title: string }[] = [
+    { key: "answer", title: informal ? "On attend ta réponse" : "On attend votre réponse" },
+    { key: "waiting", title: "En attente de l'adversaire ou de la FFBB" },
+    { key: "done", title: "Terminées" },
+  ];
+  const responder = { clubId, readOnly, respond, onChanged };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div role="group" aria-label="Période" className="flex gap-1.5">
-        <FilterButton active={!showArchives} onClick={() => { setShowArchives(false); setSelectedEtat(null); }} count={allGroups.length - archivedCount}>
-          À venir
-        </FilterButton>
-        <FilterButton active={showArchives} onClick={() => { setShowArchives(true); setSelectedEtat(null); }} count={archivedCount}>
-          Archives (matchs passés)
-        </FilterButton>
-      </div>
-      <div role="group" aria-label="Filtrer par état" className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        <FilterButton active={selectedEtat === null} onClick={() => setSelectedEtat(null)} count={groups.length}>
-          Tous les matchs
-        </FilterButton>
-        <FilterButton active={selectedEtat === CONFLICTS} onClick={() => setSelectedEtat(CONFLICTS)} count={conflictCount}>
-          Conflits
-        </FilterButton>
-        {etatCounts.map(([etat, count]) => (
-          <FilterButton key={etat} active={selectedEtat === etat} onClick={() => setSelectedEtat(etat)} count={count}>
-            {etat}
-          </FilterButton>
-        ))}
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start">
+        <ChoiceSegments
+          label="Période"
+          value={archives ? "archives" : "active"}
+          onChange={(next) => rememberInUrl({ fbi: next === "archives" ? "archives" : null, etatfbi: null })}
+          className="md:w-[17rem]"
+          items={[
+            { value: "active", label: "En cours" },
+            { value: "archives", label: "Archives" },
+          ]}
+        />
+        <div className="min-w-0 md:flex-1">
+          <FilterBar label={filter.label} resetHref={filter.value === ALL ? null : `${pathname}${reset.size ? `?${reset}` : ""}`} add={action}>
+            {(close) => (
+              <FilterOptions
+                label="État"
+                value={filter.value}
+                options={options}
+                onChange={(value) => {
+                  close();
+                  choose(value);
+                }}
+              />
+            )}
+          </FilterBar>
+        </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {notice}
+
+      {shown.length === 0 ? (
         <EmptyState
-          title={selectedEtat === CONFLICTS ? "Aucun conflit de créneau" : showArchives ? "Aucun match passé pour ce filtre" : "Aucun match à venir pour ce filtre"}
-          description={showArchives ? "Un autre filtre peut donner des résultats." : "Un autre filtre peut donner des résultats. Les matchs passés sont dans les archives."}
-          compact
+          compact={derogations.length > 0}
+          icon={<CalendarClock />}
+          title={filter.value === CONFLICTS ? "Aucun conflit de créneau" : filter.value !== ALL ? "Aucune dérogation dans cet état" : archives ? "Aucune dérogation archivée" : derogations.length ? "Aucune dérogation en cours" : "Aucune dérogation connue"}
+          description={
+            filter.value !== ALL
+              ? "Les autres sont masquées par le filtre."
+              : archives
+                ? "Les dérogations des matchs passés arrivent ici."
+                : derogations.length
+                  ? "Celles des matchs passés sont dans les archives."
+                  : readOnly
+                    ? "Aucune demande de dérogation n'a encore été lue sur FBI pour ce club."
+                    : "Les demandes apparaissent après une lecture de FBI, faite chaque jour."
+          }
+          action={filter.value !== ALL ? <Button onClick={() => choose(ALL)}>Tout afficher</Button> : undefined}
         />
-      ) : (
-        <div className="flex flex-col gap-7">
-          {STAGES.map((stage) => {
-            const list = filtered.filter((group) => derogationStage(group) === stage.key);
-            if (list.length === 0) return null;
-            return (
-              <section key={stage.key} className="flex flex-col gap-3">
-                <h2 className="type-section flex items-center gap-2 text-foreground">
-                  {stage.icon}
-                  {stage.title}
-                  <span className="type-numeric text-sm text-muted">{list.length}</span>
-                </h2>
-                <ul className="flex flex-col gap-3">
-                  {list.map((group) => (
-                    <li key={group.key}>
-                      <MatchDerogationsCard group={group} now={now} matchBasePath={matchBasePath} clubId={clubId} readOnly={readOnly} respond={respond} onChanged={onChanged} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      )}
+      ) : null}
+
+      {stages.map((stage) => {
+        const list = shown.filter((group) => derogationStage(group) === stage.key);
+        if (list.length === 0) return null;
+        return (
+          <section key={stage.key} aria-labelledby={`fbi-${stage.key}`} className="flex flex-col gap-3">
+            <SectionHeader id={`fbi-${stage.key}`} title={stage.title} className="px-1" action={<span className="type-numeric text-sm text-muted">{list.length}</span>} />
+            {stage.key === "answer" ? (
+              list.map((group) => <ToAnswer key={group.key} group={group} matchBasePath={matchBasePath} {...responder} />)
+            ) : (
+              <ul className="surface-card divide-y divide-border px-5">
+                {list.map((group) => (
+                  <li key={group.key}>
+                    <MatchLine group={group} matchBasePath={matchBasePath} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
 
-const STAGES: { key: DerogationStage; title: string; icon: ReactNode }[] = [
-  { key: "answer", title: "À répondre", icon: <BellRing aria-hidden className="size-4 text-warning" /> },
-  { key: "waiting", title: "En attente d'une réponse", icon: <Clock3 aria-hidden className="size-4 text-info" /> },
-  { key: "done", title: "Terminées", icon: <CheckCircle2 aria-hidden className="size-4 text-success" /> },
-];
-
-/** "Samedi 26 septembre 2026 à 17h30" — heure française, sans secondes. */
-function formatOfficialSchedule(iso: string): string {
-  const value = new Date(iso);
-  const day = value.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const time = value.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).replace(":", "h");
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)} à ${time}`;
-}
+const isPast = (group: DerogationMatchGroup, now: number): boolean => (group.match.matchDatetime ? Date.parse(group.match.matchDatetime) < now : false);
 
 const VERDICT_TEXT: Record<Exclude<DerogationVerdict["kind"], "action_required">, string> = {
-  pending: "Demande en cours : réponse de l'adversaire ou de l'organisme dirigeant attendue. L'horaire officiel ne change pas tant qu'elle n'est pas acceptée.",
-  accepted_current: "Dérogation acceptée : le match se joue à l'horaire officiel.",
-  all_refused: "Demande(s) refusée(s) : l'horaire n'a pas changé, le match se joue à l'horaire officiel.",
+  pending: "Réponse de l'adversaire ou de la FFBB attendue. L'horaire officiel ne change pas d'ici là.",
+  accepted_current: "Acceptée : le match se joue à l'horaire officiel.",
+  all_refused: "Refusée : l'horaire n'a pas changé.",
   settled: "Plus rien en attente. L'horaire en vigueur est l'horaire officiel.",
 };
 
@@ -227,137 +229,167 @@ interface ResponderProps {
   onChanged?: () => void;
 }
 
-function MatchDerogationsCard({ group, now, matchBasePath, ...responder }: ResponderProps & { group: DerogationMatchGroup; now: number; matchBasePath: string }) {
-  const { match, derogations } = group;
-  const isPast = match.matchDatetime ? Date.parse(match.matchDatetime) < now : false;
-  const verdict = derogationVerdict(group).kind;
-  const history = derogations.filter((d) => !d.actionRequired);
-  // `teamName` (ex. "Seniors 2") plutôt que `categoryLabel` ("Seniors") : le club a plusieurs
-  // équipes par catégorie (2026-09-26). Repli sur la catégorie si l'équipe n'est pas résolue.
-  const team = match.teamName ?? match.categoryLabel ?? "Équipe ?";
-  const opponent = match.opponentName ?? "?";
-  const title = match.isHome === false ? `${opponent} – ${team}` : `${team} – ${opponent}`;
-  const href = `${matchBasePath}/${match.matchId}`;
+const FOLD = "flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[15px] font-medium text-muted hover:text-foreground [&::-webkit-details-marker]:hidden";
+
+/** « Aujourd'hui » barré → « Demandé ». Ce que FBI ne dit pas n'est pas inventé. */
+function Change({ derogation }: { derogation: DerogationListItemDto }) {
+  const requested = requestedSchedule(derogation);
   return (
-    <Card className="flex flex-col gap-3" data-glow={group.actionRequired || undefined}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="text-reflow min-w-0 flex-1 basis-60">
-          <h3 className="type-card text-foreground">
-            <Link href={href} className="underline-offset-4 hover:text-accent-text hover:underline">
-              {title}
-            </Link>{" "}
-            <span className="text-[13px] font-normal text-muted">Rencontre {match.numero ?? "?"}</span>
-          </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground">
-            <span className="text-muted">Horaire officiel :</span>
-            {match.matchDatetime ? formatOfficialSchedule(match.matchDatetime) : "date inconnue"}
-            {match.matchDatetime ? (
-              <StatusBadge size="sm">
-                {isPast ? "Match passé" : "À venir"}
-              </StatusBadge>
-            ) : null}
-          </p>
-          {match.venueLabel ? <p className="type-meta">{match.venueLabel}</p> : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {group.actionRequired ? (
-            <StatusBadge tone="warning" icon={<BellRing />}>
-              Action requise
-            </StatusBadge>
-          ) : null}
-          <ButtonLink href={href} variant="secondary" size="sm" aria-label={`Ouvrir le match ${title}`}>
-            Ouvrir le match
-          </ButtonLink>
-        </div>
+    <dl className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+      <div className="text-reflow min-w-0">
+        <dt className="text-sm text-muted">Aujourd&apos;hui</dt>
+        <dd className={cn("type-numeric text-base font-semibold leading-snug tracking-[-0.02em]", requested.schedule ? "text-muted line-through" : "text-foreground")}>{officialSchedule(derogation.matchDatetime) ?? "Date inconnue"}</dd>
+        {derogation.venueLabel ? <dd className="text-sm text-muted">{displayName(derogation.venueLabel)}</dd> : null}
       </div>
+      <ChevronRight aria-hidden className="size-[18px] text-muted" />
+      <div className="text-reflow min-w-0">
+        <dt className="text-sm text-muted">Demandé</dt>
+        <dd className="type-numeric text-base font-semibold leading-snug tracking-[-0.02em] text-foreground">{requested.schedule ?? changesText(derogation)}</dd>
+        {requested.notes.length ? <dd className="text-sm text-muted">{requested.notes.join(", ")}</dd> : null}
+      </div>
+    </dl>
+  );
+}
 
-      {verdict === "action_required" ? derogations.filter((d) => d.actionRequired).map((d) => <DerogationToAnswer key={d.id} derogation={d} {...responder} />) : <p className="text-sm text-muted">{VERDICT_TEXT[verdict]}</p>}
+/** Un match qui attend la réponse du club : tout ce qu'il faut pour décider, sans rien ouvrir. */
+function ToAnswer({ group, matchBasePath, clubId, readOnly, respond, onChanged }: ResponderProps & { group: DerogationMatchGroup; matchBasePath: string }) {
+  const title = derogationTitle(group.match);
+  const history = group.derogations.filter((d) => !d.actionRequired);
+  return (
+    <article aria-label={title} className="surface-card @container flex flex-col gap-4 p-5 sm:p-6">
+      <Link href={`${matchBasePath}/${group.match.matchId}`} className="row-link flex items-start gap-3">
+        <span className="text-reflow min-w-0 flex-1">
+          <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.03em] text-foreground">{title}</h3>
+          <span className="block text-sm text-muted">Rencontre {group.match.numero ?? "sans numéro"}</span>
+        </span>
+        <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron mt-1 size-[18px] shrink-0 text-subtle" />
+      </Link>
+      {group.derogations
+        .filter((d) => d.actionRequired)
+        .map((derogation) => {
+          const conflict = conflictText(derogation);
+          const { response } = derogation;
+          const requested = requestedSchedule(derogation).schedule;
+          return (
+            <div key={derogation.id} className="flex flex-col gap-4">
+              <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_260px] @3xl:items-center @3xl:gap-8">
+                <div className="flex min-w-0 flex-col gap-3">
+                  <Change derogation={derogation} />
+                  {derogation.motif ? <p className="text-reflow text-[15px] text-foreground">«&nbsp;{derogation.motif}&nbsp;»</p> : null}
+                  <p className="text-reflow text-sm text-muted">{deposit(derogation)}</p>
+                  {conflict ? <Notice tone="warning">{conflict}</Notice> : null}
+                  {response ? <DerogationResponseNotice response={response} /> : null}
+                </div>
+                {!readOnly && derogation.id && (respond || clubId) ? (
+                  <RespondToDerogationAction
+                    // Suivi relu : la réponse est à redonner, ou déjà en route. On repart de ce que dit la liste.
+                    key={`${response?.state}|${response?.answeredAt}`}
+                    clubId={clubId}
+                    derogationId={derogation.id}
+                    title={title}
+                    outcome={requested ? requested.toLowerCase() : null}
+                    warning={conflict}
+                    submit={respond ? (body) => respond(derogation.id, body) : undefined}
+                    // Un second envoi pour le même match est refusé par l'API tant que le premier n'est pas passé.
+                    locked={response?.state === "waiting" || response?.state === "sent"}
+                    onChanged={onChanged}
+                  />
+                ) : null}
+              </div>
+              <details className="group border-t border-border pt-2">
+                <summary className={FOLD}>
+                  Tous les détails
+                  <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pt-3">
+                  <DerogationDetails derogation={derogation} />
+                </div>
+              </details>
+            </div>
+          );
+        })}
+      {history.length ? <History group={group} list={history} /> : null}
+    </article>
+  );
+}
 
-      {history.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
-          <p className="type-eyebrow">{derogations.length === 1 ? "La dérogation" : `Historique : ${derogations.length} dérogations`}</p>
-          <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface" aria-label="Historique des dérogations de ce match">
-            {history.map((derogation) => (
-              <li key={derogation.id}>
-                <DerogationEntry derogation={derogation} replacedOn={isRetainedSchedule(derogation) ? null : supersededBy(derogation, derogations)} />
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-    </Card>
+/** Un match où rien n'est à faire : une ligne, qui s'ouvre sur sa situation et son historique. */
+function MatchLine({ group, matchBasePath }: { group: DerogationMatchGroup; matchBasePath: string }) {
+  const { match, derogations } = group;
+  const title = derogationTitle(match);
+  const verdict = derogationVerdict(group).kind;
+  const last = derogations.at(-1)!;
+  const requested = requestedSchedule(last).schedule;
+  return (
+    <details className="group">
+      <summary className="@container cursor-pointer list-none py-4 [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-4">
+          <span className="grid min-w-0 flex-1 gap-x-6 gap-y-1 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto] @3xl:items-center">
+            <span className="text-reflow min-w-0">
+              <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{title}</span>
+              <span className="block text-sm text-muted">Rencontre {match.numero ?? "sans numéro"}</span>
+            </span>
+            <span className="type-numeric text-reflow text-[15px] text-foreground">
+              {requested && verdict === "pending" ? (
+                <>
+                  <s className="text-muted">{officialSchedule(match.matchDatetime) ?? "Date inconnue"}</s> <ChevronRight aria-label="vers" className="inline size-3.5 text-subtle" /> <b className="font-semibold">{requested}</b>
+                </>
+              ) : (
+                (officialSchedule(match.matchDatetime) ?? "Date inconnue")
+              )}
+            </span>
+            <StatusBadge size="sm" tone={etatTone(last.etat)}>
+              {last.etat ?? "État inconnu"}
+            </StatusBadge>
+          </span>
+          <ChevronDown aria-hidden className="size-[18px] shrink-0 text-subtle transition-transform group-open:rotate-180" />
+        </span>
+      </summary>
+      <div className="flex flex-col gap-4 pb-5">
+        <p className="text-reflow text-[15px] text-foreground">{verdict === "action_required" ? null : VERDICT_TEXT[verdict]}</p>
+        <History group={group} list={derogations} />
+        <ButtonLink href={`${matchBasePath}/${match.matchId}`} className="self-start" aria-label={`Ouvrir le match ${title}`}>
+          Ouvrir le match
+        </ButtonLink>
+      </div>
+    </details>
+  );
+}
+
+function History({ group, list }: { group: DerogationMatchGroup; list: DerogationListItemDto[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-semibold text-muted">{group.derogations.length === 1 ? "La dérogation" : `Historique : ${group.derogations.length} dérogations`}</p>
+      <ol className="divide-y divide-border rounded-[var(--radius-md)] bg-surface-sunken px-4" aria-label="Historique des dérogations de ce match">
+        {list.map((derogation) => (
+          <li key={derogation.id}>
+            <DerogationEntry derogation={derogation} replacedOn={isRetainedSchedule(derogation) ? null : supersededBy(derogation, group.derogations)} />
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
 function changesText(derogation: DerogationListItemDto): string {
   const changes = describeRequestedChanges(derogation);
-  if (changes.length > 0) return changes.join(" · ");
+  if (changes.length > 0) return changes.join(", ");
   if (!hasDerogationDetail(derogation)) return "Détail non récupéré sur FBI";
   return changesKnown(derogation) ? "Aucun changement coché sur FBI" : "Changement non précisé";
 }
 
 function deposit(derogation: DerogationListItemDto): string {
   const requester = resolveDemandeurTeam(derogation) ?? derogation.demandeur;
-  return `${derogation.dateDepot ? `Déposée le ${derogation.dateDepot}` : "Date de dépôt inconnue"}${requester ? ` par ${requester}` : ""}${derogation.motif ? ` · « ${derogation.motif} »` : ""}`;
-}
-
-/** Une demande qui attend la réponse du club : tout ce qu'il faut pour décider, sans rien ouvrir. */
-function DerogationToAnswer({ derogation, clubId, readOnly, respond, onChanged }: ResponderProps & { derogation: DerogationListItemDto }) {
-  const requested = requestedSchedule(derogation);
-  const { response } = derogation;
-  // Un second envoi pour le même match est refusé par l'API tant que le premier n'est pas passé.
-  const locked = response?.state === "waiting" || response?.state === "sent";
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="grid items-center gap-3 rounded-[var(--radius-md)] border border-border bg-surface px-4 py-3 sm:grid-cols-[1fr_auto_1fr]">
-        <div>
-          <p className="type-eyebrow">Aujourd&apos;hui</p>
-          <p className="text-sm font-medium text-foreground">{derogation.matchDatetime ? formatOfficialSchedule(derogation.matchDatetime) : "Date inconnue"}</p>
-          {derogation.venueLabel ? <p className="type-meta">{derogation.venueLabel}</p> : null}
-        </div>
-        <ArrowRight aria-hidden className="hidden size-4 text-subtle sm:block" />
-        <div>
-          <p className="type-eyebrow">Demandé</p>
-          <p className="text-sm font-medium text-foreground">{requested.schedule ?? changesText(derogation)}</p>
-          {requested.notes.length > 0 ? <p className="type-meta">{requested.notes.join(" · ")}</p> : null}
-        </div>
-      </div>
-      <p className="text-sm text-muted">{deposit(derogation)}</p>
-      <ScheduleConflict derogation={derogation} />
-      {response ? <DerogationResponseNotice response={response} /> : null}
-      {!readOnly && derogation.id && (respond || clubId) ? (
-        <RespondToDerogationAction clubId={clubId} derogationId={derogation.id} submit={respond ? (body) => respond(derogation.id, body) : undefined} locked={locked} onChanged={onChanged} />
-      ) : null}
-      <details open className="group border-t border-border pt-3 [&_summary::-webkit-details-marker]:hidden">
-        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-[13px] text-muted">
-          <ChevronDown aria-hidden className="size-3.5 transition-transform duration-150 group-open:rotate-180" />
-          Tous les détails
-        </summary>
-        <div className="pt-3">
-          <DerogationDetails derogation={derogation} />
-        </div>
-      </details>
-    </div>
-  );
-}
-
-function ScheduleConflict({ derogation }: { derogation: DerogationListItemDto }) {
-  const conflict = derogation.scheduleConflict;
-  if (!conflict) return null;
-  return (
-    <Notice tone="danger" title="Conflit de créneau (un match dure 2h)">
-      {conflict.teamName ?? "Un match du club"} contre {conflict.opponentName ?? "?"} (rencontre {conflict.numero ?? "?"}) est déjà prévu {formatSlotRange(conflict.matchDatetime)}
-      {conflict.venueLabel ? `, ${conflict.venueLabel}` : ""}.
-    </Notice>
-  );
+  return `${derogation.dateDepot ? `Déposée le ${derogation.dateDepot}` : "Date de dépôt inconnue"}${requester ? ` par ${displayName(requester)}` : ""}`;
 }
 
 function DerogationEntry({ derogation, replacedOn }: { derogation: DerogationListItemDto; /** Date de dépôt de la dérogation acceptée plus récente qui l'a remplacée. */ replacedOn: string | null }) {
+  const conflict = conflictText(derogation);
   return (
-    <>
-      <details className="group [&_summary::-webkit-details-marker]:hidden">
-        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5">
-          <span className="flex flex-wrap items-center gap-1.5">
+    <details className="group/entry">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="text-reflow min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-4">
             <StatusBadge tone={etatTone(derogation.etat)} size="sm">
               {derogation.etat ?? "État inconnu"}
             </StatusBadge>
@@ -366,27 +398,22 @@ function DerogationEntry({ derogation, replacedOn }: { derogation: DerogationLis
                 Horaire retenu
               </StatusBadge>
             ) : replacedOn ? (
-              <StatusBadge tone="neutral" size="sm">
-                Remplacée le {replacedOn.split(" ")[0]}
-              </StatusBadge>
+              <StatusBadge size="sm">Remplacée le {replacedOn.split(" ")[0]}</StatusBadge>
             ) : null}
           </span>
-          <span className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-            <span className="text-sm font-medium text-foreground">{changesText(derogation)}</span>
-            <span className="type-meta">{deposit(derogation)}</span>
+          <span className="mt-1 block text-[15px] font-semibold text-foreground">{changesText(derogation)}</span>
+          <span className="block text-sm text-muted">
+            {deposit(derogation)}
+            {derogation.motif ? `, «\u00a0${derogation.motif}\u00a0»` : ""}
           </span>
-          <ChevronDown aria-hidden className="size-4 shrink-0 text-subtle transition-transform duration-150 group-open:rotate-180" />
-        </summary>
-        <div className="border-t border-border bg-surface-raised px-4 py-4">
-          <DerogationDetails derogation={derogation} />
-        </div>
-      </details>
-      {derogation.scheduleConflict ? (
-        <div className="px-3 pb-3">
-          <ScheduleConflict derogation={derogation} />
-        </div>
-      ) : null}
-    </>
+          {conflict ? <span className="mt-1 block text-sm font-medium text-warning">{conflict}</span> : null}
+        </span>
+        <ChevronDown aria-hidden className="size-4 shrink-0 text-subtle transition-transform group-open/entry:rotate-180" />
+      </summary>
+      <div className="border-t border-border py-4">
+        <DerogationDetails derogation={derogation} />
+      </div>
+    </details>
   );
 }
 
@@ -427,22 +454,5 @@ function DerogationDetails({ derogation }: { derogation: DerogationListItemDto }
         </div>
       ) : null}
     </div>
-  );
-}
-
-function FilterButton({ active, onClick, count, children }: { active: boolean; onClick: () => void; count: number; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border px-3 text-[13px] font-medium transition-[background-color,border-color,box-shadow,color] duration-150",
-        active ? "border-foreground bg-foreground text-surface-raised" : "border-border bg-surface-raised text-muted shadow-1 hover:border-border-strong hover:text-foreground",
-      )}
-    >
-      {children}
-      <span className={cn("type-numeric rounded-full px-1.5 text-xs leading-5", active ? "bg-surface-raised/70" : "bg-surface-muted")}>{count}</span>
-    </button>
   );
 }

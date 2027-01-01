@@ -13,7 +13,7 @@ import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 
 /** Le prochain match : une photo, et tout ce qu'il faut savoir sur une plaque de verre (plan 38). */
-export function NextMatchCard({ match, href, club, timezone }: { match: MatchListItemDto; href: string; club: MatchCardClub; timezone: string }) {
+export function NextMatchCard({ match, href, club, timezone, named = false }: { /** Écrit « Prochain match » sur la plaque, quand la page ne le dit pas ailleurs. */ named?: boolean; match: MatchListItemDto; href: string; club: MatchCardClub; timezone: string }) {
   const parts = matchDateParts(match.matchDatetime);
   const ours = clubSideLabel(match, club.name);
   const title = `${ours} ${against(match.isHome, match.opponentName)}`;
@@ -47,7 +47,8 @@ export function NextMatchCard({ match, href, club, timezone }: { match: MatchLis
       </span>
       <span className="flex flex-col gap-1 rounded-[calc(var(--radius-xl)-10px)] bg-[rgb(20_14_10/0.62)] px-4 py-3.5 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22)] backdrop-blur-xl">
         <span className="text-[13px] font-medium text-white/85">
-          <span className="inline-block first-letter:uppercase">{day ?? "Date à fixer"}</span>
+          {named ? "Prochain match, " : null}
+          {named ? (day ?? "date à fixer") : <span className="inline-block first-letter:uppercase">{day ?? "Date à fixer"}</span>}
           {parts ? `, ${parts.time}` : null}
         </span>
         <span className="text-reflow text-[21px] font-semibold leading-[1.15] tracking-[-0.03em]">

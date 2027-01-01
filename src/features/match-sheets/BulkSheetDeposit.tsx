@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type DragEvent } from "react";
-import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { plural } from "@/features/polls/format";
@@ -77,14 +76,14 @@ export function BulkSheetDeposit({ clubId, missing, onReceived, onDone }: { club
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
       }}
       onDrop={onDrop}
-      className={cn("surface-card flex flex-col gap-4 border-dashed px-4 py-5 transition-colors sm:px-5", dragging && "bg-accent-soft")}
+      className={cn("surface-card flex flex-col gap-4 p-5 transition-colors", dragging && "bg-surface-sunken")}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1 basis-72">
-          <h2 className="type-card text-foreground">Déposez tous vos ZIP ici</h2>
-          <p className="type-meta">Chaque feuille va seule sur son match. Celles déjà reçues sont ignorées.</p>
+          <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-foreground">Plusieurs feuilles ?</h2>
+          <p className="text-sm text-muted">Déposez tous vos ZIP ici, chacun va sur son match. Ceux déjà reçus sont ignorés.</p>
         </div>
-        <Button variant="primary" loading={progress !== null} icon={<Upload aria-hidden />} onClick={() => input.current?.click()}>
+        <Button variant="primary" loading={progress !== null} onClick={() => input.current?.click()}>
           {progress ? `Fichier ${progress.done} sur ${progress.total}` : "Choisir les fichiers"}
         </Button>
         <input ref={input} type="file" accept=".zip,application/zip" multiple hidden aria-label="Fichiers des feuilles" onChange={(event) => void deposit(event.target.files)} />

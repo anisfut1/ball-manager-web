@@ -30,11 +30,12 @@ afterEach(() => {
 const renderLayout = async () => render(await ClubLayout({ children: null, params: Promise.resolve({ clubSlug: "demo" }) }));
 
 describe("layout club — pastille de Suivi", () => {
-  it("club_admin : une pastille avec le total du club", async () => {
+  it("club_admin : Suivi et Réglages disent chacun ce qui attend", async () => {
     roles = ["club_admin"];
     await renderLayout();
-    expect(screen.getAllByTestId("badge")).toHaveLength(1);
+    expect(screen.getAllByTestId("badge")).toHaveLength(2);
     expect(suiviCount).toHaveBeenCalledWith({ clubId: "club-1", of: "total" });
+    expect(suiviCount).toHaveBeenCalledWith({ clubId: "club-1", of: "settings" });
   });
 
   it("autres rôles : le compteur n'est jamais rendu, donc aucun appel à l'API", async () => {

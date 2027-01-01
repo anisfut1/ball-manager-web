@@ -12,18 +12,18 @@ afterEach(cleanup);
 
 it("confirme la relance sans promettre de délai court, et une seule fois", async () => {
   relaunch.mockResolvedValue({});
-  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" />);
-  fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" title="U15 F contre Agde" />);
+  fireEvent.click(screen.getByRole("button", { name: /^Relancer/ }));
   expect(await screen.findByText(/dans les prochaines heures/)).toBeTruthy();
   expect(relaunch).toHaveBeenCalledWith("club-1", "m1");
-  expect((screen.getByRole("button", { name: "Relancé" }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole("button", { name: /^Relancé,/ }) as HTMLButtonElement).disabled).toBe(true);
 });
 
 it("montre l'erreur de l'API et permet de réessayer", async () => {
   relaunch.mockRejectedValue(new ApiError(400, "BAD_REQUEST", "Match introuvable."));
-  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" />);
-  fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+  render(<RelaunchEmarqueButton clubId="club-1" matchId="m1" title="U15 F contre Agde" />);
+  fireEvent.click(screen.getByRole("button", { name: /^Relancer/ }));
   expect(await screen.findByText("Match introuvable.")).toBeTruthy();
   // React affiche l'erreur dans un premier rendu, puis réactive le bouton à la fin de la transition : on attend ce second rendu.
-  await waitFor(() => expect((screen.getByRole("button", { name: "Relancer" }) as HTMLButtonElement).disabled).toBe(false));
+  await waitFor(() => expect((screen.getByRole("button", { name: /^Relancer/ }) as HTMLButtonElement).disabled).toBe(false));
 });

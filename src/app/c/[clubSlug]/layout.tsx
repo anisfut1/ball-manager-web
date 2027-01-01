@@ -27,6 +27,7 @@ export default async function ClubLayout({ children, params }: { children: React
       sections={buildClubNav(club.slug, club.roles, {
         // Rendue seulement si l'entrée existe (club_admin) : aucun appel pour les autres rôles.
         suivi: <SuiviCount clubId={club.id} of="total" />,
+        settings: <SuiviCount clubId={club.id} of="settings" />,
       })}
       current={{ slug: club.slug, name: club.name, logoUrl: club.logoUrl }}
       workspaces={allClubs.map((c) => ({ slug: c.slug, name: c.name, logoUrl: c.logoUrl }))}
