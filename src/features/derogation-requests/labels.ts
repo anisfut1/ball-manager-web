@@ -1,5 +1,6 @@
 import type { BadgeTone } from "@/components/ui/Badge";
-import type { DerogationAction, DerogationRequestStatus, DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
+import { matchTitle } from "@/features/team-life/labels";
+import type { DerogationAction, DerogationMatchRefDto, DerogationRequestStatus, DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
 
 /**
  * Libellés et regroupements des demandes de dérogation internes — PURS
@@ -7,13 +8,29 @@ import type { DerogationAction, DerogationRequestStatus, DerogationRequestSummar
  * par l'API), jamais le fuseau du navigateur.
  */
 
-export const STATUS_META: Record<DerogationRequestStatus, { label: string; tone: BadgeTone }> = {
-  REQUESTED: { label: "Demande envoyée", tone: "info" },
-  IN_PROGRESS: { label: "En cours", tone: "neutral" },
-  NEEDS_CHANGE: { label: "Nouveau créneau demandé", tone: "warning" },
-  COMPLETED: { label: "Traitée", tone: "success" },
-  CANCELLED: { label: "Annulée", tone: "neutral" },
-};
+/** L'état dit qui doit agir : il se lit donc selon la personne. Couleur du club : on attend SA réponse (REGLES_UI.md §9). */
+export function statusMeta(status: DerogationRequestStatus, manager: boolean): { label: string; tone: BadgeTone } {
+  switch (status) {
+    case "REQUESTED":
+      return manager ? { label: "À traiter", tone: "accent" } : { label: "Envoyée", tone: "neutral" };
+    case "IN_PROGRESS":
+      return { label: "En cours", tone: "neutral" };
+    case "NEEDS_CHANGE":
+      return manager ? { label: "Chez le coach", tone: "neutral" } : { label: "À revoir", tone: "accent" };
+    case "COMPLETED":
+      return { label: "Traitée", tone: "success" };
+    case "CANCELLED":
+      return { label: "Annulée", tone: "neutral" };
+  }
+}
+
+type Seen = Pick<DerogationRequestSummaryDto, "status" | "createdByMe">;
+
+/** Un coordinateur qui coache aussi : sa propre demande à revoir l'attend comme n'importe quel coach. */
+export const actsAsManager = (request: Seen, manager: boolean): boolean => manager && !(request.status === "NEEDS_CHANGE" && request.createdByMe);
+
+/** On attend la réponse de cette personne. */
+export const awaitsMe = (request: Seen, manager: boolean): boolean => request.status === (actsAsManager(request, manager) ? "REQUESTED" : "NEEDS_CHANGE");
 
 export const ACTION_LABELS: Record<DerogationAction, string> = {
   TAKE_IN_CHARGE: "Je m'en occupe",
@@ -48,11 +65,11 @@ export function formatTime(iso: string, timezone: string): string {
   return parts(iso, timezone, { hour: "2-digit", minute: "2-digit" });
 }
 
-/** « Sam. 3 oct. · 18:00 » */
+/** « Sam. 3 oct., 18:00 » */
 export function formatShortDateTime(iso: string | null, timezone: string): string {
   if (!iso) return "Date à confirmer";
   const day = parts(iso, timezone, { weekday: "short", day: "numeric", month: "short" });
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${formatTime(iso, timezone)}`;
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(iso, timezone)}`;
 }
 
 /** « il y a 5 min », « hier », « 3 oct. » — activité récente. */
@@ -119,33 +136,28 @@ export function zonedIso(date: string, time: string, timezone: string): string {
   return new Date(guess + offset).toISOString();
 }
 
-export interface RequestSection {
-  key: string;
-  title: string;
-  description: string;
-  requests: DerogationRequestSummaryDto[];
-}
-
-/** Sections de la page Dérogations (inbox coordinateur ou suivi coach). */
-export function groupRequests(requests: readonly DerogationRequestSummaryDto[], manager: boolean): RequestSection[] {
-  const by = (statuses: DerogationRequestStatus[]) => requests.filter((r) => statuses.includes(r.status));
-  const sections: RequestSection[] = manager
-    ? [
-        { key: "todo", title: "À traiter", description: "Nouvelles demandes et créneaux reproposés par les coachs.", requests: by(["REQUESTED"]) },
-        { key: "progress", title: "En cours", description: "Demandes que tu as prises en charge.", requests: by(["IN_PROGRESS"]) },
-        { key: "waiting", title: "En attente du coach", description: "Un autre créneau a été demandé au coach.", requests: by(["NEEDS_CHANGE"]) },
-        { key: "done", title: "Terminées", description: "Traitées ou annulées.", requests: by(["COMPLETED", "CANCELLED"]) },
-      ]
-    : [
-        { key: "review", title: "À revoir", description: "Le coordinateur demande un autre créneau.", requests: by(["NEEDS_CHANGE"]) },
-        { key: "waiting", title: "En attente", description: "Envoyées au coordinateur, pas encore prises en charge.", requests: by(["REQUESTED"]) },
-        { key: "progress", title: "En cours", description: "Le coordinateur s'en occupe.", requests: by(["IN_PROGRESS"]) },
-        { key: "done", title: "Terminées", description: "Traitées ou annulées.", requests: by(["COMPLETED", "CANCELLED"]) },
-      ];
-  return sections.filter((s) => s.requests.length > 0);
+/**
+ * Archivée : demande terminée ou annulée, ou match passé (retour du club, 2026-10-08). Jamais supprimée sans action
+ * explicite.
+ */
+export function isArchivedRequest(r: Pick<DerogationRequestSummaryDto, "status" | "originalScheduledAt" | "requestedStartAt">, now: Date): boolean {
+  if (r.status === "COMPLETED" || r.status === "CANCELLED") return true;
+  const times = [r.originalScheduledAt, r.requestedStartAt].filter((v): v is string => Boolean(v)).map((v) => Date.parse(v)).filter(Number.isFinite);
+  return times.length > 0 && Math.max(...times) < now.getTime();
 }
 
 /** Libellé court de l'équipe du club pour une demande. */
 export function teamLabel(match: { teamName: string | null; categoryLabel: string | null }): string {
   return match.teamName ?? match.categoryLabel ?? "Équipe";
+}
+
+/** « U15 M contre Union du Lac », « U15 M à Union du Lac » en déplacement. */
+export const requestTitle = (match: Pick<DerogationMatchRefDto, "teamName" | "categoryLabel" | "opponentName" | "isHome">): string => matchTitle({ team: { name: teamLabel(match) }, opponent: match.opponentName, isHome: match.isHome });
+
+/** « 4 janvier » */
+export const formatDay = (iso: string, timezone: string): string => parts(iso, timezone, { day: "numeric", month: "long" });
+
+/** « 9 janv., 16:30 » */
+export function briefDateTime(iso: string | null, timezone: string): string {
+  return iso ? `${parts(iso, timezone, { day: "numeric", month: "short" })}, ${formatTime(iso, timezone)}` : "Date à confirmer";
 }

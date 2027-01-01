@@ -77,6 +77,7 @@ export default async function MatchDetailPage({
               timezone={internal[1].timezone}
               basePath={`/c/${clubSlug}/derogations`}
               matchId={id}
+              manager={internal[1].canManage}
             />
           ) : null
         }

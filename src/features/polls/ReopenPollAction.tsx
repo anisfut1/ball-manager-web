@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import type { PollDto } from "@/lib/api/polls";
 import { Button } from "@/components/ui/Button";
@@ -14,7 +14,7 @@ import { closesAtFromPreset, REOPEN_PRESETS, reopenChoice, reopenErrorMessage, t
 type Mode = "keep" | "new";
 
 /** Bouton « Rouvrir » et sa boîte de dialogue : garder la date de fin d'origine (si elle est à venir) ou en choisir une nouvelle. */
-export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened, informal = false, describeError = reopenErrorMessage }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void; /** Espace des coachs : on tutoie. */ informal?: boolean; describeError?: (error: unknown) => string }) {
+export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened, informal = false, trigger, describeError = reopenErrorMessage }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void; /** Espace des coachs : on tutoie. */ informal?: boolean; /** Autre déclencheur que le bouton gris. */ trigger?: (open: () => void) => ReactNode; describeError?: (error: unknown) => string }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("new");
   const [date, setDate] = useState("");
@@ -64,9 +64,13 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
 
   return (
     <>
-      <Button variant="secondary" icon={<RotateCcw />} onClick={show}>
-        Rouvrir
-      </Button>
+      {trigger ? (
+        trigger(show)
+      ) : (
+        <Button variant="secondary" icon={<RotateCcw />} onClick={show}>
+          Rouvrir
+        </Button>
+      )}
       <ConfirmDialog
         open={open}
         title="Rouvrir ce sondage ?"

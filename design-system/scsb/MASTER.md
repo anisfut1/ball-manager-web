@@ -33,7 +33,7 @@
 | Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière | `podium.module.css` |
 | Chiffres d'une séance ou d'un match | Côte à côte, 34, un filet entre eux ; zéro en gris ; le mot dessous. Jamais une carte par chiffre | `CountsRow` |
 | Présence dans un tableau | Rond : ✓ sur noir, R ambre, A rouge, ? en creux. La lettre suffit sans la couleur | `AttendanceHistory` |
-| Étapes d'une tâche | Rond de 28 : numéro sur gris, ✓ sur noir quand c'est fait. Dans un parcours, trois traits en haut de l'écran | `MatchTeamLifePanel`, `ConvocationEditor` |
+| Étapes d'une tâche | Rond de 28 : numéro sur gris, ✓ sur noir quand c'est fait. Dans un parcours, trois traits en haut de l'écran | `MatchTeamLifePanel`, `StepBars`, `StepFoot` |
 | Choisir dans une liste | Rond de 26 à droite : ✓ sur noir, ou filet gris | `Mark` |
 | Champ | Filet gris sur fond blanc ; sur une carte blanche seule (connexion, compte) : fond gris, sans filet, 54 de haut. Le nom au-dessus, « (facultatif) » si besoin, jamais d'astérisque | `Input variant="soft"` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |

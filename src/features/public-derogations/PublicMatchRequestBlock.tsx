@@ -39,5 +39,5 @@ export function PublicMatchRequestBlock({ clubSlug, matchId }: { clubSlug: strin
   const canCreate = data.context.canCreate && data.context.eligibleMatches.some((m) => m.id === matchId);
   if (data.requests.length === 0 && !canCreate) return null;
 
-  return <MatchRequestCard requests={data.requests} canCreate={canCreate} timezone={data.context.timezone} basePath={`/public/${clubSlug}/derogations`} matchId={matchId} />;
+  return <MatchRequestCard requests={data.requests} canCreate={canCreate} timezone={data.context.timezone} basePath={`/public/${clubSlug}/derogations`} matchId={matchId} manager={data.context.canManage} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { cn } from "@/components/ui/cn";
 import { Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
+import { Mark } from "@/components/ui/Mark";
 import { Notice } from "@/components/ui/Notice";
+import { StepBars, StepFoot } from "@/components/ui/Steps";
 import { useLatestRef } from "@/components/ui/useLatestRef";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
@@ -17,9 +19,8 @@ import { zonedIso } from "@/features/derogation-requests/labels";
 import type { ConvocationDraftDto, ConvocationPreviewDto, MatchAvailabilityValue, MatchTeamLifeDto } from "@/lib/api/teamLife";
 import { isAdultTeam } from "@/features/teams/team-groups";
 import { displayName } from "@/lib/ui/display-name";
-import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { useSteps } from "@/lib/ui/use-steps";
 import { dateKeyOf, longDay, matchTitle, timeOf } from "./labels";
-import { Mark } from "./LaundrySheet";
 import { matchChangeText } from "./match-changes";
 import { conflictsByPerson } from "./match-conflicts";
 import { joinNames } from "./reach";
@@ -56,10 +57,6 @@ export function beforeLabel(meeting: string, match: string): string {
   return `${[hours ? `${hours} h` : null, rest ? (hours ? String(rest).padStart(2, "0") : `${rest} min`) : null].filter(Boolean).join(" ")} avant le match`;
 }
 
-const stepFromUrl = (): Step => {
-  const value = Number(new URLSearchParams(window.location.search).get("etape"));
-  return value === 2 || value === 3 ? value : 1;
-};
 
 /**
  * Préparer ou modifier la convocation. Téléphone : trois écrans courts (qui,
@@ -191,41 +188,9 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
     );
   }
 
-  const [step, setStep] = useState<Step>(1);
-  /** D'où l'on vient, étape par étape : le retour du navigateur ne sert que s'il mène à l'étape annoncée. */
-  const trail = useRef<Step[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
-  const moving = useRef(false);
-  useEffect(() => {
-    // Lue après le premier affichage : le serveur ne connaît que la première étape.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStep(stepFromUrl());
-    const onPop = () => {
-      trail.current.pop();
-      moving.current = true;
-      setStep(stepFromUrl());
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-  useEffect(() => {
-    if (!moving.current) return;
-    title.current?.focus({ preventScroll: true });
-    title.current?.scrollIntoView?.({ block: "center" });
-  }, [step]);
-  const go = (next: Step) => {
-    trail.current.push(step);
-    moving.current = true;
-    rememberInUrl({ etape: next === 1 ? null : String(next) }, { push: true });
-    setStep(next);
-  };
-  const back = () => {
-    const previous = (step - 1) as Step;
-    if (trail.current.at(-1) === previous) return window.history.back();
-    moving.current = true;
-    rememberInUrl({ etape: previous === 1 ? null : String(previous) });
-    setStep(previous);
-  };
+  const { step: current, go, back } = useSteps(3, 3, title);
+  const step = current as Step;
 
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -285,11 +250,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
           <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
           Le match
         </Link>
-        <div role="img" aria-label={`Étape ${step} sur 3`} className="grid grid-cols-3 gap-1.5 lg:hidden">
-          {([1, 2, 3] as const).map((n) => (
-            <span key={n} className={cn("h-1 rounded-full", n <= step ? "bg-foreground" : "bg-border-strong")} />
-          ))}
-        </div>
+        <StepBars step={step} className="lg:hidden" />
         <h1 ref={title} tabIndex={-1} className="type-title scroll-mt-24 text-foreground outline-none">
           <span className="lg:hidden">{TITLES[step]}</span>
           <span className="max-lg:hidden">{revision > 0 ? "Modifier la convocation" : "Convocation"}</span>
@@ -352,11 +313,11 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
               </ul>
             )}
             {unavailable.length ? <Unavailable names={unavailable} /> : null}
-            <Foot note={count ? players : "Choisis au moins un joueur"}>
+            <StepFoot note={count ? players : "Choisis au moins un joueur"}>
               <Button variant="primary" size="lg" disabled={count === 0} onClick={() => go(2)}>
                 Continuer
               </Button>
-            </Foot>
+            </StepFoot>
           </section>
 
           <div className={cn("flex min-w-0 flex-col gap-6", step === 1 && "max-lg:hidden")}>
@@ -388,7 +349,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                   {(props) => <Textarea {...props} variant="soft" rows={3} value={message} maxLength={1000} onChange={(e) => setMessage(e.target.value)} placeholder="Merci de prendre le survêtement et la tenue blanche" />}
                 </Field>
               </div>
-              <Foot>
+              <StepFoot>
                 <Button
                   variant="primary"
                   size="lg"
@@ -399,7 +360,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                 >
                   Voir l&apos;aperçu
                 </Button>
-              </Foot>
+              </StepFoot>
             </section>
 
             <section aria-labelledby="preview-title" className={cn("flex flex-col gap-3", step !== 3 && "max-lg:hidden")}>
@@ -437,7 +398,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                 </div>
               )}
               {sendError ? <FormMessage tone="danger">{sendError}</FormMessage> : null}
-              {syncError ? null : <Foot always>{sendButton}</Foot>}
+              {syncError ? null : <StepFoot always>{sendButton}</StepFoot>}
             </section>
           </div>
         </fieldset>
@@ -466,16 +427,6 @@ function Line({ title, detail, onEdit }: { title: string; detail: string; onEdit
       <button type="button" onClick={onEdit} aria-label={`Modifier : ${title}`} className="min-h-11 px-1 text-[15px] font-medium text-muted hover:text-foreground">
         Modifier
       </button>
-    </div>
-  );
-}
-
-/** Téléphone : le bouton de l'étape flotte au-dessus de la barre du bas. Ordinateur : seul « Envoyer » reste, à sa place. */
-function Foot({ note, always, children }: { note?: string; /** Aussi sur ordinateur (dernière étape). */ always?: boolean; children: ReactNode }) {
-  return (
-    <div className={cn("sticky bottom-[calc(env(safe-area-inset-bottom)+92px)] z-30 flex flex-col gap-2.5 max-lg:surface-glass max-lg:surface-floating rounded-[var(--radius-xl)] max-lg:p-3 lg:static", !always && "lg:hidden")}>
-      {note ? <p className="text-center text-sm text-muted">{note}</p> : null}
-      {children}
     </div>
   );
 }

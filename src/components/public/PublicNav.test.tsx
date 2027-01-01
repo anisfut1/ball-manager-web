@@ -54,6 +54,10 @@ describe("menu de l'espace public (plan 27)", () => {
     expect(names(menu(COACH, { path }).filter((l) => l.getAttribute("aria-current") === "page"))).toEqual(["Matchs"]);
   });
 
+  it.each(["entrainements", "sondages/nouveau"])("%s allume Équipe", (path) => {
+    expect(names(menu(COACH, { path }).filter((l) => l.getAttribute("aria-current") === "page"))).toEqual(["Équipe"]);
+  });
+
   it("ordinateur : même menu", () => {
     page.identity = FAMILY;
     render(<PublicTopTabs clubSlug="demo" known />);

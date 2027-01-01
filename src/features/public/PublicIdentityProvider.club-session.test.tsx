@@ -85,7 +85,7 @@ describe("session de l'espace club dans l'espace public", () => {
     ctx.account.mockRejectedValueOnce(new ApiError(401, "UNAUTHORIZED", "x"));
     mount(VIEWER);
     await state("sans fiche, sans compte, panne, aucun lien");
-    expect(ctx.refresh).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(ctx.refresh).toHaveBeenCalledTimes(1));
     setIgnoreClubSession(true);
     fireEvent.click(screen.getByText("réessayer"));
     await state("sans fiche, compte, ok, aucun lien");

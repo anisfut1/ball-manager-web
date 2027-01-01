@@ -1,4 +1,4 @@
-import { CalendarClock, Plus, UsersRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
 import { requireAnyClubRoleContext } from "@/lib/tenancy/club-context";
 import { DEROGATION_REQUEST_ROLES, isClubAdmin } from "@/lib/permissions/roles";
 import { api } from "@/lib/api/server";
@@ -7,7 +7,6 @@ import { Notice } from "@/components/ui/Notice";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { ListHeader } from "@/components/ui/ListHeader";
 import { sectionTabs } from "@/components/shell/club-sections";
-import { EmptyState } from "@/components/ui/States";
 import { RequestSections } from "@/features/derogation-requests/RequestList";
 import { NO_COORDINATOR_MESSAGE } from "@/features/derogation-requests/RequestWizard";
 
@@ -31,15 +30,8 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
         tabs={sectionTabs(clubSlug, "matchs", "derogations", club.roles)}
         description={
           manager
-            ? "Les demandes de changement de date envoyées par les coachs. Tu t'occupes des démarches officielles, la conversation garde la trace de tout."
-            : "Demande au coordinateur de déplacer un match de ton équipe, puis suis sa réponse ici."
-        }
-        actions={
-          context.canCreate ? (
-            <ButtonLink href={`${base}/nouvelle`} variant="primary" icon={<Plus />}>
-              Nouvelle demande
-            </ButtonLink>
-          ) : null
+            ? "Les demandes des coachs. Tu t'occupes des démarches officielles"
+            : "Changer la date, l'heure ou la salle d'un match"
         }
       />
 
@@ -58,22 +50,7 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
         </Notice>
       ) : null}
 
-      {list.requests.length === 0 ? (
-        <EmptyState
-          icon={<CalendarClock />}
-          title="Aucune demande de dérogation"
-          description={manager ? "Les demandes des coachs apparaîtront ici dès leur envoi." : "Besoin de déplacer un match ? Choisis le match, la date et le créneau : le coordinateur reçoit ta demande."}
-          action={
-            context.canCreate ? (
-              <ButtonLink href={`${base}/nouvelle`} variant="primary" icon={<Plus />}>
-                Nouvelle demande
-              </ButtonLink>
-            ) : undefined
-          }
-        />
-      ) : (
-        <RequestSections requests={list.requests} manager={manager} timezone={context.timezone} basePath={base} source={{ kind: "club", clubId: club.id }} />
-      )}
+      <RequestSections requests={list.requests} manager={manager} canCreate={context.canCreate} timezone={context.timezone} basePath={base} source={{ kind: "club", clubId: club.id }} now={new Date().toISOString()} />
     </PageContainer>
   );
 }
