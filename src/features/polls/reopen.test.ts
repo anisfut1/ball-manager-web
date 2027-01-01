@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { canReopen, closesAtFromPreset, reopenChoice, reopenErrorMessage } from "./reopen";
 
+const vous = (_tu: string, formal: string) => formal;
 const NOW = new Date("2026-12-15T10:00:00.000Z");
 
 describe("canReopen", () => {
@@ -39,8 +40,9 @@ describe("closesAtFromPreset", () => {
 
 describe("reopenErrorMessage", () => {
   it("codes connus traduits ; le reste est générique", () => {
-    expect(reopenErrorMessage(new ApiError(409, "TOO_MANY_OPEN_TEAM_POLLS", "x"))).toMatch(/maximum de sondages ouverts/);
-    expect(reopenErrorMessage(new ApiError(400, "POLL_CLOSES_AT_REQUIRED", "x"))).toMatch(/Choisissez une nouvelle date/);
-    expect(reopenErrorMessage(new Error("boom"))).toMatch(/a échoué/);
+    expect(reopenErrorMessage(new ApiError(409, "TOO_MANY_OPEN_TEAM_POLLS", "x"), vous)).toMatch(/maximum de sondages ouverts/);
+    expect(reopenErrorMessage(new ApiError(400, "POLL_CLOSES_AT_REQUIRED", "x"), vous)).toMatch(/choisissez-en une autre/);
+    expect(reopenErrorMessage(new Error("boom"), vous)).toMatch(/n'a pas pu être rouvert\. Réessayez/);
+    expect(reopenErrorMessage(new Error("boom"), (tu) => tu)).toMatch(/Réessaie dans/);
   });
 });

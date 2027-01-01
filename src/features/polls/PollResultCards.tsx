@@ -26,7 +26,7 @@ export function PollResultCards({ results, clubSlug, timezone }: { results: Acti
                     <p className="text-reflow mt-1.5 text-base font-medium leading-snug text-foreground">{heading}</p>
                     {sub ? <p className="text-reflow mt-0.5 text-sm text-muted">{sub}</p> : null}
                     <p className="type-meta mt-0.5">
-                      Terminé {dayOf(endedAt, timezone)} · {plural(answered, "réponse")}
+                      Terminé {dayOf(endedAt, timezone)}, {plural(answered, "réponse")}
                     </p>
                   </div>
                 </div>

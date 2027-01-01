@@ -26,6 +26,7 @@ import { conflictsByPerson } from "./match-conflicts";
 import { joinNames } from "./reach";
 import { audience } from "./RemindBlock";
 import type { TeamLifeClient } from "./team-life-client";
+import { useSay } from "@/lib/ui/tone";
 
 type Step = 1 | 2 | 3;
 const TITLES: Record<Step, string> = { 1: "Qui joue ?", 2: "Le rendez-vous", 3: "Tout est bon ?" };
@@ -65,6 +66,7 @@ export function beforeLabel(meeting: string, match: string): string {
  * l'aperçu est celui de l'API ; les familles ne voient rien avant l'envoi.
  */
 export function ConvocationEditor({ client, data, timezone, matchHref }: { client: TeamLifeClient; data: MatchTeamLifeDto; timezone: string; matchHref: string }) {
+  const say = useSay();
   const router = useRouter();
   const match = data.match;
   const away = match.isHome === false;
@@ -118,7 +120,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
         saved.current = keyOfRef.current(dto.convocation.draft);
         setDraft(dto.convocation.draft);
       })
-      .catch((err: unknown) => !cancelled && setStartError(err instanceof Error ? err.message : "Réessaie dans un instant."));
+      .catch((err: unknown) => !cancelled && setStartError(err instanceof Error ? err.message : "À réessayer dans un instant."));
     return () => {
       cancelled = true;
     };
@@ -155,7 +157,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
         setPreview({ key: now.key, data: next });
         setSyncError(null);
       } catch (err) {
-        if (latest.current.key === now.key) setSyncError(err instanceof Error ? err.message : "Réessaie dans un instant.");
+        if (latest.current.key === now.key) setSyncError(err instanceof Error ? err.message : "À réessayer dans un instant.");
       }
     });
   }, [client, match.id, write]);
@@ -206,7 +208,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
       leaving.current = true;
       router.push(`${matchHref}?envoi=${revision > 0 ? "maj" : "convocation"}#vie-equipe`);
     } catch (err) {
-      setSendError(err instanceof Error ? err.message : "L'envoi a échoué. Réessaie.");
+      setSendError(err instanceof Error ? err.message : "La convocation n'est pas partie. À réessayer.");
       setSending(false);
     }
   }
@@ -266,7 +268,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
       {!matchDay ? <Notice tone="warning">La date du match n&apos;est pas encore connue : la convocation pourra partir ensuite.</Notice> : null}
       {change ? (
         <Notice tone="warning" title={change.title}>
-          {change.detail}. {moved ? `Le rendez-vous suit la nouvelle salle : ${displayName(match.venueName!)}. ` : ""}Vérifie l&apos;heure et le lieu du rendez-vous, puis envoie la mise à jour.
+          {change.detail}. {moved ? `Le rendez-vous suit la nouvelle salle : ${displayName(match.venueName!)}. ` : ""}{say("Vérifie l'heure et le lieu du rendez-vous, puis envoie la mise à jour.", "Vérifiez l'heure et le lieu du rendez-vous, puis envoyez la mise à jour.")}
         </Notice>
       ) : null}
 
@@ -313,7 +315,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
               </ul>
             )}
             {unavailable.length ? <Unavailable names={unavailable} /> : null}
-            <StepFoot note={count ? players : "Choisis au moins un joueur"}>
+            <StepFoot note={count ? players : say("Choisis au moins un joueur", "Choisissez au moins un joueur")}>
               <Button variant="primary" size="lg" disabled={count === 0} onClick={() => go(2)}>
                 Continuer
               </Button>
@@ -342,7 +344,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                   {custom || !quick.length ? <Input type="time" aria-label="Autre heure" variant="soft" value={meetingTime} step={300} onChange={(e) => e.target.value && setMeetingTime(e.target.value)} /> : null}
                   {matchTime ? <p className={cn("px-1 text-sm", late ? "font-medium text-danger" : "text-muted")}>{beforeLabel(meetingTime, matchTime)}</p> : null}
                 </div>
-                <Field label="Lieu de rendez-vous" required={away} error={pointError && !meetingPoint.trim() ? "Match à l'extérieur : indique le lieu de rendez-vous" : undefined} hint={away ? "Par exemple le parking du gymnase" : "Par défaut, le gymnase du match"}>
+                <Field label="Lieu de rendez-vous" required={away} error={pointError && !meetingPoint.trim() ? say("Match à l'extérieur : indique le lieu de rendez-vous", "Match à l'extérieur : indiquez le lieu de rendez-vous") : undefined} hint={away ? "Par exemple le parking du gymnase" : "Par défaut, le gymnase du match"}>
                   {(props) => <Input {...props} variant="soft" value={meetingPoint} maxLength={160} onChange={(e) => setMeetingPoint(e.target.value)} placeholder={away ? undefined : (match.venueName ?? undefined)} />}
                 </Field>
                 <Field label="Message du coach" optional>
@@ -385,7 +387,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
                     <Line title="Message du coach" detail={message.trim() || "Aucun"} onEdit={() => go(2)} />
                   </dl>
                   {preview.data.unavailableSelected.length ? <Unavailable names={preview.data.unavailableSelected} /> : null}
-                  {late ? <Notice tone="danger">Le rendez-vous est après le début du match ({matchTime}) : change l&apos;heure.</Notice> : null}
+                  {late ? <Notice tone="danger">Le rendez-vous est après le début du match ({matchTime}) : {say("change l'heure", "changez l'heure")}.</Notice> : null}
                   {blockers.map((blocker) => (
                     <Notice key={blocker} tone="danger">
                       {blocker}

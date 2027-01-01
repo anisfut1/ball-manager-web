@@ -74,7 +74,7 @@ export function TeamPageView({
     let cancelled = false;
     loadOverview()
       .then((data) => !cancelled && setState({ data, error: null }))
-      .catch((err: unknown) => !cancelled && setState({ data: null, error: err instanceof Error ? err : new Error("Chargement impossible.") }));
+      .catch((err: unknown) => !cancelled && setState({ data: null, error: err instanceof Error ? err : new Error("À réessayer dans un instant.") }));
     return () => {
       cancelled = true;
     };
@@ -86,7 +86,7 @@ export function TeamPageView({
       setState(null);
       setAttempt((n) => n + 1);
     };
-    return <ErrorState title="Équipe indisponible" description={state.error?.message ?? "Chargement impossible."} action={<Button onClick={retry}>Réessayer</Button>} />;
+    return <ErrorState title="Équipe indisponible" description={state.error?.message ?? "À réessayer dans un instant."} action={<Button onClick={retry}>Réessayer</Button>} />;
   }
   const team = state.data;
   const coaches = team.roster.filter((r) => r.isCoach);
@@ -157,7 +157,7 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
                   {m.convocation.sent ? (
                     <>Convocation envoyée : {convocationSummary(m.convocation)}</>
                   ) : m.availability?.open ? (
-                    <>Disponibilités demandées{m.availability.noResponse ? ` · ${m.availability.noResponse} sans réponse` : " · tout le monde a répondu"}, convocation à préparer</>
+                    <>Disponibilités demandées{m.availability.noResponse ? `, ${m.availability.noResponse} sans réponse` : ", tout le monde a répondu"}, convocation à préparer</>
                   ) : (
                     <>Disponibilités pas encore demandées</>
                   )}
@@ -190,9 +190,9 @@ function OverviewTab({ team, timezone, matchHref, effectifHref, manageTrainingsH
               </div>
               {t.counts ? (
                 <p className="border-t border-border pt-3 text-sm text-foreground">
-                  {t.counts.present} présent{t.counts.present > 1 ? "s" : ""} · {t.counts.absent} absent{t.counts.absent > 1 ? "s" : ""}
-                  {t.counts.uncertain ? ` · ${t.counts.uncertain} incertain${t.counts.uncertain > 1 ? "s" : ""}` : ""}
-                  {t.counts.noResponse ? ` · ${t.counts.noResponse} sans réponse` : ""}
+                  {t.counts.present} présent{t.counts.present > 1 ? "s" : ""}, {t.counts.absent} absent{t.counts.absent > 1 ? "s" : ""}
+                  {t.counts.uncertain ? `, ${t.counts.uncertain} incertain${t.counts.uncertain > 1 ? "s" : ""}` : ""}
+                  {t.counts.noResponse ? `, ${t.counts.noResponse} sans réponse` : ""}
                 </p>
               ) : null}
             </>
@@ -293,7 +293,7 @@ function PeopleList({ people, playerHref }: { people: Member[]; playerHref?: (li
 /** « 2 absences · 1 retard » ; « Toujours là » si rien n'a été noté sur les séances relevées. */
 export function attendanceLabel(a: { absent: number; late: number }): string {
   const parts = [a.absent ? `${a.absent} absence${a.absent > 1 ? "s" : ""}` : null, a.late ? `${a.late} retard${a.late > 1 ? "s" : ""}` : null].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Toujours là";
+  return parts.length ? parts.join(", ") : "Toujours là";
 }
 
 function RosterTab({ team, playerHref }: { team: TeamOverviewDto; playerHref?: (licencieId: string) => string }) {
@@ -315,7 +315,7 @@ function RosterTab({ team, playerHref }: { team: TeamOverviewDto; playerHref?: (
       {sessions !== null ? (
         <p className="type-meta">
           {sessions === 0
-            ? "Assiduité : aucune séance relevée pour l'instant (page Entraînements → Dernières séances)."
+            ? "Assiduité : aucune séance relevée pour l'instant (page Entraînements, « Dernières séances »)."
             : `Assiduité sur ${sessions === 1 ? "la dernière séance relevée" : `les ${sessions} dernières séances relevées`}.`}
         </p>
       ) : null}

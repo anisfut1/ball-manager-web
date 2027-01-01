@@ -52,7 +52,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 | Ça dure | Le bouton garde sa taille et dit ce qu'il fait : « Enregistrement… » |
 | C'est fait | Un message flottant au-dessus de la barre du bas, 4 secondes : ce qui a été fait, pas « Succès » |
 | Ça échoue | Un message **à l'endroit de l'action**, qui reste. Ce qu'elle a saisi n'est jamais perdu |
-| L'action est longue (FBI, synchronisation) | Une ligne d'état qui reste, avec l'heure de début |
+| L'action est longue (FBI, mise à jour FFBB) | Une ligne d'état qui reste, avec l'heure de début |
 
 ## 5. Charger, vide, en panne
 
@@ -80,7 +80,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 | On écrit | Pour | On n'écrit pas |
 |---|---|---|
 | **Enregistrer** | Garder ce qu'on a rempli | Valider, Sauvegarder |
-| **Ajouter** | Créer ou rattacher | Créer, Nouveau |
+| **Ajouter** | Créer ou rattacher | Créer, Nouveau. Exceptions : « Nouveau sondage », « Nouvelle tâche », « Nouvelle fermeture », « Créer mon compte », et « Créer une dérogation », le mot de FBI |
 | **Modifier** | Changer | Éditer, Gérer |
 | **Retirer** | Enlever d'une liste, la chose existe encore | Supprimer |
 | **Supprimer** | Effacer pour toujours | Retirer, Effacer |
@@ -88,7 +88,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 | **Fermer** | Quitter un panneau de lecture | OK |
 | **Réessayer** | Après une panne | Recharger |
 
-- **Tutoiement** pour les licenciés et les familles, **vouvoiement** dans l'espace du club, l'administration et la page d'accueil publique.
+- **Tutoiement** pour les licenciés et les familles, **vouvoiement** dans l'espace du club, l'administration et la page d'accueil publique. Un écran partagé suit l'endroit où il s'ouvre (`useSay`) ; ce que recevra une famille tutoie toujours.
 - Écriture qui convient à tous : « Présent·e », « Incertain·e ». Ne jamais accorder à une personne : « Poste libéré », pas « Camille est retirée ».
 - Pas de point d'exclamation. Pas de point à la fin d'un titre ou d'un bouton (sauf page d'accueil publique). Pas de titre en capitales.
 - « U13 F contre Étoile du Port », et « à Étoile du Port » quand on se déplace. Jamais « @ ».
@@ -152,16 +152,18 @@ Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait de
 | Règle | Contrôle | Depuis |
 |---|---|---|
 | Jamais la fenêtre du navigateur pour confirmer | ESLint `no-alert` (site) | Étape 1 |
-| Pas d'`Alert.alert` hors du composant commun (application) ; pas de date mise en forme hors de l'outil commun ; pas de couleur en dur dans un écran ; pas de mot « on n'écrit pas » dans un bouton | À poser quand le dernier écran concerné est refait : avant, ils bloqueraient tout | Étape 4 |
+| Aucun tutoiement dans l'espace du club ni la plateforme, écrans partagés compris (le test suit les imports depuis ces pages) | `src/lib/ui/tone.test.tsx` (site) | Étape 4 |
+| Aucun mot « on n'écrit pas » (« Impossible de », « synchronisation », « Erreur », « OK », point au milieu) | `src/lib/ui/words.test.ts` (site) | Étape 4 |
+| Le bouton d'une confirmation dit toujours ce qu'il fait | Texte obligatoire dans `Dialog.tsx` (site) | Étape 4 |
+| Pas de date mise en forme hors de l'outil commun ; pas de couleur en dur dans un écran | À poser après la mise en ligne | |
 
 ## Ce qui n'est pas uniforme aujourd'hui
 
 | Constat | Preuve | À faire |
 |---|---|---|
-| Confirmer de plusieurs façons | Fenêtre commune `useConfirm`  ; panneau (`SignOutEverywhereSheet.tsx:42`) ; `Alert.alert` dans l'application. La fenêtre du navigateur a disparu à l'étape 1 | Un seul composant par dépôt, tableau 3 |
+| Une confirmation à part sur le site | « Se déconnecter partout » est un panneau (`SignOutEverywhereSheet.tsx`), car il propose aussi de changer le mot de passe | Gardé |
 | « C'est fait » : flottant sur le site, bandeau en haut dans l'application | `Toast.tsx` (16 fichiers) ; `Banner` vert (`tables/index.tsx:71`, `derogations/[requestId].tsx:81`) | Message flottant dans l'application aussi |
 | Ouvrir une page : flèche ou chevron | Site : 24 fichiers avec flèche, 24 avec chevron | Chevron |
-| Trois façons d'annoncer une panne | « Planning indisponible », « Impossible de charger les demandes », « n'a pas pu être chargé » | « … indisponible » |
 | Dates mises en forme écran par écran | 44 fichiers sur le site, 21 dans l'application | Un outil par dépôt |
 
-Chaque écart est corrigé quand son écran est refait (étapes 2 à 4 du plan 38), pas avant : on ne touche pas deux fois au même écran.
+Chaque écart est corrigé quand son écran est retouché, pas avant.

@@ -54,7 +54,7 @@ describe("fenêtre de relance", () => {
     fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: "  On compte sur vous  " } });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     await waitFor(() => expect(client.remind).toHaveBeenCalledWith("p1", { categories: ["U11"], message: "On compte sur vous" }));
-    expect(await screen.findByText("13 licenciés relancés")).toBeTruthy();
+    expect(await screen.findByText("13 personnes relancées")).toBeTruthy();
     expect(refresh).toHaveBeenCalled();
   });
 

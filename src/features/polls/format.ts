@@ -63,13 +63,14 @@ export function plural(n: number, one: string, many: string = `${one}s`): string
   return `${n} ${n > 1 ? many : one}`;
 }
 
-export const ANSWER_TYPE_LABELS = { single: "Choix unique", multiple: "Choix multiple", text: "Texte libre" } as const;
-export const AUDIENCE_LABELS = { all: "tous les licenciés", categories: "catégories", teams: "équipes", staff: "Staff (ancienne définition, coachs compris)" } as const;
+export const ANSWER_TYPE_LABELS = { single: "Un choix", multiple: "Plusieurs choix", text: "Texte libre" } as const;
 export const GROUP_LABELS = { staff: "Staff", coaches: "Coachs" } as const;
 
-/** Audience en une phrase : groupes (Staff, Coachs) avant les catégories ; ancien « staff » signalé. */
-export function audienceLabel(audience: { type: keyof typeof AUDIENCE_LABELS; categories: readonly (string | null)[]; groups?: readonly ("staff" | "coaches")[] }): string {
-  if (audience.type !== "categories") return AUDIENCE_LABELS[audience.type];
+/** À qui va le sondage : « Tout le club », « Coachs, U11, U13 », les équipes par leur nom ; ancien « staff » signalé. */
+export function audienceLabel(audience: { type: "all" | "categories" | "teams" | "staff"; categories: readonly (string | null)[]; groups?: readonly ("staff" | "coaches")[] }, teamNames: readonly string[] = []): string {
+  if (audience.type === "all") return "Tout le club";
+  if (audience.type === "staff") return "Staff (ancienne définition, coachs compris)";
+  if (audience.type === "teams") return teamNames.join(", ") || "Certaines équipes";
   const parts = [...(["staff", "coaches"] as const).filter((g) => audience.groups?.includes(g)).map((g) => GROUP_LABELS[g]), ...audience.categories.map((c) => c ?? "Sans catégorie")];
-  return parts.length ? `catégories et groupes (${parts.join(", ")})` : AUDIENCE_LABELS.categories;
+  return parts.join(", ") || "Certaines catégories";
 }

@@ -1,162 +1,105 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { browserApi } from "@/lib/api/browserClient";
-import { ApiError } from "@/lib/api/client";
-import type { PlatformClubDto } from "@/lib/api/platform";
-import { AlertOctagon, HardDriveDownload, RotateCcw, Trash2 } from "lucide-react";
+import { ActionStatus, type ActionStatusValue } from "@/components/ui/ActionStatus";
 import { Button } from "@/components/ui/Button";
-import { FormMessage, Select } from "@/components/ui/Field";
-import { useConfirm } from "@/components/ui/Dialog";
+import { useConfirm, type ConfirmOptions } from "@/components/ui/Dialog";
+import { Field, Select } from "@/components/ui/Field";
+import { browserApi } from "@/lib/api/browserClient";
+import { ApiError, mayHaveSucceeded } from "@/lib/api/errors";
+import type { PlatformClubDto } from "@/lib/api/platform";
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
 /**
- * Outils de maintenance stockage (retour du club, 2026-09-29 : "mon
- * stockage vercel est quasi à 10gb... faut opti un max" + "focus saison
- * 2026-2027"). Réservé platform_admin (même porte que le reste de
- * `/platform`, voir `layout.tsx`) — ce ne sont pas des actions du
- * quotidien d'un club_admin.
+ * Maintenance du stockage (retour du club, 2026-09-29), pour toute la plateforme. Ce qui supprime demande avant, en rouge, et
+ * dit ce qui reste.
  */
-export function MaintenanceActions({ clubs }: { clubs: PlatformClubDto[] }) {
+export function MaintenanceActions({ clubs }: { clubs: readonly PlatformClubDto[] }) {
+  const [clubId, setClubId] = useState(clubs[0]?.id ?? "");
+  const club = clubs.find((c) => c.id === clubId);
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Task
+        title="Relire les feuilles en erreur"
+        description="Relit les feuilles de match déjà téléchargées qui n'ont pas pu être lues. Aucune connexion à FBI."
+        label="Relire"
+        run={async () => {
+          const { matchesRetried, matchesExamined, matchesSkippedNoFile } = await browserApi.platform.retryFailedEmarqueImports();
+          if (matchesExamined === 0) return "Aucune feuille en erreur.";
+          return `${plural(matchesRetried, "feuille")} à relire sur ${matchesExamined} en erreur${matchesSkippedNoFile > 0 ? `. ${plural(matchesSkippedNoFile, "fichier déjà supprimé", "fichiers déjà supprimés")} : à télécharger de nouveau` : ""}. La lecture se fait au prochain passage.`;
+        }}
+      />
+      <Task
+        title="Supprimer les fichiers des feuilles"
+        description="Libère de la place, pour tous les clubs. Les statistiques déjà lues restent."
+        label="Supprimer les fichiers"
+        confirm={{ title: "Supprimer les fichiers des feuilles de match ?", description: "Pour tous les clubs. Les statistiques, les compositions et les scores déjà lus restent. Les fichiers d'origine ne pourront plus être ouverts.", confirmLabel: "Supprimer les fichiers", destructive: true }}
+        run={async () => {
+          const { documentsPurged, documentsExamined, errors } = await browserApi.platform.purgeEmarqueDocuments();
+          return `${plural(documentsPurged, "fichier supprimé", "fichiers supprimés")} sur ${documentsExamined}${errors > 0 ? `, ${errors} en échec` : ""}.`;
+        }}
+      />
+      <Task
+        title="Supprimer les saisons passées"
+        description="Supprime les matchs d'un club joués avant le 1er août de la saison en cours."
+        label="Supprimer les saisons passées"
+        disabled={!club}
+        confirm={club ? { title: `Supprimer les saisons passées de ${club.name} (${club.slug}) ?`, description: "Tous les matchs d'avant le 1er août de la saison en cours disparaissent, avec leurs compositions, statistiques, officiels, documents et dérogations. C'est définitif. La saison en cours reste.", confirmLabel: "Supprimer les saisons passées", destructive: true } : undefined}
+        run={async () => {
+          const { matchesDeleted, seasonStart } = await browserApi.platform.deleteOldSeasons(clubId);
+          return `${plural(matchesDeleted, "match supprimé", "matchs supprimés")} pour ${club?.name ?? "ce club"}, avant le ${new Date(seasonStart).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}.`;
+        }}
+      >
+        <Field label="Club">
+          {(props) => (
+            <Select {...props} value={clubId} onChange={(e) => setClubId(e.target.value)}>
+              {clubs.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.slug})
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </Task>
+    </div>
+  );
+}
+
+function Task({ title, description, label, confirm: question, disabled = false, run, children }: { title: string; description: string; label: string; /** Ce qui efface demande avant. */ confirm?: ConfirmOptions; disabled?: boolean; /** Dit ce qui s'est passé. */ run: () => Promise<string>; children?: React.ReactNode }) {
   const router = useRouter();
-  const [isPurging, startPurge] = useTransition();
-  const [isDeleting, startDelete] = useTransition();
-  const [isRetrying, startRetry] = useTransition();
-  const [selectedClubId, setSelectedClubId] = useState(clubs[0]?.id ?? "");
-  const [purgeMessage, setPurgeMessage] = useState<{ success: boolean; text: string } | null>(null);
-  const [deleteMessage, setDeleteMessage] = useState<{ success: boolean; text: string } | null>(null);
-  const [retryMessage, setRetryMessage] = useState<{ success: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<ActionStatusValue | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
-  function handlePurge() {
-    void (async () => {
-      const ok = await confirm({
-        title: "Purger les documents e-Marque ?",
-        description: "Purger tous les documents e-Marque déjà stockés (tous clubs confondus) ? Les statistiques déjà extraites en base ne sont jamais touchées, seuls les fichiers originaux disparaissent de Storage.",
-        confirmLabel: "Purger",
-        destructive: true,
-      });
-      if (!ok) return;
-      runPurge();
-    })();
+  async function start() {
+    if (question && !(await confirm(question))) return;
+    setBusy(true);
+    setStatus({ kind: "pending", text: "En cours…" });
+    try {
+      setStatus({ kind: "success", text: await run() });
+      router.refresh();
+    } catch (error) {
+      setStatus(mayHaveSucceeded(error) ? { kind: "info", text: "Pas de réponse : c'est peut-être encore en cours. Revenez dans quelques minutes avant de recommencer." } : { kind: "error", text: error instanceof ApiError ? error.message : "Action impossible pour le moment." });
+    } finally {
+      setBusy(false);
+    }
   }
-
-  function runPurge() {
-    startPurge(async () => {
-      try {
-        const result = await browserApi.platform.purgeEmarqueDocuments();
-        setPurgeMessage({
-          success: true,
-          text: `${result.documentsPurged} document(s) purgé(s) sur ${result.documentsExamined} examiné(s)${result.errors > 0 ? ` (${result.errors} en erreur, voir logs)` : ""}.`,
-        });
-      } catch (error) {
-        setPurgeMessage({ success: false, text: error instanceof ApiError ? error.message : "Purge impossible. Réessaie." });
-      }
-    });
-  }
-
-  function handleRetryFailedImports() {
-    startRetry(async () => {
-      try {
-        const result = await browserApi.platform.retryFailedEmarqueImports();
-        setRetryMessage({
-          success: true,
-          text: `${result.matchesRetried} match(s) relancé(s) sur ${result.matchesExamined} en erreur${result.matchesSkippedNoFile > 0 ? ` (${result.matchesSkippedNoFile} ignoré(s), fichier déjà purgé, nécessite un nouveau téléchargement)` : ""}. Le prochain passage du parsing e-Marque les reprendra automatiquement.`,
-        });
-        router.refresh();
-      } catch (error) {
-        setRetryMessage({ success: false, text: error instanceof ApiError ? error.message : "Nouvelle tentative impossible. Réessaie." });
-      }
-    });
-  }
-
-  function handleDeleteOldSeasons() {
-    const club = clubs.find((c) => c.id === selectedClubId);
-    if (!club) return;
-
-    void (async () => {
-      const ok = await confirm({
-        title: `Supprimer les saisons précédentes de « ${club.name} » ?`,
-        description: `Supprimer DÉFINITIVEMENT tous les matchs de "${club.name}" des saisons précédentes (avant le 1er août de la saison en cours) ? Composition, statistiques, officiels, documents et dérogations liés disparaissent avec, IRRÉVERSIBLE. Seule la saison en cours est conservée.`,
-        confirmLabel: "Supprimer définitivement",
-        destructive: true,
-      });
-      if (!ok) return;
-      runDelete(club);
-    })();
-  }
-
-  function runDelete(club: PlatformClubDto) {
-    startDelete(async () => {
-      try {
-        const result = await browserApi.platform.deleteOldSeasons(club.id);
-        setDeleteMessage({ success: true, text: `${result.matchesDeleted} match(s) supprimé(s) pour "${club.name}" (avant ${new Date(result.seasonStart).toLocaleDateString("fr-FR")}).` });
-        router.refresh();
-      } catch (error) {
-        setDeleteMessage({ success: false, text: error instanceof ApiError ? error.message : "Suppression impossible. Réessaie." });
-      }
-    });
-  }
-
-  const msg = (m: { success: boolean; text: string } | null) => (m ? <FormMessage tone={m.success ? "success" : "danger"}>{m.text}</FormMessage> : null);
 
   return (
-    <div className="flex flex-col divide-y divide-border">
-      <div className="flex flex-col gap-3 pb-5">
-        <p className="type-card flex items-center gap-2 text-foreground">
-          <HardDriveDownload aria-hidden className="size-4 text-subtle" />
-          Purger les fichiers e-Marque
-        </p>
-        <p className="text-sm text-muted">
-          Supprime les fichiers e-Marque déjà téléchargés (tous clubs confondus), les statistiques déjà extraites en base ne sont jamais affectées, seuls les fichiers originaux disparaissent. Idempotent, sûr à relancer.
-        </p>
-        <Button variant="secondary" loading={isPurging} onClick={handlePurge} icon={<Trash2 />} className="self-start">
-          {isPurging ? "Purge en cours…" : "Purger les documents e-Marque déjà stockés"}
-        </Button>
-        {msg(purgeMessage)}
+    <section aria-label={title} className="surface-card flex flex-col gap-4 p-5 sm:p-6">
+      <div className="text-reflow">
+        <h2 className="type-card text-foreground">{title}</h2>
+        <p className="mt-1 text-[15px] text-muted">{description}</p>
       </div>
-
-      <div className="flex flex-col gap-3 py-5">
-        <p className="type-card flex items-center gap-2 text-foreground">
-          <RotateCcw aria-hidden className="size-4 text-subtle" />
-          Relancer les imports en erreur
-        </p>
-        <p className="text-sm text-muted">
-          Relance le parsing des matchs e-Marque restés en erreur (tous clubs confondus), en réutilisant le fichier déjà téléchargé, jamais un nouveau login FBI. Sans effet sur les imports déjà réussis avec avertissement (fichier déjà purgé, voir docs/EMARQUE.md).
-        </p>
-        <Button variant="secondary" loading={isRetrying} onClick={handleRetryFailedImports} icon={<RotateCcw />} className="self-start">
-          {isRetrying ? "Nouvelle tentative en cours…" : "Relancer les imports e-Marque en erreur"}
-        </Button>
-        {msg(retryMessage)}
-      </div>
-
-      <div className="flex flex-col gap-3 pt-5">
-        <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_oklab,var(--danger)_24%,transparent)] bg-danger-soft p-4">
-          <p className="type-card flex items-center gap-2 text-danger">
-            <AlertOctagon aria-hidden className="size-4" />
-            Zone dangereuse : suppression irréversible
-          </p>
-          <p className="text-sm text-foreground">
-            Supprime définitivement tous les matchs d&apos;un club antérieurs à la saison en cours (composition, statistiques, officiels, documents, dérogations liés inclus). Ne garde que la saison en cours.
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <span className="sm:w-72">
-              <Select aria-label="Club concerné" value={selectedClubId} onChange={(e) => setSelectedClubId(e.target.value)}>
-                {clubs.map((club) => (
-                  <option key={club.id} value={club.id}>
-                    {club.name} ({club.slug})
-                  </option>
-                ))}
-              </Select>
-            </span>
-            <Button variant="danger" loading={isDeleting} disabled={!selectedClubId} onClick={handleDeleteOldSeasons} icon={<Trash2 />}>
-              {isDeleting ? "Suppression en cours…" : "Supprimer les saisons précédentes"}
-            </Button>
-          </div>
-          {msg(deleteMessage)}
-        </div>
-      </div>
+      {children}
+      <Button variant={question ? "danger-ghost" : "secondary"} className={question ? "self-start bg-danger-soft" : "self-start"} loading={busy} disabled={disabled} onClick={() => void start()}>
+        {label}
+      </Button>
+      <ActionStatus status={status} />
       {confirmDialog}
-    </div>
+    </section>
   );
 }

@@ -45,7 +45,7 @@ function Manager({ clubSlug, club, identity, initialTeamId, initialOccurrenceId,
         return home.teams.filter((t) => t.relation === "COACH").map((t) => ({ id: t.id, name: t.name }));
       })
       .then((list) => !cancelled && setTeams(list))
-      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : "Chargement impossible."));
+      .catch((err: unknown) => !cancelled && setError(err instanceof Error ? err.message : "À réessayer dans un instant."));
     return () => {
       cancelled = true;
     };

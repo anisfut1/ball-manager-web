@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { requirePlatformAdmin } from "@/lib/auth/platform";
 import { listUserClubs } from "@/lib/tenancy/club-context";
+import { FormalTone } from "@/lib/ui/tone";
 import { AppShell } from "@/components/shell/AppShell";
 import { buildPlatformNav } from "@/components/shell/nav";
 import { getShellIdentity, licenseeHref } from "@/components/shell/session";
@@ -24,7 +25,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
       isPlatformAdmin
       licenseeHref={licenseeHref(identity)}
     >
-      {children}
+      <FormalTone>{children}</FormalTone>
     </AppShell>
   );
 }

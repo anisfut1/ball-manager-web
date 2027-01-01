@@ -35,7 +35,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
 
   return (
     <PageContainer width="wide" className="gap-6">
-      <ListHeader title="Équipes" tabs={sectionTabs(clubSlug, "equipes", "joueurs", club.roles)} description={licencies.length ? `${plural(licencies.length, "personne")} dans ${plural(teams.length, "équipe")}` : "Les licenciés du club, équipe par équipe"} />
+      <ListHeader title="Équipes" tabs={sectionTabs(clubSlug, "equipes", "joueurs", club.roles)} description={licencies.length ? `${plural(licencies.length, "personne")} dans ${plural(teams.length, "équipe")}` : "Les joueurs du club, équipe par équipe"} />
       {canReview ? (
         <div className={isAdmin ? "grid gap-3 md:grid-cols-2" : "grid gap-3"}>
           <AccessRow href={`/c/${clubSlug}/joueurs/acces`} queue={queue} claims={claims} />
@@ -44,7 +44,7 @@ export default async function JoueursPage({ params }: { params: Promise<{ clubSl
       ) : null}
       {licencies.length === 0 ? (
         <>
-          <EmptyState icon={<Users />} title="Aucun licencié pour l'instant" description="Ils arrivent avec les licences FBI ou les feuilles e-Marque. Un administrateur peut aussi ajouter quelqu'un." />
+          <EmptyState icon={<Users />} title="Aucun joueur pour l'instant" description="Ils arrivent avec les licences FBI ou les feuilles e-Marque. Un administrateur peut aussi ajouter quelqu'un." />
           {isAdmin ? <AddPersonButton clubId={club.id} teams={teams} /> : null}
         </>
       ) : (

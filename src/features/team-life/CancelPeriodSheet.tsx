@@ -34,7 +34,7 @@ export function CancelPeriodSheet({ client, teamId, today, timezone, onClose, on
     client
       .previewPeriod(from, to)
       .then((data) => !cancelled && setPreview({ key, data, error: null }))
-      .catch((err: unknown) => !cancelled && setPreview({ key, data: null, error: err instanceof Error ? err.message : "Chargement impossible." }));
+      .catch((err: unknown) => !cancelled && setPreview({ key, data: null, error: err instanceof Error ? err.message : "À réessayer dans un instant." }));
     return () => {
       cancelled = true;
     };

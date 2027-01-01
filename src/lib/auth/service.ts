@@ -43,7 +43,7 @@ export async function signInWithPassword(
  */
 export async function signOut(supabase: SupabaseClient<Database>): Promise<AuthActionResult> {
   const { error } = await supabase.auth.signOut({ scope: "local" });
-  return { error: error ? "La déconnexion a échoué, réessaie." : null };
+  return { error: error ? "La déconnexion n'a pas abouti. À réessayer." : null };
 }
 
 const choosePasswordSchema = z.object({

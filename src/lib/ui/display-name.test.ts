@@ -8,7 +8,7 @@ describe("displayName", () => {
     expect(displayName("GYMNASE MAURICE CLAVEL")).toBe("Gymnase Maurice Clavel");
   });
   it("garde les sigles et le préfixe d'entente", () => {
-    expect(displayName("IE - FO PISCENOIS - 1")).toBe("IE · FO Piscenois 1");
+    expect(displayName("IE - FO PISCENOIS - 1")).toBe("IE FO Piscenois 1");
     expect(displayName("ASPTT MONTPELLIER - 1")).toBe("ASPTT Montpellier 1");
     expect(displayName("SO CARCASSONNE - 1")).toBe("SO Carcassonne 1");
   });

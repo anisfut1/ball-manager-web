@@ -118,7 +118,7 @@ describe("Matchs : rien ne disparaît", () => {
     show();
     expect(hrefs("Journée précédente")).toEqual([`${BASE}?weekend=2026-12-12`]);
     expect(hrefs("Journée suivante")).toEqual([`${BASE}?weekend=2027-01-09`]);
-    fireEvent.click(screen.getByRole("button", { name: /4 matchs · cette semaine/ }));
+    fireEvent.click(screen.getByRole("button", { name: /4 matchs, cette semaine/ }));
     const list = screen.getByRole("listbox", { name: "Journées de la saison" });
     expect(within(list).getAllByRole("option")).toHaveLength(3);
     expect(list.textContent).toContain("Cette semaine");
@@ -152,7 +152,7 @@ describe("Matchs : rien ne disparaît", () => {
 
   it("matchs passés : les plus récents d'abord, le club qui reçoit à gauche, V, D ou N, nombre", () => {
     show({ when: "past" });
-    expect(text()).toContain("2 matchs · passés");
+    expect(text()).toContain("2 matchs, passés");
     expect(text()).toContain("12 et 13 décembre");
     expect(text()).toContain("2 matchs, 1 à domicile");
     expect(row("p").textContent).toContain("41 à 35");
@@ -163,12 +163,12 @@ describe("Matchs : rien ne disparaît", () => {
 
   it("un seul match : son nombre n'est écrit qu'une fois", () => {
     show({ when: "upcoming" }, { all: ALL.filter((m) => m.id === "n") });
-    expect(text().match(/1 match(?! )/g)).toHaveLength(1);
+    expect(text().match(/1 match(?![ ,])/g)).toHaveLength(1);
   });
 
   it("à venir : un titre par week-end", () => {
     show({ when: "upcoming" });
-    expect(text()).toContain("5 matchs · à venir");
+    expect(text()).toContain("5 matchs, à venir");
     expect(text()).toMatch(/26 et 27 décembre.*9 et 10 janvier/);
   });
 
@@ -220,7 +220,7 @@ describe("Matchs : reports, références, équipes (plan 23)", () => {
 
   it("numéro, journée et compétition ; dérogation pour les administrateurs seulement", () => {
     show({}, { all: off });
-    expect(row("ok").textContent).toContain("n° 1502 · J9 · Départementale");
+    expect(row("ok").textContent).toContain("n° 1502, J9, Départementale");
     expect(text()).not.toContain("Dérog");
     cleanup();
     show({}, { all: off, club: { name: "Club Démo", logoUrl: null, showDerogation: true } });

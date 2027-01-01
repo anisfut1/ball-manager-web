@@ -26,8 +26,8 @@ describe("accueil", () => {
   it("les deux matchs avec leur lien ; conseil au joueur, prénom si l'appareil suit plusieurs personnes", () => {
     const { rerender } = render(<HomeMatchConflicts conflicts={[home()]} timezone={TZ} base="/public/demo" named={false} />);
     expect(text()).toContain("Deux matchs en même temps, samedi 2 janv.");
-    expect(screen.getByRole("link", { name: "15:00 · U15 (F) contre Lunel" }).getAttribute("href")).toBe("/public/demo/matchs/m1");
-    expect(screen.getByRole("link", { name: "16:00 · U18 (F) à Agde" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "15:00, U15 (F) contre Lunel" }).getAttribute("href")).toBe("/public/demo/matchs/m1");
+    expect(screen.getByRole("link", { name: "16:00, U18 (F) à Agde" })).toBeTruthy();
     expect(text()).toContain("Préviens tes coachs");
     rerender(<HomeMatchConflicts conflicts={[home()]} timezone={TZ} base="/public/demo" named />);
     expect(text()).toContain("Lina : deux matchs en même temps");

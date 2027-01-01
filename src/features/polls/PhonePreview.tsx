@@ -28,7 +28,7 @@ export function PhonePreview({ title, question, answerType, options, closesLabel
           {closesLabel ? <span className="type-meta">Jusqu&apos;au {closesLabel}</span> : null}
         </div>
         {(() => {
-          const { heading, sub } = pollHeading({ title, question: question.trim() || (team ? "Ta question" : "Votre question") });
+          const { heading, sub } = pollHeading({ title, question: question.trim() || "Ta question" });
           return (
             <div className="flex flex-col gap-0.5">
               <p className="type-card text-reflow">{heading}</p>
@@ -37,7 +37,7 @@ export function PhonePreview({ title, question, answerType, options, closesLabel
           );
         })()}
         {answerType === "text" ? (
-          <div aria-hidden className="min-h-20 rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 py-2 text-[13px] text-subtle">{team ? "Ta réponse" : "Votre réponse"}</div>
+          <div aria-hidden className="min-h-20 rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 py-2 text-[13px] text-subtle">Ta réponse</div>
         ) : (
           <ul className="flex flex-col gap-2">
             {(choices.length ? choices : ["Choix 1", "Choix 2"]).map((label, i) => (

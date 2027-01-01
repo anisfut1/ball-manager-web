@@ -88,7 +88,7 @@ export function JourneePicker({ options, prevHref, nextHref, currentHref, unit =
               {active && summary === undefined ? (
                 <span className="type-meta truncate">
                   {active.count} match{active.count > 1 ? "s" : ""}
-                  {active.isCurrent ? " · cette semaine" : ""}
+                  {active.isCurrent ? ", cette semaine" : ""}
                 </span>
               ) : null}
             </button>

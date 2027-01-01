@@ -158,7 +158,7 @@ function GroupDetail({ group, matchBasePath, club }: { group: ResultGroup; match
       <section aria-labelledby="classement-title" className="flex flex-col gap-3">
         <SectionHeader id="classement-title" title="Classement" />
         {group.standings.length === 0 ? (
-          <EmptyState compact title="Classement pas encore disponible" description="Il apparaîtra ici à la prochaine synchronisation FFBB" />
+          <EmptyState compact title="Classement pas encore disponible" description="Il apparaîtra ici à la prochaine mise à jour de la FFBB" />
         ) : (
           group.standings.map((p) => <StandingsTable key={p.poolId} pool={p} clubLogoUrl={club.logoUrl} />)
         )}

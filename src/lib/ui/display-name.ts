@@ -35,12 +35,12 @@ export function displayName(raw: string | null | undefined): string {
   if (!raw) return "";
   const value = raw.trim().replace(/\s+/g, " ");
   if (hasLower(value)) return value;
-  // « IE - NOM » : préfixe d'entente conservé en tête, séparé par un point médian
+  // « IE - NOM » : préfixe d'entente conservé en tête
   const prefix = value.match(/^(IE|EN|CTC)\s*-\s*/);
   const body = prefix ? value.slice(prefix[0].length) : value;
   // « NOM - 1 » : numéro d'équipe sans tiret
   const named = body.replace(/\s+-\s+(\d+)$/, " $1");
   const words = named.split(" ").map((w, i) => titleWord(w, i));
   const out = words.join(" ");
-  return prefix ? `${prefix[1]} · ${out}` : out;
+  return prefix ? `${prefix[1]} ${out}` : out;
 }

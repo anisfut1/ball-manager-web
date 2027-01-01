@@ -47,7 +47,7 @@ function ConvocationLoader({ client, matchId, timezone, matchHref, onHidden }: {
       .catch((err: unknown) => {
         if (cancelled) return;
         if (isNotCoach(err)) onHidden();
-        else setError(err instanceof Error ? err.message : "Réessaie dans un instant.");
+        else setError(err instanceof Error ? err.message : "À réessayer dans un instant.");
       });
     return () => {
       cancelled = true;

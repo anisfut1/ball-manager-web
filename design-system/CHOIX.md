@@ -89,7 +89,7 @@ Unité `u` : largeur du cadre ÷ 358. Le tout grandit et rétrécit ensemble ; l
 ## 5. Les écrans des familles
 
 ### Accueil
-1. « Ta semaine au club », puis la personne et ses équipes ; « Mon équipe », « Mon planning » (et « Créer un sondage » pour un coach), gris.
+1. « Ta semaine au club », puis la personne et ses équipes ; « Mon équipe », « Mon planning » (et « Nouveau sondage » pour un coach), gris.
 2. Une pastille par personne suivie : prénom, rôle, nombre à faire sur la couleur du club. La personne ouverte est en noir.
 3. **Prochain match** : photo du panier, « Dans 2 j 20 h 14 min » en haut à gauche ; en bas, une plaque de verre sombre avec la date, l'affiche, le lieu, la journée. Texte blanc à 4,5:1 au moins.
 4. **Ma checklist** (coach) : « Rien à faire cette semaine » si elle est vide.
@@ -237,6 +237,19 @@ Rond, nom, email. Les rôles vont avec la fiche affichée, pas avec le compte. P
 ### Connexion commune (`/login`) et liens reçus par email
 Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui sert aussi aux dirigeants.
 
+### Sondages du club (espace du club)
+**Liste** : « En cours », « Brouillons » (seulement s'il y en a), « Terminés » ; filtre « du club » ou « des équipes » ; « + ». La même carte que chez les coachs, avec en plus à qui le sondage est envoyé. Un brouillon dit « Pas encore envoyé ».
+
+**Écrire** : trois étapes sur téléphone (le sondage, « Pour qui ? », « Tout est bon ? »), côte à côte sur ordinateur. « Pour qui ? » : tout le club, catégories et encadrement (Staff, Coachs), ou équipes ; trois chiffres dessous (personnes, joignables, sans compte). On n'envoie que si l'écran a pu dire à combien de personnes. Pas de fenêtre en plus. L'aperçu tutoie : c'est ce que voit la personne.
+
+**Un sondage** : chiffres et relance, résultats, « Qui a répondu quoi » (un menu, une recherche, des cases pour relancer quelques personnes), relances, actions (exporter, clore ou rouvrir, supprimer), puis le détail par catégorie. Sur téléphone, le nom et les chiffres d'une catégorie sont sur une ligne, sa barre dessous, toute la largeur.
+
+### Plateforme
+« Clubs » et « Maintenance ». Une ligne par club : ce qui est connecté en mots, code, état. Les totaux du haut (FFBB, FBI, e-Marque) ont disparu au profit de « 4 clubs, 3 actifs ». L'adresse de la page publique se lit sur la fiche du club et à l'ajout. Maintenance : une carte par action, rouge pour celles qui suppriment.
+
+### Le ton
+L'espace du club et la plateforme vouvoient, les familles et les coachs sont tutoyés dans l'espace public. Un écran partagé suit l'endroit où il s'ouvre. Ce qui s'adresse aux familles (aperçu d'une notification, d'un sondage) tutoie toujours, même montré à un administrateur.
+
 ## 6. Écarts assumés, et ce qui reste
 
 | Sujet | Où on en est |
@@ -249,7 +262,7 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | « Refusé par le club » dans le profil | L'API ne renvoie pas les demandes refusées : la ligne disparaît sans explication. À ajouter à l'API |
 | Couleur de chaque club dans « Choisis ton club » | La liste publique de l'API ne la donne pas : orange pâle pour tous, sauf un club déjà ouvert sur le téléphone. À ajouter à l'API |
 | Profil de l'application | Le nom affiché est celui de la personne ouverte, l'email dit « Connecté avec » ; la suppression garde sa page détaillée (ce qui est effacé, ce qui reste) |
-| Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Créer un sondage » en haut de l'accueil, épingle devant le lieu |
+| Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Nouveau sondage » en haut de l'accueil, épingle devant le lieu |
 | **Animations de chargement** | Demandé pour après la refonte : repartir du logo BM animé de la page d'accueil, maquettes d'abord |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
 | Feuilles à récupérer | Les équipes y gardent leur nom FFBB (« Basket Club 1 – Cercle du Pont ») : c'est celui qu'on cherche dans FBI |

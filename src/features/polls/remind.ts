@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api/client";
+import type { Say } from "@/lib/ui/tone";
 import { formatDateTime } from "./format";
 
 export interface ReminderQuota {
@@ -15,12 +16,12 @@ export function remindBlockedLabel(quota: ReminderQuota, now: Date, timezone: st
 }
 
 /** Erreurs 409 (et autres) de `POST /remind`, en phrases. `nextAllowedAt` : date de `error.details` pour REMIND_TOO_SOON. */
-export function remindError(error: unknown, timezone: string): { message: string; nextAllowedAt: string | null } {
+export function remindError(error: unknown, timezone: string, say: Say): { message: string; nextAllowedAt: string | null } {
   if (error instanceof ApiError) {
     const next = typeof error.details?.nextAllowedAt === "string" ? error.details.nextAllowedAt : null;
     switch (error.code) {
       case "REMIND_TOO_SOON":
-        return { message: next ? `Une relance a déjà été envoyée récemment. Prochaine relance possible le ${formatDateTime(next, timezone)}.` : "Une relance a déjà été envoyée récemment. Réessayez dans quelques heures.", nextAllowedAt: next };
+        return { message: next ? `Une relance a déjà été envoyée récemment. Prochaine relance possible le ${formatDateTime(next, timezone)}.` : say("Une relance a déjà été envoyée récemment. Réessaie dans quelques heures.", "Une relance a déjà été envoyée récemment. Réessayez dans quelques heures."), nextAllowedAt: next };
       case "REMIND_LIMIT_REACHED":
         return { message: "La limite de relances est atteinte pour ce sondage.", nextAllowedAt: null };
       case "NOTHING_TO_REMIND":
@@ -31,5 +32,5 @@ export function remindError(error: unknown, timezone: string): { message: string
         return { message: "Ce sondage n'est pas encore envoyé.", nextAllowedAt: null };
     }
   }
-  return { message: "La relance a échoué. Réessayez dans un instant.", nextAllowedAt: null };
+  return { message: say("La relance n'est pas partie. Réessaie dans un instant.", "La relance n'est pas partie. Réessayez dans un instant."), nextAllowedAt: null };
 }

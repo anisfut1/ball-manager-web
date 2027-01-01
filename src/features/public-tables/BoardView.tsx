@@ -73,7 +73,7 @@ export function BoardView({
           return;
         }
         if (request !== latest.current) return;
-        setError(err instanceof ApiError ? err.message : "Impossible de charger les matchs.");
+        setError(err instanceof ApiError ? err.message : "À réessayer dans un instant.");
       });
   }, [clubSlug, clubTimezone, start, token, onTokenRefused]);
 
@@ -113,7 +113,7 @@ export function BoardView({
       <LeaderboardLink clubSlug={clubSlug} />
 
       {toast ? <Toast message={toast} /> : null}
-      {error ? <ErrorState title="Chargement impossible" description={error} action={<Button onClick={refresh}>Réessayer</Button>} /> : null}
+      {error ? <ErrorState title="Tables indisponibles" description={error} action={<Button onClick={refresh}>Réessayer</Button>} /> : null}
 
       {matches === null ? (
         error ? null : <ListSkeleton rows={3} />

@@ -34,7 +34,7 @@ function useLoad<T>(source: DerogationSource | null, load: (source: DerogationSo
     let cancelled = false;
     load(source)
       .then((data) => !cancelled && setState({ key, data, error: null }))
-      .catch((error: unknown) => !cancelled && setState({ key, data: null, error: error instanceof Error ? error : new Error("Chargement impossible.") }));
+      .catch((error: unknown) => !cancelled && setState({ key, data: null, error: error instanceof Error ? error : new Error("À réessayer dans un instant.") }));
     return () => {
       cancelled = true;
     };

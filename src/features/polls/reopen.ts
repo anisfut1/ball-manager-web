@@ -1,5 +1,6 @@
 import { ApiError } from "@/lib/api/client";
 import type { PollDto } from "@/lib/api/polls";
+import type { Say } from "@/lib/ui/tone";
 import { dayOf, timeOf } from "@/features/team-life/labels";
 
 /** « Rouvrir » : ni sur un brouillon, ni sur un sondage encore ouvert (clos, ou envoyé et échu). */
@@ -28,17 +29,17 @@ export function closesAtFromPreset(preset: ReopenPresetId, now: Date): string {
   return new Date(Math.floor(ms / 60_000) * 60_000).toISOString();
 }
 
-const MESSAGES: Record<string, string> = {
+const messages = (say: Say): Record<string, string> => ({
   POLL_NOT_SENT: "Ce sondage n'a pas encore été envoyé : il ne peut pas être rouvert.",
-  POLL_ALREADY_OPEN: "Ce sondage est déjà ouvert. Actualisez la page.",
-  TOO_MANY_OPEN_TEAM_POLLS: "Cette équipe a déjà le maximum de sondages ouverts. Clôturez-en un avant de rouvrir celui-ci.",
-  POLL_CLOSES_AT_REQUIRED: "La date de fin d'origine est passée. Choisissez une nouvelle date.",
-  POLL_CLOSES_AT_PAST: "La date de fin doit être dans le futur.",
-  CLOSES_AT_PAST: "La date de fin doit être dans le futur.",
-};
+  POLL_ALREADY_OPEN: "Ce sondage est déjà ouvert.",
+  TOO_MANY_OPEN_TEAM_POLLS: say("Cette équipe a déjà le maximum de sondages ouverts. Clos-en un avant de rouvrir celui-ci.", "Cette équipe a déjà le maximum de sondages ouverts. Fermez-en un avant de rouvrir celui-ci."),
+  POLL_CLOSES_AT_REQUIRED: say("La date de fin est passée : choisis-en une autre.", "La date de fin est passée : choisissez-en une autre."),
+  POLL_CLOSES_AT_PAST: "La date de fin doit être à venir.",
+  CLOSES_AT_PAST: "La date de fin doit être à venir.",
+});
 
 /** Erreur du back traduite en phrase pour la boîte de dialogue. */
-export function reopenErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && MESSAGES[error.code]) return MESSAGES[error.code]!;
-  return "La réouverture a échoué. Réessayez dans un instant.";
+export function reopenErrorMessage(error: unknown, say: Say): string {
+  const known = error instanceof ApiError ? messages(say)[error.code] : undefined;
+  return known ?? say("Le sondage n'a pas pu être rouvert. Réessaie dans un instant.", "Le sondage n'a pas pu être rouvert. Réessayez dans un instant.");
 }

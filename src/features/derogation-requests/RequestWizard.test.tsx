@@ -145,7 +145,7 @@ it("échec de l'envoi : dit à côté du bouton, rien n'est perdu", async () => 
   await pick(/^11:00/);
   click("Continuer");
   click("Envoyer la demande");
-  expect(within(screen.getByRole("region", { name: "Envoi" })).getByText(await screen.findByText(/Impossible d'envoyer la demande/).then((n) => n.textContent!))).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Envoi" })).getByText(await screen.findByText(/La demande n'est pas partie/).then((n) => n.textContent!))).toBeTruthy();
 });
 
 it("demi-heures en un appui ; changer de date enlève le créneau", async () => {

@@ -57,7 +57,7 @@ export function WithAccount({ clubId, clubSlug, entries, links }: { clubId: stri
     const ok = await confirm(
       action === "remove"
         ? { title: `Retirer ${who} de ${name} ?`, description: `Ce compte n'aura plus accès à l'espace de ${link.firstName} et ne pourra pas le redemander sans preuve.`, confirmLabel: "Retirer", destructive: true }
-        : { title: `Supprimer le compte ${who} ?`, description: "Il perd l'accès à tous les licenciés du club. S'il ne suit personne dans un autre club, le compte est supprimé définitivement.", confirmLabel: "Supprimer le compte", destructive: true },
+        : { title: `Supprimer le compte ${who} ?`, description: "Il perd l'accès à toutes les fiches du club. S'il ne suit personne dans un autre club, le compte est supprimé définitivement.", confirmLabel: "Supprimer le compte", destructive: true },
     );
     if (!ok) return;
     setBusy(`${link.id}:${action}`);

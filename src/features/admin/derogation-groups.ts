@@ -179,9 +179,9 @@ export type DerogationChange = Pick<DerogationListItemDto, "matchDatetime" | "da
 export function describeRequestedChanges(d: DerogationChange): string[] {
   const known = changesKnown(d);
   const changes: string[] = [];
-  if (known ? d.modifierDate : d.dateRencontreDemandee) changes.push(`Date → ${d.dateRencontreDemandee ?? "non précisée"}`);
-  if (known ? d.modifierHoraire : d.heureDemandee) changes.push(`Horaire → ${d.heureDemandee ?? "non précisé"}`);
-  if (d.modifierSalle) changes.push(`Salle → ${d.salleDemandee ?? "non précisée"}`);
+  if (known ? d.modifierDate : d.dateRencontreDemandee) changes.push(`Date : ${d.dateRencontreDemandee ?? "non précisée"}`);
+  if (known ? d.modifierHoraire : d.heureDemandee) changes.push(`Horaire : ${d.heureDemandee ?? "non précisé"}`);
+  if (d.modifierSalle) changes.push(`Salle : ${d.salleDemandee ?? "non précisée"}`);
   if (d.inverserRencontre) changes.push("Inversion de la rencontre");
   if (d.inverserEquipe) changes.push("Inversion des équipes seulement");
   return changes;

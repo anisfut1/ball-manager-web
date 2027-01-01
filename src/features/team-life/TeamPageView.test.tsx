@@ -52,7 +52,7 @@ describe("Page Équipe (Lot 4)", () => {
 
   it("coach : état de la convocation et lien vers la gestion du match", async () => {
     renderPage("apercu", true);
-    expect(await screen.findByText(/Convocation envoyée : 10 convoqués · 7 confirmés · 1 refus · 2 en attente/)).toBeTruthy();
+    expect(await screen.findByText(/Convocation envoyée : 10 convoqués, 7 confirmés, 1 refus, 2 en attente/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /Gérer le match/ }).getAttribute("href")).toBe("/c/sete/matchs/m1#vie-equipe");
     expect(screen.getByRole("link", { name: /Gérer les entraînements/ })).toBeTruthy();
   });
@@ -72,7 +72,7 @@ describe("Page Équipe (Lot 4)", () => {
     expect(screen.getByText("Pas connecté")).toBeTruthy();
     // Assiduité (coach / admin) : « Joueuse : 2 absences · 1 retard sur les 8 dernières séances ».
     expect(screen.getByText("Assiduité sur les 8 dernières séances relevées.")).toBeTruthy();
-    expect(screen.getByText("2 absences · 1 retard")).toBeTruthy();
+    expect(screen.getByText("2 absences, 1 retard")).toBeTruthy();
     cleanup();
     renderPage("effectif", false);
     expect(await screen.findByText("Coach")).toBeTruthy();

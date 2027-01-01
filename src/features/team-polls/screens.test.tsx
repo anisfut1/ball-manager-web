@@ -87,7 +87,7 @@ describe("liste des sondages", () => {
     api.list.mockResolvedValue([summary("tard"), summary("tot", { closesAt: "2099-01-01T18:00:00.000Z" })]);
     render(<TeamPollsApp clubSlug="demo" timezone={TZ} deleted={false} />);
     expect(await screen.findByText("Rien pour U15 (M).")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Créer un sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t15");
+    expect(screen.getByRole("link", { name: "Nouveau sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t15");
     click("Tout afficher");
     expect(screen.getAllByRole("link", { name: /Titre/ }).map((l) => l.getAttribute("href")!.split("/")[4])).toEqual(["tot", "tard"]);
   });
@@ -96,7 +96,7 @@ describe("liste des sondages", () => {
     api.list.mockResolvedValue([]);
     render(<TeamPollsApp clubSlug="demo" timezone={TZ} deleted={false} />);
     expect(await screen.findByText("Aucun sondage pour l'instant")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Créer un sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau");
+    expect(screen.getByRole("link", { name: "Nouveau sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau");
   });
 
   it("panne : dite, « Réessayer » recharge", async () => {
@@ -123,7 +123,7 @@ describe("page de l'équipe", () => {
     expect(screen.queryByText("Titre d")).toBeNull();
     expect(screen.queryByText("Titre autre")).toBeNull();
     expect(screen.getByRole("link", { name: "Tout voir" }).getAttribute("href")).toBe("/public/demo/sondages");
-    expect(screen.getByRole("link", { name: "Créer un sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t13");
+    expect(screen.getByRole("link", { name: "Nouveau sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t13");
   });
 });
 
@@ -347,7 +347,7 @@ describe("suivre les réponses", () => {
 });
 
 describe("résultats montrés aux joueurs", () => {
-  const box = () => screen.getByRole("switch", { name: /Montrer les résultats aux joueurs/ });
+  const box = () => screen.getByRole("switch", { name: /Montrer les résultats à ceux qui ont répondu/ });
   const open = async () => {
     render(<TeamPollResultsApp clubSlug="demo" timezone={TZ} pollId="p1" justSent={false} />);
     await screen.findByText("Titre p1");

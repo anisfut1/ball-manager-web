@@ -80,7 +80,7 @@ function PublicRequestsHome({ clubSlug, identity, onForget, onSignOut }: { clubS
         if (!cancelled) setData({ context, requests: list.requests });
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err : new Error("Impossible de charger les demandes."));
+        if (!cancelled) setError(err instanceof Error ? err : new Error("À réessayer dans un instant."));
       });
     return () => {
       cancelled = true;
@@ -166,7 +166,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
         if (!cancelled) setDerogations(result);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err : new Error("Impossible de charger les dérogations."));
+        if (!cancelled) setError(err instanceof Error ? err : new Error("À réessayer dans un instant."));
       });
     return () => {
       cancelled = true;
@@ -181,7 +181,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
       <SectionHeader
         id="fbi-title"
         title="Dérogations officielles (FBI)"
-        description="Dérogations FBI connues pour le club : accepte ou refuse celles qui attendent une réponse. Pour en créer une, ouvre le match concerné (onglet Matchs) → « Créer une dérogation »."
+        description="Dérogations FBI connues pour le club : accepte ou refuse celles qui attendent une réponse. Pour en créer une, ouvre le match dans l'onglet Matchs, puis « Créer une dérogation »."
       />
       {error ? (
         <ErrorState title="Dérogations officielles indisponibles" description={error.message} action={<Button onClick={() => (setError(null), setVersion((v) => v + 1))}>Réessayer</Button>} />

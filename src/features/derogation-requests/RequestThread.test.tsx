@@ -44,7 +44,7 @@ it("conversation : auteur, rôle, événements ; envoyer vide le champ, un éche
   api.message.mockRejectedValueOnce(new Error("réseau")).mockResolvedValue(detail({ messages: [message("d", { body: "Dimanche alors" })] }));
   fireEvent.change(field, { target: { value: "Dimanche alors" } });
   fireEvent.click(button("Envoyer le message"));
-  expect(await screen.findByText("Message non envoyé. Réessaie.")).toBeTruthy();
+  expect(await screen.findByText("Message non envoyé. À réessayer.")).toBeTruthy();
   expect(field.value).toBe("Dimanche alors");
   fireEvent.click(button("Envoyer le message"));
   await waitFor(() => expect(field.value).toBe(""));
@@ -81,7 +81,7 @@ it("marquer comme traitée : définitif, donc confirmé ; un échec se lit", asy
   fireEvent.click(button("Marquer comme traitée"));
   expect(api.action).not.toHaveBeenCalled();
   fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Marquer comme traitée" }));
-  expect(await screen.findByText(/Ça n'a pas marché/)).toBeTruthy();
+  expect(await screen.findByText(/L'action n'a pas abouti/)).toBeTruthy();
 });
 
 it("refus avec message : l'échec s'écrit dans le panneau, le message reste", async () => {
@@ -91,7 +91,7 @@ it("refus avec message : l'échec s'écrit dans le panneau, le message reste", a
   const panel = within(screen.getByRole("dialog"));
   fireEvent.change(panel.getByRole("textbox"), { target: { value: "Tournoi ce jour-là" } });
   fireEvent.click(panel.getByRole("button", { name: "Demander un autre créneau" }));
-  expect(await panel.findByText(/Ça n'a pas marché/)).toBeTruthy();
+  expect(await panel.findByText(/L'action n'a pas abouti/)).toBeTruthy();
 });
 
 it("déjà traitée par quelqu'un d'autre : dit, et la demande est relue", async () => {

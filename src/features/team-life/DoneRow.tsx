@@ -35,7 +35,7 @@ export function doneSummary(a: ActionCenterActionDto, value: string | null, time
         title: `${a.firstName}, entraînement`,
         when: shortDateTime(a.training.startsAt, timezone),
         answer: value ? { label: responseLabel(value as Parameters<typeof responseLabel>[0]), tone: TRAINING_TONE[value] ?? "success" } : DONE,
-        extra: [`Jusqu'à ${timeOf(a.training.endsAt, timezone)}`, a.training.location.label, a.training.isModified ? "Horaire modifié" : null].filter(Boolean).join(" · "),
+        extra: [`Jusqu'à ${timeOf(a.training.endsAt, timezone)}`, a.training.location.label, a.training.isModified ? "Horaire modifié" : null].filter(Boolean).join(", "),
       };
     case "MATCH_AVAILABILITY":
       return { title: `${a.firstName}, ${matchTitle(a.match)}`, when: shortDateTime(a.match.startsAt, timezone), answer: (value && MATCH_ANSWER[value]) || DONE, extra: displayName(a.match.venueName) };
@@ -45,7 +45,7 @@ export function doneSummary(a: ActionCenterActionDto, value: string | null, time
         title: `${a.firstName}, ${matchTitle(a.match)}`,
         when: shortDateTime(c.matchSnapshot.startsAt, timezone),
         answer: (value && MATCH_ANSWER[value]) || DONE,
-        extra: [[c.meetingAt ? `Rendez-vous ${timeOf(c.meetingAt, timezone)}` : null, c.meetingPoint].filter(Boolean).join(", ") || null, c.coachMessage ? `« ${c.coachMessage} »` : null].filter(Boolean).join(" · ") || null,
+        extra: [[c.meetingAt ? `Rendez-vous ${timeOf(c.meetingAt, timezone)}` : null, c.meetingPoint].filter(Boolean).join(", ") || null, c.coachMessage ? `« ${c.coachMessage} »` : null].filter(Boolean).join(", ") || null,
       };
     }
     case "LAUNDRY_DUTY":
@@ -84,7 +84,7 @@ export function DoneRow({ action, value, timezone, children }: { action: ActionC
       <span className="min-w-0 flex-1">
         <span className="text-reflow block text-[15px] font-medium text-foreground">{s.title}</span>
         <span className="block text-[13px] text-muted">
-          {s.when ? `${s.when} · ` : null}
+          {s.when ? `${s.when}, ` : null}
           <span className={cn("font-medium", TONE[s.answer.tone])}>{s.answer.label}</span>
         </span>
         {s.extra ? <span className="text-reflow block text-[13px] text-muted">{s.extra}</span> : null}

@@ -30,7 +30,7 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
         tabs={sectionTabs(clubSlug, "matchs", "derogations", club.roles)}
         description={
           manager
-            ? "Les demandes des coachs. Tu t'occupes des démarches officielles"
+            ? "Les demandes des coachs. Vous faites les démarches officielles"
             : "Changer la date, l'heure ou la salle d'un match"
         }
       />

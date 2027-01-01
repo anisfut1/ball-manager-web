@@ -37,14 +37,14 @@ export function PwaReconnectNotice() {
       <Notice
         tone="info"
         icon={<UserRoundCheck />}
-        title="Reconnaissez-vous dans l'application"
+        title="Reconnais-toi dans l'application"
         action={
           <Link href={`/public/${clubSlug}/connexion`} className={buttonClasses({ variant: "primary", size: "sm" })}>
             Me reconnaître
           </Link>
         }
       >
-        L&apos;application installée garde sa propre connexion. Connectez-vous ici une seule fois, avec votre compte.
+        L&apos;application installée garde sa propre connexion. Connecte-toi ici une seule fois, avec ton compte.
       </Notice>
     </div>
   );

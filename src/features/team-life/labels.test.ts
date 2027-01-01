@@ -18,7 +18,7 @@ describe("libellés Vie d'équipe", () => {
     expect(seasonEndKey("2027-03-01")).toBe("2027-06-30");
   });
   it("résumé des réponses sans zéros inutiles", () => {
-    expect(countsSummary({ present: 8, absent: 1, uncertain: 0, noResponse: 3 })).toBe("8 présents · 1 absent · 3 sans réponse");
+    expect(countsSummary({ present: 8, absent: 1, uncertain: 0, noResponse: 3 })).toBe("8 présents, 1 absent, 3 sans réponse");
     expect(countsSummary({ present: 0, absent: 0, uncertain: 0, noResponse: 0 })).toBe("Aucun joueur dans l'effectif");
   });
 });

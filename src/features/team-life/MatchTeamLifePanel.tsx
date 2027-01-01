@@ -24,6 +24,7 @@ import { isNotCoach } from "./not-coach";
 import { RemindBlock, reminderText } from "./RemindBlock";
 import { blockedLabel } from "./reminders";
 import type { TeamLifeClient } from "./team-life-client";
+import { useSay } from "@/lib/ui/tone";
 
 /** Convoqués montrés avant « Voir les n convoqués ». */
 const SHOWN = 6;
@@ -49,6 +50,7 @@ const GROUPS = [
  * convocation, maillots — et un seul bouton noir : celui de l'étape à faire.
  */
 export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHidden }: { client: TeamLifeClient; matchId: string; timezone: string; /** Adresse de la fiche ; la convocation est `…/convocation`. */ matchHref: string; /** La personne n'est pas coach de ce match : le bloc reste absent. */ onHidden?: () => void }) {
+  const say = useSay();
   const [data, setData] = useState<MatchTeamLifeDto | null>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,7 +94,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
         if (isNotCoach(err)) {
           setHidden(true);
           onHidden?.();
-        } else setLoadError(err instanceof Error ? err.message : "Réessaie dans un instant.");
+        } else setLoadError(err instanceof Error ? err.message : "À réessayer dans un instant.");
       });
     return () => {
       cancelled = true;
@@ -137,7 +139,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
       setData(await client.openAvailability(matchId));
       flash(`Disponibilités demandées : ${they.toLowerCase()} les voient sur leur accueil`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "La demande n'a pas pu partir. Réessaie.");
+      setError(err instanceof Error ? err.message : "La demande n'est pas partie. À réessayer.");
     } finally {
       setBusy(false);
     }
@@ -191,7 +193,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
       ) : null}
 
       <ol className="surface-card divide-y divide-border px-4 sm:px-5">
-        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts).replaceAll(" · ", ", ") : `${they} répondent depuis leur accueil. Aucune convocation n'est créée à cette étape.`}>
+        <Step number={1} done={Boolean(a.openedAt)} title="Disponibilités" detail={a.openedAt ? availabilitySummary(a.counts) : `${they} répondent depuis leur accueil. Aucune convocation n'est créée à cette étape.`}>
           {!a.openedAt ? (
             closed ? null : (
               <Button className="sm:self-start" variant={next === "availability" ? "primary" : "secondary"} loading={busy} onClick={() => void openAvailability()}>
@@ -233,7 +235,7 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
               </StatusBadge>
             ) : null
           }
-          detail={sent ? null : drafted ? `Brouillon : ${drafted} joueur${drafted > 1 ? "s" : ""} choisi${drafted > 1 ? "s" : ""}. ${they} ne voient rien.` : closed ? "Aucune convocation envoyée" : "Choisis les joueurs et le rendez-vous, vérifie l'aperçu, puis envoie. Rien ne part avant."}
+          detail={sent ? null : drafted ? `Brouillon : ${drafted} joueur${drafted > 1 ? "s" : ""} choisi${drafted > 1 ? "s" : ""}. ${they} ne voient rien.` : closed ? "Aucune convocation envoyée" : say("Choisis les joueurs et le rendez-vous, vérifie l'aperçu, puis envoie. Rien ne part avant.", "Choisissez les joueurs et le rendez-vous, vérifiez l'aperçu, puis envoyez. Rien ne part avant.")}
         >
           {sent ? (
             <>

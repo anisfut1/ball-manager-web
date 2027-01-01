@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/components/ui/cn";
 import { FormMessage } from "@/components/ui/Field";
 import { Switch } from "@/components/ui/Switch";
+import { useSay } from "@/lib/ui/tone";
 import type { PollResultsVisibility } from "@/lib/api/polls";
 
 /** Interrupteur d'un sondage envoyé ou clos : les totaux deviennent visibles (ou non) de ceux qui ont répondu, tout de suite. */
-export function ResultsVisibilitySwitch({ value, save, bare = false, label = "Montrer les résultats aux répondants", failure = "Le réglage n'a pas été enregistré. Réessayez dans un instant." }: { value: PollResultsVisibility; save: (next: PollResultsVisibility) => Promise<unknown>; /** Déjà dans une carte. */ bare?: boolean; label?: string; failure?: string }) {
+export function ResultsVisibilitySwitch({ value, save, onSaved, label = "Montrer les résultats à ceux qui ont répondu" }: { value: PollResultsVisibility; save: (next: PollResultsVisibility) => Promise<unknown>; onSaved?: () => void; label?: string }) {
+  const say = useSay();
   const [current, setCurrent] = useState(value);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -20,6 +21,7 @@ export function ResultsVisibilitySwitch({ value, save, bare = false, label = "Mo
     setFailed(false);
     try {
       await save(next);
+      onSaved?.();
     } catch {
       setCurrent(previous);
       setFailed(true);
@@ -29,9 +31,9 @@ export function ResultsVisibilitySwitch({ value, save, bare = false, label = "Mo
   }
 
   return (
-    <div className={cn("flex flex-col gap-2", !bare && "surface-card px-4 py-3 sm:px-6")}>
+    <div className="flex flex-col gap-2">
       <Switch label={label} description="Les totaux seulement, jamais les noms." checked={current === "respondents"} disabled={saving} onChange={(on) => void change(on)} />
-      {failed ? <FormMessage tone="danger">{failure}</FormMessage> : null}
+      {failed ? <FormMessage tone="danger">{say("Le réglage n'a pas été enregistré. Réessaie dans un instant.", "Le réglage n'a pas été enregistré. Réessayez dans un instant.")}</FormMessage> : null}
     </div>
   );
 }

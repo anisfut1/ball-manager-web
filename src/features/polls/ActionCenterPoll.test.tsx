@@ -42,7 +42,7 @@ describe("carte d'accueil CLUB_POLL", () => {
   it("une carte pour deux personnes : « Pour Lina et Adam », à faire, lien vers l'écran de réponse", () => {
     view(dto(poll()));
     expect(screen.getAllByText("Quel jour pour le repas ?")).toHaveLength(1);
-    expect(screen.getByText(/Pour Lina et Adam · Jusqu'au .* 20 déc\. à 20:00/)).toBeTruthy();
+    expect(screen.getByText(/Pour Lina et Adam, Jusqu'au .* 20 déc\. à 20:00/)).toBeTruthy();
     expect(screen.getByText("Sondage du club")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Répondre/ }).getAttribute("href")).toBe("/public/sete/sondages/p1");
     expect(screen.queryByText("Fait")).toBeNull();

@@ -9,7 +9,7 @@ type Person = ActionCenterDto["people"][number];
 
 /** « Coach », ses équipes, ou les deux pour un coach qui joue. */
 export function personRole(person: Pick<Person, "playerTeams" | "coachTeams">): string | null {
-  return [person.coachTeams.length ? "Coach" : null, ...person.playerTeams.map((t) => t.name)].filter(Boolean).join(" · ") || null;
+  return [person.coachTeams.length ? "Coach" : null, ...person.playerTeams.map((t) => t.name)].filter(Boolean).join(", ") || null;
 }
 
 /**

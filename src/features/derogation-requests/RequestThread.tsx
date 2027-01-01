@@ -21,6 +21,7 @@ import { CreateDerogationAction, type FormState as OfficialFormState } from "@/f
 import { RequestStatusBadge } from "./parts";
 import { AWAY_NOTICE, DateChooser, SlotChooser } from "./SlotPicker";
 import type { SlotSelection } from "./VenuePlanning";
+import { useSay } from "@/lib/ui/tone";
 
 /**
  * Conversation d'une demande (coach ↔ coordinateur). Les messages sont
@@ -29,6 +30,7 @@ import type { SlotSelection } from "./VenuePlanning";
  * modifie FFBB/FBI ni la date officielle du match.
  */
 export function RequestThread({ source, initial, timezone, venues, manager, justSent }: { source: DerogationSource; initial: DerogationRequestDetailDto; timezone: string; venues: ClubVenueDto[]; /** Coordinateur ou admin : l'état se lit de son côté. */ manager: boolean; justSent: boolean }) {
+  const say = useSay();
   const router = useRouter();
   const [request, setRequest] = useState(initial);
   const [toast, setToast] = useState<string | null>(justSent ? "Demande envoyée au coordinateur" : null);
@@ -59,7 +61,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
 
   async function act(action: DerogationAction, message?: string) {
     if (action === "CANCEL") {
-      const ok = await confirm({ title: "Annuler la demande ?", description: request.createdByMe || !manager ? "Le coordinateur verra que la demande est annulée. Tu pourras en refaire une ensuite." : `${request.requesterDisplayName} verra que la demande est annulée, et pourra en refaire une.`, confirmLabel: "Annuler la demande", cancelLabel: "Retour", destructive: true });
+      const ok = await confirm({ title: "Annuler la demande ?", description: request.createdByMe || !manager ? say("Le coordinateur verra que la demande est annulée. Tu pourras en refaire une ensuite.", "Le coordinateur verra que la demande est annulée. Vous pourrez en refaire une ensuite.") : `${request.requesterDisplayName} verra que la demande est annulée, et pourra en refaire une.`, confirmLabel: "Annuler la demande", cancelLabel: "Retour", destructive: true });
       if (!ok) return;
     }
     if (action === "COMPLETE") {
@@ -71,7 +73,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
     try {
       const next = await derogationClient(source).action(request.id, action, message ?? null);
       const toasts: Record<DerogationAction, string> = {
-        TAKE_IN_CHARGE: "Tu t'occupes de cette demande",
+        TAKE_IN_CHARGE: say("Tu t'occupes de cette demande", "Vous vous occupez de cette demande"),
         REQUEST_CHANGE: "Le coach est invité à proposer un autre créneau",
         COMPLETE: "Demande marquée comme traitée",
         CANCEL: "Demande annulée",
@@ -79,7 +81,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
       applied(next, toasts[action]);
       setChangeOpen(false);
     } catch (err) {
-      setError({ at: action, text: err instanceof ApiError ? err.message : "Ça n'a pas marché. Réessaie dans un instant." });
+      setError({ at: action, text: err instanceof ApiError ? err.message : "L'action n'a pas abouti. À réessayer dans un instant." });
       // Quelqu'un a déjà agi : on relit, pour ne pas laisser des boutons qui ne marchent plus.
       if (err instanceof ApiError && err.status === 409) void derogationClient(source).get(request.id).then(setRequest, () => undefined);
     } finally {
@@ -157,7 +159,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
         {request.permissions.canSubmitOfficial ? (
           <div className="flex flex-col gap-2 border-t border-border pt-4">
             <p className="type-meta">
-              Demande officielle : envoie la dérogation à la FFBB (FBI) avec la nouvelle date et l&apos;horaire déjà remplis. Puis « Marquer comme traitée ».
+              Demande officielle : {say("envoie", "envoyez")} la dérogation à la FFBB (FBI) avec la nouvelle date et l&apos;horaire déjà remplis. Puis « Marquer comme traitée ».
             </p>
             <CreateDerogationAction
               // Nouveau créneau pendant que le formulaire est ouvert : il repart de zéro, jamais avec l'ancien.
@@ -178,7 +180,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
           </div>
         ) : null}
         {managerActions.includes("COMPLETE") ? (
-          <p className="type-meta">« Marquer comme traitée » indique seulement que tu as fait les démarches : le calendrier officiel se mettra à jour via la synchronisation FFBB.</p>
+          <p className="type-meta">« Marquer comme traitée » indique seulement que les démarches sont faites : le calendrier officiel change avec la mise à jour de la FFBB.</p>
         ) : null}
       </div>
 
@@ -204,7 +206,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
               router.refresh();
               return true;
             } catch (err) {
-              setError({ at: "message", text: err instanceof ApiError ? err.message : "Message non envoyé. Réessaie." });
+              setError({ at: "message", text: err instanceof ApiError ? err.message : "Message non envoyé. À réessayer." });
               return false;
             } finally {
               setBusy(null);
@@ -212,7 +214,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
           }}
         />
       ) : (
-        <p className="text-center text-sm text-muted">{active ? "Tu peux lire cette conversation, sans y répondre." : "Conversation close."}</p>
+        <p className="text-center text-sm text-muted">{active ? say("Tu peux lire cette conversation, sans y répondre.", "Vous pouvez lire cette conversation, sans y répondre.") : "Conversation close."}</p>
       )}
 
       {error?.at === "message" ? <FormMessage tone="danger">{error.text}</FormMessage> : null}
@@ -278,6 +280,7 @@ function OfficialSchedule({ request, timezone }: { request: DerogationRequestDet
 }
 
 function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; timezone: string }) {
+  const say = useSay();
   const endRef = useRef<HTMLLIElement>(null);
   const count = messages.length;
   const first = useRef(true);
@@ -306,7 +309,7 @@ function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; ti
           ) : (
             <li key={m.id} className={cn("flex max-w-[86%] flex-col gap-1.5 sm:max-w-[70%]", m.isMine ? "items-end self-end" : "items-start self-start")}>
               <p className="px-1.5 text-[13px] text-muted">
-                {m.isMine ? <span className="sr-only">Toi, </span> : `${[m.authorDisplayName, m.authorRoleLabel?.toLowerCase()].filter(Boolean).join(", ")}, `}
+                {m.isMine ? <span className="sr-only">{say("Toi", "Vous")}, </span> : `${[m.authorDisplayName, m.authorRoleLabel?.toLowerCase()].filter(Boolean).join(", ")}, `}
                 <time dateTime={m.createdAt} className="type-numeric">
                   {formatShortDateTime(m.createdAt, timezone)}
                 </time>
@@ -322,9 +325,10 @@ function Timeline({ messages, timezone }: { messages: DerogationMessageDto[]; ti
 }
 
 function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => Promise<boolean> }) {
+  const say = useSay();
   const [text, setText] = useState("");
   const [confirm, confirmDialog] = useConfirm();
-  useLeaveGuard(text.trim() !== "", () => confirm({ title: "Quitter sans envoyer ?", description: "Ton message sera perdu.", confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
+  useLeaveGuard(text.trim() !== "", () => confirm({ title: "Quitter sans envoyer ?", description: say("Ton message sera perdu.", "Votre message sera perdu."), confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const body = text.trim();
@@ -348,7 +352,7 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => P
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit();
         }}
-        placeholder="Ton message"
+        placeholder={say("Ton message", "Votre message")}
         className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-4 py-2.5 text-base leading-snug text-foreground outline-none placeholder:text-muted"
       />
       <IconButton label="Envoyer le message" type="submit" variant="primary" disabled={!text.trim() || busy}>
@@ -360,6 +364,7 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => P
 }
 
 function RequestChangeSheet({ open, onClose, busy, error, onSubmit }: { open: boolean; onClose: () => void; busy: boolean; error: string | null; onSubmit: (message: string) => void }) {
+  const say = useSay();
   const [message, setMessage] = useState("");
   const [touched, setTouched] = useState(false);
   const missing = !message.trim();
@@ -368,7 +373,7 @@ function RequestChangeSheet({ open, onClose, busy, error, onSubmit }: { open: bo
       open={open}
       onClose={onClose}
       title="Ce n'est pas possible"
-      description="Explique pourquoi : le coach verra ton message et pourra proposer un autre créneau"
+      description={say("Explique pourquoi : le coach verra ton message et pourra proposer un autre créneau", "Expliquez pourquoi : le coach verra votre message et pourra proposer un autre créneau")}
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>
@@ -412,6 +417,7 @@ function ProposeSheet({
   venues: ClubVenueDto[];
   onProposed: (next: DerogationRequestDetailDto) => void;
 }) {
+  const say = useSay();
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<SlotSelection | null>(null);
   const [message, setMessage] = useState("");
@@ -435,7 +441,7 @@ function ProposeSheet({
         setSlot(null);
         setPlanning((n) => n + 1);
       }
-      setError(err instanceof ApiError ? err.message : "Impossible d'envoyer ce créneau pour le moment.");
+      setError(err instanceof ApiError ? err.message : "Le créneau n'est pas parti. À réessayer.");
     } finally {
       setSending(false);
     }
@@ -454,7 +460,7 @@ function ProposeSheet({
             Retour
           </Button>
           <Button variant="primary" loading={sending} disabled={!slot} onClick={submit}>
-            {slot ? `Proposer ${slot.localStart}` : "Choisis un créneau"}
+            {slot ? `Proposer ${slot.localStart}` : say("Choisis un créneau", "Choisissez un créneau")}
           </Button>
         </div>
       }

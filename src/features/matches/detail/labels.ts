@@ -45,7 +45,7 @@ export const EMARQUE_STATUS: Record<string, { label: string; tone: BadgeTone }> 
   downloaded: { label: "Téléchargé", tone: "info" },
   parsing: { label: "Traitement en cours", tone: "info" },
   imported: { label: "Importé", tone: "success" },
-  error: { label: "Erreur de traitement", tone: "danger" },
+  error: { label: "Feuille non lue", tone: "danger" },
   needs_review: { label: "En cours de vérification", tone: "warning" },
   not_available: { label: "Pas de feuille e-Marque", tone: "neutral" },
   received: { label: "Feuille reçue", tone: "success" },

@@ -8,7 +8,7 @@ const match = (over: Partial<ShareableMatch> = {}): ShareableMatch => ({
 
 describe("matchShare", () => {
   it("à venir : affiche, jour, heure de Paris et gymnase", () => {
-    expect(matchShare(match(), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio", description: "Samedi 9 janvier à 14:00, Gymnase Clavel", center: "14:00", score: null, context: "U13 (F) · Départementale", day: "Samedi 9 janvier", venue: "Gymnase Clavel" });
+    expect(matchShare(match(), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio", description: "Samedi 9 janvier à 14:00, Gymnase Clavel", center: "14:00", score: null, context: "U13 (F), Départementale", day: "Samedi 9 janvier", venue: "Gymnase Clavel" });
   });
 
   it("joué à l'extérieur : le club qui reçoit d'abord, score dans le même ordre", () => {
@@ -38,7 +38,7 @@ describe("matchShare", () => {
 });
 
 it("équipe : sans répéter le nom du club ; bilan accordé, vide sans match", () => {
-  expect(groupTeamName({ label: "Club Démo · U9" }, "Club Démo")).toBe("U9");
+  expect(groupTeamName({ label: "Club Démo, U9" }, "Club Démo")).toBe("U9");
   expect(groupTeamName({ label: "U13 (F)" }, "Club Démo")).toBe("U13 (F)");
   expect(recordText({ won: 8, lost: 1, draw: 0 })).toBe("8 victoires, 1 défaite");
   expect(recordText({ won: 0, lost: 0, draw: 2 })).toBe("0 victoire, 0 défaite, 2 nuls");
@@ -48,7 +48,7 @@ it("équipe : sans répéter le nom du club ; bilan accordé, vide sans match", 
 it("cinq derniers résultats d'une équipe, le plus récent à la fin ; score inconnu ignoré", () => {
   const played = (home: number | null, away: number | null) => ({ scoreHome: home, scoreAway: away, isHome: true, status: "played" }) as never;
   const results = [played(50, 60), played(70, 60), played(null, null), played(60, 60), played(80, 10), played(90, 10)];
-  expect(teamShare({ label: "Club Démo · U9", record: { won: 3, lost: 1, draw: 1 }, results }, "Club Démo")).toEqual({
+  expect(teamShare({ label: "Club Démo, U9", record: { won: 3, lost: 1, draw: 1 }, results }, "Club Démo")).toEqual({
     name: "U9",
     record: [{ count: 3, word: "victoires" }, { count: 1, word: "défaite" }, { count: 1, word: "nul" }],
     form: ["win", "draw", "win", "loss"],

@@ -51,7 +51,7 @@ export function matchShare(match: ShareableMatch, club: { name: string; logoUrl:
   const venue = displayName(match.venueLabel) || null;
   const word = CALLED_OFF.has(match.status) ? (MATCH_STATUS_LABELS[match.status] ?? null) : null;
   const score = !word && match.scoreHome !== null && match.scoreAway !== null && hasResult(match) ? { home: match.scoreHome, away: match.scoreAway } : null;
-  const context = [team, match.competitionName].filter(Boolean).join(" · ");
+  const context = [team, match.competitionName].filter(Boolean).join(", ");
 
   if (score) {
     const center = `${score.home} – ${score.away}`;
@@ -72,7 +72,7 @@ export function matchShare(match: ShareableMatch, club: { name: string; logoUrl:
 
 /** « U13 (F) » : le libellé d'un groupe reprend parfois le nom du club, déjà écrit à côté. */
 export function groupTeamName(group: Pick<ResultGroup, "label">, clubName: string): string {
-  const prefix = `${clubName} · `;
+  const prefix = `${clubName}, `;
   return group.label.startsWith(prefix) ? group.label.slice(prefix.length) : group.label;
 }
 

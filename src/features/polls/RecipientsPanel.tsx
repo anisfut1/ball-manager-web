@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { PollRecipientDto, PollRecipientListDto, PollRecipientsParams, PollResultsDto } from "@/lib/api/polls";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { Checkbox, FormMessage, Input } from "@/components/ui/Field";
-import { SectionHeader } from "@/components/ui/PageHeader";
-import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
-import { TabsNav } from "@/components/ui/Tabs";
-import { formatDateTime } from "./format";
+import { Input, Select } from "@/components/ui/Field";
+import { Mark } from "@/components/ui/Mark";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Toast } from "@/components/ui/Toast";
+import { useToast } from "@/lib/ui/use-toast";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { formatDateTime, plural } from "./format";
 import { RemindButton, type RemindClient } from "./RemindButton";
 import { parseCategories } from "./results";
 
@@ -19,36 +21,42 @@ export interface RecipientsClient extends RemindClient {
 
 const PAGE_SIZE = 25;
 const SEARCH_DEBOUNCE_MS = 300;
+const DEFAULT = "no_response";
 
-interface Loaded {
+interface Page {
   key: string;
   rows: PollRecipientDto[];
-  total: number;
-  nextCursor: string | null;
+  next: string | null;
 }
 
-/** « Oui, Non » ou le texte libre. */
-function answerText(r: PollRecipientDto): string {
-  if (!r.response) return "—";
-  return r.response.text ?? r.response.optionLabels.join(", ");
-}
-
+/**
+ * Qui a répondu quoi : sans réponse d'abord, puis les réponses (toutes, ou choix par choix) et les personnes sans compte.
+ * Sans réponse et encore ouvert : on coche ceux qu'on veut relancer. État dans l'adresse (`?status=`).
+ */
 export function RecipientsPanel({ client, pollId, results, timezone, open }: { client: RecipientsClient; pollId: string; results: PollResultsDto; timezone: string; open: boolean }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const status = searchParams.get("status") ?? "no_response";
-  const categories = parseCategories(searchParams.get("categories"));
-  const categoriesKey = searchParams.get("categories") ?? "";
+  const params = useSearchParams();
+  const categoriesKey = params.get("categories") ?? "";
+  const { totals } = results;
+  const filters = [
+    { value: DEFAULT, label: "Sans réponse", count: totals.noResponse },
+    { value: "answered", label: "Réponses", count: totals.answered },
+    ...(results.answerType === "text" ? [] : results.options.map((o) => ({ value: `option:${o.id}`, label: o.label, count: o.count }))),
+    { value: "unreachable", label: "Sans compte", count: totals.unreachableNoResponse },
+  ];
+  const asked = params.get("status") ?? DEFAULT;
+  const status = filters.some((f) => f.value === asked) ? asked : DEFAULT;
 
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [more, setMore] = useState<{ busy: boolean; error: boolean }>({ busy: false, error: false });
+  const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState<Page | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
+  const [toast, setToast] = useToast();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
-  const key = `${status}|${categoriesKey}|${q}`;
-  const loading = loaded?.key !== key && failedKey !== key;
+  // Une relance, une clôture ou une réponse changent les chiffres : la liste repart de la première page.
+  const key = `${status}|${categoriesKey}|${q}|${totals.answered}|${results.reminders.used}|${attempt}`;
 
   useEffect(() => {
     const timer = setTimeout(() => setQ(search.trim()), SEARCH_DEBOUNCE_MS);
@@ -58,113 +66,118 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   useEffect(() => {
     let cancelled = false;
     client.recipients(pollId, { status, categories: parseCategories(categoriesKey), q, limit: PAGE_SIZE }).then(
-      (page) => {
+      (r) => {
         if (cancelled) return;
-        setLoaded({ key, rows: page.recipients, total: page.total, nextCursor: page.nextCursor });
+        setFailedKey(null);
+        setPage({ key, rows: r.recipients, next: r.nextCursor });
         setSelected(new Set());
+        setMore("idle");
       },
-      () => {
-        if (!cancelled) setFailedKey(key);
-      },
+      () => !cancelled && setFailedKey(key),
     );
     return () => {
       cancelled = true;
     };
   }, [client, pollId, status, categoriesKey, q, key]);
 
+  const current = page?.key === key ? page : null;
+
   async function showMore() {
-    if (!loaded?.nextCursor) return;
-    setMore({ busy: true, error: false });
+    if (!current?.next || more === "busy") return;
+    setMore("busy");
     try {
-      const page = await client.recipients(pollId, { status, categories, q, limit: PAGE_SIZE, cursor: loaded.nextCursor });
-      setLoaded({ ...loaded, rows: [...loaded.rows, ...page.recipients], total: page.total, nextCursor: page.nextCursor });
-      setMore({ busy: false, error: false });
+      const r = await client.recipients(pollId, { status, categories: parseCategories(categoriesKey), q, limit: PAGE_SIZE, cursor: current.next });
+      // Filtre changé pendant l'attente : cette page n'est plus celle qu'on regarde.
+      setPage((p) => (p?.key === current.key ? { ...p, rows: [...p.rows, ...r.recipients], next: r.nextCursor } : p));
+      setMore("idle");
     } catch {
-      setMore({ busy: false, error: true });
+      setMore("failed");
     }
   }
 
-  const href = (next: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("status", next);
-    params.delete("cursor");
-    return `${pathname}?${params.toString()}`;
-  };
-  const tabs = [
-    { value: "no_response", label: "Sans réponse", count: results.totals.noResponse },
-    ...(results.answerType === "text" ? [{ value: "answered", label: "Ont répondu", count: results.totals.answered }] : results.options.map((o) => ({ value: `option:${o.id}`, label: o.label, count: o.count }))),
-    { value: "unreachable", label: "Non joignables", count: results.totals.unreachableNoResponse },
-  ];
-
-  const rows = loaded?.key === key ? loaded.rows : [];
-  const canSelect = status === "no_response" && open;
+  const canSelect = status === DEFAULT && open;
   const toggle = (id: string) =>
-    setSelected((current) => {
-      const next = new Set(current);
+    setSelected((ids) => {
+      const next = new Set(ids);
       if (!next.delete(id)) next.add(id);
       return next;
     });
 
   return (
-    <section className="flex flex-col gap-4" aria-label="Destinataires">
-      <SectionHeader title="Destinataires" />
-      <TabsNav view label="Statut de réponse" items={tabs.map((t) => ({ href: href(t.value), label: t.label, count: t.count, active: t.value === status }))} />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Input type="search" aria-label="Rechercher un licencié" placeholder="Rechercher par nom" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-xs" />
-        {canSelect && selected.size > 0 ? (
-          <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={selected.size} label={`Relancer la sélection (${selected.size})`} licencieIds={[...selected]} categories={categories} variant="secondary" />
-        ) : null}
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Select aria-label="Filtrer les personnes" value={status} onChange={(e) => rememberInUrl({ status: e.target.value === DEFAULT ? null : e.target.value })}>
+          {filters.map((f) => (
+            <option key={f.value} value={f.value}>
+              {f.label} ({f.count})
+            </option>
+          ))}
+        </Select>
+        <Input type="search" aria-label="Rechercher une personne" placeholder="Rechercher un nom" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
+      {canSelect && selected.size > 0 ? <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={selected.size} label={`Relancer ${plural(selected.size, "personne")}`} licencieIds={[...selected]} categories={parseCategories(categoriesKey)} variant="secondary" announce={setToast} /> : null}
+      {toast ? <Toast message={toast} /> : null}
 
-      {failedKey === key ? <FormMessage tone="danger">La liste n&apos;a pas pu être chargée. Rechargez la page.</FormMessage> : null}
-      {loading ? <p role="status" className="type-meta">Chargement…</p> : null}
-      {!loading && failedKey !== key && rows.length === 0 ? <p className="type-meta">Aucun licencié dans cette liste.</p> : null}
-      {rows.length > 0 ? (
-        <Table caption="Destinataires du sondage">
-          <THead>
-            <Tr>
-              {canSelect ? <Th className="w-10"><span className="sr-only">Sélection</span></Th> : null}
-              <Th>Licencié</Th>
-              <Th>Catégorie</Th>
-              <Th>Équipe</Th>
-              <Th>Réponse</Th>
-              <Th>Date</Th>
-            </Tr>
-          </THead>
-          <TBody>
-            {rows.map((r) => {
-              const name = `${r.firstName} ${r.lastName}`.trim();
-              return (
-                <Tr key={r.licencieId}>
-                  {canSelect ? (
-                    <Td>
-                      <Checkbox label={<span className="sr-only">{`Sélectionner ${name}`}</span>} checked={selected.has(r.licencieId)} onChange={() => toggle(r.licencieId)} className="min-h-0 py-0" />
-                    </Td>
-                  ) : null}
-                  <Td>
-                    <span className="flex items-center gap-2.5">
-                      <PersonAvatar name={name} />
-                      <span className="text-sm font-medium text-foreground">{name}</span>
-                    </span>
-                  </Td>
-                  <Td>{r.category ?? "Sans catégorie"}</Td>
-                  <Td>{r.team?.name ?? "—"}</Td>
-                  <Td>{answerText(r)}</Td>
-                  <Td>{r.answeredAt ? formatDateTime(r.answeredAt, timezone) : "—"}</Td>
-                </Tr>
-              );
-            })}
-          </TBody>
-        </Table>
-      ) : null}
-      {loaded?.key === key && loaded.nextCursor ? (
+      {failedKey === key ? (
+        <p role="alert" className="py-3 text-sm text-danger">
+          La liste n&apos;a pas pu être lue.{" "}
+          <button type="button" className="font-medium underline underline-offset-4" onClick={() => setAttempt((n) => n + 1)}>
+            Réessayer
+          </button>
+        </p>
+      ) : !current ? (
+        <Skeleton className="h-28 w-full" />
+      ) : current.rows.length === 0 ? (
+        <p className="py-3 text-sm text-muted">{q ? "Personne à ce nom dans cette liste." : status === DEFAULT ? "Tout le monde a répondu." : status === "answered" ? "Aucune réponse pour l'instant." : status === "unreachable" ? "Tout le monde a un compte." : "Personne n'a choisi cette réponse."}</p>
+      ) : (
+        <ul aria-label="Personnes" className="divide-y divide-border">
+          {current.rows.map((r) => (
+            <Person key={r.licencieId} person={r} timezone={timezone} selected={selected.has(r.licencieId)} onToggle={canSelect ? () => toggle(r.licencieId) : undefined} />
+          ))}
+        </ul>
+      )}
+      {current?.next ? (
         <div className="flex flex-col items-start gap-2">
-          <Button variant="secondary" loading={more.busy} onClick={showMore}>
-            Afficher plus
+          <Button loading={more === "busy"} onClick={() => void showMore()}>
+            Voir plus
           </Button>
-          {more.error ? <FormMessage tone="danger">Impossible de charger la suite. Réessayez.</FormMessage> : null}
+          {more === "failed" ? (
+            <p role="alert" className="text-sm text-danger">
+              La suite n&apos;a pas pu être lue. Réessayez.
+            </p>
+          ) : null}
         </div>
       ) : null}
-    </section>
+    </div>
+  );
+}
+
+/** Nom, catégorie et équipe, puis la réponse complète (un texte libre peut être long) et sa date. */
+function Person({ person: r, timezone, selected, onToggle }: { person: PollRecipientDto; timezone: string; selected: boolean; onToggle?: () => void }) {
+  const name = `${r.firstName} ${r.lastName}`.trim();
+  const answer = r.response ? (r.response.text ?? r.response.optionLabels.join(", ")) : null;
+  const content = (
+    <>
+      <PersonAvatar name={name} />
+      <span className="text-reflow min-w-0 flex-1 self-center">
+        <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{name}</span>
+        <span className="block text-sm text-muted">{[r.category ?? "Sans catégorie", r.team?.name].filter(Boolean).join(", ")}</span>
+        {answer ? <span className="mt-0.5 block whitespace-pre-line text-[15px] text-foreground">{answer}</span> : null}
+        {r.answeredAt ? <span className="type-meta block">{formatDateTime(r.answeredAt, timezone)}</span> : null}
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {onToggle ? (
+        <label className="flex cursor-pointer items-center gap-3 py-3">
+          {content}
+          <input type="checkbox" className="peer sr-only" aria-label={`Choisir ${name}`} checked={selected} onChange={onToggle} />
+          <Mark checked={selected} />
+        </label>
+      ) : (
+        <div className="flex items-start gap-3 py-3">{content}</div>
+      )}
+    </li>
   );
 }

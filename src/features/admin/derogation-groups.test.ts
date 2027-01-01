@@ -118,7 +118,7 @@ describe("horaire officiel et conclusion (retour du club, 2026-10-07 : rencontre
 describe("changements demandés (cases FBI, retour du club 2026-10-08)", () => {
   it("liste uniquement les cases cochées, avec la salle demandée", () => {
     const d = derogation({ modifierDate: false, modifierHoraire: false, modifierSalle: true, salleDemandee: "GYMNASE DE SERIGNAN", inverserRencontre: true, inverserEquipe: false });
-    expect(describeRequestedChanges(d)).toEqual(["Salle → GYMNASE DE SERIGNAN", "Inversion de la rencontre"]);
+    expect(describeRequestedChanges(d)).toEqual(["Salle : GYMNASE DE SERIGNAN", "Inversion de la rencontre"]);
     expect(changesKnown(d)).toBe(true);
   });
 
@@ -139,8 +139,8 @@ describe("chronologie réelle (retour du club, 2026-10-08, rencontre 2 vs Agde :
   });
 
   it("dit ce qui a changé, jamais un faux « avant »", () => {
-    expect(describeRequestedChanges(d1)).toEqual(["Horaire → 16:30"]);
-    expect(describeRequestedChanges(d2)).toEqual(["Horaire → 17:30"]);
+    expect(describeRequestedChanges(d1)).toEqual(["Horaire : 16:30"]);
+    expect(describeRequestedChanges(d2)).toEqual(["Horaire : 17:30"]);
   });
 
   it("la plus récente est l'horaire retenu, la première est remplacée le 21/09", () => {
