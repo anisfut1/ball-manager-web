@@ -83,6 +83,7 @@ function Crest({ logo, side, size, mark }: { logo: LogoSource; side: Pick<ShareS
 /** Compétition en haut, contenu, puis le jour ou le gymnase ; la signature est toujours au même coin. */
 function Board({ top, foot, footNote, mark, children }: { top?: string; /** En bas à gauche, et sa précision en gris. */ foot?: string | null; footNote?: string | null; mark: string; children: React.ReactNode }) {
   const heading = top ? fitText(top, { width: 1080, max: 30, min: 24 }) : null;
+  const note = footNote ? fitText(footNote, { width: 700, max: 27, min: 23 }) : null;
   const place = foot ? fitText(foot, { width: 700, max: 30, min: 24 }) : null;
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", backgroundImage: BACKGROUND, color: INK, fontFamily: FONTS.text }}>
@@ -91,7 +92,7 @@ function Board({ top, foot, footNote, mark, children }: { top?: string; /** En b
       <div style={{ height: 116, display: "flex", alignItems: "center", justifyContent: "space-between", paddingLeft: 48, paddingRight: 48 }}>
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 720 }}>
           {place ? <div style={{ fontSize: place.fontSize, whiteSpace: "nowrap" }}>{place.text}</div> : null}
-          {footNote ? <div style={{ marginTop: 2, color: MUTED, fontSize: 27 }}>{footNote}</div> : null}
+          {note ? <div style={{ marginTop: 2, color: MUTED, fontSize: note.fontSize, whiteSpace: "nowrap" }}>{note.text}</div> : null}
         </div>
         <div style={{ display: "flex", flexShrink: 0, alignItems: "center", color: MUTED, fontSize: 27 }}>
           <div style={{ marginRight: 16 }}>{PLATFORM_NAME}</div>
@@ -207,7 +208,7 @@ export async function matchImage(club: Club, share: MatchShare): Promise<Respons
 
   return draw(
     ([home = null, away = null], mark) => (
-      <Board top={share.context} foot={score ? share.day : share.venue} footNote={score || !share.venue ? null : share.home.isClub ? "À domicile" : "À l'extérieur"} mark={mark}>
+      <Board top={share.context} foot={score ? share.day : (share.venue ?? share.place)} footNote={score ? share.venue : share.venue ? share.place : null} mark={mark}>
         <div style={{ display: "flex", alignItems: "flex-start" }}>
           {column(share.home, names.home, home, lead.home, mark)}
           <div style={{ display: "flex", flexDirection: "column", width: 420, marginTop: 14, alignItems: "center", fontFamily: FONTS.bold, letterSpacing: TIGHT }}>

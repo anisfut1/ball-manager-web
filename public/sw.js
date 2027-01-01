@@ -56,6 +56,8 @@ self.addEventListener("fetch", (event) => {
       fetch(request).catch(async () => (await caches.match("/offline.html")) || new Response("Hors ligne", { status: 503 })),
     );
   }
+  // Icônes : le réseau d'abord, sinon la copie (logo de la page hors ligne).
+  if (PRECACHE.includes(url.pathname)) event.respondWith(fetch(request).catch(async () => (await caches.match(url.pathname)) || Response.error()));
   // Tout le reste : réseau direct (aucune mise en cache).
 });
 

@@ -8,13 +8,16 @@ const match = (over: Partial<ShareableMatch> = {}): ShareableMatch => ({
 
 describe("matchShare", () => {
   it("à venir : affiche, jour, heure de Paris et gymnase", () => {
-    expect(matchShare(match(), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio", description: "Samedi 9 janvier à 14:00, Gymnase Clavel", center: "14:00", score: null, context: "U13 (F), Départementale", day: "Samedi 9 janvier", venue: "Gymnase Clavel" });
+    expect(matchShare(match(), club)).toMatchObject({ title: "U13 (F) : Club Démo – Mauguio", description: "Samedi 9 janvier à 14:00, Gymnase Clavel", center: "14:00", score: null, context: "U13 (F), Départementale", day: "Samedi 9 janvier", venue: "Gymnase Clavel", place: "À domicile" });
+    expect(matchShare(match({ isHome: false }), club).place).toBe("À l'extérieur");
+    // La FFBB ne dit pas toujours qui reçoit : on ne l'invente pas.
+    expect(matchShare(match({ isHome: null }), club).place).toBeNull();
   });
 
   it("joué à l'extérieur : le club qui reçoit d'abord, score dans le même ordre", () => {
     const share = matchShare(match({ isHome: false, scoreHome: 58, scoreAway: 72, status: "played" }), club);
     expect([share.home.name, share.center, share.away.name]).toEqual(["Mauguio", "58 – 72", "Club Démo"]);
-    expect(share).toMatchObject({ title: "Mauguio 58 – 72 Club Démo", score: { home: 58, away: 72 }, day: "Samedi 9 janvier", venue: null });
+    expect(share).toMatchObject({ title: "Mauguio 58 – 72 Club Démo", score: { home: 58, away: 72 }, day: "Samedi 9 janvier", venue: "Gymnase Clavel", place: null });
     expect(share.description).toBe("U13 (F), samedi 9 janvier");
   });
 
