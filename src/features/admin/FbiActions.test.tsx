@@ -65,6 +65,14 @@ describe("FbiActions", () => {
     expect(await screen.findByText(/1 demande en attente, en général/)).toBeTruthy();
   });
 
+  it("calendrier demandé, file illisible : ce n'est pas un échec", async () => {
+    api.triggerFbiScheduleReconciliation.mockResolvedValue({ queued: true });
+    api.processFbiJobs.mockRejectedValue(new Error("réseau"));
+    click("Comparer, Calendrier");
+    expect(await screen.findByText("Comparaison demandée à l'ordinateur du club.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("documents : lit tous les lots, puis résume", async () => {
     api.parseFbiDocuments
       .mockResolvedValueOnce({ candidatesExamined: 10, imported: 10, errors: 0 })

@@ -33,7 +33,8 @@ async function compareSchedule(clubId: string): Promise<ActionStatusValue> {
     // Déjà demandé : même réponse, on dit où en est la file.
     if (!(error instanceof ApiError && error.code === "RECONCILE_SCHEDULE_ALREADY_QUEUED")) throw error;
   }
-  return queueState(clubId);
+  // La demande est bien partie : ne pas savoir où en est la file n'est pas un échec.
+  return queueState(clubId).catch(() => info("Comparaison demandée à l'ordinateur du club."));
 }
 
 /** Lots de 10 documents : un clic lit toute la file, avec un garde-fou contre une boucle sans fin. */

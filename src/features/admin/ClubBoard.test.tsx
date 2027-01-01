@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 
@@ -76,15 +76,20 @@ describe("Réglages, Club", () => {
     show({ pause: { value: ACTIVE } });
     click(/^Pause des rappels/);
     click("Reprendre maintenant");
+    await screen.findByRole("alertdialog", { name: "Reprendre les rappels maintenant ?" });
+    expect(api.end).not.toHaveBeenCalled();
+    click("Reprendre les rappels");
     expect(await screen.findByText("Service en panne.")).toBeTruthy();
     click("Reprendre maintenant");
+    fireEvent.click(await screen.findByRole("button", { name: "Reprendre les rappels" }));
     expect(await screen.findByText("Les rappels ont repris")).toBeTruthy();
     expect(row(/^Pause des rappels/).textContent).toContain("En marche");
     cleanup();
     show({ pause: { value: { ...ACTIVE, from: "2026-12-28", active: false } } });
-    expect(row(/^Pause des rappels/).textContent).toContain("Pause prévue du lundi 28 décembre, reprise le lundi 4 janvier");
+    expect(row(/^Pause des rappels/).textContent).toContain("Prévue du lundi 28 décembre, reprise le lundi 4 janvier");
     click(/^Pause des rappels/);
     click("Annuler la pause");
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Annuler la pause" }));
     expect(await screen.findByText("Pause annulée")).toBeTruthy();
   });
 
