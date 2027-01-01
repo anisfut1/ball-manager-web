@@ -273,6 +273,11 @@ L'espace du club et la plateforme vouvoient, les familles et les coachs sont tut
 | Classement et Accès, sur les Tables | En haut à droite sur le site (en bas sur la maquette du téléphone et dans l'application) |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
 
+### Relancer quelques personnes, réserver une salle (plan 39, 01/01/2027)
+- « Relancer » relance tous ceux qui n'ont pas répondu. Pour quelques-uns : des cases dans « Qui a répondu quoi », puis « Relancer 3 personnes » ; le panneau les nomme et dit que la relance compte pour tout le sondage.
+- **Réserver une salle est le travail du coordinateur** : il ouvre le planning et le PDF sans compte administrateur. L'administrateur garde l'accès ; un coach ou une famille ne voit rien.
+- Application : « Partager le PDF », créé sur le téléphone. Site : « Exporter en PDF », par l'impression du navigateur.
+
 ## Tenir ce document à jour
 
 Un choix fait par le club s'ajoute **dans la même PR** : ce qui a été montré, ce qui a été retenu, sa raison en quelques mots. Un écran refait ajoute ou corrige son paragraphe, des deux côtés s'il existe des deux côtés.

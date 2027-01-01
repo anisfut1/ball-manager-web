@@ -7,7 +7,7 @@ import type { PublicLinkTarget } from "@/lib/api/publicTables";
  * phrase métier, icône et page de retour du lien envoyé par email.
  * Aucune logique d'accès ici (le serveur reste seul juge des droits).
  */
-export type LicensedAccessModuleId = "home" | "team" | "planning" | "trainings" | "tables" | "derogations" | "app";
+export type LicensedAccessModuleId = "home" | "team" | "planning" | "trainings" | "tables" | "derogations" | "booking" | "app";
 
 export interface LicensedAccessModule {
   title: string;
@@ -51,6 +51,13 @@ export const licensedAccessModules: Record<LicensedAccessModuleId, LicensedAcces
     description: "Positionne-toi sur les matchs à domicile et retrouve tes affectations",
     icon: ClipboardList,
     returnTo: "tables",
+  },
+  booking: {
+    title: "Réservation de salle",
+    description: "Le planning des matchs du mois, à envoyer pour réserver les gymnases",
+    icon: CalendarRange,
+    returnTo: "accueil",
+    audience: "Coordinateur et administrateurs",
   },
   derogations: {
     title: "Dérogations",

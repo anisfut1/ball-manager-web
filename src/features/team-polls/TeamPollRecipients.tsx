@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { PollRecipientDto, PollRecipientListDto, PollResultsDto } from "@/lib/api/polls";
-import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { formatDateTime } from "@/features/polls/format";
+import { plural } from "@/features/polls/format";
+import { ChooseAll, RecipientRow, useChosen } from "@/features/polls/recipients";
 
 interface Page {
   key: string;
@@ -17,7 +17,7 @@ interface Page {
 const EMPTY: Record<string, string> = { no_response: "Tout le monde a répondu.", answered: "Aucune réponse pour l'instant.", unreachable: "Tout le monde est joignable." };
 
 /** Qui a répondu quoi : sans réponse d'abord, puis les réponses (toutes, ou choix par choix) et les non joignables. */
-export function TeamPollRecipients({ results, load, timezone }: { results: PollResultsDto; load: (params: { status: string; cursor?: string }) => Promise<PollRecipientListDto>; timezone: string }) {
+export function TeamPollRecipients({ results, load, timezone, remind }: { results: PollResultsDto; load: (params: { status: string; cursor?: string }) => Promise<PollRecipientListDto>; timezone: string; /** Bouton de relance des personnes cochées ; absent : on ne peut pas relancer. */ remind?: (people: readonly PollRecipientDto[], label: string) => ReactNode }) {
   const { totals } = results;
   const [status, setStatus] = useState("no_response");
   const [page, setPage] = useState<Page | null>(null);
@@ -50,6 +50,8 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
     { value: "unreachable", label: "Sans compte", count: totals.unreachableNoResponse },
   ];
   const current = page?.key === key ? page : null;
+  const choice = useChosen(current?.rows ?? []);
+  const canChoose = remind !== undefined && status === "no_response";
 
   async function showMore() {
     if (!current?.next || more === "busy") return;
@@ -80,6 +82,12 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
           </option>
         ))}
       </Select>
+      {canChoose && current?.rows.length ? (
+        <div className="flex flex-col gap-3 pb-1 pt-2">
+          <ChooseAll count={current.rows.length} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} />
+          {choice.chosen.length ? remind(choice.chosen, `Relancer ${plural(choice.chosen.length, "personne")}`) : null}
+        </div>
+      ) : null}
       {failedKey === key ? (
         <p role="alert" className="py-3 text-sm text-danger">
           La liste n&apos;a pas pu être chargée.{" "}
@@ -94,7 +102,7 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
       ) : (
         <ul className="divide-y divide-border">
           {current.rows.map((r) => (
-            <Person key={r.licencieId} person={r} timezone={timezone} />
+            <RecipientRow key={r.licencieId} person={r} timezone={timezone} detail={[r.team?.name, r.response ? null : r.reachable ? "pas encore répondu" : "sans compte"].filter(Boolean).join(", ")} selected={choice.has(r.licencieId)} onToggle={canChoose ? () => choice.toggle(r.licencieId) : undefined} />
           ))}
         </ul>
       )}
@@ -107,22 +115,5 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
         </div>
       ) : null}
     </div>
-  );
-}
-
-/** Réponse complète, jamais coupée (un texte libre peut être long), puis sa date. */
-function Person({ person: r, timezone }: { person: PollRecipientDto; timezone: string }) {
-  const name = `${r.firstName} ${r.lastName}`.trim();
-  const answer = r.response ? (r.response.text ?? r.response.optionLabels.join(", ")) : null;
-  return (
-    <li className="flex items-start gap-3 py-3">
-      <PersonAvatar name={name} />
-      <div className="text-reflow min-w-0 flex-1 self-center">
-        <p className="text-base font-semibold tracking-[-0.02em] text-foreground">{name}</p>
-        {answer ? <p className="whitespace-pre-line text-sm text-foreground">{answer}</p> : null}
-        {r.answeredAt ? <p className="type-meta">{formatDateTime(r.answeredAt, timezone)}</p> : null}
-      </div>
-      {answer ? null : <span className="type-meta self-center text-right">{r.reachable ? "Pas encore répondu" : "Sans compte"}</span>}
-    </li>
   );
 }

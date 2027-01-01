@@ -1,6 +1,6 @@
 # Plan 39 : relancer quelques personnes, réservation de salle pour les coordinateurs
 
-Statut : **proposé le 01/01/2027**, à valider. Demandes du club, même jour. À faire sur la branche de refonte, **avant** l'essai sur de vrais téléphones.
+Statut : **validé le 01/01/2027**, maquettes comprises ; codé, à relire. Demandes du club, même jour. À faire sur la branche de refonte, **avant** l'essai sur de vrais téléphones.
 
 Maquettes (données fictives) : [application](39-maquettes/app.jpg), [site](39-maquettes/site.jpg).
 

@@ -31,7 +31,7 @@ const names = (links: HTMLElement[]) => links.map((l) => l.textContent);
 function tabs(identity: PublicIdentityState) {
   page.identity = identity;
   render(<PublicMatchHeader clubSlug="demo" active="matchs" description="" />);
-  return screen.getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")]);
+  return within(screen.getByRole("navigation", { name: "Pages de Matchs" })).getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")]);
 }
 
 describe("menu de l'espace public (plan 27)", () => {

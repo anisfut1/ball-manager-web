@@ -3,15 +3,14 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { PollRecipientDto, PollRecipientListDto, PollRecipientsParams, PollResultsDto } from "@/lib/api/polls";
-import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
-import { Mark } from "@/components/ui/Mark";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
 import { useToast } from "@/lib/ui/use-toast";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
-import { formatDateTime, plural } from "./format";
+import { plural } from "./format";
+import { ChooseAll, RecipientRow, useChosen } from "./recipients";
 import { RemindButton, type RemindClient } from "./RemindButton";
 import { parseCategories } from "./results";
 
@@ -53,7 +52,6 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
   const [toast, setToast] = useToast();
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   // Une relance, une clôture ou une réponse changent les chiffres : la liste repart de la première page.
   const key = `${status}|${categoriesKey}|${q}|${totals.answered}|${results.reminders.used}|${attempt}`;
@@ -70,7 +68,6 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
         if (cancelled) return;
         setFailedKey(null);
         setPage({ key, rows: r.recipients, next: r.nextCursor });
-        setSelected(new Set());
         setMore("idle");
       },
       () => !cancelled && setFailedKey(key),
@@ -81,6 +78,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   }, [client, pollId, status, categoriesKey, q, key]);
 
   const current = page?.key === key ? page : null;
+  const choice = useChosen(current?.rows ?? []);
 
   async function showMore() {
     if (!current?.next || more === "busy") return;
@@ -96,13 +94,6 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   }
 
   const canSelect = status === DEFAULT && open;
-  const toggle = (id: string) =>
-    setSelected((ids) => {
-      const next = new Set(ids);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-2 sm:grid-cols-2">
@@ -115,7 +106,8 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
         </Select>
         <Input type="search" aria-label="Rechercher une personne" placeholder="Rechercher un nom" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      {canSelect && selected.size > 0 ? <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={selected.size} label={`Relancer ${plural(selected.size, "personne")}`} licencieIds={[...selected]} categories={parseCategories(categoriesKey)} variant="secondary" announce={setToast} /> : null}
+      {canSelect && current?.rows.length ? <ChooseAll count={current.rows.length} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} /> : null}
+      {canSelect && choice.chosen.length > 0 ? <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={choice.chosen.length} label={`Relancer ${plural(choice.chosen.length, "personne")}`} people={choice.chosen} categories={parseCategories(categoriesKey)} variant="secondary" announce={setToast} /> : null}
       {toast ? <Toast message={toast} /> : null}
 
       {failedKey === key ? (
@@ -132,7 +124,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
       ) : (
         <ul aria-label="Personnes" className="divide-y divide-border">
           {current.rows.map((r) => (
-            <Person key={r.licencieId} person={r} timezone={timezone} selected={selected.has(r.licencieId)} onToggle={canSelect ? () => toggle(r.licencieId) : undefined} />
+            <RecipientRow key={r.licencieId} person={r} timezone={timezone} selected={choice.has(r.licencieId)} onToggle={canSelect ? () => choice.toggle(r.licencieId) : undefined} />
           ))}
         </ul>
       )}
@@ -149,35 +141,5 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
         </div>
       ) : null}
     </div>
-  );
-}
-
-/** Nom, catégorie et équipe, puis la réponse complète (un texte libre peut être long) et sa date. */
-function Person({ person: r, timezone, selected, onToggle }: { person: PollRecipientDto; timezone: string; selected: boolean; onToggle?: () => void }) {
-  const name = `${r.firstName} ${r.lastName}`.trim();
-  const answer = r.response ? (r.response.text ?? r.response.optionLabels.join(", ")) : null;
-  const content = (
-    <>
-      <PersonAvatar name={name} />
-      <span className="text-reflow min-w-0 flex-1 self-center">
-        <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">{name}</span>
-        <span className="block text-sm text-muted">{[r.category ?? "Sans catégorie", r.team?.name].filter(Boolean).join(", ")}</span>
-        {answer ? <span className="mt-0.5 block whitespace-pre-line text-[15px] text-foreground">{answer}</span> : null}
-        {r.answeredAt ? <span className="type-meta block">{formatDateTime(r.answeredAt, timezone)}</span> : null}
-      </span>
-    </>
-  );
-  return (
-    <li>
-      {onToggle ? (
-        <label className="flex cursor-pointer items-center gap-3 py-3">
-          {content}
-          <input type="checkbox" className="peer sr-only" aria-label={`Choisir ${name}`} checked={selected} onChange={onToggle} />
-          <Mark checked={selected} />
-        </label>
-      ) : (
-        <div className="flex items-start gap-3 py-3">{content}</div>
-      )}
-    </li>
   );
 }

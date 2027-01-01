@@ -20,6 +20,7 @@ export function RemindSheet({
   title,
   description,
   quota,
+  quotaNote,
   where = "Le message se lit dans l'application, pas dans la notification",
   shareText,
   onSend,
@@ -30,6 +31,8 @@ export function RemindSheet({
   title: string;
   description: string;
   quota: { used: number; max: number };
+  /** Ce que compte la limite, quand on ne relance que quelques personnes. */
+  quotaNote?: string;
   /** Où le message se lit. */
   where?: string;
   /** Texte à copier ou partager (WhatsApp…) : prénoms seulement. */
@@ -82,7 +85,7 @@ export function RemindSheet({
           {(props) => <Textarea {...props} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />}
         </Field>
         <p className="px-1 text-sm text-muted">
-          {where}. Relance {Math.min(quota.used + 1, quota.max)} sur {quota.max}.
+          {where}. Relance {Math.min(quota.used + 1, quota.max)} sur {quota.max}{quotaNote ? `, ${quotaNote}` : ""}.
         </p>
         {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       </div>
