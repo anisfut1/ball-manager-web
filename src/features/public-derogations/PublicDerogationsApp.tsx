@@ -181,7 +181,7 @@ function AdminDerogations({ clubSlug, identity }: { clubSlug: string; identity: 
       <SectionHeader
         id="fbi-title"
         title="Dérogations officielles (FBI)"
-        description="Dérogations FBI connues pour le club : accepte ou refuse celles qui attendent une réponse. Pour en créer une, ouvre le match concerné (onglet Matchs) → « Créer une dérogation »."
+        description="Dérogations FBI connues pour le club : accepte ou refuse celles qui attendent une réponse. Pour en créer une, ouvre le match dans l'onglet Matchs, puis « Créer une dérogation »."
       />
       {error ? (
         <ErrorState title="Dérogations officielles indisponibles" description={error.message} action={<Button onClick={() => (setError(null), setVersion((v) => v + 1))}>Réessayer</Button>} />

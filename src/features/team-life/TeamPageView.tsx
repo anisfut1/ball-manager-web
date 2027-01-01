@@ -315,7 +315,7 @@ function RosterTab({ team, playerHref }: { team: TeamOverviewDto; playerHref?: (
       {sessions !== null ? (
         <p className="type-meta">
           {sessions === 0
-            ? "Assiduité : aucune séance relevée pour l'instant (page Entraînements → Dernières séances)."
+            ? "Assiduité : aucune séance relevée pour l'instant (page Entraînements, « Dernières séances »)."
             : `Assiduité sur ${sessions === 1 ? "la dernière séance relevée" : `les ${sessions} dernières séances relevées`}.`}
         </p>
       ) : null}

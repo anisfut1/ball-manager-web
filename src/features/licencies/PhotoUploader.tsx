@@ -27,7 +27,7 @@ export function PhotoUploader({ clubId, licencieId, name, photoUrl, onChange }: 
       const photo = await compressPhoto(file);
       const updated = await browserApi.licencies.uploadPhoto(clubId, licencieId, { contentType: photo.contentType, data: photo.base64 });
       onChange(updated.photoUrl);
-      setMessage({ tone: "success", text: `Photo enregistrée (${Math.round(file.size / 1024)} Ko → ${Math.max(1, Math.round(photo.bytes / 1024))} Ko).` });
+      setMessage({ tone: "success", text: `Photo enregistrée (${Math.round(file.size / 1024)} Ko, réduite à ${Math.max(1, Math.round(photo.bytes / 1024))} Ko).` });
     } catch (error) {
       setMessage({ tone: "danger", text: error instanceof ApiError || error instanceof Error ? error.message : "Envoi impossible." });
     } finally {

@@ -123,7 +123,7 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
               items={[
                 { value: totals.answered, label: totals.answered > 1 ? "réponses" : "réponse" },
                 { value: totals.noResponse, label: "sans réponse" },
-                { value: totals.unreachableNoResponse, label: totals.unreachableNoResponse > 1 ? "non joignables" : "non joignable" },
+                { value: totals.unreachableNoResponse, label: "sans compte" },
               ]}
             />
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-border pt-4">
@@ -153,7 +153,7 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
             <div className="border-t border-border pt-2">
               <ResultsVisibilitySwitch
                 value={results.resultsVisibility}
-                label="Montrer les résultats aux joueurs"
+                label="Montrer les résultats à ceux qui ont répondu"
                 save={(next) => publicTeamPolls.setResultsVisibility(clubSlug, tokens, pollId, next)}
               />
             </div>

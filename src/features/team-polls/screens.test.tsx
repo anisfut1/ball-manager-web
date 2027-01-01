@@ -347,7 +347,7 @@ describe("suivre les réponses", () => {
 });
 
 describe("résultats montrés aux joueurs", () => {
-  const box = () => screen.getByRole("switch", { name: /Montrer les résultats aux joueurs/ });
+  const box = () => screen.getByRole("switch", { name: /Montrer les résultats à ceux qui ont répondu/ });
   const open = async () => {
     render(<TeamPollResultsApp clubSlug="demo" timezone={TZ} pollId="p1" justSent={false} />);
     await screen.findByText("Titre p1");

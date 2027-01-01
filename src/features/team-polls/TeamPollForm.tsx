@@ -238,7 +238,7 @@ export function TeamPollForm({ backHref, teams, timezone, initialTeamId, create,
               </div>
             ) : null}
             <Switch label="Relance automatique" description={reminder.text} disabled={reminder.tooShort} checked={draft.autoRemind && !reminder.tooShort} onChange={(autoRemind) => change({ autoRemind })} />
-            <Switch label="Montrer les résultats aux joueurs" description="Les totaux seulement, jamais les noms. Désactivé : seuls les coachs et le club les voient." checked={draft.playersSeeResults} onChange={(playersSeeResults) => change({ playersSeeResults })} />
+            <Switch label="Montrer les résultats à ceux qui ont répondu" description="Les totaux seulement, jamais les noms. Désactivé : seuls les coachs et le club les voient." checked={draft.playersSeeResults} onChange={(playersSeeResults) => change({ playersSeeResults })} />
           </section>
 
           <div className="lg:hidden">{submitted && !valid ? <FormMessage tone="danger">Corrige les champs en rouge.</FormMessage> : null}</div>

@@ -95,7 +95,7 @@ describe("rien ne disparaît de la page", () => {
 
   it("l'historique : état, horaire retenu, remplacée le, changement, dépôt, demandeur, motif", () => {
     show();
-    for (const part of ["Historique : 2 dérogations", "Horaire retenu", "Remplacée le 10/12/2026", "Horaire → 20:30", "Horaire → 18:00", "Salle → HALLE", "Déposée le dimanche 20 décembre par Agde Basket", "« Gymnase occupé »", "Date de dépôt inconnue"]) expect(text().replaceAll("\u00a0", " ")).toContain(part);
+    for (const part of ["Historique : 2 dérogations", "Horaire retenu", "Remplacée le 10/12/2026", "Horaire : 20:30", "Horaire : 18:00", "Salle : HALLE", "Déposée le dimanche 20 décembre par Agde Basket", "« Gymnase occupé »", "Date de dépôt inconnue"]) expect(text().replaceAll("\u00a0", " ")).toContain(part);
   });
 
   it("le conflit : équipe, rencontre, adversaire, date et créneau complet de 2 h, sans rien ouvrir", () => {
@@ -107,7 +107,7 @@ describe("rien ne disparaît de la page", () => {
 
   it("les détails, repliés : état, demandeur, dépôt, changements, rencontre du, motif, dernière vérification", () => {
     show([ASKED]);
-    for (const part of ["Demandeur", "Visiteur (AGDE BASKET)", "Date de dépôt", "Changements demandés", "Date → 17/01/2027, Horaire → 11:00", "Rencontre du", "16/01/2027", "Gymnase occupé", "Dernière vérification", "25 décembre"]) expect(text()).toContain(part);
+    for (const part of ["Demandeur", "Visiteur (AGDE BASKET)", "Date de dépôt", "Changements demandés", "Date : 17/01/2027, Horaire : 11:00", "Rencontre du", "16/01/2027", "Gymnase occupé", "Dernière vérification", "25 décembre"]) expect(text()).toContain(part);
     expect(screen.getByText("Dernière vérification").closest("details")?.open).toBe(false);
   });
 
@@ -190,7 +190,7 @@ describe("répondre", () => {
     cleanup();
     show([item({ actionRequired: true, modifierSalle: true, salleDemandee: "HALLE" })]);
     accept();
-    expect(screen.getByRole("alertdialog").textContent).toContain("U15 F contre Agde. Salle → HALLE.");
+    expect(screen.getByRole("alertdialog").textContent).toContain("U15 F contre Agde. Salle : HALLE.");
   });
 
   it("réponse perdue (réseau, panne) : peut-être partie, donc pas de second envoi", async () => {
@@ -217,7 +217,7 @@ describe("répondre", () => {
     };
     expect(line([KEPT, { ...OLD, etat: "Refusée", dateDepot: "20/12/2026" }].map((d) => ({ ...d, heureDemandee: "20:30" })))).toContain("Acceptée");
     const waiting = line([{ ...PENDING, modifierHoraire: null, heureDemandee: null, modifierSalle: true, salleDemandee: "HALLE", scheduleConflict: ASKED.scheduleConflict }, { ...PENDING, id: "x", etat: "Refusée", dateDepot: null }]);
-    for (const part of ["En Cours", "Salle → HALLE", "Un match est déjà prévu"]) expect(waiting).toContain(part);
+    for (const part of ["En Cours", "Salle : HALLE", "Un match est déjà prévu"]) expect(waiting).toContain(part);
   });
 
   it("filtre au clavier : une flèche parcourt sans fermer, Entrée ferme", () => {

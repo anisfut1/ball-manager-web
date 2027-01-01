@@ -47,7 +47,7 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
     { value: "no_response", label: "Sans réponse", count: totals.noResponse },
     { value: "answered", label: "Réponses", count: totals.answered },
     ...(results.answerType === "text" ? [] : results.options.map((o) => ({ value: `option:${o.id}`, label: o.label, count: o.count }))),
-    { value: "unreachable", label: "Non joignables", count: totals.unreachableNoResponse },
+    { value: "unreachable", label: "Sans compte", count: totals.unreachableNoResponse },
   ];
   const current = page?.key === key ? page : null;
 
