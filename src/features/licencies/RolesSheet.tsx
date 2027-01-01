@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
@@ -61,26 +60,33 @@ export function RolesSheet({ clubId, licencieId, name, roles, playing, teams, on
         open
         // Échap pendant la confirmation ne ferme que la confirmation.
         onClose={() => (confirming || saving ? undefined : onClose())}
-        title={`Équipes et rôles : ${name}`}
-        description="Où cette personne joue, et ce qu'elle peut faire dans l'espace public et l'app"
+        title="Équipes et rôles"
+        description={name}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose} disabled={saving}>
-              Annuler
-            </Button>
-            <Button variant="primary" icon={<Save />} loading={saving} disabled={(sameRoles(value, initial) && sameTeams) || isCoachWithoutTeam(value, teams)} onClick={() => void save()}>
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" size="lg" loading={saving} disabled={(sameRoles(value, initial) && sameTeams) || isCoachWithoutTeam(value, teams)} onClick={() => void save()}>
               Enregistrer
+            </Button>
+            <Button size="lg" onClick={onClose} disabled={saving}>
+              Annuler
             </Button>
           </div>
         }
       >
-        {error ? (
-          <Notice tone="danger" live>
-            {error}
-          </Notice>
-        ) : null}
-        <PlayerTeamsField value={played} onChange={setPlayed} teams={teams} />
-        <RolesFields value={value} onChange={setValue} teams={teams} />
+        <div className="flex flex-col gap-6">
+          {error ? (
+            <Notice tone="danger" live>
+              {error}
+            </Notice>
+          ) : null}
+          <PlayerTeamsField value={played} onChange={setPlayed} teams={teams} />
+          <section aria-labelledby="roles" className="flex flex-col gap-1">
+            <h3 id="roles" className="text-[15px] font-semibold text-foreground">
+              Rôles
+            </h3>
+            <RolesFields value={value} onChange={setValue} teams={teams} />
+          </section>
+        </div>
       </Sheet>
       {confirmDialog}
     </>

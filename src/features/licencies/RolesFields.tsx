@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "@/components/ui/cn";
 import { Checkbox } from "@/components/ui/Field";
 import type { TeamDto } from "@/lib/api/clubs";
 import { sortedTeams } from "./roster-groups";
+import { TeamTiles } from "./TeamTiles";
 import { isCoachWithoutTeam, type PublicRoles } from "./public-roles";
 
 /** Coach (avec ses équipes), Coordinateur, Admin : mêmes champs dans la liste, la fiche et « Ajouter une personne ». */
@@ -19,19 +19,15 @@ export function RolesFields({ value, onChange, teams }: { value: PublicRoles; on
         onChange={(e) => onChange({ ...value, publicCoach: e.target.checked })}
       />
       {value.publicCoach ? (
-        <fieldset className={cn("mb-2 ml-8 rounded-[var(--radius-md)] border px-3 py-2", missingTeam ? "border-warning" : "border-border")}>
-          <legend className="px-1 text-[13px] font-medium text-foreground">Équipes coachées</legend>
-          {missingTeam ? (
-            <p role="status" className="text-[13px] text-warning">
-              {teams.length ? "Cochez au moins une équipe : sans équipe, un coach ne peut rien gérer." : "Le club n'a pas encore d'équipe : créez-en une dans Réglages, onglet Équipes."}
-            </p>
-          ) : null}
-          <div className="grid grid-cols-2 gap-x-4">
-            {sortedTeams(teams).map((t) => (
-              <Checkbox key={t.id} label={t.label} checked={value.coachedTeamIds.includes(t.id)} onChange={(e) => toggleTeam(t.id, e.target.checked)} />
-            ))}
-          </div>
-        </fieldset>
+        <div className="mb-3 ml-8">
+          <TeamTiles
+            legend="Équipes coachées"
+            warning={missingTeam ? (teams.length ? "Choisissez au moins une équipe : sans équipe, un coach ne peut rien gérer." : "Le club n'a pas encore d'équipe : créez-en une dans Réglages, Équipes.") : null}
+            teams={sortedTeams(teams)}
+            selected={value.coachedTeamIds}
+            onToggle={(id) => toggleTeam(id, !value.coachedTeamIds.includes(id))}
+          />
+        </div>
       ) : null}
       <Checkbox label="Coordinateur" description="Reçoit et traite les demandes de dérogation de tout le club" checked={value.publicCoordinator} onChange={(e) => onChange({ ...value, publicCoordinator: e.target.checked })} />
       <Checkbox label="Admin" description="Tous les droits sur les équipes, les tables et les dérogations du club" checked={value.publicAdmin} onChange={(e) => onChange({ ...value, publicAdmin: e.target.checked })} />

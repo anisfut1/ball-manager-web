@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, KeyRound, Mail, Send, Unlink } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/Button";
-import { Card, CardDivider, CardHeader } from "@/components/ui/Card";
+import { Mail } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/Field";
-import { StatusBadge } from "@/components/ui/Badge";
 import { useConfirm } from "@/components/ui/Dialog";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
@@ -15,11 +13,10 @@ import type { PublicAccessEntryDto } from "@/lib/api/tables";
 import { invitedLabel, invitedRecently } from "@/features/tables/invitations";
 
 /**
- * Accès d'un licencié à l'espace public, vu depuis sa fiche : comptes qui la suivent, sinon invitation à en créer un.
- * Mêmes données et mêmes actions que Tables → Accès publics (club_admin uniquement). `profileId` : ancre du formulaire
- * où ajouter l'adresse.
+ * Accès d'une personne à son espace, vu depuis sa fiche (admin) : comptes qui la suivent, sinon invitation à en créer un.
+ * Mêmes données et mêmes actions que la page Accès.
  */
-export function LicencieAccessCard({ clubId, clubSlug, name, entry, linksEndOn, profileId }: { clubId: string; clubSlug: string; name: string; entry: PublicAccessEntryDto; linksEndOn: string | null; profileId: string }) {
+export function LicencieAccess({ clubId, clubSlug, name, entry, linksEndOn, onAddEmail }: { clubId: string; clubSlug: string; name: string; entry: PublicAccessEntryDto; linksEndOn: string | null; /** Ouvre les coordonnées, où l'adresse s'ajoute. */ onAddEmail: () => void }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"invite" | "cut" | null>(null);
   const [copied, setCopied] = useState(false);
@@ -45,7 +42,7 @@ export function LicencieAccessCard({ clubId, clubSlug, name, entry, linksEndOn, 
   async function cut() {
     const ok = await confirm({
       title: "Couper l'ancien lien ?",
-      description: `Le lien personnel de ${name} cesse de fonctionner tout de suite, sur le site et dans l'app. Ses tables restent en place. ${hasAccount ? "Ses comptes ne changent pas." : "Il ou elle devra créer un compte pour revenir."}`,
+      description: `Le lien personnel de ${name} cesse de fonctionner tout de suite, sur le site et dans l'app. Ses tables restent en place. ${hasAccount ? "Ses comptes ne changent pas." : "Cette personne devra créer un compte pour revenir."}`,
       confirmLabel: "Couper le lien",
       destructive: true,
     });
@@ -62,22 +59,10 @@ export function LicencieAccessCard({ clubId, clubSlug, name, entry, linksEndOn, 
     }
   }
 
-  const badge = hasAccount ? { tone: "success" as const, label: "Compte créé" } : legacyLink ? { tone: "warning" as const, label: "Ancien lien" } : { tone: "neutral" as const, label: "Pas de compte" };
 
   return (
-    <Card>
-      <CardHeader
-        icon={<KeyRound />}
-        title="Accès à son espace"
-        description="Avec un compte : email et mot de passe"
-        actions={
-          <StatusBadge tone={badge.tone} size="sm">
-            {badge.label}
-          </StatusBadge>
-        }
-      />
-      <CardDivider />
-      <div className="flex flex-col gap-4 text-sm text-foreground">
+    <>
+      <div className="text-reflow flex flex-col gap-4 text-[15px] text-foreground">
         {hasAccount ? (
           <ul className="flex flex-col gap-2">
             {accounts.map((email) => (
@@ -112,20 +97,20 @@ export function LicencieAccessCard({ clubId, clubSlug, name, entry, linksEndOn, 
         ) : null}
         <div className="flex flex-wrap gap-2">
           {!hasAccount && inviteEmail ? (
-            <Button variant="primary" size="sm" icon={<Send />} loading={busy === "invite"} disabled={busy !== null || invited} onClick={() => void run("invite", () => browserApi.tables.invite(clubId, licencie.id), "L'invitation n'a pas pu partir. Réessayez dans un instant.")}>
+            <Button variant="primary" loading={busy === "invite"} disabled={busy !== null || invited} onClick={() => void run("invite", () => browserApi.tables.invite(clubId, licencie.id), "L'invitation n'a pas pu partir. Réessayez dans un instant.")}>
               {invited ? "Invitation envoyée" : "Inviter à créer son compte"}
             </Button>
           ) : null}
           {!hasAccount && !inviteEmail ? (
-            <ButtonLink href={`#${profileId}`} variant="primary" size="sm" icon={<Mail />}>
+            <Button variant="primary" onClick={onAddEmail}>
               Ajouter son email
-            </ButtonLink>
+            </Button>
           ) : null}
-          <Button variant="secondary" size="sm" icon={<Copy />} onClick={() => void copy()}>
+          <Button variant="secondary" onClick={() => void copy()}>
             {copied ? "Copié" : "Copier le lien d'inscription"}
           </Button>
           {legacyLink ? (
-            <Button variant="ghost" size="sm" icon={<Unlink />} loading={busy === "cut"} disabled={busy !== null} onClick={() => void cut()}>
+            <Button variant="danger-ghost" loading={busy === "cut"} disabled={busy !== null} onClick={() => void cut()}>
               Couper l&apos;ancien lien
             </Button>
           ) : null}
@@ -134,6 +119,6 @@ export function LicencieAccessCard({ clubId, clubSlug, name, entry, linksEndOn, 
         <p className="type-meta">{hasAccount ? "Un autre parent peut créer son propre compte avec ce lien." : "Le lien d'inscription est le même pour tout le club. Il ne donne aucun accès à lui seul."}</p>
       </div>
       {confirmDialog}
-    </Card>
+    </>
   );
 }

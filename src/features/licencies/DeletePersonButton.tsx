@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
 import { FormMessage } from "@/components/ui/Field";
@@ -31,9 +30,9 @@ export function DeletePersonButton({ clubId, licencieId, name, backHref }: { clu
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Button variant="danger-ghost" icon={<Trash2 />} loading={deleting} onClick={() => void remove()}>
-        Supprimer cette personne
+    <div className="flex flex-col items-center gap-2">
+      <Button variant="danger-ghost" loading={deleting} onClick={() => void remove()}>
+        Supprimer {name}
       </Button>
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       {confirmDialog}
