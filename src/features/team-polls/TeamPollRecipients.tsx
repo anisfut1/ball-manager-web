@@ -50,7 +50,7 @@ export function TeamPollRecipients({ results, load, timezone, remind }: { result
     { value: "unreachable", label: "Sans compte", count: totals.unreachableNoResponse },
   ];
   const current = page?.key === key ? page : null;
-  const choice = useChosen(current?.rows ?? []);
+  const choice = useChosen(`${key}|${totals.answered}|${results.reminders.used}`, current?.rows ?? []);
   const canChoose = remind !== undefined && status === "no_response";
 
   async function showMore() {
@@ -84,7 +84,7 @@ export function TeamPollRecipients({ results, load, timezone, remind }: { result
       </Select>
       {canChoose && current?.rows.length ? (
         <div className="flex flex-col gap-3 pb-1 pt-2">
-          <ChooseAll count={current.rows.length} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} />
+          <ChooseAll count={current.rows.length} waiting={totals.noResponse} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} />
           {choice.chosen.length ? remind(choice.chosen, `Relancer ${plural(choice.chosen.length, "personne")}`) : null}
         </div>
       ) : null}

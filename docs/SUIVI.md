@@ -85,6 +85,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 - étape 4, lot 2 (joueurs, fiche, accès, tables) : codé. Manques de l'API à décider : « Responsable des tables » n'est pas un rôle de la fiche ; une notification de table ne dit pas la semaine du match ;
 - étape 4, lot 3 (réglages, connexions, tâches, réservation) : codé. L'API ne donne ni date ni résultat par action FBI (la maquette en montrait) ; seules les mises à jour FFBB ont un historique ;
 - étape 4, lot 4 (sondages du club, plateforme, vouvoiement et mots partout) : codé. Le ton est porté par `FormalTone`, et deux tests empêchent le retour du tutoiement et des mots abandonnés ;
+- **à faire dans l'API** : elle ne relance jamais le coach qui envoie la relance d'un sondage d'équipe, mais le compte et le liste parmi les « Sans réponse » ; il peut donc se cocher, et le nombre annoncé dépasse d'un celui des personnes relancées ;
 - **à faire dans l'API au moment de la mise en ligne** : ses messages parlent encore de « Intégrations », « synchronisation » et « poste du club » ; les nouveaux mots sont « Connexions », « mise à jour » et « ordinateur du club » ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 

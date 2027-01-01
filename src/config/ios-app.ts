@@ -29,6 +29,7 @@ export const UNIVERSAL_LINK_COMPONENTS = [
   { "/": "/public/*/session", exclude: true, comment: "Session web (technique)" },
   { "/": "/public/*/auth/*", exclude: true, comment: "Connexion de l'app : reste dans Safari" },
   { "/": "/public/*/manifest.webmanifest", exclude: true, comment: "PWA" },
+  { "/": "/public/*/matchs/reservation-salle", exclude: true, comment: "Outil du coordinateur : l'app 1.0 le prendrait pour la fiche d'un match" },
   { "/": "/public/*", comment: "Espace club par lien personnel : accueil, matchs, convocations, planning, équipes, dérogations, tables" },
   { "/": "/open/*", comment: "Réservé aux liens courts (open.ball-manager.fr, à valider)" },
 ];

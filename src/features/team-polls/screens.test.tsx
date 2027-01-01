@@ -269,6 +269,15 @@ describe("suivre les réponses", () => {
     expect(await screen.findByText("1 personne relancée")).toBeTruthy();
   });
 
+  it("l'API n'a personne à relancer dans ce choix (le coach lui-même) : le dit, sans prétendre que tous ont répondu", async () => {
+    api.remind.mockRejectedValue(new ApiError(409, "NOTHING_TO_REMIND", "x"));
+    await open();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Choisir Lina Exemple" }));
+    click("Relancer 1 personne");
+    await confirmWith("Envoyer la relance");
+    expect(await screen.findByText(/Personne à relancer dans ce choix.*ou c'est toi/)).toBeTruthy();
+  });
+
   it.each([["clos", { open: false }], ["d'un autre, en lecture", { canManage: false }]])("sondage %s : rien à cocher", async (_label, over) => {
     api.results.mockResolvedValue(results(over));
     await open();

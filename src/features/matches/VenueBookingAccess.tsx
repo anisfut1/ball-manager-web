@@ -21,7 +21,7 @@ export function VenueBookingAccess({ clubSlug, children }: { clubSlug: string; c
       ) : identity === null ? (
         <LicensedAccessGate module="booking" />
       ) : (
-        <EmptyState icon={<CalendarRange />} title="Réservé au coordinateur et aux administrateurs" description="Un administrateur du club peut te donner ce rôle dans ta fiche." action={<ButtonLink href={`/public/${clubSlug}/matchs`}>Voir les matchs</ButtonLink>} />
+        <EmptyState icon={<CalendarRange />} title="Page réservée" description="Ce planning est pour les administrateurs et les coordinateurs du club." action={<ButtonLink href={`/public/${clubSlug}/matchs`}>Voir les matchs</ButtonLink>} />
       )}
     </PageContainer>
   );

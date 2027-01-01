@@ -247,7 +247,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/entrainements` | coach, admin | `clubs.teams` ; puis `teamLife.listSeries/listTrainings`, `derogationRequests.context` (gymnases) |
 | `/equipes` | membre | `clubs.teams` |
 | `/equipes/{id}` | membre | puis `teamLife.teamOverview`, `teamLife.planning` (navigateur) |
-| `/matchs/reservation-salle` | admin | `clubs.teams`, `matches.list` |
+| `/matchs/reservation-salle` | admin, coordinateur | `clubs.teams`, `matches.list` |
 | `/sondages` | admin, coordinateur | `polls.list` |
 | `/sondages/nouveau` | admin, coordinateur | `polls.categories`, `polls.teams` |
 | `/sondages/{id}` | selon le rôle | `polls.get`, `polls.results` |
@@ -279,6 +279,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations` et `/admin/feuilles` sont le
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie` | aucun (Supabase Auth / `POST /account/password-reset` à l'envoi) |
 | Toute page `/public/{club}/…` | `GET /public/clubs/{slug}/viewer`, seulement si le navigateur a une session (en-tête) |
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
+| `/public/{club}/matchs/reservation-salle` (coordinateur, admin) | `…/matches` (le mois), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
 | `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos : `GET /public/logos/{id}` ou notre stockage |

@@ -7,6 +7,7 @@ import type { PollRemindDto, PollRemindResultDto } from "@/lib/api/polls";
 import { Button } from "@/components/ui/Button";
 import { Toast } from "@/components/ui/Toast";
 import { RemindSheet } from "@/features/reminders/RemindSheet";
+import { ApiError } from "@/lib/api/errors";
 import { joinNames } from "@/features/team-life/reach";
 import { useSay } from "@/lib/ui/tone";
 import { plural } from "./format";
@@ -60,7 +61,7 @@ export function RemindButton({ client, pollId, quota, timezone, count, label, ca
         open={open}
         onClose={() => setOpen(false)}
         title={`Relancer ${plural(count, "personne", "personnes")}`}
-        description={people?.length ? joinNames(people.map((p) => p.firstName), 4) : count > 1 ? "Elles n'ont pas encore répondu au sondage" : "Elle n'a pas encore répondu au sondage"}
+        description={people?.length ? joinNames(people.map((p) => p.firstName), 5) : count > 1 ? "Elles n'ont pas encore répondu au sondage" : "Elle n'a pas encore répondu au sondage"}
         quota={current}
         quotaNote={people?.length ? "pour tout le sondage" : undefined}
         where="Le message se lit en haut du sondage, pas dans la notification"
@@ -68,6 +69,8 @@ export function RemindButton({ client, pollId, quota, timezone, count, label, ca
         describeError={(e) => {
           const mapped = describeError ? describeError(e, timezone) : remindError(e, timezone, say);
           if (mapped.nextAllowedAt) setNextAllowedAt(mapped.nextAllowedAt);
+          // L'API ne relance ni ceux qui viennent de répondre, ni le coach qui envoie.
+          if (people?.length && e instanceof ApiError && e.code === "NOTHING_TO_REMIND") return say("Personne à relancer dans ce choix : ils ont répondu entre-temps, ou c'est toi.", "Personne à relancer dans ce choix : ils ont répondu entre-temps, ou c'est vous.");
           return mapped.message;
         }}
       />

@@ -7,24 +7,29 @@ import { Mark } from "@/components/ui/Mark";
 import { TextAction } from "./ChoiceChip";
 import { formatDateTime, plural } from "./format";
 
-/** Personnes cochées dans la liste affichée : celles qui n'y sont plus (elles ont répondu) ne comptent plus. */
-export function useChosen(rows: readonly PollRecipientDto[]) {
-  const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
+const NOBODY: ReadonlySet<string> = new Set();
+
+/** Personnes cochées dans la liste `list` : une autre liste (filtre, recherche, relance partie) repart de zéro, personne ne reste coché sans se voir. */
+export function useChosen(list: string, rows: readonly PollRecipientDto[]) {
+  const [state, setState] = useState({ list, ids: NOBODY });
+  // Oublié dès que la liste change : revenir à la première ne recoche personne.
+  if (state.list !== list) setState({ list, ids: NOBODY });
+  const ids = state.list === list ? state.ids : NOBODY;
+  const setIds = (next: ReadonlySet<string>) => setState({ list, ids: next });
   const chosen = rows.filter((r) => ids.has(r.licencieId));
-  const toggle = (id: string) =>
-    setIds((previous) => {
-      const next = new Set(previous);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  return { chosen, has: (id: string) => ids.has(id), toggle, all: () => setIds(new Set(rows.map((r) => r.licencieId))), none: () => setIds(new Set()) };
+  const toggle = (id: string) => {
+    const next = new Set(ids);
+    if (!next.delete(id)) next.add(id);
+    setIds(next);
+  };
+  return { chosen, has: (id: string) => ids.has(id), toggle, all: () => setIds(new Set(rows.map((r) => r.licencieId))), none: () => setIds(NOBODY) };
 }
 
 /** Au-dessus de la liste : tout choisir parmi les personnes affichées. */
-export function ChooseAll({ count, chosen, onAll, onNone }: { /** Personnes affichées. */ count: number; chosen: number; onAll: () => void; onNone: () => void }) {
+export function ChooseAll({ count, waiting, chosen, onAll, onNone }: { /** Personnes affichées. */ count: number; /** Toutes celles sans réponse, affichées ou non. */ waiting: number; chosen: number; onAll: () => void; onNone: () => void }) {
   return (
     <div className="flex items-center justify-between gap-3 px-0.5 text-sm text-muted">
-      <span>{chosen ? plural(chosen, "personne choisie", "personnes choisies") : "Cochez ou relancez tout le monde"}</span>
+      <span>{chosen ? plural(chosen, "personne choisie", "personnes choisies") : plural(waiting, "personne attendue", "personnes attendues")}</span>
       {chosen === count ? <TextAction onClick={onNone}>Ne rien choisir</TextAction> : <TextAction onClick={onAll}>Tout choisir</TextAction>}
     </div>
   );

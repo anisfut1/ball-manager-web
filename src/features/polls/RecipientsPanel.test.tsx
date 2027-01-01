@@ -90,6 +90,16 @@ describe("qui a répondu quoi", () => {
     expect(screen.queryByRole("button", { name: /^Relancer/ })).toBeNull();
   });
 
+  it("une recherche repart de zéro : personne ne reste coché sans se voir", async () => {
+    setup([{ recipients: [person(1), person(2)], nextCursor: null }, { recipients: [person(2)], nextCursor: null }, { recipients: [person(1), person(2)], nextCursor: null }]);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Choisir Prénom1 Nom1" }));
+    fireEvent.change(screen.getByLabelText("Rechercher une personne"), { target: { value: "2" } });
+    await waitFor(() => expect(screen.queryByText("Prénom1 Nom1")).toBeNull());
+    fireEvent.change(screen.getByLabelText("Rechercher une personne"), { target: { value: "" } });
+    expect((await screen.findByRole<HTMLInputElement>("checkbox", { name: "Choisir Prénom1 Nom1" })).checked).toBe(false);
+    expect(screen.getByText("5 personnes attendues")).toBeTruthy();
+  });
+
   it("panne : dite, et on réessaie", async () => {
     const client: RecipientsClient = { recipients: vi.fn().mockRejectedValueOnce(new Error("réseau")).mockResolvedValue({ recipients: [person(1)], nextCursor: null, total: 1 }), remind: vi.fn() };
     render(<RecipientsPanel client={client} pollId="p1" results={results} timezone="Europe/Paris" open />);

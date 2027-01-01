@@ -78,7 +78,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
   }, [client, pollId, status, categoriesKey, q, key]);
 
   const current = page?.key === key ? page : null;
-  const choice = useChosen(current?.rows ?? []);
+  const choice = useChosen(key, current?.rows ?? []);
 
   async function showMore() {
     if (!current?.next || more === "busy") return;
@@ -106,7 +106,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
         </Select>
         <Input type="search" aria-label="Rechercher une personne" placeholder="Rechercher un nom" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      {canSelect && current?.rows.length ? <ChooseAll count={current.rows.length} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} /> : null}
+      {canSelect && current?.rows.length ? <ChooseAll count={current.rows.length} waiting={totals.noResponse} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} /> : null}
       {canSelect && choice.chosen.length > 0 ? <RemindButton client={client} pollId={pollId} quota={results.reminders} timezone={timezone} count={choice.chosen.length} label={`Relancer ${plural(choice.chosen.length, "personne")}`} people={choice.chosen} categories={parseCategories(categoriesKey)} variant="secondary" announce={setToast} /> : null}
       {toast ? <Toast message={toast} /> : null}
 
