@@ -42,15 +42,18 @@ export function TableSuggestionsSheet({
   onClose,
   onAssigned,
   onRemove,
+  onStale,
 }: {
   client: TablesClient;
   match: TableAssignmentsForMatchDto["match"];
   role: TableAssignmentRole;
   /** Personne déjà à ce poste : on peut la retirer d'ici. */
-  holder: { firstName: string; lastName: string } | null;
+  holder: { id: string; firstName: string; lastName: string } | null;
   onClose: () => void;
   onAssigned: (result: TableAssignmentResultDto) => void;
   onRemove: () => void;
+  /** Le poste a changé ailleurs : la page derrière est à relire. */
+  onStale: () => void;
 }) {
   const [data, setData] = useState<TableSuggestionsDto | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,16 +81,21 @@ export function TableSuggestionsSheet({
   }, [client, matchId, role]);
 
   const everyone: Candidate[] = data ? [...data.recommended, ...data.available, ...data.unavailable] : [];
+  // La liste vient d'être lue : elle sait mieux que la page qui tient ce poste.
+  const current = data ? (everyone.find((c) => !isUnavailable(c) && c.isCurrentHolder)?.licencie ?? null) : null;
+  const moved = data !== null && holder !== null && current !== null && current.id !== holder.id;
   const person = everyone.find((c) => c.licencie.id === chosen && !isBlocked(c)) ?? null;
 
-  async function reload(message: string) {
+  async function reload(message: string | null) {
     setError(message);
     setChosen(null);
     setLoading(true);
     try {
       setData(await client.suggestions(matchId, role));
-    } catch {
+      if (message) setError(`${message} La liste est à jour.`);
+    } catch (err) {
       // L'ancienne liste reste, avec le refus de l'API au-dessus.
+      if (!message) setError(err instanceof ApiError ? err.message : "La liste n'a pas pu être lue.");
     } finally {
       setLoading(false);
     }
@@ -110,8 +118,10 @@ export function TableSuggestionsSheet({
       onAssigned(result);
       onClose();
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) await reload(`${err.message}. La liste est à jour.`);
-      else setError(err instanceof ApiError ? err.message : "Affectation impossible pour l'instant.");
+      if (err instanceof ApiError && err.status === 409) {
+        onStale();
+        await reload(`${err.message.replace(/\.$/, "")}.`);
+      } else setError(err instanceof ApiError ? err.message : "Affectation impossible pour l'instant.");
     } finally {
       busy.current = false;
       setSaving(false);
@@ -141,7 +151,7 @@ export function TableSuggestionsSheet({
             <Button variant="primary" size="lg" loading={saving} disabled={!person || loading} onClick={() => void save()}>
               {person ? `Choisir ${person.licencie.firstName}` : "Choisir une personne"}
             </Button>
-            {holder ? (
+            {holder && !moved ? (
               <Button size="lg" disabled={saving} onClick={onRemove}>
                 Retirer {holder.firstName}
               </Button>
@@ -156,8 +166,10 @@ export function TableSuggestionsSheet({
             <Input type="search" variant="soft" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher quelqu'un" className="pl-11" />
           </label>
 
+          {moved ? <Notice tone="warning">{`${current!.firstName} ${current!.lastName} tient maintenant ce poste.`}</Notice> : null}
+
           {error ? (
-            <Notice tone="danger" live>
+            <Notice tone="danger" live action={data === null && !loading ? <Button onClick={() => void reload(null)}>Réessayer</Button> : undefined}>
               {error}
             </Notice>
           ) : null}

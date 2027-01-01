@@ -74,6 +74,8 @@ export function PublicMatchPosts({
   }
 
   const firstFree = missingRoles(match)[0];
+  /** Un seul poste par personne et par match : l'API refuse le second. */
+  const mine = TABLE_ROLES.some((role) => slotByRole[role]?.licencie.id === meId);
   const roles = calledOffLabel(match) ? TABLE_ROLES.filter((role) => slotByRole[role]) : TABLE_ROLES;
 
   return (
@@ -99,7 +101,7 @@ export function PublicMatchPosts({
                   <Button loading={busy} onClick={() => remove(role)}>
                     Se retirer
                   </Button>
-                ) : slot || refereeSkipped ? null : (
+                ) : slot || refereeSkipped || mine ? null : (
                   <Button variant={role === firstFree ? "primary" : "secondary"} loading={busy} onClick={() => choose(role)}>
                     Se positionner
                   </Button>

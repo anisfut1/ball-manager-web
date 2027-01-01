@@ -19,7 +19,7 @@ import type { TablesClient } from "./tables-client";
  * toast) — jamais de ré-affectation locale silencieuse qui divergerait de
  * l'état réel côté serveur.
  */
-export function TableMatchPosts({ client, match, onChanged }: { client: TablesClient; match: TableAssignmentsForMatchDto; onChanged: (message: string) => void }) {
+export function TableMatchPosts({ client, match, onChanged, onStale }: { client: TablesClient; match: TableAssignmentsForMatchDto; onChanged: (message: string) => void; /** Relire sans rien annoncer. */ onStale: () => void }) {
   const [openRole, setOpenRole] = useState<TableAssignmentRole | null>(null);
   const [removingRole, setRemovingRole] = useState<TableAssignmentRole | null>(null);
   const [togglingReferee, setTogglingReferee] = useState(false);
@@ -114,6 +114,7 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
           match={match.match}
           role={openRole}
           holder={slotByRole[openRole]?.licencie ?? null}
+          onStale={onStale}
           onRemove={() => {
             setOpenRole(null);
             void handleRemove(openRole);

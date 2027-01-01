@@ -24,7 +24,7 @@ const request = (id: string, firstName: string, licencieHasEmail: boolean): Clai
 const row = (name: string) => within(screen.getByText(name).closest("li")!);
 
 function openApproval(licencieHasEmail: boolean) {
-  render(<ClaimRequestsPanel clubId="club" clubSlug="demo" requests={[request("1", "Lina", licencieHasEmail)]} />);
+  render(<ClaimRequestsPanel clubId="club" clubSlug="demo" onDone={vi.fn()} requests={[request("1", "Lina", licencieHasEmail)]} />);
   fireEvent.click(screen.getByRole("button", { name: /^Accepter/ }));
   return within(screen.getByRole("alertdialog"));
 }
@@ -35,7 +35,7 @@ describe("ClaimRequestsPanel — en-tête", () => {
     [2, "2 demandes d'accès"],
   ])("reste neutre (%i)", (count, text) => {
     const requests = [request("1", "Lina", false), request("2", "Hugo", true)].slice(0, count);
-    render(<ClaimRequestsPanel clubId="club" clubSlug="demo" requests={requests} />);
+    render(<ClaimRequestsPanel clubId="club" clubSlug="demo" onDone={vi.fn()} requests={requests} />);
     expect(screen.getByRole("heading", { name: text })).toBeTruthy();
     expect(screen.getByText("Rien n'est envoyé avant votre décision")).toBeTruthy();
   });
@@ -43,7 +43,7 @@ describe("ClaimRequestsPanel — en-tête", () => {
 
 describe("ClaimRequestsPanel — texte de ligne", () => {
   it("chaque ligne explique son propre cas", () => {
-    render(<ClaimRequestsPanel clubId="club" clubSlug="demo" requests={[request("1", "Lina", false), request("2", "Hugo", true)]} />);
+    render(<ClaimRequestsPanel clubId="club" clubSlug="demo" onDone={vi.fn()} requests={[request("1", "Lina", false), request("2", "Hugo", true)]} />);
 
     expect(row("Lina Martin").getByText(WITHOUT_EMAIL)).toBeTruthy();
     expect(row("Lina Martin").queryByText(OTHER_EMAIL)).toBeNull();

@@ -8,6 +8,7 @@ import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
+import { Notice } from "@/components/ui/Notice";
 import { EmptyState } from "@/components/ui/States";
 import { JourneePicker } from "@/features/matches/JourneePicker";
 import { TeamGrid } from "@/features/teams/TeamGrid";
@@ -64,8 +65,10 @@ export function TablesWeeks({
   const all = week?.matches ?? [];
 
   const view: TablesFilter = params.get("vue") === "a-pourvoir" ? "missing" : canManage && params.get("vue") === "conflits" ? "conflicts" : "all";
-  const teams = [...new Set(matches.map(teamOf))].map((name) => ({ id: name, label: name }));
-  const chosen = (params.get("equipe") ?? "").split(",").filter((name) => teams.some((team) => team.id === name));
+  const asked = (params.get("equipe") ?? "").split(",").filter(Boolean);
+  // Une équipe choisie reste choisie, même si elle ne joue dans aucune des semaines lues.
+  const teams = [...new Set([...matches.map(teamOf), ...asked])].map((name) => ({ id: name, label: name }));
+  const chosen = asked;
   const ofTeam = (match: TableAssignmentsForMatchDto) => chosen.length === 0 || chosen.includes(teamOf(match));
   const shown = (week?.days ?? []).map((day) => ({ ...day, matches: day.matches.filter((m) => ofTeam(m) && matchesTablesFilter(m, view)) })).filter((day) => day.matches.length > 0);
 
@@ -78,7 +81,8 @@ export function TablesWeeks({
     }
     return `${pathname}${next.size ? `?${next}` : ""}`;
   };
-  const weekHref = (target: string) => href({ weekend: target === currentSaturday ? null : target });
+  // Toujours écrite : sans semaine, la page choisit la première qui a un match, pas forcément celle en cours.
+  const weekHref = (target: string) => href({ weekend: target });
 
   // La ligne du match demandé, une seule fois : la relecture après une désignation ne doit pas déplacer la page.
   const focused = useRef(false);
@@ -98,6 +102,7 @@ export function TablesWeeks({
 
   return (
     <div className="flex flex-col gap-5">
+      {focusMatchId && params.get("match") && !focusedWeek ? <Notice tone="info">Le match demandé n&apos;est pas dans ces semaines : cherchez sa date ci-dessous.</Notice> : null}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-4">
         <ChoiceSegments
           label="Matchs affichés"
@@ -115,7 +120,7 @@ export function TablesWeeks({
           options={[...listed].sort(([a], [b]) => a.localeCompare(b)).map(([key, s]) => ({ saturday: key, label: formatWeekendLabel(key), count: s.matchCount, hint: s.matchCount === 0 ? "aucun match" : s.toAssign ? `${s.toAssign} à pourvoir` : "complet", href: weekHref(key), active: key === saturday, isCurrent: key === currentSaturday }))}
           prevHref={weekHref(before.at(-1) ?? addDaysToDateString(saturday, -7))}
           nextHref={weekHref(after[0] ?? addDaysToDateString(saturday, 7))}
-          currentHref={saturday === currentSaturday ? null : href({ weekend: currentSaturday })}
+          currentHref={saturday === currentSaturday ? null : weekHref(currentSaturday)}
           summary={<WeekSummary summary={summary} canManage={canManage} />}
         />
       </div>
@@ -126,7 +131,7 @@ export function TablesWeeks({
         <EmptyState
           compact
           icon={<Check />}
-          title={view === "conflicts" ? "Aucun conflit" : view === "missing" ? "Toutes les tables sont complètes" : "Aucun match de cette équipe cette semaine-là"}
+          title={!all.some(ofTeam) ? (chosen.length > 1 ? "Aucun match de ces équipes cette semaine-là" : "Aucun match de cette équipe cette semaine-là") : view === "conflicts" ? "Aucun conflit" : chosen.length ? "Leurs tables sont complètes" : "Toutes les tables sont complètes"}
           action={<Button onClick={() => rememberInUrl({ vue: null, equipe: null })}>Tout afficher</Button>}
         />
       ) : null}

@@ -16,7 +16,7 @@ export function DeletePersonButton({ clubId, licencieId, name, backHref }: { clu
   const [confirm, confirmDialog] = useConfirm();
 
   async function remove() {
-    if (!(await confirm({ title: `Supprimer ${name} ?`, description: "La fiche et les accès de cette personne sont supprimés définitivement. Les feuilles de match déjà enregistrées ne changent pas.", confirmLabel: "Supprimer", destructive: true }))) return;
+    if (!(await confirm({ title: `Supprimer ${name} ?`, description: "La fiche, les accès, les tables, les réponses et les convocations de cette personne sont supprimés définitivement. Les feuilles de match déjà enregistrées ne changent pas.", confirmLabel: `Supprimer ${name}`, destructive: true }))) return;
     setDeleting(true);
     setError(null);
     try {

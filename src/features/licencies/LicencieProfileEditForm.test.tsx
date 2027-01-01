@@ -29,7 +29,7 @@ afterEach(cleanup);
 
 describe("LicencieProfileEditForm — corps du PATCH", () => {
   it.each(["admin", "self"] as const)("mode %s : ni photoUrl, ni équipe : un vieux formulaire ne remet jamais l'ancienne", async (mode) => {
-    render(<LicencieProfileEditForm clubId="club-1" licencie={licencie} mode={mode} onDirty={onDirty} onSaved={onSaved} />);
+    render(<LicencieProfileEditForm clubId="club-1" licencie={licencie} mode={mode} onDirty={onDirty} onSaved={onSaved} onCancel={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/Téléphone/), { target: { value: "0600000000" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
@@ -39,6 +39,21 @@ describe("LicencieProfileEditForm — corps du PATCH", () => {
     expect(body).not.toHaveProperty("teamId");
     expect(onDirty).toHaveBeenCalledWith(true);
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(body).toMatchObject({ email: "lina@exemple.test", phone: "0600000000" });
+    // Seulement ce qui a changé : une fiche périmée ne remet pas un ancien email.
+    expect(body).toEqual({ phone: "0600000000" });
   });
+});
+
+it("rien de changé, ou une valeur remise comme avant : rien à enregistrer, rien à perdre", () => {
+  render(<LicencieProfileEditForm clubId="club-1" licencie={licencie} mode="admin" onDirty={onDirty} onSaved={onSaved} onCancel={vi.fn()} />);
+  const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Enregistrer" });
+  expect(save().disabled).toBe(true);
+  fireEvent.change(screen.getByLabelText(/Téléphone/), { target: { value: "06" } });
+  expect(save().disabled).toBe(false);
+  fireEvent.change(screen.getByLabelText(/Téléphone/), { target: { value: "" } });
+  expect(save().disabled).toBe(true);
+  // Choisir une photo part tout de suite : ce n'est pas une saisie en attente.
+  onDirty.mockClear();
+  fireEvent.change(screen.getByLabelText("Choisir une photo"), { target: { files: [] } });
+  expect(onDirty).not.toHaveBeenCalledWith(true);
 });

@@ -72,7 +72,7 @@ function PersonRow({ clubSlug, licencie, groupTeamId, teams, teamOptions, isAdmi
             </span>
           ) : null}
         </span>
-        <ChevronRight aria-hidden strokeWidth={1.75} className={cn("row-chevron size-[18px] shrink-0 text-subtle", isAdmin && "lg:hidden")} />
+        <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-[18px] shrink-0 text-subtle" />
       </Link>
       {/* Téléphone : l'équipe se change dans la fiche, à un appui. */}
       {isAdmin ? (
@@ -147,7 +147,7 @@ export function RosterBoard({
   const [coachesOf, setCoachesOf] = useState<{ id: string; title: string } | null>(null);
 
   async function handleAutoAssign(count: number) {
-    const ok = await confirm({ title: `Répartir ${count} personne${count > 1 ? "s" : ""} ?`, description: "Chacune rejoint la première équipe de sa catégorie et de son sexe. Celles dont la catégorie est inconnue restent sans équipe.", confirmLabel: "Répartir" });
+    const ok = await confirm({ title: `Répartir ${count} personne${count > 1 ? "s" : ""} ?`, description: "Chacune rejoint l'équipe la plus proche de son âge, du même sexe si elle existe. À vérifier ensuite.", confirmLabel: "Répartir" });
     if (!ok) return;
     setError(null);
     setAutoAssignStatus(null);
@@ -276,7 +276,7 @@ export function RosterBoard({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
         <div className="text-reflow min-w-0 flex-1 basis-64 text-[15px] text-muted">
-          {filter.key === "gone" ? <p>Ces personnes ne sont plus dans les licences validées de FBI. Rien n&apos;a été supprimé : retirez celles qui ont quitté le club.</p> : null}
+          {filter.key === "gone" ? <p>Ces personnes ne sont plus dans les licences validées de FBI. Rien n&apos;a été supprimé : ouvrez la fiche de celles qui ont quitté le club pour les supprimer.</p> : null}
           {hasHiddenLicence(items) ? <p>Le n° de licence de certaines fiches est masqué pour votre rôle : on les trouve par leur nom.</p> : null}
           {isAdmin && !narrowed ? <p className="hidden lg:block">Glissez une personne d&apos;une équipe à l&apos;autre, même fermée, ou choisissez l&apos;équipe sur sa ligne.</p> : null}
         </div>

@@ -16,7 +16,7 @@ import { invitedLabel, invitedRecently } from "@/features/tables/invitations";
  * Accès d'une personne à son espace, vu depuis sa fiche (admin) : comptes qui la suivent, sinon invitation à en créer un.
  * Mêmes données et mêmes actions que la page Accès.
  */
-export function LicencieAccess({ clubId, clubSlug, name, entry, linksEndOn, onAddEmail }: { clubId: string; clubSlug: string; name: string; entry: PublicAccessEntryDto; linksEndOn: string | null; /** Ouvre les coordonnées, où l'adresse s'ajoute. */ onAddEmail: () => void }) {
+export function LicencieAccess({ clubId, clubSlug, name, entry, linksEndOn, onAddEmail, onConfirming }: { clubId: string; clubSlug: string; name: string; entry: PublicAccessEntryDto; linksEndOn: string | null; /** Ouvre les coordonnées, où l'adresse s'ajoute. */ onAddEmail: () => void; onConfirming: (confirming: boolean) => void }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"invite" | "cut" | null>(null);
   const [copied, setCopied] = useState(false);
@@ -40,12 +40,14 @@ export function LicencieAccess({ clubId, clubSlug, name, entry, linksEndOn, onAd
   }
 
   async function cut() {
+    onConfirming(true);
     const ok = await confirm({
       title: "Couper l'ancien lien ?",
       description: `Le lien personnel de ${name} cesse de fonctionner tout de suite, sur le site et dans l'app. Ses tables restent en place. ${hasAccount ? "Ses comptes ne changent pas." : "Cette personne devra créer un compte pour revenir."}`,
       confirmLabel: "Couper le lien",
       destructive: true,
     });
+    onConfirming(false);
     if (ok) await run("cut", () => browserApi.tables.resetPublicAccess(clubId, licencie.id), "Le lien n'a pas pu être coupé. Réessayez dans un instant.");
   }
 
@@ -115,6 +117,7 @@ export function LicencieAccess({ clubId, clubSlug, name, entry, linksEndOn, onAd
             </Button>
           ) : null}
         </div>
+        {!hasAccount && invited ? <p className="text-sm text-muted">Nouvelle invitation possible 24 h après la première.</p> : null}
         {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
         <p className="type-meta">{hasAccount ? "Un autre parent peut créer son propre compte avec ce lien." : "Le lien d'inscription est le même pour tout le club. Il ne donne aucun accès à lui seul."}</p>
       </div>

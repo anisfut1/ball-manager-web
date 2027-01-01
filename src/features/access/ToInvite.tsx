@@ -122,6 +122,7 @@ export function ToInvite({ clubId, clubSlug, entries, linksEndOn }: { clubId: st
               </Button>
             ) : null}
           </div>
+          {toInvite.some((e) => invitedRecently(e.invitedAt)) ? <p className="px-1 text-[15px] text-muted">Une personne peut être invitée de nouveau 24 h après.</p> : null}
           {shown.length === 0 ? <p className="px-1 text-[15px] text-muted">Personne à inviter avec ce nom.</p> : null}
           {shown.length ? (
             <ul aria-label="À inviter" className="surface-card divide-y divide-border px-5 sm:px-6">

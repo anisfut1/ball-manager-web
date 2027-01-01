@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { listPublicTableAssignments, type PublicTableAssignmentsForMatchDto } from "@/lib/api/publicTables";
 import { ApiError } from "@/lib/api/client";
@@ -50,15 +50,21 @@ export function BoardView({
   const [now] = useState(() => new Date());
   const currentSaturday = currentOrNextWeekendSaturday(clubTimezone, now);
   const start = windowStart(weekFromParam(useSearchParams().get("weekend"), clubTimezone), currentSaturday);
-  const [matches, setMatches] = useState<PublicTableAssignmentsForMatchDto[] | null>(null);
+  /** Matchs lus, et la période à laquelle ils appartiennent : ceux d'une autre période ne disent rien de celle-ci. */
+  const [read, setRead] = useState<{ start: string; matches: PublicTableAssignmentsForMatchDto[] } | null>(null);
+  const matches = read?.start === start ? read.matches : null;
+  const latest = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
+    // Deux changements rapprochés : seule la dernière demande a le droit de répondre.
+    const request = ++latest.current;
     const { from, to } = weeksRangeFromSaturday(start, WEEKS_SHOWN, clubTimezone);
     listPublicTableAssignments(clubSlug, token, { from, to, calledOff: true })
       .then((result) => {
-        setMatches(result.matches);
+        if (request !== latest.current) return;
+        setRead({ start, matches: result.matches });
         setError(null);
       })
       .catch((err: unknown) => {
@@ -66,6 +72,7 @@ export function BoardView({
           onTokenRefused();
           return;
         }
+        if (request !== latest.current) return;
         setError(err instanceof ApiError ? err.message : "Impossible de charger les matchs.");
       });
   }, [clubSlug, clubTimezone, start, token, onTokenRefused]);
@@ -106,10 +113,10 @@ export function BoardView({
       <LeaderboardLink clubSlug={clubSlug} />
 
       {toast ? <Toast message={toast} /> : null}
-      {error ? <ErrorState title="Chargement impossible" description={error} /> : null}
+      {error ? <ErrorState title="Chargement impossible" description={error} action={<Button onClick={refresh}>Réessayer</Button>} /> : null}
 
       {matches === null ? (
-        <ListSkeleton rows={3} />
+        error ? null : <ListSkeleton rows={3} />
       ) : (
         <>
           {start === currentSaturday ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}
@@ -120,7 +127,7 @@ export function BoardView({
             canManage={canManage}
             focusMatchId={focusMatchId}
             renderPosts={(match) =>
-              canManage ? <TableMatchPosts client={client} match={match} onChanged={handleChanged} /> : <PublicMatchPosts clubSlug={clubSlug} token={token} meId={me.id} match={match} onChanged={handleChanged} />
+              canManage ? <TableMatchPosts client={client} match={match} onChanged={handleChanged} onStale={refresh} /> : <PublicMatchPosts clubSlug={clubSlug} token={token} meId={me.id} match={match} onChanged={handleChanged} />
             }
           />
         </>

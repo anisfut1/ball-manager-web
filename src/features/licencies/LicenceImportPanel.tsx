@@ -63,7 +63,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
   const [dragging, setDragging] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [open, setOpen] = useState(false);
-  const [showHelp, setShowHelp] = useState(!initialStatus?.fbiConfigured);
+  const [showHelp, setShowHelp] = useState(initialStatus !== null && !initialStatus.fbiConfigured);
   const watchedJob = useRef<string | null>(initialStatus?.job && ACTIVE.has(initialStatus.job.status) ? initialStatus.job.id : null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -133,6 +133,8 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
     if (file) void uploadFile(file);
   }
 
+  // Lecture en panne : ni « jamais », ni conseil sur des identifiants peut-être déjà là.
+  const unreadable = status === null;
   const lastRun = status?.lastRun ?? null;
   const notInExport = lastRun?.notInExport ?? 0;
   // Tentative ratée, nouvel essai programmé : on le dit plutôt qu'un « en cours » sans fin.
@@ -150,7 +152,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
         <span className="text-reflow min-w-0 flex-1">
           <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">Licences FBI</span>
           <span role="status" className={cn("block text-sm", feedback?.tone === "danger" || !lastRun ? "font-medium text-warning" : "text-muted")}>
-            {jobActive ? (retrying ? `Nouvel essai${nextAttempt ? ` vers ${nextAttempt}` : " bientôt"}` : "Mise à jour en cours dans FBI…") : feedback ? feedback.title : lastRun ? `À jour ${whenLabel(lastRun.at)}` : "Jamais mises à jour depuis FBI"}
+            {jobActive ? (retrying ? `Nouvel essai${nextAttempt ? ` vers ${nextAttempt}` : " bientôt"}` : "Mise à jour en cours dans FBI…") : feedback ? feedback.title : lastRun ? `À jour ${whenLabel(lastRun.at)}` : unreadable ? "Indisponible" : "Jamais mises à jour depuis FBI"}
           </span>
         </span>
         <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-[18px] shrink-0 text-subtle" />
@@ -159,7 +161,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
         open={open}
         onClose={() => setOpen(false)}
         title="Licences FBI"
-        description={[lastRun ? `À jour ${whenLabel(lastRun.at)}` : "Jamais mises à jour", details].filter(Boolean).join(", ")}
+        description={[lastRun ? `À jour ${whenLabel(lastRun.at)}` : unreadable ? null : "Jamais mises à jour", details].filter(Boolean).join(", ")}
         footer={
           fbiConfigured ? (
             <Button variant="primary" size="lg" className="w-full" loading={requesting} disabled={jobActive || uploading} onClick={updateFromFbi}>
@@ -176,6 +178,12 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
           ) : jobActive ? (
             <Notice tone="info" title="Récupération des licences validées dans FBI" live>
               Ça prend en général quelques minutes. Vous pouvez quitter cette page : la liste des joueurs se mettra à jour toute seule.
+            </Notice>
+          ) : null}
+
+          {unreadable ? (
+            <Notice tone="warning" title="État des licences indisponible" action={<Button onClick={() => void refreshStatus()}>Réessayer</Button>}>
+              Le fichier Excel peut quand même être déposé.
             </Notice>
           ) : null}
 
@@ -237,7 +245,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
                 ))}
               </ol>
             ) : null}
-            {!fbiConfigured ? (
+            {!fbiConfigured && !unreadable ? (
               <p className="mt-2 text-[15px] text-muted">
                 Pour que ce soit automatique chaque jour,{" "}
                 <Link href={`/c/${clubSlug}/admin/integrations/fbi`} className="font-medium text-foreground underline underline-offset-4">

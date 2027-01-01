@@ -2,7 +2,7 @@ import type { TableAssignmentRole, TableAssignmentSlotDto, TableAssignmentsForMa
 import { addDaysToDateString, formatWeekendLabel, saturdayOfWeek } from "@/lib/timezone";
 import { TABLE_ROLES } from "./role-labels";
 
-/** Semaines montrées d'un coup ; « Voir plus loin » en ajoute autant. */
+/** Semaines lues d'un coup : celle qu'on regarde, et les suivantes pour le sélecteur. */
 export const WEEKS_SHOWN = 6;
 const CALLED_OFF_LABELS: Record<string, string> = { cancelled: "Annulé", postponed: "Reporté", forfeit: "Forfait" };
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
+import { changedFields } from "@/lib/changed-fields";
 import type { LicencieDto } from "@/lib/api/licencies";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, Field, FormMessage, Input } from "@/components/ui/Field";
@@ -20,6 +21,7 @@ export function LicencieProfileEditForm({
   mode,
   onDirty,
   onSaved,
+  onCancel,
 }: {
   clubId: string;
   licencie: LicencieDto;
@@ -27,6 +29,7 @@ export function LicencieProfileEditForm({
   /** Une saisie attend d'être enregistrée. */
   onDirty: (dirty: boolean) => void;
   onSaved: () => void;
+  onCancel: () => void;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -40,20 +43,25 @@ export function LicencieProfileEditForm({
   const [email, setEmail] = useState(licencie.email ?? "");
   const [phone, setPhone] = useState(licencie.phone ?? "");
 
+  // Jamais `photoUrl` : l'URL reçue est signée et temporaire ; la photo ne change que par `PhotoUploader` (POST/DELETE …/photo).
+  const fields = (f: { firstName: string; lastName: string; licenseNumber: string; birthDate: string; active: boolean; email: string; phone: string }) => ({
+    email: f.email.trim() || null,
+    phone: f.phone.trim() || null,
+    ...(mode === "admin" ? { firstName: f.firstName, lastName: f.lastName, licenseNumber: f.licenseNumber.trim() || null, birthDate: f.birthDate || null, active: f.active } : {}),
+  });
+  const [start] = useState(() => fields({ firstName, lastName, licenseNumber, birthDate, active, email, phone }));
+  const changes = changedFields(start, fields({ firstName, lastName, licenseNumber, birthDate, active, email, phone }));
+  const dirty = Object.keys(changes).length > 0;
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
+
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!dirty) return;
     setStatus(null);
 
     startTransition(async () => {
       try {
-        // Jamais `photoUrl` : l'URL reçue est signée et temporaire ; la photo ne change que par `PhotoUploader` (POST/DELETE …/photo).
-        const contactFields = { email: email.trim() || null, phone: phone.trim() || null };
-        const body =
-          mode === "admin"
-            ? { ...contactFields, firstName, lastName, licenseNumber: licenseNumber.trim() || null, birthDate: birthDate || null, active }
-            : contactFields;
-
-        await browserApi.licencies.updateProfile(clubId, licencie.id, body);
+        await browserApi.licencies.updateProfile(clubId, licencie.id, changes);
         router.refresh();
         onSaved();
       } catch (error) {
@@ -63,7 +71,7 @@ export function LicencieProfileEditForm({
   }
 
   return (
-    <form id="coordonnees" onSubmit={handleSubmit} onChange={() => onDirty(true)} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} className="flex min-h-full flex-col gap-5">
       {mode === "admin" ? (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -101,9 +109,15 @@ export function LicencieProfileEditForm({
       </div>
 
       {status ? <FormMessage tone="danger">{status}</FormMessage> : null}
-      <Button type="submit" variant="primary" size="lg" loading={isPending}>
-        {isPending ? "Enregistrement…" : "Enregistrer"}
-      </Button>
+      {/* Toujours sous le pouce, même au milieu d'un long formulaire. */}
+      <div className="sticky -bottom-4 mt-auto flex flex-col gap-2 bg-surface pb-4 pt-3">
+        <Button type="submit" variant="primary" size="lg" loading={isPending} disabled={!dirty}>
+          {isPending ? "Enregistrement…" : "Enregistrer"}
+        </Button>
+        <Button size="lg" disabled={isPending} onClick={onCancel}>
+          Annuler
+        </Button>
+      </div>
     </form>
   );
 }

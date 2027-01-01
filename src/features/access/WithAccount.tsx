@@ -56,7 +56,7 @@ export function WithAccount({ clubId, clubSlug, entries, links }: { clubId: stri
     const who = link.email ?? "ce compte";
     const ok = await confirm(
       action === "remove"
-        ? { title: `Retirer ${who} de ${name} ?`, description: `Ce compte n'aura plus accès à l'espace de ${link.firstName} et ne pourra pas le redemander.`, confirmLabel: "Retirer", destructive: true }
+        ? { title: `Retirer ${who} de ${name} ?`, description: `Ce compte n'aura plus accès à l'espace de ${link.firstName} et ne pourra pas le redemander sans preuve.`, confirmLabel: "Retirer", destructive: true }
         : { title: `Supprimer le compte ${who} ?`, description: "Il perd l'accès à tous les licenciés du club. S'il ne suit personne dans un autre club, le compte est supprimé définitivement.", confirmLabel: "Supprimer le compte", destructive: true },
     );
     if (!ok) return;
@@ -69,7 +69,7 @@ export function WithAccount({ clubId, clubSlug, entries, links }: { clubId: stri
         setNotice(`${who} n'a plus accès à l'espace de ${link.firstName}.`);
       } else {
         const { accountDeleted } = await browserApi.accountLinks.removeAccount(clubId, link.id);
-        setNotice(accountDeleted ? `Le compte ${who} est supprimé.` : `Le compte ${who} n'a plus accès au club (il reste utilisé ailleurs).`);
+        setNotice(accountDeleted ? `Le compte ${who} est supprimé.` : `Le compte ${who} ne suit plus personne dans le club. Il n'a pas été supprimé.`);
       }
       router.refresh();
     } catch (err) {

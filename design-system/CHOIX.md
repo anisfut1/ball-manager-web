@@ -115,7 +115,7 @@ Nom, « 9 joueurs, 1 coach », « Ajouter à mon agenda ». Trois vues : Vue d'e
 Tout, Matchs, Entraînements ; semaine avec flèches ; une carte, jour par jour. Un match s'ouvre ; une séance seulement pour qui la gère.
 
 ### Tables de marque
-Les deux espaces ont la même page. Vues « Tous », « À pourvoir » (« Postes libres » pour un joueur) et « Conflits », filtre par équipe, puis **une semaine à la fois** : sous les dates, ce qui manque (« 8 postes à pourvoir, 1 conflit ») ; les flèches sautent à la prochaine semaine qui a un match, toucher les dates les liste. Sans choix, la première semaine qui a un match.
+Les deux espaces ont la même page. Vues « Tous », « À pourvoir » (« Postes libres » pour un joueur) et « Conflits », filtre par équipe, puis **une semaine à la fois** : sous les dates, ce qui manque (« 8 postes à pourvoir, 1 conflit ») ; la flèche › saute à la prochaine semaine qui a un match parmi les six lues, toucher les dates les liste ; vers le passé, une semaine à la fois. Sans choix, la première semaine qui a un match.
 
 Une ligne par match : l'heure, l'affiche, puis le conflit et ce qui manque. Ouverte, ses quatre postes, personne à gauche, bouton à droite : **seul le premier poste vide est noir**. « Modifier » ou « Remplacer » ouvre le panneau, où l'on retire aussi la personne.
 
@@ -239,6 +239,9 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | **Animations de chargement** | Demandé pour après la refonte : repartir du logo BM animé de la page d'accueil, maquettes d'abord |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
 | Feuilles à récupérer | Les équipes y gardent leur nom FFBB (« Basket Club 1 – Cercle du Pont ») : c'est celui qu'on cherche dans FBI |
+| « Responsable des tables » parmi les rôles d'une personne | Sur la maquette, pas à l'écran : dans l'API c'est un rôle de compte de l'espace du club, pas de la fiche. À décider avec l'API |
+| Recherche et filtre des joueurs | Gardés dans l'onglet, pas dans l'adresse : on les retrouve en revenant d'une fiche |
+| Classement et Accès, sur les Tables | En haut à droite sur le site (en bas sur la maquette du téléphone et dans l'application) |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
 
 ## Tenir ce document à jour

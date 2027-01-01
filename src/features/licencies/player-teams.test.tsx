@@ -51,7 +51,7 @@ describe("page Joueurs", () => {
     expect([played(/^U13/).textContent, played(/^U11/).textContent]).toEqual(["U13principale", "U11aussi"]);
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: /Équipe principale/ }).value).toBe("U13");
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p2", { publicAdmin: false, publicCoach: false, publicCoordinator: false, coachedTeamIds: [], teamId: "U13", extraTeamIds: ["U11"] }));
+    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p2", { teamId: "U13", extraTeamIds: ["U11"] }));
   });
 
   it("changer l'équipe principale pour l'autre : elles s'échangent, aucune n'est perdue", async () => {

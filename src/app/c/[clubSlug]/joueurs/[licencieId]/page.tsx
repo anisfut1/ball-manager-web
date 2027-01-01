@@ -3,7 +3,7 @@ import { BarChart3, ChevronDown, Mail, Phone } from "lucide-react";
 import { DeletePersonButton } from "@/features/licencies/DeletePersonButton";
 import { PersonActions } from "@/features/licencies/PersonActions";
 import { playerTeamNames } from "@/features/licencies/player-teams";
-import { seasonFigures } from "@/features/licencies/season";
+import { matchDay, seasonFigures, seasonMatches } from "@/features/licencies/season";
 import { requireClubContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
 import { part } from "@/lib/api/part";
@@ -18,8 +18,6 @@ import { MATCH_STATUS_LABELS, formatSecondsPlayed } from "@/features/matches/det
 import type { LicencieMatchDto } from "@/lib/api/licencies";
 import { licenceNumberLabel } from "@/features/licencies/licence-number";
 import { against } from "@/lib/ui/against";
-
-const shortDay = (value: string | null) => (value ? new Date(value).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" }) : "À fixer");
 
 /**
  * Fiche d'une personne (demande du club, plan 38) : qui elle est, ce qu'on peut changer (une ligne, un panneau), sa saison,
@@ -42,7 +40,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
   const mode = admin ? "admin" : isSelf ? "self" : null;
   // Accès : même source que la page Accès, club_admin uniquement. Sa panne ne cache que sa ligne.
   const [teams, publicAccess] = await Promise.all([api.clubs.teams(club.id), admin ? part(api.tables.listPublicAccess(club.id)) : null]);
-  const access = publicAccess?.entries.find((e) => e.licencie.id === licencie.id) ?? null;
+  const access = admin && publicAccess === null ? null : publicAccess?.entries.find((e) => e.licencie.id === licencie.id);
   const name = `${licencie.firstName} ${licencie.lastName}`;
   const from = typeof equipe === "string" ? { href: `/c/${clubSlug}/equipes/${encodeURIComponent(equipe)}?vue=effectif`, label: "Retour à l'équipe" } : null;
 
@@ -55,7 +53,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
         <div className="text-reflow flex flex-col items-center gap-1.5 sm:items-start">
           <h1 className="text-[2rem] font-semibold leading-[1.06] tracking-[-0.042em] text-foreground lg:text-[3.25rem]">{name}</h1>
           <p className="text-[15px] text-muted sm:text-[17px]">{[playerTeamNames(licencie, teams).join(", ") || "Sans équipe", licencie.licenseNumber ? `licence ${licencie.licenseNumber}` : licenceNumberLabel(licencie, "badge").toLowerCase(), isSelf ? "votre fiche" : null].filter(Boolean).join(", ")}</p>
-          {licencie.active ? null : <StatusBadge tone="warning">Inactif·ve</StatusBadge>}
+          {licencie.active ? null : <StatusBadge>Inactif·ve</StatusBadge>}
         </div>
       </header>
 
@@ -87,7 +85,7 @@ export default async function LicencieProfilePage({ params, searchParams }: { pa
         </section>
       ) : null}
 
-      {matches.length ? (
+      {seasonMatches(matches).length ? (
         <section aria-labelledby="season" className="flex flex-col gap-3">
           <SectionHeader id="season" title="Saison" className="px-1" />
           <dl className="surface-card grid grid-cols-3 divide-x divide-border py-5">
@@ -140,7 +138,7 @@ function MatchLine({ match, href }: { match: LicencieMatchDto; href: string }) {
     <li>
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="w-16 shrink-0 text-sm text-muted">{shortDay(match.matchDatetime)}</span>
+          <span className="w-16 shrink-0 text-sm text-muted">{matchDay(match)}</span>
           <span className="text-reflow min-w-0 flex-1">
             <span className="block text-base font-semibold tracking-[-0.02em] text-foreground first-letter:uppercase">{title}</span>
             <span className="block text-sm text-muted">{played ? summary || "Feuille pas encore lue" : (MATCH_STATUS_LABELS[match.status] ?? match.status)}</span>

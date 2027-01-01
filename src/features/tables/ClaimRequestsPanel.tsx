@@ -20,7 +20,7 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "lo
  * ou adresse différente de celle de la fiche. Rien n'est envoyé à la personne
  * avant l'approbation. Masqué quand il n'y en a aucune.
  */
-export function ClaimRequestsPanel({ clubId, clubSlug, requests }: { clubId: string; clubSlug: string; requests: ClaimRequestDto[] }) {
+export function ClaimRequestsPanel({ clubId, clubSlug, requests, onDone }: { onDone: (message: string) => void; clubId: string; clubSlug: string; requests: ClaimRequestDto[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,9 +54,12 @@ export function ClaimRequestsPanel({ clubId, clubSlug, requests }: { clubId: str
     setError(null);
     try {
       await browserApi.tables.decideClaimRequest(clubId, request.id, decision);
+      onDone(decision === "approve" ? `Invitation envoyée à ${request.requestedEmail ?? name}` : `Demande refusée pour ${name}`);
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Action impossible pour le moment.");
+      // Déjà traitée ailleurs, ou adresse enregistrée sans invitation partie : la liste doit le montrer.
+      router.refresh();
     } finally {
       setBusy(null);
     }

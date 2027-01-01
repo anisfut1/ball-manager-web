@@ -32,7 +32,7 @@ export function TablesBoard({ clubId, matches, timezone, currentSaturday }: { cl
   return (
     <>
       {toast ? <Toast message={toast} /> : null}
-      <TablesWeeks matches={matches} timezone={timezone} currentSaturday={currentSaturday} canManage renderPosts={(match) => <TableMatchPosts client={client} match={match} onChanged={handleChanged} />} />
+      <TablesWeeks matches={matches} timezone={timezone} currentSaturday={currentSaturday} canManage renderPosts={(match) => <TableMatchPosts client={client} match={match} onChanged={handleChanged} onStale={() => router.refresh()} />} />
     </>
   );
 }

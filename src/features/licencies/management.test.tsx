@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountLinkQueueItemDto } from "@/lib/api/accounts";
 import type { LicenceImportStatusDto } from "@/lib/api/licencies";
@@ -47,6 +47,16 @@ describe("licences FBI", () => {
     expect(line().textContent).toBe("Licences FBIDemande impossible");
   });
 
+  it("état illisible : ni « jamais », ni conseil sur des identifiants peut-être déjà là ; on réessaie", async () => {
+    api.importStatus.mockResolvedValue(STATUS);
+    show(null);
+    expect(line().textContent).toBe("Licences FBIIndisponible");
+    fireEvent.click(line());
+    expect(screen.queryByRole("link", { name: /identifiants FBI/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    await waitFor(() => expect(line().textContent).toContain("À jour"));
+  });
+
   it("jamais importé, sans identifiants : le dit, avec le lien pour les enregistrer", () => {
     show({ fbiConfigured: false, job: null, lastRun: null } as unknown as LicenceImportStatusDto);
     expect(line().textContent).toContain("Jamais mises à jour depuis FBI");
@@ -76,11 +86,11 @@ describe("supprimer depuis la fiche", () => {
     ask();
     expect(api.remove).not.toHaveBeenCalled();
     api.remove.mockRejectedValueOnce(new Error("panne"));
-    fireEvent.click(await screen.findByRole("button", { name: "Supprimer" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Supprimer Lina Exemple" }));
     expect(await screen.findByText("Suppression impossible.")).toBeTruthy();
     expect(api.push).not.toHaveBeenCalled();
     ask();
-    fireEvent.click(await screen.findByRole("button", { name: "Supprimer" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Supprimer Lina Exemple" }));
     await waitFor(() => expect(api.push).toHaveBeenCalledWith("/c/demo/joueurs"));
     expect(api.remove).toHaveBeenLastCalledWith("c", "p1");
   });

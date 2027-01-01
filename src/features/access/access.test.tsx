@@ -6,7 +6,7 @@ import type { PublicAccessEntryDto } from "@/lib/api/tables";
 import { LicencieAccess } from "@/features/licencies/LicencieAccess";
 import { AccessBoard, type AdminAccess } from "./AccessBoard";
 
-const api = vi.hoisted(() => ({ invite: vi.fn(), inviteAll: vi.fn(), resetPublicAccess: vi.fn(), refresh: vi.fn(), remove: vi.fn(), removeAccount: vi.fn(), decideClaimRequest: vi.fn() }));
+const api = vi.hoisted(() => ({ invite: vi.fn(), inviteAll: vi.fn(), resetPublicAccess: vi.fn(), refresh: vi.fn(), remove: vi.fn(), removeAccount: vi.fn(), decideClaimRequest: vi.fn(), decide: vi.fn() }));
 vi.mock("next/navigation", async () => (await import("@/lib/ui/navigation.fixture")).navigationMock("/acces", { refresh: api.refresh }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { tables: api, accountLinks: api } }));
 
@@ -66,7 +66,7 @@ describe("à inviter, avec un compte", () => {
 });
 
 describe("LicencieAccess", () => {
-  const card = (over: Partial<PublicAccessEntryDto>) => render(<LicencieAccess clubId="c" clubSlug="demo" name="Lina Exemple" entry={entry("Lina", over)} linksEndOn="2027-01-31" onAddEmail={onAddEmail} />);
+  const card = (over: Partial<PublicAccessEntryDto>) => render(<LicencieAccess clubId="c" clubSlug="demo" name="Lina Exemple" entry={entry("Lina", over)} linksEndOn="2027-01-31" onAddEmail={onAddEmail} onConfirming={vi.fn()} />);
 
   it("les quatre situations", () => {
     card({ accounts: ["a@exemple.test"] });
@@ -114,6 +114,27 @@ describe("page Accès", () => {
     expect(screen.getByText("Aucune demande")).toBeTruthy();
   });
 
+  it("accepter un rattachement : une question, puis un message une fois la ligne partie", async () => {
+    api.decide.mockResolvedValue(undefined);
+    show(undefined, [{ id: "q1", licencieId: "l-Zoé", firstName: "Zoé", lastName: "Essai", requesterEmail: "z@exemple.test", status: "pending", source: "request", isStaff: true, createdAt: "2026-12-09T10:00:00Z", canDecide: true }]);
+    fireEvent.click(screen.getByRole("button", { name: "Accepter, Zoé Essai" }));
+    const question = await screen.findByRole("alertdialog", { name: "Accepter le rattachement à Zoé Essai ?" });
+    expect(question.textContent).toContain("z@exemple.test aura accès à cette fiche. Elle donne des droits de gestion dans le club.");
+    expect(api.decide).not.toHaveBeenCalled();
+    fireEvent.click(within(question).getByRole("button", { name: "Accepter" }));
+    expect(await screen.findByText("Accès accepté pour Zoé Essai")).toBeTruthy();
+    expect(api.decide).toHaveBeenCalledWith("c", "q1", "accept");
+  });
+
+  it("demande refusée par l'API (déjà traitée ailleurs) : message, et la liste est relue", async () => {
+    api.decideClaimRequest.mockRejectedValue(new ApiError(409, "ALREADY_DECIDED", "Demande déjà traitée."));
+    show({ claims: [CLAIM] });
+    fireEvent.click(screen.getByRole("button", { name: "Accepter, Zoé Essai" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accepter et inviter" }));
+    expect(await screen.findByText("Demande déjà traitée.")).toBeTruthy();
+    expect(api.refresh).toHaveBeenCalled();
+  });
+
   it("une lecture en panne le dit, le reste marche", () => {
     show({ claims: null }, []);
     expect(screen.getByText("Une partie des demandes est indisponible")).toBeTruthy();
@@ -137,7 +158,7 @@ describe("page Accès", () => {
     expect(api.remove).toHaveBeenCalledWith("c", "k1");
     fireEvent.click(row("Alix").getByRole("button", { name: "Supprimer le compte", hidden: true }));
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Supprimer le compte" }));
-    expect(await screen.findByText(/n'a plus accès au club \(il reste utilisé ailleurs\)/)).toBeTruthy();
+    expect(await screen.findByText(/ne suit plus personne dans le club. Il n'a pas été supprimé/)).toBeTruthy();
   });
 
   it("chercher parmi les comptes, par nom sans accent ou par email", () => {

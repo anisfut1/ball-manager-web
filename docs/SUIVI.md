@@ -82,7 +82,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 - fiche d'un match : l'API n'y dit pas qu'une réponse FBI est déjà en route ; elle refuse un second envoi, mais « Accepter » y reste actif après un rechargement. À ajouter à l'API ;
 - étape 4 : « Mes équipes » dans le filtre de l'espace club ; hauteur du titre quand la page a des boutons, sur téléphone ;
 - étape 4 : vouvoiement dans l'espace du club, où les écrans partagés avec les familles tutoient encore (entraînements, séance, dérogations) ;
-- étape 4, lot 2 (joueurs, fiche, accès, tables) : codé ;
+- étape 4, lot 2 (joueurs, fiche, accès, tables) : codé. Manques de l'API à décider : « Responsable des tables » n'est pas un rôle de la fiche ; une notification de table ne dit pas la semaine du match ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).

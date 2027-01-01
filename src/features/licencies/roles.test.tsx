@@ -36,7 +36,7 @@ describe("rôles d'une personne", () => {
     fireEvent.click(coached().getByRole("button", { name: /^U13/ }));
     expect(api.updateProfile).not.toHaveBeenCalled();
     fireEvent.click(save());
-    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p1", { publicCoach: true, publicCoordinator: false, publicAdmin: false, coachedTeamIds: ["t13"] }));
+    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p1", { publicCoach: true, coachedTeamIds: ["t13"] }));
     await waitFor(() => expect(api.saved).toHaveBeenCalled());
   });
 
@@ -60,6 +60,20 @@ describe("rôles d'une personne", () => {
     fireEvent.click(save());
     await waitFor(() => expect(api.updateProfile).toHaveBeenCalled());
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("quitter un choix pas enregistré demande ; sans rien changer, non", async () => {
+    const onClose = vi.fn();
+    render(<RolesSheet clubId="c" licencieId="p1" name="Alix Exemple" roles={{ ...NONE, publicAdmin: true }} playing={{ teamId: null, extraTeamIds: [] }} teams={TEAMS} onClose={onClose} onSaved={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(box(/^Coordinateur/));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog", { name: "Quitter sans enregistrer ?" })).getAllByRole("button", { name: "Annuler" }).at(-1)!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // « Admin » n'a pas bougé : il ne repart pas, un autre l'a peut-être retiré entre-temps.
+    fireEvent.click(save());
+    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith("c", "p1", { publicCoordinator: true }));
   });
 
   it("échec : message, panneau ouvert, choix gardés", async () => {

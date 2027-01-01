@@ -14,8 +14,8 @@ import type { AccountLinkQueueItemDto } from "@/lib/api/accounts";
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
 
 const ERROR_MESSAGES: Record<string, string> = {
-  STAFF_LINK_REQUIRES_ADMIN: "Seul un administrateur peut valider cette fiche.",
-  SELF_DECISION: "Vous ne pouvez pas valider votre propre demande.",
+  STAFF_LINK_REQUIRES_ADMIN: "Seul un administrateur peut accepter pour cette fiche.",
+  SELF_DECISION: "Vous ne pouvez pas accepter votre propre demande.",
   LINK_NOT_PENDING: "Cette demande a déjà été traitée.",
 };
 
@@ -27,7 +27,7 @@ type Action = "accept" | "refuse" | "remove";
  * et `correspondant_club`. Seuls le nom de la fiche, l'email du COMPTE demandeur et la date sont montrés : jamais date de
  * naissance, téléphone ni email de la fiche.
  */
-export function AccountLinkQueue({ clubId, clubSlug, items }: { clubId: string; clubSlug: string; items: readonly AccountLinkQueueItemDto[] }) {
+export function AccountLinkQueue({ clubId, clubSlug, items, onDone }: { clubId: string; clubSlug: string; /** Message une fois la ligne partie. */ onDone: (message: string) => void; items: readonly AccountLinkQueueItemDto[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,19 +37,20 @@ export function AccountLinkQueue({ clubId, clubSlug, items }: { clubId: string; 
 
   async function act(item: AccountLinkQueueItemDto, action: Action) {
     const name = `${item.firstName} ${item.lastName}`;
-    if (action === "refuse" || action === "remove") {
-      const ok = await confirm(
-        action === "refuse"
-          ? { title: `Refuser la demande pour ${name} ?`, description: "Ce compte n'aura aucun accès et ne pourra pas redemander ce rattachement sans preuve.", confirmLabel: "Refuser", destructive: true }
-          : { title: `Retirer ce rattachement à ${name} ?`, description: "Ce compte n'aura plus accès à cette fiche et ne pourra pas le redemander sans preuve.", confirmLabel: "Retirer", destructive: true },
-      );
-      if (!ok) return;
-    }
+    const ok = await confirm(
+      action === "accept"
+        ? { title: `Accepter le rattachement à ${name} ?`, description: `${item.requesterEmail ?? "Ce compte"} ${item.status === "active" ? "suit déjà cette fiche : vous confirmez que c'est normal." : "aura accès à cette fiche."}${item.isStaff ? " Elle donne des droits de gestion dans le club." : ""}`, confirmLabel: "Accepter" }
+        : action === "refuse"
+        ? { title: `Refuser la demande pour ${name} ?`, description: "Ce compte n'aura aucun accès et ne pourra pas redemander ce rattachement sans preuve.", confirmLabel: "Refuser", destructive: true }
+        : { title: `Retirer ce rattachement à ${name} ?`, description: "Ce compte n'aura plus accès à cette fiche et ne pourra pas le redemander sans preuve.", confirmLabel: "Retirer", destructive: true },
+    );
+    if (!ok) return;
     setBusy(`${item.id}:${action}`);
     setError(null);
     try {
       if (action === "remove") await browserApi.accountLinks.remove(clubId, item.id);
       else await browserApi.accountLinks.decide(clubId, item.id, action);
+      onDone(action === "accept" ? `Accès accepté pour ${name}` : action === "refuse" ? `Demande refusée pour ${name}` : `Compte retiré de ${name}`);
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError) {

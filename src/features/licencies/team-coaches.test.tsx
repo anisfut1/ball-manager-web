@@ -47,6 +47,21 @@ describe("coachs d'une équipe", () => {
     expect(screen.getAllByText("Coachs : Alix Exemple, Dany Exemple")).toHaveLength(2);
   });
 
+  it("un coach ajouté ailleurs pendant ce temps n'est jamais retiré ; quitter un changement demande", async () => {
+    const board = (people: LicencieDto[]) => <RosterBoard clubId="c" clubSlug="demo" licencies={people} teams={TEAMS} isAdmin />;
+    const { rerender } = render(board(PEOPLE));
+    click("Coachs : U13 (F)");
+    rerender(board(PEOPLE.map((l) => (l.id === "p3" ? { ...l, publicCoach: true, coachedTeamIds: ["t13"] } : l))));
+    expect(coaches().getByText("Noa Exemple")).toBeTruthy();
+    expect(save().disabled).toBe(true);
+    click("Ajouter Dany Exemple");
+    click("Annuler");
+    fireEvent.click(within(await screen.findByRole("alertdialog", { name: "Quitter sans enregistrer ?" })).getAllByRole("button", { name: "Annuler" }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    fireEvent.click(save());
+    await waitFor(() => expect(api.updateProfile.mock.calls.map((call) => call[1])).toEqual(["p2"]));
+  });
+
   it("nommer quelqu'un qui n'était pas coach, trouvé par son nom ; une fiche inactive n'est pas proposée", async () => {
     open();
     expect(screen.queryByRole("button", { name: "Ajouter Noa Exemple" })).toBeNull();
