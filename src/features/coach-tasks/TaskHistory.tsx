@@ -31,7 +31,7 @@ export function TaskHistory({ load, timeZone, taskId, coachId }: { load: (filter
   }, [load, taskId, coachId, key]);
 
   const current = result?.key === key ? result : null;
-  if (!current) return <ListSkeleton rows={4} />;
+  if (!current) return <ListSkeleton rows={4} part />;
   if (!current.events) return <ErrorState title="Historique indisponible" description={current.error} action={<Button onClick={() => setAttempt((n) => n + 1)}>Réessayer</Button>} />;
   if (current.events.length === 0) return <EmptyState compact icon={<History />} title="Rien pour l'instant" description="Ce que les coachs cochent et décochent s'affiche ici, avec le jour et l'heure." />;
 

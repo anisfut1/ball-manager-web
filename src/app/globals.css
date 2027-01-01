@@ -395,6 +395,65 @@
     animation: shimmer 1.4s var(--ease-out) infinite;
   }
 
+  /* attente courte : anneau fin, la queue s'estompe (Ring.tsx) */
+  .ring-wait {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: conic-gradient(from 20deg, transparent 12%, currentColor);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.3px), #000 calc(100% - 1.8px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 2.3px), #000 calc(100% - 1.8px));
+    animation: ring-turn 0.9s linear infinite;
+  }
+
+  /*
+   * Page encore en gris après 1,5 s (SlowLogo.tsx) : elle s'efface un peu, ses blocs cessent de briller, le logo se pose au
+   * centre. Un seul minuteur, porté par `body` : deux squelettes qui se suivent comptent pour une seule attente.
+   */
+  body:has([data-loading="page"]:not([role="dialog"] *)) {
+    animation: slow-wait 0.3s var(--ease-out) 1.5s both;
+  }
+  [data-loading="page"]:not([role="dialog"] *) {
+    opacity: calc(1 - 0.45 * var(--slow));
+  }
+  [data-loading="page"]:not([role="dialog"] *) .skeleton::after {
+    opacity: calc(1 - var(--slow));
+  }
+  .slow-logo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    place-items: center;
+    opacity: var(--slow);
+    pointer-events: none;
+  }
+  body:has([data-loading="page"]:not([role="dialog"] *)) .slow-logo {
+    display: grid;
+  }
+  /* centré dans la page, pas sous le menu de gauche */
+  @media (min-width: 1024px) {
+    body:has([data-shell]) .slow-logo {
+      padding-left: var(--sidebar-width);
+    }
+  }
+  /* halo de la couleur de la page : les blocs gris ne se lisent pas à travers le logo */
+  .slow-logo svg {
+    box-sizing: content-box;
+    padding: 110px 90px;
+    background: radial-gradient(closest-side, var(--background) 30%, color-mix(in srgb, var(--background) 75%, transparent) 55%, transparent);
+  }
+  @media (forced-colors: active) {
+    .slow-logo svg {
+      background: none;
+    }
+  }
+  .slow-logo [data-shade] {
+    animation: logo-shade 3.6s cubic-bezier(0.45, 0, 0.35, 1) 1.5s infinite both;
+  }
+
   /* entrée du contenu principal, une seule fois */
   .enter {
     animation: spring-in var(--duration-spring) var(--ease-spring) both;
@@ -423,7 +482,7 @@
 
 
 /* ══ Mouvement v2 : chaque animation explique quelque chose ═══════════════
-   Une seule courbe (--ease-out), trois durées. Rien ne boucle. */
+   Une seule courbe (--ease-out), trois durées. Rien ne boucle, sauf une attente (squelette, logo, anneau). */
 
 /* Entrée en cascade : la liste arrive une fois, de haut en bas, avec un léger rebond. */
 .stagger > * {
@@ -605,6 +664,31 @@ nav [aria-current="page"] > span > svg {
   }
 }
 
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes logo-shade {
+  from {
+    transform: translateX(-900px);
+  }
+  62%,
+  to {
+    transform: translateX(1250px);
+  }
+}
+/** 0 : page rapide ; 1 : attente longue. Enregistrée, sinon elle ne se fond pas. */
+@property --slow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes slow-wait {
+  to {
+    --slow: 1;
+  }
+}
 @keyframes sheet-up {
   from {
     transform: translateY(8px);

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, ChevronDown, ChevronRight, RefreshCw, Upload } from "lucide-react";
+import { BadgeCheck, ChevronDown, ChevronRight, Upload } from "lucide-react";
+import { Ring } from "@/components/ui/Ring";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -147,7 +148,7 @@ export function LicenceImportPanel({ clubId, clubSlug, initialStatus }: { clubId
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="focus-ring surface-card row-link flex min-h-[72px] w-full items-center gap-4 px-5 py-4 text-left">
         <span aria-hidden className="inline-flex shrink-0 text-foreground [&_svg]:size-5 [&_svg]:stroke-[1.8]">
-          {jobActive ? <RefreshCw className="animate-spin motion-reduce:animate-none" /> : <BadgeCheck />}
+          {jobActive ? <Ring className="size-5" /> : <BadgeCheck />}
         </span>
         <span className="text-reflow min-w-0 flex-1">
           <span className="block text-base font-semibold tracking-[-0.02em] text-foreground">Licences FBI</span>

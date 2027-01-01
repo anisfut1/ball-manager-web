@@ -116,7 +116,7 @@ export function BoardView({
       {error ? <ErrorState title="Tables indisponibles" description={error} action={<Button onClick={refresh}>Réessayer</Button>} /> : null}
 
       {matches === null ? (
-        error ? null : <ListSkeleton rows={3} />
+        error ? null : <ListSkeleton rows={3} part />
       ) : (
         <>
           {start === currentSaturday ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}

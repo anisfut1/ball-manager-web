@@ -372,7 +372,7 @@ export function ConvocationEditor({ client, data, timezone, matchHref }: { clien
               {syncError ? (
                 <ErrorState title="Aperçu indisponible" description={syncError} action={<Button onClick={() => (setSyncError(null), sync())}>Réessayer</Button>} />
               ) : !preview ? (
-                <ListSkeleton rows={3} />
+                <ListSkeleton rows={3} part />
               ) : (
                 <div aria-busy={!fresh} className={cn("flex flex-col gap-3 transition-opacity", !fresh && "opacity-60")}>
                   {preview.data.samples.map((sample) => (

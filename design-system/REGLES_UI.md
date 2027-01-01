@@ -59,6 +59,8 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 | Cas | Règle |
 |---|---|
 | Première ouverture | La forme de la page en gris. Jamais une page blanche, ni une roue seule |
+| Toujours en gris après 1,5 seconde | Le logo BM en gris au centre, traversé lentement par une ombre ; la page derrière s'efface un peu. Un seul à l'écran, jamais pour un morceau de page ni dans un panneau. Ni texte, ni orange |
+| Attente courte | Un anneau fin dont la queue s'estompe (`Ring`), avec un libellé qui dit ce qui se fait |
 | Mise à jour | L'ancien contenu reste, on ne repasse pas par le gris |
 | Vide | « Rien de prévu cette semaine » : ce qui est vide, pourquoi, et une issue utile |
 | Vide à cause d'un filtre | Le bouton « Tout afficher » |

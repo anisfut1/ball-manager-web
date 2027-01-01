@@ -1,3 +1,4 @@
+import { SlowLogo } from "@/components/brand/SlowLogo";
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { PLATFORM_NAME, SITE_URL } from "@/config/site";
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${inter.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
+        <SlowLogo />
         <PwaRegister />
       </body>
     </html>

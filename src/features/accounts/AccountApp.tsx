@@ -3,7 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, Copy, Loader2, LogOut, MonitorSmartphone, Share2, Trash2, UserPlus, UserRound } from "lucide-react";
+import { Check, ChevronRight, Copy, LogOut, MonitorSmartphone, Share2, Trash2, UserPlus, UserRound } from "lucide-react";
+import { Ring } from "@/components/ui/Ring";
 import { ClubSpaceEntry } from "@/components/public/ClubSpaceEntry";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -51,7 +52,7 @@ export function AccountApp({ clubSlug }: { clubSlug: string }) {
   if (account === undefined) {
     return (
       <div role="status" className="flex flex-1 items-center justify-center gap-3 py-24 text-sm text-muted">
-        <Loader2 aria-hidden className="size-5 animate-spin" />
+        <Ring className="size-5" />
         Chargement…
       </div>
     );

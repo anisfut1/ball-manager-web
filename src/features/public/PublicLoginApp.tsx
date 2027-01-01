@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Ring } from "@/components/ui/Ring";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
 import { usePublicIdentity } from "./PublicIdentityProvider";
 
@@ -23,7 +23,7 @@ export function PublicLoginApp({ clubSlug }: { clubSlug: string }) {
   if (identity !== null) {
     return (
       <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-sm text-muted">
-        <Loader2 aria-hidden className="size-5 animate-spin" />
+        <Ring className="size-5" />
         {identity ? "Ouverture de ton espace…" : "Chargement…"}
       </div>
     );

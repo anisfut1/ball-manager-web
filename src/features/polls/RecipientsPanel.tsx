@@ -120,7 +120,7 @@ export function RecipientsPanel({ client, pollId, results, timezone, open }: { c
       ) : !current ? (
         <Skeleton className="h-28 w-full" />
       ) : current.rows.length === 0 ? (
-        <p className="py-3 text-sm text-muted">{q ? "Personne à ce nom dans cette liste." : status === DEFAULT ? "Tout le monde a répondu." : status === "answered" ? "Aucune réponse pour l'instant." : status === "unreachable" ? "Tout le monde a un compte." : "Personne n'a choisi cette réponse."}</p>
+        <p className="py-3 text-sm text-muted">{q ? "Personne à ce nom dans cette liste." : status === DEFAULT ? "Personne à relancer." : status === "answered" ? "Aucune réponse pour l'instant." : status === "unreachable" ? "Tout le monde a un compte." : "Personne n'a choisi cette réponse."}</p>
       ) : (
         <ul aria-label="Personnes" className="divide-y divide-border">
           {current.rows.map((r) => (
