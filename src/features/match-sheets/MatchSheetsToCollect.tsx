@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Copy, ShieldCheck } from "lucide-react";
 import { ButtonLink, buttonClasses, IconButton } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
@@ -70,6 +70,7 @@ export function MatchSheetsToCollect({ clubId, clubSlug, matches }: { clubId: st
           <p className="text-reflow min-w-0 flex-1 basis-72 text-[15px] text-muted">Dans FBI, collez un numéro pour un seul match, ou les deux dates pour toute une semaine.</p>
           <a href={FBI_SEARCH_URL} target="_blank" rel="noopener noreferrer" className={buttonClasses()}>
             Ouvrir FBI
+            <ArrowUpRight aria-hidden />
             <span className="sr-only">(nouvel onglet)</span>
           </a>
         </div>

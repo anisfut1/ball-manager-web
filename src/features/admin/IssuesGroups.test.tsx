@@ -15,7 +15,7 @@ const issue = (over: Partial<IssueDto> = {}): IssueDto => ({
   key: "k1", matchId: "m1", numero: "1510", opponentName: "Sète", matchDatetime: "2027-01-16T13:00:00Z", integration: "scheduling", type: "venue_time_conflict", severity: "error", status: "open",
   title: "Clavel, 2 matchs en même temps", context: "Samedi 16 janvier", message: "", technicalCode: "X", qualityWarnings: [], relatedMatches: [related(), related({ matchId: "m2", numero: "1522", teamName: "SM1", isHome: false, coaches: [] })], createdAt: null, resolvedAt: null, ...over,
 });
-const show = (issues: IssueDto[], dismissed: IssueDto[] = [], sheets = 0) => render(<IssuesGroups issues={issues} dismissed={dismissed} sheetsToCheck={sheets} clubId="club-1" clubSlug="club-a" timeZone="Europe/Paris" />);
+const show = (issues: IssueDto[], dismissed: IssueDto[] = [], sheets: number | null = 0) => render(<IssuesGroups issues={issues} dismissed={dismissed} sheetsToCheck={sheets} clubId="club-1" clubSlug="club-a" timeZone="Europe/Paris" />);
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const hrefs = (name: RegExp) => screen.getAllByRole("link", { name }).map((link) => link.getAttribute("href"));
 
@@ -60,6 +60,9 @@ describe("IssuesGroups", () => {
     cleanup();
     show([issue()]);
     expect(screen.queryByText(/feuille/)).toBeNull();
+    cleanup();
+    show([issue()], [], null);
+    expect(screen.getByText("Feuilles à vérifier indisponibles")).toBeTruthy();
   });
 
   it("vue « Retirées », gardée dans l'adresse : on remet une anomalie ; vide, elle le dit", async () => {

@@ -26,7 +26,7 @@ export default async function DerogationsPage({ params }: { params: Promise<{ cl
   const derogations = await listClubDerogations(club.id);
 
   return (
-    <PageContainer width="default">
+    <PageContainer width="wide">
       <AdminSection
         clubSlug={clubSlug}
         section="suivi"

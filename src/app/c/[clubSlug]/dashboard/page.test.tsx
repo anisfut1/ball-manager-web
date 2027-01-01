@@ -63,8 +63,8 @@ it("des lectures en panne ne font pas tomber l'accueil : chacune le dit", async 
   roles = ["club_admin"];
   for (const spy of [api.issues.list, api.derogations.list, api.matches.list, api.derogationRequests.list]) spy.mockRejectedValue(new Error("panne"));
   await show();
-  expect(screen.getByText("Une partie de la liste n'a pas pu être lue.")).toBeTruthy();
-  expect(screen.getByText("Les matchs n'ont pas pu être lus.")).toBeTruthy();
-  expect(screen.getByText("Les demandes de dérogation n'ont pas pu être lues.")).toBeTruthy();
+  expect(screen.getByText("Une partie de la liste est indisponible")).toBeTruthy();
+  expect(screen.getByText("Matchs indisponibles")).toBeTruthy();
+  expect(screen.getByText("Demandes de dérogation indisponibles")).toBeTruthy();
   expect(screen.getAllByRole("button", { name: "Réessayer" })).toHaveLength(3);
 });

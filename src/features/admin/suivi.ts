@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { api } from "@/lib/api/server";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
+import { awaitsAnswer } from "./derogation-groups";
 import { sheetsToCheck, type SheetToCheck } from "./stats-groups";
 import type { EmarqueTrackingMatchDto } from "@/lib/api/emarqueTracking";
 import type { MatchSheetToCollectDto } from "@/lib/api/matchSheets";
@@ -52,9 +53,9 @@ export const listSheetTracking = cache(async (clubId: string): Promise<EmarqueTr
 /** Toutes les dérogations FBI connues du club. */
 export const listClubDerogations = cache(async (clubId: string): Promise<DerogationListItemDto[]> => api.derogations.list(clubId));
 
-/** Dérogations qui attendent une réponse du club (badge « Action requise »). */
+/** Dérogations qui attendent une réponse du club. */
 export async function listDerogationsToAnswer(clubId: string): Promise<DerogationListItemDto[]> {
-  return (await listClubDerogations(clubId)).filter((derogation) => derogation.actionRequired);
+  return (await listClubDerogations(clubId)).filter(awaitsAnswer);
 }
 
 /** État des services automatiques, lu une fois pour le bloc, l'onglet et le menu. */

@@ -43,6 +43,12 @@ export class ApiUnreachableError extends Error {
   }
 }
 
+/**
+ * L'envoi a pu aboutir malgré l'erreur : réseau coupé, délai dépassé, serveur en panne. Un refus clair (4xx) n'a rien
+ * envoyé. Pour une écriture impossible à annuler (FFBB), le doute interdit de renvoyer.
+ */
+export const mayHaveSucceeded = (error: unknown): boolean => !(error instanceof ApiError && error.status >= 400 && error.status < 500);
+
 export async function toApiError(response: Response): Promise<ApiError> {
   let body: ErrorEnvelope | null = null;
 

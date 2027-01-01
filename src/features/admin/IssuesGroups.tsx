@@ -6,6 +6,7 @@ import { ChevronRight, FileText, Phone, ShieldCheck } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { SectionHeader } from "@/components/ui/PageHeader";
+import { RetryButton } from "@/components/ui/RetryButton";
 import { EmptyState } from "@/components/ui/States";
 import type { IssueDto } from "@/lib/api/issues";
 import { against } from "@/lib/ui/against";
@@ -85,7 +86,7 @@ function IssueCard({ issue, clubId, clubSlug, timeZone }: { issue: IssueDto; clu
 }
 
 /** Anomalies : le planning d'abord (retour du club, 2026-10-19), puis les écarts avec FBI. Les feuilles ont leur page. */
-export function IssuesGroups({ issues, dismissed, sheetsToCheck, clubId, clubSlug, timeZone }: { issues: readonly IssueDto[]; dismissed: readonly IssueDto[]; /** Feuilles de match à vérifier : rappelées ici, traitées dans Feuilles. */ sheetsToCheck: number; clubId: string; clubSlug: string; timeZone: string }) {
+export function IssuesGroups({ issues, dismissed, sheetsToCheck, clubId, clubSlug, timeZone }: { issues: readonly IssueDto[]; dismissed: readonly IssueDto[]; /** Feuilles de match à vérifier : rappelées ici, traitées dans Feuilles. `null` : panne. */ sheetsToCheck: number | null; clubId: string; clubSlug: string; timeZone: string }) {
   const removed = useSearchParams().get("vue") === "retirees";
   return (
     <div className="flex flex-col gap-6">
@@ -104,7 +105,7 @@ export function IssuesGroups({ issues, dismissed, sheetsToCheck, clubId, clubSlu
           <EmptyState icon={<ShieldCheck />} title="Aucune anomalie retirée" description="Une anomalie retirée attend ici. Elle revient seule si la situation change." />
         ) : (
           <section aria-label="Anomalies retirées" className="flex flex-col gap-3">
-            <p className="px-1 text-[15px] text-muted">Elles reviennent seules si la situation change.</p>
+            <p className="px-1 text-[15px] text-muted">{`${dismissed.length} anomalie${dismissed.length > 1 ? "s retirées. Elles reviennent seules" : " retirée. Elle revient seule"} si la situation change.`}</p>
             <ul className="surface-card divide-y divide-border px-5">
               {dismissed.map((issue) => (
                 <li key={issue.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
@@ -120,7 +121,7 @@ export function IssuesGroups({ issues, dismissed, sheetsToCheck, clubId, clubSlu
         )
       ) : (
         <>
-          {issues.length === 0 ? <EmptyState icon={<ShieldCheck />} title="Aucune anomalie" description="Aucun match ne se gêne, et rien ne diffère de FBI." compact={sheetsToCheck > 0} /> : null}
+          {issues.length === 0 ? <EmptyState icon={<ShieldCheck />} title="Aucune anomalie" description="Aucun match ne se gêne, et rien ne diffère de FBI." compact={sheetsToCheck !== 0} /> : null}
           {GROUPS.map((group) => {
             const list = issues.filter((issue) => issue.integration === group.integration);
             if (list.length === 0) return null;
@@ -133,7 +134,12 @@ export function IssuesGroups({ issues, dismissed, sheetsToCheck, clubId, clubSlu
               </section>
             );
           })}
-          {sheetsToCheck > 0 ? (
+          {sheetsToCheck === null ? (
+            <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-5">
+              <p className="text-base text-muted">Feuilles à vérifier indisponibles</p>
+              <RetryButton />
+            </div>
+          ) : sheetsToCheck > 0 ? (
             <Link href={`/c/${clubSlug}/admin/feuilles?vue=verifier`} className="row-link surface-card flex items-center gap-4 p-5">
               <FileText aria-hidden strokeWidth={1.8} className="size-5 shrink-0 text-foreground" />
               <span className="text-reflow min-w-0 flex-1">

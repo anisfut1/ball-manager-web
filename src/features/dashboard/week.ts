@@ -10,6 +10,14 @@ const time = (match: MatchListItemDto) => Date.parse(match.matchDatetime!);
 const plural = (n: number) => `${n} match${n > 1 ? "s" : ""}`;
 const isWeekendDay = (match: MatchListItemDto) => ["Sat", "Sun"].includes(new Date(match.matchDatetime!).toLocaleDateString("en-US", { timeZone: "Europe/Paris", weekday: "short" }));
 
+/** Au plus `max` matchs de la semaine : si elle est longue, les jours déjà passés laissent leur place. */
+export function weekPreview(week: readonly MatchListItemDto[], now: Date, max: number): MatchListItemDto[] {
+  const key = (date: Date) => date.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+  const today = week.findIndex((m) => key(new Date(m.matchDatetime!)) >= key(now));
+  const start = Math.max(0, Math.min(today === -1 ? week.length : today, week.length - max));
+  return week.slice(start, start + max);
+}
+
 /** Ce que l'accueil dit des matchs de la saison, à un instant donné. */
 export function dashboardMatches(matches: readonly MatchListItemDto[], now: Date) {
   const dated = matches.filter((m) => m.matchDatetime !== null);
@@ -21,7 +29,7 @@ export function dashboardMatches(matches: readonly MatchListItemDto[], now: Date
   const played = week.filter((m) => !isCalledOff(m));
   const home = played.filter((m) => m.isHome === true).length;
   const sentence = [
-    played.length ? `${plural(played.length)} ${weekName}, dont ${home} à domicile` : `Aucun match ${weekName}`,
+    played.length ? `${plural(played.length)} ${weekName}, dont ${home || "aucun"} à domicile` : `Aucun match ${weekName}`,
     upcoming.length ? `${upcoming.length} d'ici la fin de saison` : null,
   ]
     .filter(Boolean)

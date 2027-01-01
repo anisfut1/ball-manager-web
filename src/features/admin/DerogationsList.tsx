@@ -20,6 +20,8 @@ import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import type { DerogationListItemDto, RespondToDerogationDto, RespondToDerogationResultDto } from "@/lib/api/derogations";
 import { RespondToDerogationAction } from "@/features/derogations/RespondToDerogationAction";
 import {
+  acceptedSentence,
+  awaitsAnswer,
   changesKnown,
   derogationStage,
   derogationTitle,
@@ -29,6 +31,8 @@ import {
   groupDerogationsByMatch,
   hasDerogationDetail,
   isRetainedSchedule,
+  leadingDerogation,
+  longDay,
   officialSchedule,
   parisSlot,
   requestedSchedule,
@@ -157,10 +161,8 @@ export function DerogationsList({
                 label="État"
                 value={filter.value}
                 options={options}
-                onChange={(value) => {
-                  close();
-                  choose(value);
-                }}
+                onDone={close}
+            onChange={(value) => choose(value)}
               />
             )}
           </FilterBar>
@@ -194,18 +196,22 @@ export function DerogationsList({
         if (list.length === 0) return null;
         return (
           <section key={stage.key} aria-labelledby={`fbi-${stage.key}`} className="flex flex-col gap-3">
-            <SectionHeader id={`fbi-${stage.key}`} title={stage.title} className="px-1" action={<span className="type-numeric text-sm text-muted">{list.length}</span>} />
-            {stage.key === "answer" ? (
-              list.map((group) => <ToAnswer key={group.key} group={group} matchBasePath={matchBasePath} {...responder} />)
-            ) : (
+            <SectionHeader id={`fbi-${stage.key}`} title={stage.title} className="px-1" action={<span className="type-numeric text-sm text-muted">{stage.key === "answer" ? list.reduce((n, group) => n + group.derogations.filter(awaitsAnswer).length, 0) : list.length}</span>} />
+            {/* Réponse en route : la même carte, boutons bloqués, pour la retrouver. */}
+            {list
+              .filter((group) => group.actionRequired)
+              .map((group) => (
+                <ToAnswer key={group.key} group={group} matchBasePath={matchBasePath} {...responder} />
+              ))}
+            {list.some((group) => !group.actionRequired) ? (
               <ul className="surface-card divide-y divide-border px-5">
-                {list.map((group) => (
+                {list.filter((group) => !group.actionRequired).map((group) => (
                   <li key={group.key}>
                     <MatchLine group={group} matchBasePath={matchBasePath} />
                   </li>
                 ))}
               </ul>
-            )}
+            ) : null}
           </section>
         );
       })}
@@ -258,10 +264,10 @@ function ToAnswer({ group, matchBasePath, clubId, readOnly, respond, onChanged }
   return (
     <article aria-label={title} className="surface-card @container flex flex-col gap-4 p-5 sm:p-6">
       <Link href={`${matchBasePath}/${group.match.matchId}`} className="row-link flex items-start gap-3">
-        <span className="text-reflow min-w-0 flex-1">
+        <div className="text-reflow min-w-0 flex-1">
           <h3 className="text-[19px] font-semibold leading-snug tracking-[-0.03em] text-foreground">{title}</h3>
           <span className="block text-sm text-muted">Rencontre {group.match.numero ?? "sans numéro"}</span>
-        </span>
+        </div>
         <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron mt-1 size-[18px] shrink-0 text-subtle" />
       </Link>
       {group.derogations
@@ -269,7 +275,6 @@ function ToAnswer({ group, matchBasePath, clubId, readOnly, respond, onChanged }
         .map((derogation) => {
           const conflict = conflictText(derogation);
           const { response } = derogation;
-          const requested = requestedSchedule(derogation).schedule;
           return (
             <div key={derogation.id} className="flex flex-col gap-4">
               <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_260px] @3xl:items-center @3xl:gap-8">
@@ -287,7 +292,7 @@ function ToAnswer({ group, matchBasePath, clubId, readOnly, respond, onChanged }
                     clubId={clubId}
                     derogationId={derogation.id}
                     title={title}
-                    outcome={requested ? requested.toLowerCase() : null}
+                    outcome={acceptedSentence(title, derogation)}
                     warning={conflict}
                     submit={respond ? (body) => respond(derogation.id, body) : undefined}
                     // Un second envoi pour le même match est refusé par l'API tant que le premier n'est pas passé.
@@ -318,7 +323,8 @@ function MatchLine({ group, matchBasePath }: { group: DerogationMatchGroup; matc
   const { match, derogations } = group;
   const title = derogationTitle(match);
   const verdict = derogationVerdict(group).kind;
-  const last = derogations.at(-1)!;
+  const last = leadingDerogation(group);
+  const conflict = derogations.some((d) => d.scheduleConflict);
   const requested = requestedSchedule(last).schedule;
   return (
     <details className="group">
@@ -337,6 +343,9 @@ function MatchLine({ group, matchBasePath }: { group: DerogationMatchGroup; matc
               ) : (
                 (officialSchedule(match.matchDatetime) ?? "Date inconnue")
               )}
+              {/* Salle ou inversion : la ligne fermée dit aussi ce qui est demandé. */}
+              {verdict === "pending" && !requested ? <span className="block text-sm text-muted">{changesText(last)}</span> : null}
+              {conflict ? <span className="block text-sm font-medium text-warning">Un match est déjà prévu à cette heure</span> : null}
             </span>
             <StatusBadge size="sm" tone={etatTone(last.etat)}>
               {last.etat ?? "État inconnu"}
@@ -380,7 +389,7 @@ function changesText(derogation: DerogationListItemDto): string {
 
 function deposit(derogation: DerogationListItemDto): string {
   const requester = resolveDemandeurTeam(derogation) ?? derogation.demandeur;
-  return `${derogation.dateDepot ? `Déposée le ${derogation.dateDepot}` : "Date de dépôt inconnue"}${requester ? ` par ${displayName(requester)}` : ""}`;
+  return `${derogation.dateDepot ? `Déposée le ${longDay(derogation.dateDepot)?.toLowerCase() ?? derogation.dateDepot}` : "Date de dépôt inconnue"}${requester ? ` par ${displayName(requester)}` : ""}`;
 }
 
 function DerogationEntry({ derogation, replacedOn }: { derogation: DerogationListItemDto; /** Date de dépôt de la dérogation acceptée plus récente qui l'a remplacée. */ replacedOn: string | null }) {

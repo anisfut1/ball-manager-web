@@ -162,6 +162,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
             <CreateDerogationAction
               // Nouveau créneau pendant que le formulaire est ouvert : il repart de zéro, jamais avec l'ancien.
               key={`${request.requestedStartAt}|${request.requestedVenue?.id ?? ""}`}
+              title={requestTitle(request.match)}
               clubId={source.kind === "club" ? source.clubId : ""}
               matchId={request.match.id}
               openLabel="Faire la demande officielle (FBI)"

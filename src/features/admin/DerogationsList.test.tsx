@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiUnreachableError } from "@/lib/api/errors";
 import type { DerogationListItemDto } from "@/lib/api/derogations";
 
 const { respond, refresh } = vi.hoisted(() => ({ respond: vi.fn(), refresh: vi.fn() }));
@@ -34,7 +35,9 @@ const options = () => {
   fireEvent.click(screen.getByRole("button", { name: /^Filtrer/ }));
   return within(screen.getByRole("radiogroup", { name: "État" }));
 };
-const choose = (name: RegExp) => fireEvent.click(options().getByRole("radio", { name }));
+/** Au doigt ou à la souris (`detail`) : le panneau se referme. */
+const pick = (radio: HTMLElement) => fireEvent.click(radio, { detail: 1 });
+const choose = (name: RegExp) => pick(options().getByRole("radio", { name }));
 const accept = () => fireEvent.click(screen.getByRole("button", { name: /^Accepter la dérogation/ }));
 
 beforeEach(() => {
@@ -66,7 +69,7 @@ describe("rien ne disparaît de la page", () => {
     show();
     const list = options();
     expect(list.getAllByRole("radio").map((r) => r.closest("label")!.textContent)).toEqual(["Toutes6", "Conflits1", "Acceptée2", "En Cours3", "Refusée1"]);
-    fireEvent.click(list.getByRole("radio", { name: /^Conflits/ }));
+    pick(list.getByRole("radio", { name: /^Conflits/ }));
     expect(numbers()).toEqual(["9538"]);
     expect(screen.getByRole("link", { name: "Enlever les filtres" }).getAttribute("href")).toBe("/suivi?equipe=u13");
     choose(/^Refusée/);
@@ -92,7 +95,7 @@ describe("rien ne disparaît de la page", () => {
 
   it("l'historique : état, horaire retenu, remplacée le, changement, dépôt, demandeur, motif", () => {
     show();
-    for (const part of ["Historique : 2 dérogations", "Horaire retenu", "Remplacée le 10/12/2026", "Horaire → 20:30", "Horaire → 18:00", "Salle → HALLE", "Déposée le 20/12/2026 par Agde Basket", "« Gymnase occupé »", "Date de dépôt inconnue"]) expect(text().replaceAll("\u00a0", " ")).toContain(part);
+    for (const part of ["Historique : 2 dérogations", "Horaire retenu", "Remplacée le 10/12/2026", "Horaire → 20:30", "Horaire → 18:00", "Salle → HALLE", "Déposée le dimanche 20 décembre par Agde Basket", "« Gymnase occupé »", "Date de dépôt inconnue"]) expect(text().replaceAll("\u00a0", " ")).toContain(part);
   });
 
   it("le conflit : équipe, rencontre, adversaire, date et créneau complet de 2 h, sans rien ouvrir", () => {
@@ -178,6 +181,52 @@ describe("répondre", () => {
     expect(refresh).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Accepter et envoyer à la FFBB" }));
     expect(await screen.findByText("Dérogation acceptée sur FBI.")).toBeTruthy();
+  });
+
+  it("la question redit tout ce qu'on accepte : inversion avec l'horaire, ou salle seule", () => {
+    show([{ ...ASKED, scheduleConflict: null, inverserRencontre: true }]);
+    accept();
+    expect(screen.getByRole("alertdialog").textContent).toContain("U15 F contre Agde se jouera dimanche 17 janvier, 11:00. Même salle. Inversion de la rencontre.");
+    cleanup();
+    show([item({ actionRequired: true, modifierSalle: true, salleDemandee: "HALLE" })]);
+    accept();
+    expect(screen.getByRole("alertdialog").textContent).toContain("U15 F contre Agde. Salle → HALLE.");
+  });
+
+  it("réponse perdue (réseau, panne) : peut-être partie, donc pas de second envoi", async () => {
+    respond.mockRejectedValue(new ApiUnreachableError(new Error("coupé")));
+    show([ASKED]);
+    accept();
+    fireEvent.click(screen.getByRole("button", { name: "Accepter et envoyer à la FFBB" }));
+    expect(await screen.findByText(/Résultat incertain/)).toBeTruthy();
+    expect(buttons()).toEqual([true, true]);
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("réponse en route : rangée « En attente », et plus comptée parmi ce qui attend le club", () => {
+    show([ASKED, { ...PENDING, actionRequired: true, response: { ...RESPONSE, state: "sent" } }]);
+    expect(screen.getByRole("region", { name: "On attend votre réponse" }).textContent).toContain("9538");
+    expect(screen.getByRole("region", { name: /^En attente/ }).textContent).toContain("9510");
+  });
+
+  it("ligne fermée : l'état de la demande qui compte, ce qu'elle demande, et le conflit", () => {
+    const line = (list: DerogationListItemDto[]) => {
+      cleanup();
+      show(list);
+      return document.querySelector("summary")!.textContent;
+    };
+    expect(line([KEPT, { ...OLD, etat: "Refusée", dateDepot: "20/12/2026" }].map((d) => ({ ...d, heureDemandee: "20:30" })))).toContain("Acceptée");
+    const waiting = line([{ ...PENDING, modifierHoraire: null, heureDemandee: null, modifierSalle: true, salleDemandee: "HALLE", scheduleConflict: ASKED.scheduleConflict }, { ...PENDING, id: "x", etat: "Refusée", dateDepot: null }]);
+    for (const part of ["En Cours", "Salle → HALLE", "Un match est déjà prévu"]) expect(waiting).toContain(part);
+  });
+
+  it("filtre au clavier : une flèche parcourt sans fermer, Entrée ferme", () => {
+    show();
+    const radio = options().getByRole("radio", { name: /^Conflits/ });
+    fireEvent.click(radio);
+    expect(screen.getByRole("radiogroup", { name: "État" })).toBeTruthy();
+    fireEvent.keyDown(radio, { key: "Enter" });
+    expect(screen.queryByRole("radiogroup", { name: "État" })).toBeNull();
   });
 
   it("espace public : réponse par lien personnel, ou lecture seule", async () => {

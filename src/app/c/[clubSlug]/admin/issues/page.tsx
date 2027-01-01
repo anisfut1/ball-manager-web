@@ -17,7 +17,7 @@ export default async function IssuesPage({ params }: { params: Promise<{ clubSlu
   return (
     <PageContainer width="wide">
       <AdminSection clubSlug={clubSlug} section="suivi" active="issues" counts={suiviTabCounts(club.id)} description={totals || "Ce qui se gêne ou ne correspond pas"} />
-      <IssuesGroups issues={issues} dismissed={dismissed} sheetsToCheck={sheets?.length ?? 0} clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone} />
+      <IssuesGroups issues={issues} dismissed={dismissed} sheetsToCheck={sheets?.length ?? null} clubId={club.id} clubSlug={clubSlug} timeZone={club.timezone} />
     </PageContainer>
   );
 }

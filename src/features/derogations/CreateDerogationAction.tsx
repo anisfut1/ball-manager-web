@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, mayHaveSucceeded } from "@/lib/api/errors";
+import { longDay } from "@/features/admin/derogation-groups";
+import { MAYBE_SENT } from "./maybe-sent";
 import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -57,6 +59,7 @@ type Status = { kind: "success" | "error" | "warning"; text: string } | null;
  * quand la liste des gymnases est fournie (`venues`).
  */
 export function CreateDerogationAction({
+  title,
   clubId,
   matchId,
   submit: submitOverride,
@@ -65,6 +68,8 @@ export function CreateDerogationAction({
   onSuccess,
   venues = [],
 }: {
+  /** « U15 M contre Union du Lac », redit avant l'envoi. */
+  title?: string;
   clubId: string;
   matchId: string;
   /** Autre déclencheur du MÊME envoi FBI (ex. depuis une demande interne, retour du club 2026-10-01). */
@@ -83,7 +88,7 @@ export function CreateDerogationAction({
   const [form, setForm] = useState<FormState>(startForm);
   const [confirming, setConfirming] = useState(false);
   /** Partie, ou peut-être partie : plus d'envoi depuis cette page, pour ne jamais créer deux demandes. */
-  const [uncertain, setUncertain] = useState(false);
+  const [sent, setSent] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
   function reset() {
@@ -125,22 +130,27 @@ export function CreateDerogationAction({
 
         if (result.outcome === "success") {
           setStatus({ kind: "success", text: "Dérogation créée sur FBI." });
-          setForm(startForm);
+          setSent(true);
           setOpen(false);
           onSuccess?.();
           router.refresh();
         } else if (result.outcome === "error") {
           setStatus({ kind: "error", text: result.message ?? "FBI a rejeté la création." });
         } else {
-          setStatus({ kind: "warning", text: result.message ?? "Résultat incertain : à vérifier sur FBI avant tout nouvel envoi." });
-          setUncertain(true);
+          setStatus({ kind: "warning", text: result.message ?? MAYBE_SENT });
+          setSent(true);
           setOpen(false);
           router.refresh();
         }
         setConfirming(false);
       } catch (error) {
         setConfirming(false);
-        setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Envoi impossible. Rien n'a été confirmé par FBI." });
+        if (mayHaveSucceeded(error)) {
+          setStatus({ kind: "warning", text: MAYBE_SENT });
+          setSent(true);
+          setOpen(false);
+          router.refresh();
+        } else setStatus({ kind: "error", text: error instanceof ApiError ? error.message : MAYBE_SENT });
       }
     });
   }
@@ -161,7 +171,7 @@ export function CreateDerogationAction({
         <Button
           variant="secondary"
           icon={<CalendarPlus />}
-          disabled={uncertain}
+          disabled={sent}
           onClick={() => {
             // Le créneau connu MAINTENANT : la conversation a pu en apporter un autre depuis l'ouverture de la page.
             setForm(startForm);
@@ -249,7 +259,7 @@ export function CreateDerogationAction({
       <ConfirmDialog
         open={confirming}
         title="Envoyer cette demande à la FFBB ?"
-        description={`${summary(form, salles)}. Elle part sur FBI et ne pourra pas être annulée ici.`}
+        description={`${title ? `${title}. ` : ""}${summary(form, salles)}. Motif : « ${form.motif.trim()} ». Elle part sur FBI et ne pourra pas être annulée ici.`}
         confirmLabel={isPending ? "Envoi à la FFBB…" : "Envoyer à la FFBB"}
         confirmLoading={isPending}
         onConfirm={submit}
@@ -259,10 +269,10 @@ export function CreateDerogationAction({
   );
 }
 
-/** Ce qui part, relu avant l'envoi : « Nouvelle date : 17/01/2027, nouvel horaire : 11:00 ». */
+/** Ce qui part, relu avant l'envoi : « Nouvelle date : dimanche 17 janvier, nouvel horaire : 11:00 ». */
 function summary(form: FormState, venues: { id: string; name: string }[]): string {
   const parts = [
-    form.modifierDate ? `nouvelle date : ${form.dateDerogation.split("-").reverse().join("/")}` : null,
+    form.modifierDate ? `nouvelle date : ${longDay(form.dateDerogation)?.toLowerCase() ?? form.dateDerogation}` : null,
     form.modifierHoraire ? `nouvel horaire : ${form.horaire}` : null,
     form.modifierSalle ? `salle : ${displayName(venues.find((v) => v.id === form.clubVenueId)?.name)}` : null,
     form.inverserRencontre ? "rencontre inversée" : null,

@@ -28,7 +28,7 @@ Légende : **R** = redesign effectué · **M** = largeurs réellement vérifiée
 |---|---|---|---|---|
 | layout club | `c/[clubSlug]/layout.tsx` | AppShell, Sidebar, MobileNav, WorkspaceSwitcher | [x] | 390 · 768 · 1440 |
 | chargement club | `c/[clubSlug]/loading.tsx` *(nouveau)* | `Skeleton` | [x] | — (transitoire) |
-| Accueil | `c/[clubSlug]/dashboard/page.tsx` | KPI réels (week-end, à venir, anomalies, dérogations), prochains matchs, derniers résultats | [x] | 390 · 768 · 1440 |
+| Accueil | `c/[clubSlug]/dashboard/page.tsx` | Prochain match, « À traiter », la semaine, demandes de dérogation, derniers résultats (plan 38) | [x] | 390 · 768 · 1440 |
 | Matchs | `c/[clubSlug]/matchs/page.tsx` | FilterBar, MatchCard, `HomeMatchesAgenda` | [x] | 390 · 768 · 1440 |
 | Détail match | `c/[clubSlug]/matchs/[id]/page.tsx` | Scoreboard, Tabs, `DerogationCard`, `CreateDerogationAction`, `RespondToDerogationAction` | [x] | 390 · 768 · 1440 |
 | Joueurs | `c/[clubSlug]/joueurs/page.tsx` | `RosterBoard`, `ImportLicenciesPanel` | [x] | 390 · 1440 |
@@ -38,9 +38,9 @@ Légende : **R** = redesign effectué · **M** = largeurs réellement vérifiée
 
 ### Administration club — `/c/[clubSlug]/admin/*`
 
-La navigation admin tient en 3 entrées (2026-12-24) : **Suivi** (onglets Anomalies, Dérogations FBI,
-Synchronisation, Feuilles à récupérer, Stats), **Tâches coachs** (sans onglet) et **Réglages** (onglets Club, Équipes, Gymnases,
-Intégrations). Les pages à onglets gardent leur adresse ; leur titre de section, leurs onglets et leur
+La navigation admin tient en 3 entrées (2026-12-24) : **Suivi** (pages Anomalies, Dérogations FBI,
+Feuilles), **Tâches coachs** (sans onglet) et **Réglages** (onglets Club, Équipes, Gymnases,
+Intégrations, Synchronisation). Les pages à onglets gardent leur adresse ; leur titre de section, leurs onglets et leur
 introduction sont rendus par `features/admin/AdminSection`. Onglets et entrées de menu ont une seule source :
 `features/admin/admin-sections.ts`.
 
