@@ -52,7 +52,7 @@ export function todoRows(base: string, parts: TodoParts): { rows: TodoRow[]; fai
     toCheck ? { key: "check", count: toCheck.length, title: `${plural(toCheck.length, "feuille")} de match à vérifier`, detail: toCheck[0]?.title ?? "", href: `${base}/admin/feuilles?vue=verifier` } : null,
     toCollect ? { key: "collect", count: toCollect.length, title: `${plural(toCollect.length, "feuille")} de match à récupérer`, detail: groupByWeek(toCollect)[0]?.label ?? "", href: `${base}/admin/feuilles` } : null,
     tables ? { key: "tables", count: tables, title: `${plural(tables, "poste")} de table à pourvoir`, detail: "Cette semaine", href: `${base}/tables` } : null,
-    services ? { key: "services", count: services, title: `${plural(services, "service")} à vérifier`, detail: "Un échange automatique ne se fait plus", href: `${base}/admin/sync` } : null,
+    services ? { key: "services", count: services, title: `${plural(services, "service")} à vérifier`, detail: "Un échange automatique ne se fait plus", href: `${base}/admin/integrations` } : null,
   ];
   return { rows: candidates.filter((row): row is TodoRow => row !== null && row.count > 0), failed: Object.values(parts).includes(null) };
 }

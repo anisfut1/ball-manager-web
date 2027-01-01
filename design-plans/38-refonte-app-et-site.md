@@ -161,7 +161,7 @@ Trois lots : 1. entraînements, séance, appel ; 2. convocation, relance, maillo
 
 ### Étape 4 en détail : le club, l'administration, la plateforme
 
-Statut : **validé le 01/01/2027**, lot 1 fusionné dans la branche de refonte ; lot 2 (joueurs, fiche, accès, tables) codé et relu. Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
+Statut : **validé le 01/01/2027**, lot 1 fusionné dans la branche de refonte ; lot 2 (joueurs, fiche, accès, tables) fusionné aussi ; lot 3 (réglages, connexions, tâches, réservation) codé, à relire. Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
 
 **Les trois idées**
 1. **L'accueil dit quoi faire** : une liste « À traiter », une ligne par sujet, qui ouvre la bonne page.
@@ -191,7 +191,7 @@ Statut : **validé le 01/01/2027**, lot 1 fusionné dans la branche de refonte ;
 
 **Retiré ou déplacé (à valider)**
 - Accueil : « Accès rapides » (répète le menu) retiré ; les chiffres « Cette journée » et « À venir » passent dans la phrase sous la date ; « Résultats » et « Victoires », montrés à qui n'administre pas, restent pour eux.
-- « Synchronisation » quitte Suivi pour « Connexions » ; les douze statuts e-Marque deviennent le filtre de « Toutes », sans les lignes à zéro ; le texte d'erreur technique reste, dans le détail d'une mise à jour.
+- « Synchronisation » quitte Suivi pour « Connexions » ; les douze statuts e-Marque deviennent un filtre en quatre groupes dans « Toutes » (à vérifier, en attente, sans feuille, publiées) ; l'état exact reste sur la fiche du match ; le texte d'erreur technique reste, dans le détail d'une mise à jour.
 - « Stats » devient « Feuilles, Toutes ». Les anciennes adresses continuent de marcher.
 
 **Vouvoiement** dans tout l'espace du club et la plateforme. Les blocs partagés avec l'espace licencié reçoivent le ton en paramètre.

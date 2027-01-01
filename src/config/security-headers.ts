@@ -53,7 +53,7 @@ export function buildCsp(nonce: string, options: CspOptions = {}): string {
     // Attributs `style` partout (planning, couleur du club) : un style n'exécute pas de code.
     ["style-src", ["'self'", "'unsafe-inline'"]],
     // `https:` : l'adresse du logo d'un club est libre, et les logos adverses viennent de la FFBB. Une image
-    // n'exécute pas de code. `data:` : logo téléversé (ClubAppearanceForm.tsx) ; Supabase cité pour le `http` local.
+    // n'exécute pas de code. `data:` : logo téléversé (ClubLookSheet.tsx) ; Supabase cité pour le `http` local.
     ["img-src", unique(["'self'", "data:", "blob:", "https:", ...(supabase?.startsWith("http:") ? [supabase] : [])])],
     // next/font/google télécharge les polices au build et les sert depuis 'self' (src/app/layout.tsx:3-26).
     ["font-src", ["'self'"]],

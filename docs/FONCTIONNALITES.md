@@ -52,7 +52,7 @@ Sources externes : **FFBB** (API publique : calendrier, résultats, classements,
 | `coach`, `club_admin` | Entraînements (créneaux, séances, réponses) |
 | `responsable_tables` | Tables de marque |
 | `coach`, `correspondant_club` (« Coordinateur ») | Dérogations internes (demandes, réponses) |
-| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Feuilles), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Intégrations). Accès (« Qui a son espace ? »), depuis Joueurs, Réglages et Tables |
+| `club_admin` | Administration, 3 entrées de menu : **Suivi** (Anomalies, Dérogations FBI, Feuilles), **Tâches coachs**, **Réglages** (Club, Équipes, Gymnases, Connexions). Accès (« Qui a son espace ? »), depuis Joueurs, Réglages et Tables |
 
 **Espace plateforme** (`/platform/…`, `platform_admin`) : liste des clubs, création d'un club, administrateurs de chaque club, maintenance globale. Le `platform_admin` arrive ici après connexion.
 
@@ -91,10 +91,11 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 
 ### 3.3 Club : réglages, équipes, gymnases, membres
 - Réglages : nom, nom court, fuseau horaire, logo, couleur d'accent (branding du club, des emails et de l'espace public).
+- La page Club se lit ; chaque ligne ouvre son panneau (`?ouvrir=nom|logo|pause`), un seul « Enregistrer », et seuls les champs changés partent.
 - Pause des rappels, dans l'onglet Club : suspend les rappels automatiques du début jusqu'à la date de reprise (vacances). Convocations, matchs déplacés ou annulés toujours envoyés.
-- Raccourcis « Membres et accès », dans l'onglet Club : rôles (Joueurs), accès publics, connexion FBI, espace public.
+- « Personnes », dans l'onglet Club : rôles (nombre, vers Joueurs) et accès (combien ont leur espace) ; puis la page publique du club.
 - Équipes : créées par la synchro FFBB ou à la main, modifiables (nom, catégorie, sexe, numéro, active) ; le sexe désambiguïse les noms (« U15 (F) »).
-- Gymnases : salles de la saison en cours (nom, active, ordre d'affichage), utilisées par le planning et les dérogations.
+- Gymnases : salles de la saison en cours (nom, active, ordre d'affichage), utilisées par le planning et les dérogations. Deux vues : « Fermetures » (`?gymnase=`, journée ou demi-journée, matchs et entraînements à déplacer) et « Gymnases » (`?vue=gymnases`, proposés aux dérogations).
 - Rôles du quotidien (coach, coordinateur, admin de l'espace public) : posés par l'admin dans la fiche de chacun, « Équipes et rôles ». Comptes de connexion et rôles de l'espace club : API complète (lister, inviter, rôles avec portée par équipe), pilotée depuis la plateforme.
 - Écrans : `/admin/settings`, `/admin/teams`, `/admin/gymnases`.
 - API : `GET|PATCH /clubs/{id}`, `GET|POST /clubs/{id}/teams`, `PATCH …/teams/{teamId}`, `GET|PATCH …/venues…`, `GET|POST …/members`, `PUT …/members/{id}/roles`, `GET …/capabilities`.
@@ -154,7 +155,9 @@ Deux circuits distincts :
 - **Feuilles** (`/admin/feuilles`) : trois vues, « À récupérer », « À vérifier » (`?vue=verifier` : ce qui bloque, publier après confirmation, relancer) et « Toutes » (`?vue=toutes`, filtre `etat`). Une feuille à vérifier réunit ce que disent `emarque-tracking` et `issues`, une ligne par match. `/admin/stats` y renvoie.
 - **Dérogations FBI** : « En cours » et « Archives » (`?fbi=archives`), un filtre (`etatfbi` : conflits, puis les états FBI présents). Accepter, refuser et créer passent par une question avant l'envoi à la FFBB ; la question redit tout ce qui change (horaire, salle, inversions). Après un envoi réussi, incertain ou dont la réponse s'est perdue, la page ouverte ne permet pas d'en renvoyer un ; il faut la recharger, après avoir vérifié sur FBI.
 - **Compteurs** (admin) : pastille de Suivi (anomalies et feuilles à vérifier + dérogations FBI à répondre), pastille de Réglages (services à vérifier), et un chiffre sur chaque onglet. La pastille se recalcule au chargement et après une action, pas à chaque changement de page.
-- Écrans : `/admin/integrations`, `/admin/integrations/fbi`, `/admin/sync`, `/admin/feuilles`, `/admin/issues`.
+- **Connexions** (`/admin/integrations`) : FFBB, FBI, ordinateur du club, feuilles et statistiques, rappels, chacun avec son état et ce qu'il faut faire ; dernières mises à jour, le texte technique dans le détail. `/admin/sync` y mène.
+- **Page FBI** : opération en cours, cinq actions (feuilles téléchargées, calendrier, dérogations, demandes en attente, connexion), identifiants. L'API ne donne ni date ni résultat par action : la page dit ce que fait chacune.
+- Écrans : `/admin/integrations`, `/admin/integrations/fbi`, `/admin/feuilles`, `/admin/issues`.
 - API : `/clubs/{id}/integrations…` (FBI, FFBB, sync-runs, process-jobs, parse-documents, reconcile-schedule), `GET …/emarque-tracking`, `POST …/emarque-tracking/{mid}/relaunch`, `GET|POST …/issues…`, `GET /jobs/{jobId}`.
 
 ### 3.11 Vie d'équipe — entraînements, planning, réponses (Lot 1)
@@ -200,7 +203,7 @@ Deux circuits distincts :
 - **Onglet « Équipe »** dans la barre du bas de l'espace public (`/public/{club}/equipes`) : ouvre directement la page de l'équipe, ou la liste si l'appareil en a plusieurs.
 
 ### 3.15 Tâches des coachs
-- L'admin crée des tâches pour un coach ou pour tous : une seule fois, chaque semaine, toutes les 2 semaines ou chaque mois. Il voit qui les a cochées, semaine par semaine, et l'historique des coches.
+- L'admin crée des tâches pour un coach ou pour tous : une seule fois, chaque semaine, toutes les 2 semaines ou chaque mois. Il voit qui les a cochées, semaine par semaine (`?semaine=`), pour tous ou un coach (`?coach=`), et l'historique des coches (`?vue=historique`).
 - Le coach les coche dans « Ma checklist », sur son accueil (site et app).
 - Écrans : `/admin/taches-coachs`, `/public/{club}/taches-coachs` (admin de l'espace public), app mobile (Administration → Tâches coachs).
 - API : `GET|POST /clubs/{id}/coach-tasks`, `PATCH|DELETE …/coach-tasks/{taskId}`, `GET …/coach-tasks/history`, équivalents publics.
@@ -249,22 +252,22 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/sondages/nouveau` | admin, coordinateur | `polls.categories`, `polls.teams` |
 | `/sondages/{id}` | selon le rôle | `polls.get`, `polls.results` |
 | `/admin/taches-coachs` | admin | `coachTasks.list` |
-| `/admin/integrations` | admin | `integrations.get`, `clubs.capabilities` |
-| `/admin/integrations/fbi` | admin | `integrations.get` |
-| `/admin/sync` | admin | `integrations.syncRuns`, `matches.list`, compteurs |
+| `/admin/integrations` | admin | `integrations.get`, `integrations.syncRuns`, `services.status`, `emarqueTracking.list` |
+| `/admin/integrations/fbi` | admin | `integrations.get`, `services.status` |
+| `/admin/sync` | admin | renvoie vers `/admin/integrations` |
 | `/admin/stats` | admin | renvoie vers `/admin/feuilles?vue=toutes` |
 | `/admin/feuilles` | admin | `matchSheets.toCollect`, `emarqueTracking.list`, `issues.list`, compteurs |
 | `/admin/issues` | admin | `issues.list`, compteurs |
-| `/admin/teams` | admin | `clubs.teams` |
+| `/admin/teams` | admin | `clubs.teams`, `clubs.deletableTeamIds`. `?vue=desactivees`, `?equipe=` ouvre son panneau |
 | `/admin/gymnases` | admin | `members.venues` (`GET …/venues`), `members.venueClosures` |
 | `/admin/derogations` | admin | `derogations.list`, compteurs |
-| `/admin/settings` | admin | (données du club déjà chargées) |
+| `/admin/settings` | admin | `reminderPause.get`, `licencies.list`, `tables.listPublicAccess` |
 
 **Compteurs** (`club_admin`) : `issues.list`, `derogations.list` et `services.status`, une fois chacun par chargement. Le menu les appelle sur toutes les pages de l'espace club ; les onglets réutilisent la même réponse et ajoutent `matchSheets.toCollect` et `emarqueTracking.list` sur les pages de Suivi.
 
 **Menus** (plan 27) : jamais une entrée ni un onglet sans droit. Espace club : `/matchs`, `/resultats` et `/derogations` sont les pages sœurs de « Matchs » (sélecteur en verre à côté du titre) ; `/equipes`, `/joueurs`, `/entrainements` et `/planning` ceux de « Équipes » (`components/shell/club-sections.ts`). Espace public et app : Accueil, Équipe (personne reconnue), Matchs (pages sœurs Matchs, Résultats, et Dérogations pour coach, coordinateur, admin), Tables. Les adresses n'ont pas changé.
 
-Dans le menu, `/admin/issues`, `/admin/derogations` et `/admin/feuilles` sont les pages sœurs de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases`, `/admin/integrations` et `/admin/sync` celles de « Réglages ».
+Dans le menu, `/admin/issues`, `/admin/derogations` et `/admin/feuilles` sont les pages sœurs de « Suivi » ; `/admin/settings`, `/admin/teams`, `/admin/gymnases` et `/admin/integrations` celles de « Réglages ».
 
 ### Plateforme, compte, public
 | Page | Appels au chargement |
@@ -402,6 +405,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2027-01-01**
+- **Refonte, administration, lot 3** (plan 38, pas en ligne) : Réglages passe de cinq à quatre pages, « Connexions » réunit Intégrations et Synchronisation ; le club se lit, chaque ligne ouvre son panneau ; Gymnases en deux vues ; Tâches des coachs avec avancement, filtre par coach et historique ; Réservation de salle, un mois à la fois, sans compter les matchs annulés ou reportés. Une mise à jour FFBB ratée n'est plus annoncée en vert.
 - **Refonte, administration, lot 2** (plan 38, pas en ligne) : Joueurs, une ligne par personne et un seul filtre ; la fiche se lit, chaque ligne ouvre son panneau (équipes et rôles, coordonnées, accès), dix chiffres par match dépliés ; « Qui a son espace ? » (`/joueurs/acces`) réunit demandes, invitations et comptes ; Tables de marque, une semaine à la fois, filtre par équipe, on choisit une personne puis on valide.
 - **Refonte, administration, lot 1** (plan 38, pas en ligne) : l'accueil du club dit quoi faire (« À traiter », une ligne par sujet) ; Suivi passe de cinq onglets à trois pages ; une question avant tout envoi à la FFBB ; un match reporté, annulé ou forfait n'est plus « Prochain match ». « Synchronisation » est dans Réglages.
 

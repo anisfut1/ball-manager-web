@@ -15,7 +15,7 @@ export const RECURRENCE_LABELS: Record<CoachTaskRecurrence, string> = {
   once: "Une seule fois",
   weekly: "Chaque semaine",
   biweekly: "Toutes les 2 semaines",
-  monthly: "Chaque mois (1re semaine)",
+  monthly: "Chaque mois, la première semaine",
 };
 
 // ─── Administration (club_admin) ────────────────────────────────────────────

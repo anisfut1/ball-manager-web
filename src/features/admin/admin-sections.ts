@@ -35,9 +35,8 @@ export const ADMIN_SECTIONS = {
       { key: "settings", label: "Club", segment: "settings" },
       { key: "teams", label: "Équipes", segment: "teams" },
       { key: "gymnases", label: "Gymnases", segment: "gymnases" },
-      { key: "integrations", label: "Intégrations", segment: "integrations" },
-      // Réunies avec Intégrations dans « Connexions » au lot 3 du plan 38.
-      { key: "sync", label: "Synchronisation", segment: "sync" },
+      // FFBB, FBI, ordinateur du club, feuilles, rappels : réunis (plan 38). `/admin/sync` y mène.
+      { key: "integrations", label: "Connexions", segment: "integrations" },
     ],
   },
 } as const satisfies Record<string, AdminSectionDefinition>;

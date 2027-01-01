@@ -399,8 +399,8 @@ interface FFBBProvider {
 > `docs/FFBB.md`/`docs/JOBS.md`) — plus dans ce repository.
 
 - L'horloge de l'API déclenche la synchronisation toutes les 15 minutes, sauf la nuit.
-- Chaque run crée une ligne `sync_runs` avec statut et stats (créés / mis à jour / inchangés / erreurs), consultable via `GET /v1/clubs/:clubId/sync-runs` sur `/c/{slug}/admin/sync`.
-- Bouton "Relancer maintenant" (`/c/{slug}/admin/integrations`) réservé à `club_admin` pour le debug — appelle `POST /v1/clubs/:clubId/integrations/ffbb/sync`, ce n'est pas un import manuel de données, juste un déclenchement anticipé du même pipeline automatique.
+- Chaque run crée une ligne `sync_runs` avec statut et stats (créés / mis à jour / inchangés / erreurs), consultable via `GET /v1/clubs/:clubId/integrations/sync-runs` sur `/c/{slug}/admin/integrations` (« Connexions »).
+- Bouton « Mettre à jour maintenant » (`/c/{slug}/admin/integrations`, ligne FFBB) réservé à `club_admin` pour le debug — appelle `POST /v1/clubs/:clubId/integrations/ffbb/sync`, ce n'est pas un import manuel de données, juste un déclenchement anticipé du même pipeline automatique.
 
 ---
 

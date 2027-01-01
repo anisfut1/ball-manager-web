@@ -29,7 +29,7 @@ it("une ligne par sujet, dans l'ordre, avec sa page ; zéro ne s'affiche pas", (
     ["1 feuille de match à vérifier", "U13 F contre Agde", "/c/a/admin/feuilles?vue=verifier"],
     ["2 feuilles de match à récupérer", expect.stringMatching(/^Semaine du (4 janvier|28 décembre)$/), "/c/a/admin/feuilles"],
     ["8 postes de table à pourvoir", "Cette semaine", "/c/a/tables"],
-    ["1 service à vérifier", "Un échange automatique ne se fait plus", "/c/a/admin/sync"],
+    ["1 service à vérifier", "Un échange automatique ne se fait plus", "/c/a/admin/integrations"],
   ]);
 });
 

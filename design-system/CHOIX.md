@@ -201,6 +201,20 @@ Portrait, nom, équipes et licence. Trois lignes : **Équipes et rôles**, **Coo
 ### Accès : « Qui a son espace ? »
 « 168 personnes sur 214 ». Trois vues : **Demandes** (demandes d'accès, rattachements : « Accepter », « Refuser », ce qui est douteux en ambre), **À inviter** (anciens liens d'abord), **Avec un compte** (retirer un compte d'une personne, ou du club). Le lien d'inscription en bas. Un correspondant du club ne voit que les rattachements. Un rattachement déjà actif se « retire », il ne se « refuse » pas.
 
+### Réglages du club
+Quatre pages sœurs : Club, Équipes, Gymnases, Connexions.
+- **Club** : le blason et le nom, puis des lignes (nom et fuseau, logo et couleur, pause des rappels). Une ligne ouvre son panneau, avec un seul « Enregistrer » ; quitter un changement demande. « Personnes » : rôles et accès, avec leurs nombres.
+- **Équipes** : une ligne chacune, « À compléter » en ambre seulement s'il manque la catégorie ; les désactivées dans leur vue. « Modifier l'équipe » est aussi sur la page de l'équipe.
+- **Gymnases** : vues « Fermetures » et « Gymnases ». On dit « fermeture », plus « indisponibilité ». Rouge : « 2 à déplacer » ; vert : « Rien à déplacer ».
+- **Connexions** : « Tout se met à jour seul ». Cinq lignes, un point et un mot : « En marche », « À vérifier » (avec quoi faire), « En pause », « Sans nouvelles », « En erreur », « Pas connecté », « Désactivé ». Trois dernières mises à jour, puis toutes ; le texte technique dans le détail.
+- **FBI** : ce qui tourne, « Lancer maintenant » (une phrase par action, un bouton gris), les identifiants en une ligne.
+
+### Tâches des coachs
+« Semaine » et « Historique », filtre par coach, « + ». Sous les dates : « 11 faites sur 22 ». Une ligne par tâche : qui, à quel rythme, une barre **noire**, « 3 sur 11, il manque 8 coachs » (un ou deux qui manquent sont nommés). Toucher la tâche : qui l'a faite et quand, puis Modifier, Historique, Supprimer.
+
+### Réservation de salle
+La feuille et le PDF ne changent pas. Au-dessus : « À domicile » ou « Tous », et un mois à la fois avec les flèches. Un match annulé ou reporté reste barré sur la feuille, sans être compté.
+
 ### Entrer dans son espace
 **Un titre par étape**, porté par l'écran ; la carte ne le répète pas.
 
@@ -240,6 +254,8 @@ Logo en haut à gauche, titre centré, une carte. Vouvoiement sur `/login`, qui 
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
 | Feuilles à récupérer | Les équipes y gardent leur nom FFBB (« Basket Club 1 – Cercle du Pont ») : c'est celui qu'on cherche dans FBI |
 | « Responsable des tables » parmi les rôles d'une personne | Sur la maquette, pas à l'écran : dans l'API c'est un rôle de compte de l'espace du club, pas de la fiche. À décider avec l'API |
+| Date et résultat de chaque action FBI | Sur la maquette, pas à l'écran : l'API ne les donne pas. Chaque ligne dit ce que fait l'action. « Licences » mène à Joueurs, où se trouve le bouton |
+| Ordinateur du club, sur la page FBI | Montré seulement quand il n'est pas « En marche » ; toujours dans Connexions |
 | Recherche et filtre des joueurs | Gardés dans l'onglet, pas dans l'adresse : on les retrouve en revenant d'une fiche |
 | Classement et Accès, sur les Tables | En haut à droite sur le site (en bas sur la maquette du téléphone et dans l'application) |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |

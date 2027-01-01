@@ -31,6 +31,7 @@ export interface BookingGrid {
   teams: string[];
   days: BookingDay[];
   mainVenue: string | null;
+  /** Matchs qui ont besoin d'une salle : ni annulés ni reportés (ils restent barrés sur la feuille). */
   matchCount: number;
 }
 
@@ -170,5 +171,5 @@ export function buildBookingGrid(input: { matches: MatchListItemDto[]; teams: st
     day.startsWeek = !!previous && (previous.weekday === 0 || Number(day.key.slice(8)) - Number(previous.key.slice(8)) > 1);
   });
 
-  return { monthLabel: monthLabel(year, month), teams: [...teams].sort(compareTeams), days: ordered, mainVenue, matchCount: inMonth.length };
+  return { monthLabel: monthLabel(year, month), teams: [...teams].sort(compareTeams), days: ordered, mainVenue, matchCount: inMonth.filter((m) => m.status !== "cancelled" && m.status !== "postponed").length };
 }

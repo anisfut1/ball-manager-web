@@ -56,7 +56,7 @@ export default async function MatchsPage({
           <>
             {isAdmin ? (
               <ButtonLink href={`/c/${clubSlug}/matchs/reservation-salle`} variant="secondary" icon={<CalendarRange />}>
-                Réservation salle
+                Réservation de salle
               </ButtonLink>
             ) : null}
             <ButtonLink href={`/public/${clubSlug}/matchs`} variant="secondary" icon={<Globe />}>

@@ -7,10 +7,10 @@ export function sortTeams<T extends { name: string }>(teams: readonly T[]): T[] 
   return [...teams].sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
 }
 
-/** « U15 · Féminine · équipe 1 », `null` sans catégorie. */
+/** « U15, féminine, équipe 1 », `null` sans catégorie. */
 export function classificationLabel({ category, sexe, numeroEquipe }: TeamClassification): string | null {
   if (!category) return null;
-  return [category, sexe === "F" ? "Féminine" : sexe === "M" ? "Masculine" : null, numeroEquipe ? `équipe ${numeroEquipe}` : null].filter(Boolean).join(" · ");
+  return [category, sexe === "F" ? "féminine" : sexe === "M" ? "masculine" : null, numeroEquipe ? `équipe ${numeroEquipe}` : null].filter(Boolean).join(", ");
 }
 
 /** La FFBB retrouve une équipe par ces trois champs : les changer lui fait perdre une équipe qu'elle connaissait. */

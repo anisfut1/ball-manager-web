@@ -167,7 +167,6 @@ migration (voir le README de ce dossier pour le détail et pour la rejouer).
 /c/{slug}/matchs/{id}
 /c/{slug}/admin/integrations
 /c/{slug}/admin/integrations/fbi
-/c/{slug}/admin/sync
 /c/{slug}/admin/issues
 /c/{slug}/admin/settings
 /platform/clubs            réservé platform_admin — jamais un club_admin

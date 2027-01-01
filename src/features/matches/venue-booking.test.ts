@@ -72,6 +72,13 @@ describe("planning « Réservation salle »", () => {
     expect(grid.matchCount).toBe(1);
   });
 
+  it("annulé ou reporté : barré sur la feuille, mais pas compté, il n'a pas besoin de salle", () => {
+    const at = { matchDatetime: "2026-11-21T12:00:00.000Z" };
+    const grid = buildBookingGrid({ matches: [match({ teamName: "U13", ...at }), match({ teamName: "U15", status: "cancelled", ...at }), match({ teamName: "U18", status: "postponed", ...at })], teams: [], year: 2026, month: 11, timeZone: "Europe/Paris", homeOnly: true });
+    expect(grid.teams).toEqual(["U13", "U15", "U18"]);
+    expect(grid.matchCount).toBe(1);
+  });
+
   it("un match en semaine ajoute sa ligne", () => {
     const grid = buildBookingGrid({ matches: [match({ matchDatetime: "2026-11-11T18:30:00.000Z" })], teams: [], year: 2026, month: 11, timeZone: "Europe/Paris", homeOnly: true });
     expect(grid.days.find((d) => d.label === "Mercredi 11")?.cells["U11-2"][0].time).toBe("19h30");
