@@ -8,7 +8,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Squelette de page générique : en-tête + grille de cartes. */
 export function PageSkeleton({ cards = 4, label = "Chargement" }: { cards?: number; label?: string }) {
   return (
-    <div role="status" aria-live="polite" className="mx-auto flex w-full max-w-[var(--content-default)] flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <div role="status" aria-live="polite" data-loading="page" className="mx-auto flex w-full max-w-[var(--content-default)] flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
       <span className="sr-only">{label}…</span>
       <div className="flex flex-col gap-3">
                 <Skeleton className="h-9 w-64 max-w-full" />
@@ -33,10 +33,10 @@ export function PageSkeleton({ cards = 4, label = "Chargement" }: { cards?: numb
   );
 }
 
-/** Squelette de liste (lignes). */
-export function ListSkeleton({ rows = 5 }: { rows?: number }) {
+/** Squelette de liste (lignes). Longue attente : le logo se pose au centre (`SlowLogo`), sauf pour un simple morceau de page (`part`) ou dans un panneau. */
+export function ListSkeleton({ rows = 5, part = false }: { rows?: number; /** La page est déjà là, seul ce bloc charge. */ part?: boolean }) {
   return (
-    <div aria-hidden className="surface-card divide-y divide-border">
+    <div aria-hidden data-loading={part ? undefined : "page"} className="surface-card divide-y divide-border">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-3.5">
           <Skeleton className="size-8 rounded-full" />

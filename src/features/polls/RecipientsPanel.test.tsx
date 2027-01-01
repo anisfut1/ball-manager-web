@@ -32,7 +32,7 @@ describe("qui a répondu quoi", () => {
     const client = setup([{ recipients: [], nextCursor: null }, { recipients: [], nextCursor: null }]);
     const filter = screen.getByLabelText<HTMLSelectElement>("Filtrer les personnes");
     expect([...filter.options].map((o) => o.textContent)).toEqual(["Sans réponse (5)", "Réponses (3)", "Oui (3)", "Sans compte (2)"]);
-    await screen.findByText("Tout le monde a répondu.");
+    await screen.findByText("Personne à relancer.");
     fireEvent.change(filter, { target: { value: `option:${OUI}` } });
     expect(await screen.findByText("Personne n'a choisi cette réponse.")).toBeTruthy();
     expect(window.location.search).toBe(`?status=${encodeURIComponent(`option:${OUI}`)}`);

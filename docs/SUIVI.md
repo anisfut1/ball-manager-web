@@ -78,6 +78,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Étape 3 (coachs) : maquettes validées, les trois lots sont codés (entraînements, séance, appel ; convocation, relance, maillots ; sondages, dérogations). Étape 4 (club et administration) : les quatre lots sont codés. Ensuite : essai sur de vrais appareils, mise en ligne, puis étape 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
 | [39](../design-plans/39-relance-au-choix-et-reservation.md) | Relancer quelques personnes ; réservation de salle pour les coordinateurs | **Validé**, codé dans la branche de refonte, avant l'essai sur téléphones |
 | [40](../design-plans/40-emails-partage-stores.md) | Emails, images de partage, fiche des stores (étape 5) | **Validé.** Images et page hors ligne codées ; emails sur une branche de l'API, **à fusionner le jour de la mise en ligne** ; captures des stores après l'essai |
+| [41](../design-plans/41-animations-de-chargement.md) | Animations de chargement : le logo au reflet, l'anneau fin | **Validé**, codé dans la branche de refonte |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4, lot 1 (accueil, menu, Suivi) : fusionné dans la branche de refonte ;
@@ -120,7 +121,6 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 **Ensuite**
 - **Étape 4** : l'astérisque des champs obligatoires a disparu partout ; écrire « (facultatif) » sur les champs d'administration qui le sont (fait : réglages au lot 3, ajout d'un club au lot 4).
 - **API** : couleur des clubs dans la liste publique, demandes refusées dans `accountPeople` (`CHOIX.md` §6).
-- **Après la refonte (demande du 31/12) : les animations de chargement**, site et application, en repartant du logo BM animé de la page d'accueil (plans 32 et 37). Maquettes animées à valider avant de coder. Jusque-là : la forme de la page en gris (`REGLES_UI.md` §5).
 - **Mention « Ball Manager est indépendant de la FFBB »** : retirée à la demande du club (31/12). Elle n'était que dans le pied de la page d'accueil ; absente de l'application et de la fiche des stores. Ne pas la remettre. En ligne avec la refonte.
 - **Film de présentation (`video/`)** : ne se construit plus, plusieurs écrans qu'il montrait ont été refaits depuis l'étape 1. À refaire avec les nouveaux écrans, après la refonte. Ni le site ni ses contrôles n'en dépendent.
 - Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).

@@ -369,7 +369,7 @@ export function TeamTrainingsManager({
         <ErrorState title="Entraînements indisponibles" description={data.error} action={<Button onClick={() => (setData(null), reload())}>Réessayer</Button>} />
       ) : view === "next" ? (
         <>
-          {boardError ?? (currentBoard?.data ? <NextEvents team={team?.name ?? ""} events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} onRemind={setReminding} /> : currentBoard ? null : <ListSkeleton rows={2} />)}
+          {boardError ?? (currentBoard?.data ? <NextEvents team={team?.name ?? ""} events={currentBoard.data.events} now={currentBoard.at} modified={modified} active={active.teamId === teamId ? active.index : 0} onActive={(index) => setActive({ teamId, index })} timezone={timezone} matchHref={matchHref} onOpenTraining={openTraining} onRemind={setReminding} /> : currentBoard ? null : <ListSkeleton rows={2} part />)}
           <section aria-label="Prochaines séances" className="flex flex-col gap-3">
             {upcoming.length ? (
               <DayList
@@ -421,7 +421,7 @@ export function TeamTrainingsManager({
         </>
       ) : view === "past" ? (
         <div className={cn("grid gap-6", !currentBoard?.hidden && "lg:grid-cols-[1.35fr_1fr] lg:items-start")}>
-          {boardError ?? (currentBoard?.data ? <AttendanceHistory history={currentBoard.data.history} all={allSessions.teamId === teamId && allSessions.on} onAll={(on) => setAllSessions({ teamId, on })} timezone={timezone} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={4} />)}
+          {boardError ?? (currentBoard?.data ? <AttendanceHistory history={currentBoard.data.history} all={allSessions.teamId === teamId && allSessions.on} onAll={(on) => setAllSessions({ teamId, on })} timezone={timezone} onOpenTraining={openTraining} /> : currentBoard ? null : <ListSkeleton rows={4} part />)}
           <section aria-labelledby="past-title" className="flex flex-col gap-3">
             <SectionHeader id="past-title" title="Séances passées" />
             {past.length === 0 ? (

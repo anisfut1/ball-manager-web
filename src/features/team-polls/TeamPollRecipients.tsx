@@ -14,7 +14,7 @@ interface Page {
   next: string | null;
 }
 
-const EMPTY: Record<string, string> = { no_response: "Tout le monde a répondu.", answered: "Aucune réponse pour l'instant.", unreachable: "Tout le monde est joignable." };
+const EMPTY: Record<string, string> = { no_response: "Personne à relancer.", answered: "Aucune réponse pour l'instant.", unreachable: "Tout le monde est joignable." };
 
 /** Qui a répondu quoi : sans réponse d'abord, puis les réponses (toutes, ou choix par choix) et les non joignables. */
 export function TeamPollRecipients({ results, load, timezone, remind }: { results: PollResultsDto; load: (params: { status: string; cursor?: string }) => Promise<PollRecipientListDto>; timezone: string; /** Bouton de relance des personnes cochées ; absent : on ne peut pas relancer. */ remind?: (people: readonly PollRecipientDto[], label: string) => ReactNode }) {

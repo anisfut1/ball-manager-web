@@ -49,7 +49,7 @@ export function AppShell({
         Aller au contenu
       </a>
       <Sidebar sections={sections} current={current} workspaces={workspaces} user={user} isPlatformAdmin={isPlatformAdmin} platformLabel={PLATFORM_NAME} variant={variant} licenseeHref={licenseeHref} />
-      <div className="flex min-h-full flex-1 flex-col lg:pl-[var(--sidebar-width)]">
+      <div data-shell className="flex min-h-full flex-1 flex-col lg:pl-[var(--sidebar-width)]">
         <MobileChrome
           sections={sections}
           primary={primary}

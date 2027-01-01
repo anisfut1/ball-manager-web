@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 import { cn } from "./cn";
+import { Ring } from "./Ring";
 
 export type ButtonVariant = "primary" | "ink" | "secondary" | "outline" | "ghost" | "danger" | "danger-ghost" | "success";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -47,7 +47,7 @@ interface CommonProps {
 export function Button({ variant, size, icon, iconRight, loading, className, children, disabled, type = "button", ...props }: CommonProps & ComponentProps<"button">) {
   return (
     <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClasses({ variant, size, className })} {...props}>
-      {loading ? <Loader2 className="animate-spin" aria-hidden /> : icon}
+      {loading ? <Ring /> : icon}
       {children}
       {iconRight}
     </button>
