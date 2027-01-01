@@ -49,6 +49,11 @@ export function hasDerogationAccess(identity: PublicIdentity): boolean {
   return identity.isClubAdmin || identity.derogationRequests.canCreate || identity.derogationRequests.canManage || identity.tables.canManage;
 }
 
+/** « Réservation de salle » : coordinateur ou administrateur, jamais un coach (plan 39). */
+export function canBookVenues(identity: PublicIdentity): boolean {
+  return identity.isClubAdmin || identity.derogationRequests.canManage;
+}
+
 /** `undefined` = résolution en cours, `null` = aucun lien reconnu, sinon identité résolue. */
 export type PublicIdentityState = PublicIdentity | null | undefined;
 

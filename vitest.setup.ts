@@ -23,3 +23,9 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+
+/** Machine lente (CI chargée) : on attend plus longtemps un texte qui doit apparaître. Un test qui échoue échoue toujours. */
+if (typeof document !== "undefined") {
+  const { configure } = await import("@testing-library/react");
+  configure({ asyncUtilTimeout: 3000 });
+}

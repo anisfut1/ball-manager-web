@@ -143,7 +143,7 @@ Sur la fiche, trois étapes dans une carte : Disponibilités, Convocation, Maill
 Une **page**, plus un panneau. Téléphone : « Qui joue ? », « Le rendez-vous », « Tout est bon ? », trois traits en haut, le bouton flotte avec le nombre de joueurs choisis. Ordinateur : joueurs à gauche, rendez-vous et aperçu à droite. Le rendez-vous dit combien de temps avant le match. **Le brouillon s'enregistre tout seul** ; on ne peut envoyer que ce que montre l'aperçu. Juste avant l'envoi, ce qui est à l'écran est réécrit : c'est toujours cela qui part. Salle changée : un rendez-vous à l'ancienne salle suit la nouvelle, et c'est dit. Un convoqué sorti de l'équipe reste visible. Un rendez-vous après le début du match bloque l'envoi. Après l'envoi, retour à la fiche, qui le dit.
 
 ### Relancer
-**Toujours le même panneau**, pour un match, une séance ou un sondage : « Relancer 2 familles », les prénoms, un message facultatif, « Relance 1 sur 3 », « Envoyer la relance », puis copier ou partager. Chez les seniors et en loisir, « joueurs » à la place de « familles », partout : ils répondent eux-mêmes. Bloquée, la ligne dit pourquoi et garde « Copier le message ». Pour un sondage, on ne connaît que le nombre : « Relancer 9 personnes », sans prénoms ni texte à copier. Entraînements, sur ordinateur : « Relancer » et « Rétablir » dans la ligne.
+**Toujours le même panneau**, pour un match, une séance ou un sondage : « Relancer 2 familles », les prénoms, un message facultatif, « Relance 1 sur 3 », « Envoyer la relance », puis copier ou partager. Chez les seniors et en loisir, « joueurs » à la place de « familles », partout : ils répondent eux-mêmes. Bloquée, la ligne dit pourquoi et garde « Copier le message ». Pour un sondage relancé en entier, on ne connaît que le nombre : « Relancer 9 personnes », sans prénoms ni texte à copier ; quelques personnes cochées, elles, sont nommées. Entraînements, sur ordinateur : « Relancer » et « Rétablir » dans la ligne.
 
 ### Maillots
 On choisit, puis on valide. Suggérés d'abord ; les autres en un appui. « Personne pour l'instant » retire.
@@ -272,6 +272,11 @@ L'espace du club et la plateforme vouvoient, les familles et les coachs sont tut
 | Recherche et filtre des joueurs | Gardés dans l'onglet, pas dans l'adresse : on les retrouve en revenant d'une fiche |
 | Classement et Accès, sur les Tables | En haut à droite sur le site (en bas sur la maquette du téléphone et dans l'application) |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
+
+### Relancer quelques personnes, réserver une salle (plan 39, 01/01/2027)
+- « Relancer » relance tous ceux qui n'ont pas répondu. Pour quelques-uns : des cases dans « Qui a répondu quoi », puis « Relancer 3 personnes » ; le panneau les nomme et dit que la relance compte pour tout le sondage.
+- **Réserver une salle est le travail du coordinateur** : il ouvre le planning et le PDF sans compte administrateur. L'administrateur garde l'accès ; un coach ou une famille ne voit rien.
+- Application : « Partager le PDF », créé sur le téléphone. Site : « Exporter en PDF », par l'impression du navigateur.
 
 ## Tenir ce document à jour
 

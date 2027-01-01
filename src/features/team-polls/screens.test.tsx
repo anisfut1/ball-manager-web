@@ -239,11 +239,13 @@ describe("suivre les réponses", () => {
     await open(true);
     for (const part of ["Titre p1", "Question p1 ?", "U13 (F)", "Ouvert", "Ouvert jusqu'au 28 déc., 19:00", "8 réponses, 3 sans réponse", "Envoyé à 12 personnes, dont 11 joignables.", "6 voix, 75 %", "2 voix, 25 %"]) expect(text()).toContain(part);
     expect(await screen.findByText("Lina Exemple")).toBeTruthy();
-    expect(screen.getByText("Pas encore répondu")).toBeTruthy();
+    expect(text()).toContain("U13 (F), pas encore répondu");
   });
 
   it("filtre par réponse : personne, réponse et date ; « Voir plus » ajoute la suite", async () => {
     await open();
+    // La première liste d'abord : sinon c'est elle qui reçoit la réponse préparée pour le filtre.
+    await screen.findByText("Lina Exemple");
     api.recipients.mockResolvedValueOnce({ recipients: [person("Noa", { response: { optionIds: ["o1"], optionLabels: ["Oui"], text: null }, answeredAt: "2026-12-21T17:00:00.000Z" })], total: 2, nextCursor: "suite" });
     fireEvent.change(screen.getByRole("combobox", { name: "Filtrer les personnes" }), { target: { value: "option:o1" } });
     expect(await screen.findByText("Noa Exemple")).toBeTruthy();
@@ -253,6 +255,34 @@ describe("suivre les réponses", () => {
     expect(await screen.findByText("Sacha Exemple")).toBeTruthy();
     expect(screen.getByText("Noa Exemple")).toBeTruthy();
     expect(api.recipients).toHaveBeenLastCalledWith("demo", TOKENS, "p1", { status: "option:o1", cursor: "suite" });
+  });
+
+  it("cocher qui relancer : seules ces personnes, nommées ; le message reste après l'envoi", async () => {
+    api.recipients.mockResolvedValue({ recipients: [person("Lina"), person("Noa")], total: 2, nextCursor: null });
+    api.remind.mockResolvedValue({ reminded: 1, reminders: { used: 1, max: 3, nextAllowedAt: null, history: [] } });
+    await open();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Choisir Noa Exemple" }));
+    click("Relancer 1 personne");
+    expect((await dialog()).textContent).toContain("Noa");
+    await confirmWith("Envoyer la relance");
+    await waitFor(() => expect(api.remind).toHaveBeenCalledWith("demo", TOKENS, "p1", { licencieIds: ["Noa"] }));
+    expect(await screen.findByText("1 personne relancée")).toBeTruthy();
+  });
+
+  it("l'API n'a personne à relancer dans ce choix (le coach lui-même) : le dit, sans prétendre que tous ont répondu", async () => {
+    api.remind.mockRejectedValue(new ApiError(409, "NOTHING_TO_REMIND", "x"));
+    await open();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Choisir Lina Exemple" }));
+    click("Relancer 1 personne");
+    await confirmWith("Envoyer la relance");
+    expect(await screen.findByText(/Personne à relancer dans ce choix.*ou c'est toi/)).toBeTruthy();
+  });
+
+  it.each([["clos", { open: false }], ["d'un autre, en lecture", { canManage: false }]])("sondage %s : rien à cocher", async (_label, over) => {
+    api.results.mockResolvedValue(results(over));
+    await open();
+    await screen.findByText("Lina Exemple");
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
   it("texte libre : réponse entière, ni barres ni filtre par choix", async () => {

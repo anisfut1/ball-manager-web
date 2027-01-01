@@ -1,6 +1,6 @@
 import { CalendarRange, Globe } from "lucide-react";
 import { requireClubContext } from "@/lib/tenancy/club-context";
-import { isClubAdmin } from "@/lib/permissions/roles";
+import { hasAnyRole, isClubAdmin, VENUE_BOOKING_ROLES } from "@/lib/permissions/roles";
 import { getShellIdentity } from "@/components/shell/session";
 import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
@@ -54,7 +54,7 @@ export default async function MatchsPage({
         description="Calendrier, résultats et compositions, à jour avec la FFBB et FBI"
         actions={
           <>
-            {isAdmin ? (
+            {hasAnyRole(club.roles, VENUE_BOOKING_ROLES) ? (
               <ButtonLink href={`/c/${clubSlug}/matchs/reservation-salle`} variant="secondary" icon={<CalendarRange />}>
                 Réservation de salle
               </ButtonLink>

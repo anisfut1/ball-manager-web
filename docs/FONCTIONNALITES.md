@@ -247,7 +247,7 @@ Appels faits **au chargement** de la page (côté serveur). Les actions (boutons
 | `/entrainements` | coach, admin | `clubs.teams` ; puis `teamLife.listSeries/listTrainings`, `derogationRequests.context` (gymnases) |
 | `/equipes` | membre | `clubs.teams` |
 | `/equipes/{id}` | membre | puis `teamLife.teamOverview`, `teamLife.planning` (navigateur) |
-| `/matchs/reservation-salle` | admin | `clubs.teams`, `matches.list` |
+| `/matchs/reservation-salle` | admin, coordinateur | `clubs.teams`, `matches.list` |
 | `/sondages` | admin, coordinateur | `polls.list` |
 | `/sondages/nouveau` | admin, coordinateur | `polls.categories`, `polls.teams` |
 | `/sondages/{id}` | selon le rôle | `polls.get`, `polls.results` |
@@ -279,6 +279,7 @@ Dans le menu, `/admin/issues`, `/admin/derogations` et `/admin/feuilles` sont le
 | `/login`, `/bienvenue`, `/mot-de-passe-oublie` | aucun (Supabase Auth / `POST /account/password-reset` à l'envoi) |
 | Toute page `/public/{club}/…` | `GET /public/clubs/{slug}/viewer`, seulement si le navigateur a une session (en-tête) |
 | `/public/{club}/matchs` | `GET /public/clubs/{slug}`, `…/matches` (paginé), `…/teams` |
+| `/public/{club}/matchs/reservation-salle` (coordinateur, admin) | `…/matches` (le mois), `…/teams` |
 | `/public/{club}/matchs/{id}` | `…/matches/{mid}`, `…/documents` |
 | `/public/{club}/resultats` | `…/matches`, `…/standings` |
 | `/public/{club}/partage[?equipe=]`, `/public/{club}/matchs/{id}/partage` | image d'un lien partagé : `GET /public/clubs/{slug}`, puis `…/matches` et `…/standings`, ou `…/matches/{mid}` ; logos : `GET /public/logos/{id}` ou notre stockage |
@@ -405,6 +406,7 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
 **2027-01-01**
+- **Relance au choix et réservation de salle** (plan 39, pas en ligne) : les coachs cochent, parmi les « Sans réponse », les personnes à relancer (`licencieIds`, déjà accepté par l'API) ; « Tout choisir » ne prend que les personnes affichées ; une telle relance compte pour tout le sondage. « Réservation de salle » s'ouvre aux coordinateurs, dans l'espace du club (`VENUE_BOOKING_ROLES`) et dans celui des licenciés (`/public/{club}/matchs/reservation-salle`, `canBookVenues`), avec les matchs publics.
 - **Refonte, administration, lot 4** (plan 38, pas en ligne) : Sondages du club en trois vues (en cours, brouillons, terminés) ; création en trois étapes sur téléphone, qui dit à combien de personnes le sondage part ; résultats, personnes et relances sur une page ; Plateforme en deux vues (clubs, maintenance), ajout d'un club dans un panneau. Tout l'espace du club vouvoie, y compris les écrans partagés avec les coachs ; « synchronisation » et « Impossible de » disparaissent des écrans.
 - **Refonte, administration, lot 3** (plan 38, pas en ligne) : Réglages passe de cinq à quatre pages, « Connexions » réunit Intégrations et Synchronisation ; le club se lit, chaque ligne ouvre son panneau ; Gymnases en deux vues ; Tâches des coachs avec avancement, filtre par coach et historique ; Réservation de salle, un mois à la fois, sans compter les matchs annulés ou reportés. Une mise à jour FFBB ratée n'est plus annoncée en vert.
 - **Refonte, administration, lot 2** (plan 38, pas en ligne) : Joueurs, une ligne par personne et un seul filtre ; la fiche se lit, chaque ligne ouvre son panneau (équipes et rôles, coordonnées, accès), dix chiffres par match dépliés ; « Qui a son espace ? » (`/joueurs/acces`) réunit demandes, invitations et comptes ; Tables de marque, une semaine à la fois, filtre par équipe, on choisit une personne puis on valide.

@@ -43,3 +43,6 @@ export function isClubAdmin(roles: readonly ClubRole[]): boolean {
  * ball-manager-back (la portée fine par équipe y est appliquée).
  */
 export const DEROGATION_REQUEST_ROLES: readonly ClubRole[] = ["club_admin", "correspondant_club", "coach"];
+
+/** « Réservation de salle » : coordinateur et administrateur, jamais un coach (plan 39). Même règle que `canBookVenues` côté licenciés. */
+export const VENUE_BOOKING_ROLES: readonly ClubRole[] = ["club_admin", "correspondant_club"];

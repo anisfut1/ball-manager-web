@@ -93,6 +93,7 @@ describe("planning « Réservation salle »", () => {
     expect(compareTeams("U9", "U11")).toBeLessThan(0);
     expect(compareTeams("Séniors 2", "U18")).toBeGreaterThan(0);
     expect(parseBookingMonth("2026-13", "Europe/Paris", new Date("2026-10-20T10:00:00Z"))).toEqual({ year: 2026, month: 10 });
+    expect(parseBookingMonth("9999-12", "Europe/Paris", new Date("2026-10-20T10:00:00Z"))).toEqual({ year: 2026, month: 10 });
     expect(parseBookingMonth("2027-02", "Europe/Paris", new Date())).toEqual({ year: 2027, month: 2 });
     expect(shiftMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
     expect(shiftMonth(2027, 1, -1)).toEqual({ year: 2026, month: 12 });

@@ -21,6 +21,8 @@ import { RemindButton } from "@/features/polls/RemindButton";
 import { ResultsVisibilitySwitch } from "@/features/polls/ResultsVisibilitySwitch";
 import { ReminderEntries } from "@/features/polls/ReminderHistory";
 import { ReopenPollAction } from "@/features/polls/ReopenPollAction";
+import type { PollRemindDto } from "@/lib/api/polls";
+import { useToast } from "@/lib/ui/use-toast";
 import { ApiError } from "@/lib/api/errors";
 import { CountsRow } from "@/features/team-life/CountsRow";
 import { CoachGate } from "./CoachGate";
@@ -38,6 +40,8 @@ type State = { kind: "loading" } | { kind: "missing" } | { kind: "failed"; messa
 function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: string; pollId: string; timezone: string; justSent: boolean; tokens: string[] }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [version, setVersion] = useState(0);
+  // Le bouton des personnes cochées disparaît une fois la relance partie : la page garde le message.
+  const [toast, setToast] = useToast();
   const reload = useCallback(() => setVersion((n) => n + 1), []);
 
   useEffect(() => {
@@ -97,8 +101,18 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
   const end = results.open ? `Ouvert ${until.charAt(0).toLowerCase()}${until.slice(1)}` : `Clos le ${formatDateTime(summary?.closedAt ?? results.closesAt, timezone)}`;
   const sent = results.reminders.used;
 
+  const remindProps = {
+    client: { remind: (id: string, body: PollRemindDto) => publicTeamPolls.remind(clubSlug, tokens, id, body) },
+    pollId,
+    quota: results.reminders,
+    timezone,
+    onReminded: reload,
+    describeError: teamRemindError,
+  };
+
   return (
     <div className="flex flex-col gap-6">
+      {toast ? <Toast message={toast} /> : null}
       <PageHeader
         back={back}
         title={heading}
@@ -132,17 +146,7 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
                 {results.nextAutoReminderAt ? <p className="text-sm text-muted">Relance automatique le {formatDateTime(results.nextAutoReminderAt, timezone)}</p> : null}
               </div>
               {results.open && totals.noResponse > 0 ? (
-                <RemindButton
-                  client={{ remind: (id, body) => publicTeamPolls.remind(clubSlug, tokens, id, body) }}
-                  pollId={pollId}
-                  quota={results.reminders}
-                  timezone={timezone}
-                  count={totals.noResponse}
-                  label="Relancer"
-                  reasonBelow
-                  onReminded={reload}
-                  describeError={teamRemindError}
-                />
+                <RemindButton {...remindProps} count={totals.noResponse} label="Relancer" reasonBelow />
               ) : null}
             </div>
           </section>
@@ -163,7 +167,7 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
         <div className="flex min-w-0 flex-col gap-4">
           <div className="surface-card divide-y divide-border px-5">
             <PollFold icon={<Users />} title="Qui a répondu quoi" detail={`${plural(totals.answered, "réponse")}, ${totals.noResponse} sans réponse`}>
-              <TeamPollRecipients results={results} load={loadRecipients} timezone={timezone} />
+              <TeamPollRecipients results={results} load={loadRecipients} timezone={timezone} remind={results.open && results.canManage !== false ? (people, label) => <RemindButton {...remindProps} count={people.length} label={label} people={people} variant="secondary" announce={setToast} /> : undefined} />
             </PollFold>
             <PollFold icon={<Bell />} title="Relances" detail={sent ? `${sent} sur ${results.reminders.max} envoyée${sent > 1 ? "s" : ""}` : "Aucune pour l'instant"}>
               <ReminderEntries reminders={results.reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />

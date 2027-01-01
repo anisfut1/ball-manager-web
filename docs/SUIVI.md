@@ -76,6 +76,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
 | [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Prêt** : essayé sur un iPhone et un Android le 31/12, envoi en attente |
 | [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Étape 3 (coachs) : maquettes validées, les trois lots sont codés (entraînements, séance, appel ; convocation, relance, maillots ; sondages, dérogations). Étape 4 (club et administration) : les quatre lots sont codés. Ensuite : essai sur de vrais appareils, mise en ligne, puis étape 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
+| [39](../design-plans/39-relance-au-choix-et-reservation.md) | Relancer quelques personnes ; réservation de salle pour les coordinateurs | **Validé**, codé dans la branche de refonte, avant l'essai sur téléphones |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4, lot 1 (accueil, menu, Suivi) : fusionné dans la branche de refonte ;
@@ -84,6 +85,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 - étape 4, lot 2 (joueurs, fiche, accès, tables) : codé. Manques de l'API à décider : « Responsable des tables » n'est pas un rôle de la fiche ; une notification de table ne dit pas la semaine du match ;
 - étape 4, lot 3 (réglages, connexions, tâches, réservation) : codé. L'API ne donne ni date ni résultat par action FBI (la maquette en montrait) ; seules les mises à jour FFBB ont un historique ;
 - étape 4, lot 4 (sondages du club, plateforme, vouvoiement et mots partout) : codé. Le ton est porté par `FormalTone`, et deux tests empêchent le retour du tutoiement et des mots abandonnés ;
+- **à faire dans l'API** : elle ne relance jamais le coach qui envoie la relance d'un sondage d'équipe, mais le compte et le liste parmi les « Sans réponse » ; il peut donc se cocher, et le nombre annoncé dépasse d'un celui des personnes relancées ;
 - **à faire dans l'API au moment de la mise en ligne** : ses messages parlent encore de « Intégrations », « synchronisation » et « poste du club » ; les nouveaux mots sont « Connexions », « mise à jour » et « ordinateur du club » ;
 - à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 
