@@ -396,6 +396,10 @@ L'état des chantiers et les prochaines étapes sont dans [`SUIVI.md`](SUIVI.md)
 
 Les plus récentes d'abord. Historique complet : `git log` des deux dépôts et [`docs/migration/CHANGELOG.md`](migration/CHANGELOG.md).
 
+**2027-01-01**
+- **Fiche d'une personne** : changer ses équipes dans « Équipes et rôles », puis enregistrer le profil sans recharger la page, ne remet plus l'ancienne équipe. L'équipe n'est envoyée que si elle est choisie dans le profil.
+- **Demande officielle (FBI)** : si la conversation change de créneau pendant que la page est ouverte, le formulaire prend le nouveau. Ce qui a déjà été saisi reste.
+
 **2026-12-31**
 - **L'application sur les stores** (plan 35) : logos App Store et Google Play en bas des pages publiques, sur la connexion de l'espace club et sur l'aide ; bannière de Safari sur iPhone. Ils remplacent « Ajouter à l'écran d'accueil ».
 - **Une seule connexion en ligne** (plan 34, lot 1), préparée le 28.
