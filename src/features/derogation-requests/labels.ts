@@ -24,8 +24,13 @@ export function statusMeta(status: DerogationRequestStatus, manager: boolean): {
   }
 }
 
+type Seen = Pick<DerogationRequestSummaryDto, "status" | "createdByMe">;
+
+/** Un coordinateur qui coache aussi : sa propre demande à revoir l'attend comme n'importe quel coach. */
+export const actsAsManager = (request: Seen, manager: boolean): boolean => manager && !(request.status === "NEEDS_CHANGE" && request.createdByMe);
+
 /** On attend la réponse de cette personne. */
-export const awaitsMe = (request: Pick<DerogationRequestSummaryDto, "status">, manager: boolean): boolean => request.status === (manager ? "REQUESTED" : "NEEDS_CHANGE");
+export const awaitsMe = (request: Seen, manager: boolean): boolean => request.status === (actsAsManager(request, manager) ? "REQUESTED" : "NEEDS_CHANGE");
 
 export const ACTION_LABELS: Record<DerogationAction, string> = {
   TAKE_IN_CHARGE: "Je m'en occupe",

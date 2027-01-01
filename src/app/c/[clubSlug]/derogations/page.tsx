@@ -50,7 +50,7 @@ export default async function DerogationRequestsPage({ params }: { params: Promi
         </Notice>
       ) : null}
 
-      <RequestSections requests={list.requests} manager={manager} canCreate={context.canCreate} timezone={context.timezone} basePath={base} source={{ kind: "club", clubId: club.id }} />
+      <RequestSections requests={list.requests} manager={manager} canCreate={context.canCreate} timezone={context.timezone} basePath={base} source={{ kind: "club", clubId: club.id }} now={new Date().toISOString()} />
     </PageContainer>
   );
 }

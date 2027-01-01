@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import type { TeamPollSummaryDto } from "@/lib/api/polls";
 import { StatusBadge } from "@/components/ui/Badge";
 import { expectedCount, formatDay, pollHeading, responseRate, untilLabel } from "@/features/polls/format";
@@ -26,7 +27,10 @@ export function TeamPollRow({ poll, clubSlug, timezone, showTeams }: { poll: Tea
         <span className="type-numeric">
           <b className="font-semibold">{poll.answered}</b> réponse{poll.answered > 1 ? "s" : ""} sur {expectedCount(poll.answered, poll.noResponse)}
         </span>
-        <span className="text-muted">{end}</span>
+        <span className="inline-flex items-center gap-1 text-muted">
+          {end}
+          <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
+        </span>
       </span>
     </Link>
   );

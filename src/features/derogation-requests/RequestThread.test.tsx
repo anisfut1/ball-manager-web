@@ -23,7 +23,7 @@ afterEach(cleanup);
 it("le match, l'ancienne et la nouvelle date, la salle, qui demande et quand, les créneaux d'avant", () => {
   const old = { id: "p", requestedStartAt: "2099-01-24T10:00:00.000Z", requestedEndAt: "", venue: VENUES[1]!, isCustomWeekday: false, proposedByDisplayName: "Alix", createdAt: "" };
   show({ proposals: [old, { ...old, id: "q" }] });
-  for (const part of ["U13 F contre", "Envoyée", "Aujourd'hui", "Samedi 17 janvier18:00", "Demandé", "Dimanche 18 janvier11:00", "Gymnase Municipal, jusqu'à 13:00. Demandée par Alix le 4 janvier", "Le créneau proposé avant", "Halle des Sports, par Alix"]) expect(text()).toContain(part);
+  for (const part of ["U13 F contre", "Envoyée", "Aujourd'hui", "Samedi 17 janvier18:00", "Demandé", "Dimanche 18 janvier11:00", "18:00Gymnase Municipal", "Fin prévue à 13:00. Demandée par Alix le 4 janvier", "Le créneau proposé avant", "Halle des Sports, par Alix"]) expect(text()).toContain(part);
 });
 
 it("à revoir : « Proposer un autre créneau » est l'action principale ; sinon elle reste, en gris", () => {
@@ -67,6 +67,36 @@ it("coordinateur : toutes ses actions et la demande officielle, une seule en noi
   for (const name of ["Je m'en occupe", "Marquer comme traitée", "Ce n'est pas possible", "Faire la demande officielle (FBI)"]) expect(button(name)).toBeTruthy();
   expect(["Je m'en occupe", "Marquer comme traitée", "Ce n'est pas possible"].filter((name) => button(name).className.includes("bg-foreground"))).toEqual(["Je m'en occupe"]);
   expect(screen.queryByRole("button", { name: "Annuler la demande" })).toBeNull();
+});
+
+it("admin : peut proposer un créneau, mais « Je m'en occupe » reste la seule action noire", () => {
+  show({ permissions: { canMessage: true, canPropose: true, actions: ["TAKE_IN_CHARGE"], canSubmitOfficial: false } }, true);
+  expect(button("Proposer un autre créneau").className).not.toContain("bg-foreground");
+});
+
+it("marquer comme traitée : définitif, donc confirmé ; un échec se lit", async () => {
+  api.action.mockRejectedValue(new Error("réseau"));
+  show({ permissions: { canMessage: true, canPropose: false, actions: ["COMPLETE"], canSubmitOfficial: false } }, true);
+  fireEvent.click(button("Marquer comme traitée"));
+  expect(api.action).not.toHaveBeenCalled();
+  fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Marquer comme traitée" }));
+  expect(await screen.findByText(/Ça n'a pas marché/)).toBeTruthy();
+});
+
+it("refus avec message : l'échec s'écrit dans le panneau, le message reste", async () => {
+  api.action.mockRejectedValue(new Error("réseau"));
+  show({ permissions: { canMessage: true, canPropose: false, actions: ["REQUEST_CHANGE"], canSubmitOfficial: false } }, true);
+  fireEvent.click(button("Ce n'est pas possible"));
+  const panel = within(screen.getByRole("dialog"));
+  fireEvent.change(panel.getByRole("textbox"), { target: { value: "Tournoi ce jour-là" } });
+  fireEvent.click(panel.getByRole("button", { name: "Demander un autre créneau" }));
+  expect(await panel.findByText(/Ça n'a pas marché/)).toBeTruthy();
+});
+
+it("calendrier officiel changé depuis : l'ancienne date n'est plus « Aujourd'hui »", () => {
+  show({ officialSchedule: { currentScheduledAt: "2099-01-25T10:00:00.000Z", changedSinceRequest: true, matchesCurrentProposal: false } });
+  expect(text()).toContain("Au départ");
+  expect(text()).not.toContain("Aujourd'hui");
 });
 
 it("juste envoyée : dit une fois, l'adresse est nettoyée", () => {

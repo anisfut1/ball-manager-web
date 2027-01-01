@@ -58,7 +58,7 @@ export function VenuePlanning({ availability, selected, onSelect, localTime }: {
               </p>
             </header>
             {rows.length === 0 ? <p className="py-4 text-[15px] text-muted">Aucun créneau ce jour-là</p> : null}
-            <ul className="divide-y divide-border">
+            <ul role="radiogroup" aria-label={`Heures, ${displayName(lane.venue.name)}`} className="divide-y divide-border">
               {rows.map((row) =>
                 row.kind === "busy" ? (
                   <li key={row.key} className="flex min-h-[52px] items-center gap-4 py-2 text-[15px] text-muted">
@@ -75,7 +75,7 @@ export function VenuePlanning({ availability, selected, onSelect, localTime }: {
                       </span>
                       <input
                         type="radio"
-                        name="creneau"
+                        name={`creneau-${lane.venue.id}`}
                         className="peer sr-only"
                         checked={selected?.venueId === lane.venue.id && selected.startAt === row.slot.startAt}
                         onChange={() => onSelect({ venueId: lane.venue.id, venueName: lane.venue.name, startAt: row.slot.startAt, endAt: row.slot.endAt, localStart: row.slot.localStart, localEnd: row.slot.localEnd, warnings: row.slot.warnings })}

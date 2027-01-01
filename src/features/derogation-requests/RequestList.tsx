@@ -1,25 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarClock, ChevronRight, Plus } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
+import { Toast } from "@/components/ui/Toast";
 import { cn } from "@/components/ui/cn";
 import { displayName } from "@/lib/ui/display-name";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import type { DerogationRequestStatus, DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
 import type { DerogationSource } from "./client";
 import { DeleteRequestButton } from "./DeleteRequestButton";
-import { awaitsMe, briefDateTime, formatRelative, isArchivedRequest, requestTitle, statusMeta } from "./labels";
+import { ACTIVE_STATUSES, awaitsMe, briefDateTime, formatRelative, isArchivedRequest, requestTitle, statusMeta } from "./labels";
 import { RequestStatusBadge } from "./parts";
 
-const ACTIVE: DerogationRequestStatus[] = ["REQUESTED", "IN_PROGRESS", "NEEDS_CHANGE"];
-const ALL: DerogationRequestStatus[] = [...ACTIVE, "COMPLETED", "CANCELLED"];
+const ALL: readonly DerogationRequestStatus[] = [...ACTIVE_STATUSES, "COMPLETED", "CANCELLED"];
 
 /**
  * Demandes de dérogation internes : suivi du coach ou boîte du coordinateur (plan 38). Deux vues, un filtre par état,
@@ -33,6 +33,7 @@ export function RequestSections({
   canCreate = false,
   source,
   onDeleted,
+  now: rendered,
 }: {
   requests: DerogationRequestSummaryDto[];
   manager: boolean;
@@ -42,12 +43,26 @@ export function RequestSections({
   /** Pour le bouton Supprimer des archives (coordinateur) ; absent : pas de suppression. */
   source?: DerogationSource;
   onDeleted?: (id: string) => void;
+  /** Heure du serveur, quand c'est lui qui dessine la page : même « il y a 5 min » des deux côtés. */
+  now?: string;
 }) {
   const params = useSearchParams();
   const pathname = usePathname();
-  const [now] = useState(() => new Date());
+  const router = useRouter();
+  const [now] = useState(() => (rendered ? new Date(rendered) : new Date()));
+  const [deleted, setDeleted] = useState(false);
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = setTimeout(() => setDeleted(false), 4000);
+    return () => clearTimeout(timer);
+  }, [deleted]);
+  const remove = (id: string) => {
+    setDeleted(true);
+    if (onDeleted) onDeleted(id);
+    else router.refresh();
+  };
   const archives = params.get("vue") === "archives";
-  const states = archives ? ALL : ACTIVE;
+  const states = archives ? ALL : ACTIVE_STATUSES;
   const status = states.find((s) => s === params.get("etat")) ?? null;
   const inView = requests.filter((r) => isArchivedRequest(r, now) === archives);
   const shown = inView.filter((r) => !status || r.status === status);
@@ -65,7 +80,7 @@ export function RequestSections({
       {items.map((r) => (
         <li key={r.id} className="flex flex-wrap items-center gap-x-3">
           <RequestRow request={r} manager={manager} timezone={timezone} href={`${basePath}/${r.id}`} now={now} />
-          {archives && manager && source && (r.status === "COMPLETED" || r.status === "CANCELLED") ? <DeleteRequestButton source={source} requestId={r.id} title={requestTitle(r.match)} onDeleted={onDeleted} /> : null}
+          {archives && manager && source && (r.status === "COMPLETED" || r.status === "CANCELLED") ? <DeleteRequestButton source={source} requestId={r.id} title={requestTitle(r.match)} onDeleted={remove} /> : null}
         </li>
       ))}
     </ul>
@@ -139,7 +154,7 @@ export function RequestSections({
 
       {waiting.length ? (
         <section aria-labelledby="sec-waiting" className="flex flex-col gap-3">
-          <SectionHeader id="sec-waiting" title="On attend ta réponse" className="px-1" />
+          <SectionHeader id="sec-waiting" title="On attend ta réponse" className="px-1" action={<Count n={waiting.length} />} />
           {list(waiting)}
         </section>
       ) : null}
@@ -150,17 +165,22 @@ export function RequestSections({
             title={archives ? "Archives" : "En cours"}
             className="px-1"
             action={
-              <span className="type-numeric text-sm text-muted">
-                {rest.length} demande{rest.length > 1 ? "s" : ""}
-              </span>
+              <Count n={rest.length} />
             }
           />
           {list(rest)}
         </section>
       ) : null}
+      {deleted ? <Toast message="Demande supprimée" /> : null}
     </div>
   );
 }
+
+const Count = ({ n }: { n: number }) => (
+  <span className="type-numeric text-sm text-muted">
+    {n} demande{n > 1 ? "s" : ""}
+  </span>
+);
 
 function RequestRow({ request: r, manager, timezone, href, now }: { request: DerogationRequestSummaryDto; manager: boolean; timezone: string; href: string; now: Date }) {
   const info = [r.requestedVenue ? displayName(r.requestedVenue.name) : "Extérieur", manager ? r.requesterDisplayName : null, r.isCustomWeekday ? "En semaine" : null].filter(Boolean).join(", ");
@@ -171,7 +191,7 @@ function RequestRow({ request: r, manager, timezone, href, now }: { request: Der
           <span className="flex items-start justify-between gap-3">
             <span className="text-reflow min-w-0 text-base font-semibold leading-snug tracking-[-0.02em] text-foreground">{r.match.opponentName ? requestTitle(r.match) : `${requestTitle(r.match)}, adversaire à confirmer`}</span>
             <span className="shrink-0 @3xl:hidden">
-              <RequestStatusBadge status={r.status} manager={manager} size="sm" />
+              <RequestStatusBadge request={r} manager={manager} size="sm" />
             </span>
           </span>
           <span className="type-numeric mt-1 flex flex-wrap items-center gap-x-1.5 text-[15px]">
@@ -195,7 +215,7 @@ function RequestRow({ request: r, manager, timezone, href, now }: { request: Der
           ) : null}
         </span>
         <span className="hidden justify-self-end @3xl:block">
-          <RequestStatusBadge status={r.status} manager={manager} size="sm" />
+          <RequestStatusBadge request={r} manager={manager} size="sm" />
         </span>
       </span>
       <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />

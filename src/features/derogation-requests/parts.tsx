@@ -1,10 +1,10 @@
 import { StatusBadge } from "@/components/ui/Badge";
 import { displayName } from "@/lib/ui/display-name";
-import type { DerogationMatchRefDto, DerogationRequestStatus } from "@/lib/api/derogationRequests";
-import { formatShortDateTime, requestTitle, statusMeta, teamLabel } from "./labels";
+import type { DerogationMatchRefDto, DerogationRequestSummaryDto } from "@/lib/api/derogationRequests";
+import { actsAsManager, formatShortDateTime, requestTitle, statusMeta, teamLabel } from "./labels";
 
-export function RequestStatusBadge({ status, manager = false, size = "md" }: { status: DerogationRequestStatus; /** Vu par le coordinateur : « À traiter », « Chez le coach ». */ manager?: boolean; size?: "sm" | "md" }) {
-  const meta = statusMeta(status, manager);
+export function RequestStatusBadge({ request, manager = false, size = "md" }: { request: Pick<DerogationRequestSummaryDto, "status" | "createdByMe">; /** Vu par le coordinateur : « À traiter », « Chez le coach ». */ manager?: boolean; size?: "sm" | "md" }) {
+  const meta = statusMeta(request.status, actsAsManager(request, manager));
   return (
     <StatusBadge tone={meta.tone} size={size}>
       {meta.label}

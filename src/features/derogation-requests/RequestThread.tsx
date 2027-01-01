@@ -6,7 +6,7 @@ import { CalendarCheck2, CheckCircle2, ChevronDown, ChevronRight, Hand, SendHori
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, IconButton } from "@/components/ui/Button";
 import { useConfirm } from "@/components/ui/Dialog";
-import { Field, Textarea } from "@/components/ui/Field";
+import { Field, FormMessage, Textarea } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toast } from "@/components/ui/Toast";
@@ -32,7 +32,8 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
   const [request, setRequest] = useState(initial);
   const [toast, setToast] = useState<string | null>(justSent ? "Demande envoyée au coordinateur" : null);
   const [busy, setBusy] = useState<DerogationAction | "message" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** L'échec s'écrit à l'endroit de l'action (REGLES_UI.md §4). */
+  const [error, setError] = useState<{ at: DerogationAction | "message"; text: string } | null>(null);
   const [changeOpen, setChangeOpen] = useState(false);
   const [proposeOpen, setProposeOpen] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
@@ -57,7 +58,11 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
 
   async function act(action: DerogationAction, message?: string) {
     if (action === "CANCEL") {
-      const ok = await confirm({ title: "Annuler la demande ?", description: "Le coordinateur verra que la demande est annulée. Tu pourras en refaire une ensuite.", confirmLabel: "Annuler la demande", cancelLabel: "Retour", destructive: true });
+      const ok = await confirm({ title: "Annuler la demande ?", description: request.createdByMe || !manager ? "Le coordinateur verra que la demande est annulée. Tu pourras en refaire une ensuite." : `${request.requesterDisplayName} verra que la demande est annulée, et pourra en refaire une.`, confirmLabel: "Annuler la demande", cancelLabel: "Retour", destructive: true });
+      if (!ok) return;
+    }
+    if (action === "COMPLETE") {
+      const ok = await confirm({ title: "Marquer comme traitée ?", description: "La conversation se ferme et la demande passe dans les archives. Le calendrier officiel se met à jour par la FFBB.", confirmLabel: "Marquer comme traitée" });
       if (!ok) return;
     }
     setBusy(action);
@@ -73,7 +78,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
       applied(next, toasts[action]);
       setChangeOpen(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Action impossible pour le moment.");
+      setError({ at: action, text: err instanceof ApiError ? err.message : "Ça n'a pas marché. Réessaie dans un instant." });
     } finally {
       setBusy(null);
     }
@@ -92,17 +97,17 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
 
       <header className="flex flex-col gap-3">
         <h1 className="type-title text-foreground">{request.match.opponentName ? requestTitle(request.match) : `${requestTitle(request.match)}, adversaire à confirmer`}</h1>
-        <RequestStatusBadge status={request.status} manager={manager} />
+        <RequestStatusBadge request={request} manager={manager} />
       </header>
 
       <div className="surface-card flex flex-col gap-4 p-5">
         <dl className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-          <Slot label="Aujourd'hui" iso={request.originalScheduledAt} timezone={timezone} struck />
+          <Slot label={request.officialSchedule.changedSinceRequest ? "Au départ" : "Aujourd'hui"} iso={request.originalScheduledAt} place={request.match.venueName} timezone={timezone} struck />
           <ChevronRight aria-hidden className="size-[18px] text-muted" />
-          <Slot label="Demandé" iso={request.requestedStartAt} timezone={timezone} />
+          <Slot label="Demandé" iso={request.requestedStartAt} place={request.requestedVenue?.name ?? null} timezone={timezone} />
         </dl>
         <p className="text-reflow border-t border-border pt-3.5 text-sm text-muted">
-          {request.requestedVenue ? displayName(request.requestedVenue.name) : "À l'extérieur, à confirmer avec le club adverse"}, jusqu&apos;à {formatTime(request.requestedEndAt, timezone)}. Demandée par {request.requesterDisplayName} le {formatDay(request.createdAt, timezone)}
+          {request.requestedVenue ? "" : "À l'extérieur, à confirmer avec le club adverse. "}Fin prévue à {formatTime(request.requestedEndAt, timezone)}. Demandée par {request.requesterDisplayName} le {formatDay(request.createdAt, timezone)}
         </p>
 
         <OfficialSchedule request={request} timezone={timezone} />
@@ -172,16 +177,12 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
       </div>
 
       {request.permissions.canPropose ? (
-        <Button variant={awaitsMe(request, manager) ? "primary" : "secondary"} size="lg" className="sm:self-start" onClick={() => setProposeOpen(true)}>
+        <Button variant={request.status === "NEEDS_CHANGE" && awaitsMe(request, manager) ? "primary" : "secondary"} size="lg" className="sm:self-start" onClick={() => setProposeOpen(true)}>
           Proposer un autre créneau
         </Button>
       ) : null}
 
-      {error ? (
-        <Notice tone="danger" live>
-          {error}
-        </Notice>
-      ) : null}
+      {error?.at === "TAKE_IN_CHARGE" || error?.at === "COMPLETE" ? <FormMessage tone="danger">{error.text}</FormMessage> : null}
 
       <Timeline messages={request.messages} timezone={timezone} />
 
@@ -197,7 +198,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
               router.refresh();
               return true;
             } catch (err) {
-              setError(err instanceof ApiError ? err.message : "Message non envoyé. Réessaie.");
+              setError({ at: "message", text: err instanceof ApiError ? err.message : "Message non envoyé. Réessaie." });
               return false;
             } finally {
               setBusy(null);
@@ -208,13 +209,16 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
         <p className="text-center text-sm text-muted">{active ? "Tu peux lire cette conversation, sans y répondre." : "Conversation close."}</p>
       )}
 
+      {error?.at === "message" ? <FormMessage tone="danger">{error.text}</FormMessage> : null}
       {actions.includes("CANCEL") ? (
         <Button variant="danger-ghost" className="self-center" loading={busy === "CANCEL"} onClick={() => void act("CANCEL")}>
           {ACTION_LABELS.CANCEL}
         </Button>
       ) : null}
 
-      <RequestChangeSheet open={changeOpen} onClose={() => setChangeOpen(false)} busy={busy === "REQUEST_CHANGE"} onSubmit={(message) => act("REQUEST_CHANGE", message)} />
+      {error?.at === "CANCEL" ? <FormMessage tone="danger">{error.text}</FormMessage> : null}
+
+      <RequestChangeSheet open={changeOpen} onClose={() => setChangeOpen(false)} busy={busy === "REQUEST_CHANGE"} error={error?.at === "REQUEST_CHANGE" ? error.text : null} onSubmit={(message) => act("REQUEST_CHANGE", message)} />
       {request.permissions.canPropose ? (
         <ProposeSheet
           open={proposeOpen}
@@ -233,7 +237,7 @@ export function RequestThread({ source, initial, timezone, venues, manager, just
   );
 }
 
-function Slot({ label, iso, timezone, struck }: { label: string; iso: string | null; timezone: string; struck?: boolean }) {
+function Slot({ label, iso, place, timezone, struck }: { label: string; iso: string | null; place: string | null; timezone: string; struck?: boolean }) {
   return (
     <div className="text-reflow min-w-0">
       <dt className="text-sm text-muted">{label}</dt>
@@ -248,6 +252,7 @@ function Slot({ label, iso, timezone, struck }: { label: string; iso: string | n
           "Date à confirmer"
         )}
       </dd>
+      {place ? <dd className="text-sm text-muted">{displayName(place)}</dd> : null}
     </div>
   );
 }
@@ -345,7 +350,7 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (body: string) => P
   );
 }
 
-function RequestChangeSheet({ open, onClose, busy, onSubmit }: { open: boolean; onClose: () => void; busy: boolean; onSubmit: (message: string) => void }) {
+function RequestChangeSheet({ open, onClose, busy, error, onSubmit }: { open: boolean; onClose: () => void; busy: boolean; error: string | null; onSubmit: (message: string) => void }) {
   const [message, setMessage] = useState("");
   const [touched, setTouched] = useState(false);
   const missing = !message.trim();
@@ -376,6 +381,7 @@ function RequestChangeSheet({ open, onClose, busy, onSubmit }: { open: boolean; 
       <Field label="Message au coach" required error={touched && missing ? "Un message est obligatoire." : undefined}>
         {(props) => <Textarea {...props} rows={5} maxLength={3000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Ex. : le gymnase est réservé pour un tournoi ce week-end-là." />}
       </Field>
+      {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
     </Sheet>
   );
 }
@@ -400,6 +406,8 @@ function ProposeSheet({
   const [date, setDate] = useState<string | null>(null);
   const [slot, setSlot] = useState<SlotSelection | null>(null);
   const [message, setMessage] = useState("");
+  /** Créneau pris entre-temps : la liste est relue. */
+  const [planning, setPlanning] = useState(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -414,7 +422,10 @@ function ProposeSheet({
       setMessage("");
       onProposed(next);
     } catch (err) {
-      if (err instanceof ApiError && err.code === "DEROGATION_SLOT_CONFLICT") setSlot(null);
+      if (err instanceof ApiError && err.code === "DEROGATION_SLOT_CONFLICT") {
+        setSlot(null);
+        setPlanning((n) => n + 1);
+      }
       setError(err instanceof ApiError ? err.message : "Impossible d'envoyer ce créneau pour le moment.");
     } finally {
       setSending(false);
@@ -453,7 +464,7 @@ function ProposeSheet({
             setDate(d);
           }}
         />
-        {date ? <SlotChooser source={source} matchId={request.match.id} date={date} timezone={timezone} venues={venues} value={slot} onChange={setSlot} /> : null}
+        {date ? <SlotChooser key={planning} source={source} matchId={request.match.id} date={date} timezone={timezone} venues={venues} value={slot} onChange={setSlot} /> : null}
         <Field label="Message" optional>
           {(props) => <Textarea {...props} rows={2} maxLength={3000} value={message} onChange={(e) => setMessage(e.target.value)} />}
         </Field>

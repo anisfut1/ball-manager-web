@@ -11,6 +11,7 @@ vi.mock("next/navigation", async () => {
   const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
   return { useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/d", useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)) };
 });
+vi.mock("./client", () => ({ derogationClient: () => ({ remove: () => Promise.resolve() }) }));
 const { RequestSections } = await import("./RequestList");
 
 const LIST = [request("envoyee"), request("arevoir", { status: "NEEDS_CHANGE", lastMessage: { type: "USER", authorDisplayName: "Camille", excerpt: "La salle est prise", createdAt: "" } }), request("encours", { status: "IN_PROGRESS", isCustomWeekday: true }), request("finie", { status: "COMPLETED" })];
@@ -34,12 +35,30 @@ it("coach : ce qui attend sa réponse d'abord ; match, dates, lieu, dernier mess
 });
 
 it("coordinateur : les nouvelles demandes d'abord, avec qui demande ; sans équipe, pas de « + »", () => {
-  show({ manager: true, canCreate: false });
+  show({ manager: true, canCreate: false, requests: LIST.map((r) => ({ ...r, createdByMe: false })) });
   expect(ids(screen.getByRole("region", { name: "On attend ta réponse" }))).toEqual(["envoyee"]);
   expect(text()).toContain("À traiter");
   expect(text()).toContain("Chez le coach");
   expect(text()).toContain("Alix");
   expect(screen.queryByRole("link", { name: "Nouvelle demande" })).toBeNull();
+});
+
+it("coordinateur qui coache aussi : sa demande à revoir l'attend", () => {
+  show({ manager: true });
+  expect(ids(screen.getByRole("region", { name: "On attend ta réponse" }))).toEqual(["envoyee", "arevoir"]);
+  expect(text()).toContain("À revoir");
+});
+
+it("supprimer : la demande est nommée, puis c'est dit", async () => {
+  window.history.replaceState(null, "", "/d?vue=archives");
+  const onDeleted = vi.fn();
+  show({ manager: true, onDeleted });
+  fireEvent.click(screen.getByRole("button", { name: /^Supprimer la demande/ }));
+  const box = await screen.findByRole("alertdialog");
+  expect(box.textContent).toMatch(/Supprimer la demande U13 F contre/);
+  fireEvent.click(within(box).getByRole("button", { name: "Supprimer la demande" }));
+  expect(await screen.findByText("Demande supprimée")).toBeTruthy();
+  expect(onDeleted).toHaveBeenCalledWith("finie");
 });
 
 it("archives : dans l'adresse ; supprimer réservé au coordinateur", () => {

@@ -1,5 +1,7 @@
 # Ball Manager — film produit (Remotion)
 
+> **À refaire après la refonte (plan 38).** Plusieurs composants importés ici ont été refaits ou retirés : le film ne se construit plus en l'état.
+
 Film de 70 s (1920×1080, 30 i/s) pour le site, LinkedIn, les présentations aux clubs et les démos commerciales.
 
 **Le film n'a pas de fausse interface.** Tout ce qui apparaît « dans l'app » est rendu par les

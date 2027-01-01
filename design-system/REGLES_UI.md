@@ -16,7 +16,7 @@
 | Un nombre s'écrit une fois | Pas « 1 match » à trois endroits |
 | L'action principale | **Une seule par bloc**, noire. Les autres sont grises |
 | Ajouter | « + » noir, à droite du filtre. Nulle part ailleurs |
-| Rien ne glisse sur le côté | Exceptions : plus de trois pages sœurs (à résoudre à l'étape 4), les derniers matchs, les personnes suivies, un tableau de statistiques |
+| Rien ne glisse sur le côté | Exceptions : plus de trois pages sœurs (à résoudre à l'étape 4), les derniers matchs, les personnes suivies, les week-ends d'une demande de dérogation, un tableau de statistiques |
 | Filtre, vue et semaine | Dans l'adresse sur le site. Gardés au retour d'une fiche, sur le site et l'application |
 
 ## 2. Toucher
@@ -39,7 +39,7 @@
 | Situation | Ce qu'on fait |
 |---|---|
 | Je peux revenir en arrière moi-même (répondre à une convocation, cocher une tâche) | **Aucune question.** C'est fait tout de suite, et « Modifier » reste visible |
-| D'autres personnes sont touchées (retirer quelqu'un, envoyer, annuler une séance) | Confirmation, bouton **noir** |
+| D'autres personnes sont touchées (retirer quelqu'un, envoyer, annuler une séance) | Confirmation, bouton **noir**. Un envoi qui montre d'abord son **aperçu** (convocation, sondage) n'en demande pas une seconde : la phrase au-dessus du bouton dit qui le reçoit |
 | C'est définitif (supprimer) | Confirmation, bouton **rouge** |
 
 La confirmation est toujours la même : une question avec le nom (« Supprimer Noa Testeur ? »), une phrase qui dit ce qui change et ce qui ne change pas, un bouton qui répète l'action (« Supprimer Noa »), puis « Annuler ». Panneau du bas sur téléphone, fenêtre au centre sur ordinateur. **Jamais** la fenêtre du navigateur, ni une confirmation dans la ligne, ni « Oui ».
@@ -73,7 +73,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 - Un bouton « Enregistrer », en bas, toujours visible, même clavier ouvert.
 - Fermer avec des changements non enregistrés : on demande.
 - Un choix : sélecteur jusqu'à trois ; grille au-delà ; recherche au-delà de vingt.
-- Oui ou non : un interrupteur, qui agit tout de suite. Dans un formulaire à enregistrer : une case.
+- Oui ou non : un interrupteur, qui agit tout de suite. Dans un formulaire à enregistrer : une case, sauf un réglage d'une ligne avec son explication (sondage), en interrupteur.
 
 ## 7. Les mots
 

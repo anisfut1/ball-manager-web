@@ -55,8 +55,11 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("butto
 const dialog = () => waitFor(() => (screen.queryByRole("alertdialog") ?? screen.getByRole("dialog")) as HTMLElement);
 const confirmWith = async (name: string) => fireEvent.click(within(await dialog()).getAllByRole("button", { name }).at(-1)!);
 
+const screenIs = (kind: "téléphone" | "ordinateur") => void (window.matchMedia = ((query: string) => ({ matches: kind === "ordinateur", media: query })) as never);
+
 beforeEach(() => {
   window.history.replaceState(null, "", "/public/demo/sondages");
+  screenIs("téléphone");
   for (const mock of Object.values(api)) mock.mockReset();
   api.home.mockImplementation((_slug: string, token: string) => Promise.resolve(token === "as:coach" ? f.COACH_HOME : f.homeOf()));
   api.list.mockResolvedValue([summary("p1")]);
@@ -120,7 +123,7 @@ describe("page de l'équipe", () => {
     expect(screen.queryByText("Titre d")).toBeNull();
     expect(screen.queryByText("Titre autre")).toBeNull();
     expect(screen.getByRole("link", { name: "Tout voir" }).getAttribute("href")).toBe("/public/demo/sondages");
-    expect(screen.getByRole("link", { name: "Ajouter un sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t13");
+    expect(screen.getByRole("link", { name: "Créer un sondage" }).getAttribute("href")).toBe("/public/demo/sondages/nouveau?equipe=t13");
   });
 });
 
@@ -179,6 +182,18 @@ describe("créer un sondage", () => {
     click("Voir l'aperçu");
     expect(await screen.findByText("Donne un titre au sondage.")).toBeTruthy();
     expect(screen.queryByText("Tout est bon ?")).toBeNull();
+  });
+
+  it("ordinateur : Entrée vérifie sans changer d'étape ni déplacer le curseur", async () => {
+    screenIs("ordinateur");
+    await open();
+    fill();
+    const field = screen.getByLabelText(/^Titre/);
+    field.focus();
+    fireEvent.submit(screen.getByRole("form"));
+    fireEvent.change(field, { target: { value: "" } });
+    expect(window.location.search).toBe("");
+    expect(document.activeElement).toBe(field);
   });
 
   it("formulaire commencé : quitter demande ; vide : on part sans question", async () => {

@@ -162,9 +162,11 @@ On choisit, puis on valide. Suggérés d'abord ; les autres en un appui. « Pers
 | Autre créneau demandé | **À revoir** | Chez le coach |
 | Fini | Traitée, Annulée | Traitée, Annulée |
 
-**Demander** : « Quel match ? », « Quel créneau ? », « Tout est bon ? » (quatre étapes avant). La grille horaire hachurée est remplacée par **une liste d'heures** : « Libre jusqu'à 13:00 » avec un rond, le match qui occupe la salle, ou la raison écrite (« Trop court avant le match de 9:00 »). Heures pleines d'abord, plus la première heure libre après un match ; « Voir les demi-heures » montre le reste. Une autre demande sur le même créneau se voit en ambre, sans l'interdire. S'ouvre sur le jour du match. Un gymnase à la fois sur téléphone, côte à côte sur ordinateur, l'envoi à droite.
+Qui fait les deux voit sa propre demande à revoir comme un coach.
 
-**Conversation** : « Aujourd'hui » barré → « Demandé », mes messages en noir à droite, « Proposer un autre créneau » en noir seulement quand c'est au coach.
+**Demander** : « Quel match ? », « Quel créneau ? », « Tout est bon ? » (quatre étapes avant). La grille horaire hachurée est remplacée par **une liste d'heures** : « Libre jusqu'à 13:00 » avec un rond, le match qui occupe la salle, ou la raison écrite (« Trop court avant le match de 9:00 »). Heures pleines d'abord, plus la première heure libre après un match ; « Voir les demi-heures » montre le reste. Une autre demande sur le même créneau se voit en ambre, sans l'interdire. S'ouvre sur le jour du match, ou sur le premier week-end s'il n'est pas proposé. Un gymnase à la fois sur téléphone, côte à côte sur ordinateur, l'envoi à droite.
+
+**Conversation** : « Aujourd'hui » barré → « Demandé » (« Au départ » si le calendrier officiel a changé entre-temps), chacun avec sa salle ; mes messages en noir à droite, « Proposer un autre créneau » en noir seulement quand c'est au coach.
 
 ### Entrer dans son espace
 **Un titre par étape**, porté par l'écran ; la carte ne le répète pas.

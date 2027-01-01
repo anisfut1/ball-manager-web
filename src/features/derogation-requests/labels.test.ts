@@ -30,7 +30,10 @@ describe("états, selon qui regarde", () => {
   it("envoyée : le coordinateur doit agir ; à revoir : le coach", () => {
     expect([statusMeta("REQUESTED", true), statusMeta("REQUESTED", false)]).toEqual([{ label: "À traiter", tone: "accent" }, { label: "Envoyée", tone: "neutral" }]);
     expect([statusMeta("NEEDS_CHANGE", true).label, statusMeta("NEEDS_CHANGE", false).label]).toEqual(["Chez le coach", "À revoir"]);
-    expect([awaitsMe({ status: "REQUESTED" }, true), awaitsMe({ status: "REQUESTED" }, false), awaitsMe({ status: "NEEDS_CHANGE" }, false)]).toEqual([true, false, true]);
+    const r = (status: DerogationRequestSummaryDto["status"], createdByMe = false) => ({ status, createdByMe });
+    expect([awaitsMe(r("REQUESTED"), true), awaitsMe(r("REQUESTED"), false), awaitsMe(r("NEEDS_CHANGE"), false), awaitsMe(r("NEEDS_CHANGE"), true)]).toEqual([true, false, true, false]);
+    // Coordinateur qui coache aussi : sa propre demande à revoir l'attend.
+    expect(awaitsMe(r("NEEDS_CHANGE", true), true)).toBe(true);
   });
 
   it("archivée : terminée, annulée, ou les deux dates passées", () => {

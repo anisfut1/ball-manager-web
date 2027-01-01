@@ -12,6 +12,7 @@ import { Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
 import { BackButton } from "@/components/ui/PageHeader";
 import { StepFoot } from "@/components/ui/Steps";
 import { cn } from "@/components/ui/cn";
+import { isAdultTeam } from "@/features/teams/team-groups";
 import { TeamGrid } from "@/features/teams/TeamGrid";
 import { joinNames } from "@/features/team-life/reach";
 import { useLeaveGuard } from "@/lib/ui/use-leave-guard";
@@ -75,7 +76,7 @@ export function TeamPollForm({ backHref, teams, timezone, initialTeamId, create,
   const names = teams.filter((t) => draft.teamIds.includes(t.id)).map((t) => t.name);
   const valid = Object.keys(errors).length === 0;
   const title = useRef<HTMLHeadingElement>(null);
-  const { step, go, back } = useSteps(2, valid || sending ? 2 : 1, title);
+  const { step, go, back, rewind } = useSteps(2, valid || sending ? 2 : 1, title);
   const [sent, setSent] = useState(false);
   useLeaveGuard(!sent && draft !== start, () => confirm({ title: "Quitter sans envoyer ?", description: "Ce que tu as écrit sera perdu.", confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
 
@@ -99,6 +100,7 @@ export function TeamPollForm({ backHref, teams, timezone, initialTeamId, create,
     try {
       const poll = await create(body);
       setSent(true);
+      await rewind();
       onSent(poll);
     } catch (error) {
       setFailure(teamPollError(error, "Le sondage n'est pas parti."));
@@ -129,7 +131,8 @@ export function TeamPollForm({ backHref, teams, timezone, initialTeamId, create,
           className={cn("flex min-w-0 flex-col gap-4", step === 2 && "max-lg:hidden")}
           onSubmit={(e) => {
             e.preventDefault();
-            if (check()) go(2);
+            // Ordinateur : l'aperçu est déjà à côté, Entrée ne fait que vérifier.
+            if (check() && !window.matchMedia("(min-width: 1024px)").matches) go(2);
           }}
         >
           <div className="surface-card flex flex-col gap-5 p-5">
@@ -248,7 +251,7 @@ export function TeamPollForm({ backHref, teams, timezone, initialTeamId, create,
 
         <div className={cn("flex min-w-0 flex-col gap-4 lg:sticky lg:top-24", step === 1 && "max-lg:hidden")}>
           <PhonePreview title={draft.title} question={draft.question} answerType={draft.answerType} options={draft.options} closesLabel={closesLabel} teamLabel={names.join(", ")} />
-          <p className="text-reflow px-1 text-sm text-muted">{names.length ? `Les joueurs, parents et coachs de ${joinNames(names)} le recevront. Tu ne pourras plus le modifier.` : "Choisis au moins une équipe."}</p>
+          <p className="text-reflow px-1 text-sm text-muted">{names.length ? `Les ${names.every(isAdultTeam) ? "joueurs et coachs" : "joueurs, parents et coachs"} de ${joinNames(names)} le recevront. Tu ne pourras plus le modifier.` : "Choisis au moins une équipe."}</p>
           {failure ? <FormMessage tone="danger">{failure}</FormMessage> : submitted && !valid ? <FormMessage tone="danger">Corrige les champs en rouge avant d&apos;envoyer.</FormMessage> : null}
           <StepFoot always>
             <Button variant="primary" size="lg" loading={sending} onClick={() => void submit()}>

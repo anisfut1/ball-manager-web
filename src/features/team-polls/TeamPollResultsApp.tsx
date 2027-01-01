@@ -170,7 +170,7 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
               <ReminderEntries reminders={results.reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />
             </Fold>
           </div>
-          <Actions clubSlug={clubSlug} pollId={pollId} timezone={timezone} tokens={tokens} results={results} onChanged={reload} />
+          <Actions clubSlug={clubSlug} heading={heading} pollId={pollId} timezone={timezone} tokens={tokens} results={results} onChanged={reload} />
         </div>
       </div>
     </div>
@@ -229,26 +229,27 @@ function Fold({ icon, title, detail, children }: { icon: ReactNode; title: strin
   );
 }
 
-function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { clubSlug: string; pollId: string; timezone: string; tokens: string[]; results: PollResultsDto; onChanged: () => void }) {
+function Actions({ clubSlug, heading, pollId, timezone, tokens, results, onChanged }: { clubSlug: string; pollId: string; timezone: string; tokens: string[]; results: PollResultsDto; /** Titre du sondage, nommé dans les confirmations. */ heading: string; onChanged: () => void }) {
   const router = useRouter();
   const [confirm, confirmDialog] = useConfirm();
   const [busy, setBusy] = useState<"close" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reopened, setReopened] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
   const { totals } = results;
 
   useEffect(() => {
-    if (!reopened) return;
-    const timer = setTimeout(() => setReopened(false), 4000);
+    if (!done) return;
+    const timer = setTimeout(() => setDone(null), 4000);
     return () => clearTimeout(timer);
-  }, [reopened]);
+  }, [done]);
 
   async function close() {
-    if (!(await confirm({ title: "Clore ce sondage ?", description: "Plus personne ne pourra répondre. Les réponses reçues sont conservées.", confirmLabel: "Clore le sondage" }))) return;
+    if (!(await confirm({ title: `Clore « ${heading} » ?`, description: "Plus personne ne pourra répondre. Les réponses reçues sont conservées.", confirmLabel: "Clore le sondage" }))) return;
     setBusy("close");
     setError(null);
     try {
       await publicTeamPolls.close(clubSlug, tokens, pollId);
+      setDone("Sondage clos");
     } catch (e) {
       setError(teamPollError(e, "Le sondage n'a pas pu être clos."));
     } finally {
@@ -260,7 +261,7 @@ function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { c
 
   async function remove() {
     const description = `${totals.answered > 1 ? `Ses ${totals.answered} réponses` : totals.answered === 1 ? "Sa réponse" : "Le sondage"} et son historique de relances seront effacés. Cette action est irréversible.`;
-    if (!(await confirm({ title: "Supprimer ce sondage ?", description, confirmLabel: "Supprimer le sondage", destructive: true }))) return;
+    if (!(await confirm({ title: `Supprimer « ${heading} » ?`, description, confirmLabel: "Supprimer le sondage", destructive: true }))) return;
     setBusy("delete");
     setError(null);
     try {
@@ -296,7 +297,7 @@ function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { c
             describeError={(e) => teamPollError(e, "Le sondage n'a pas pu être rouvert.")}
             reopen={(id, closesAt) => publicTeamPolls.reopen(clubSlug, tokens, id, closesAt)}
             onReopened={() => {
-              setReopened(true);
+              setDone("Sondage rouvert");
               onChanged();
             }}
           />
@@ -308,7 +309,7 @@ function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { c
       </div>
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       {confirmDialog}
-      {reopened ? <Toast message="Sondage rouvert" /> : null}
+      {done ? <Toast message={done} /> : null}
     </div>
   );
 }

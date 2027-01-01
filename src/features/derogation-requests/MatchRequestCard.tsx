@@ -44,7 +44,7 @@ export function MatchRequestCard({
 
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Demande interne au club, le calendrier officiel n'est pas modifié automatiquement" actions={<RequestStatusBadge status={current.status} manager={manager} size="sm" />} />
+      <CardHeader icon={<CalendarClock />} title="Demande de dérogation" description="Demande interne au club, le calendrier officiel n'est pas modifié automatiquement" actions={<RequestStatusBadge request={current} manager={manager} size="sm" />} />
       <div className="flex flex-col gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface p-3.5">
         <p className="type-eyebrow">Créneau demandé</p>
         <p className="type-numeric text-[15px] font-medium text-foreground">

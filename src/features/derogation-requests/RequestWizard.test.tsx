@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { availability, context, detail, matchRef } from "./derogations.fixture";
@@ -80,6 +80,60 @@ it("autre heure : vérifiée par l'API, la raison d'un refus est donnée", async
   click("Vérifier ce créneau");
   expect(await screen.findByText("Créneau disponible : 13:15 à 15:15, Gymnase Municipal")).toBeTruthy();
   expect((screen.getByRole("button", { name: "Continuer" }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+it("jour changé pendant la vérification : la réponse en retard ne choisit rien", async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  api.checkSlot.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Choisir une autre heure" }));
+  fireEvent.change(screen.getByLabelText("Heure de début"), { target: { value: "14:15" } });
+  click("Vérifier ce créneau");
+  fireEvent.click(within(screen.getByRole("list", { name: "Week-ends à venir" })).getAllByRole("button")[2]!);
+  await act(async () => answer({ ok: true, startAt: "2099-01-18T13:15:00.000Z", endAt: "2099-01-18T15:15:00.000Z", warnings: [] }));
+  expect((screen.getByRole("button", { name: "Continuer" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it("« Autre date » : plus aucune heure tant que le jour n'est pas choisi ; le jour saisi reste écrit", async () => {
+  show();
+  await screen.findByRole("radio", { name: /^11:00/ });
+  click("Autre date");
+  expect(screen.queryByRole("radio")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Autre date"), { target: { value: "2099-01-21" } });
+  await waitFor(() => expect(api.availability).toHaveBeenLastCalledWith("m1", "2099-01-21"));
+  expect((screen.getByLabelText("Autre date") as HTMLInputElement).value).toBe("2099-01-21");
+  expect(screen.getByRole("heading", { level: 2, name: "Mercredi 21 janvier" })).toBeTruthy();
+});
+
+it("après l'envoi, les étapes sont dépilées : le retour ne rouvre pas le formulaire", async () => {
+  api.create.mockResolvedValue(detail({ id: "neuve" }));
+  const go = vi.spyOn(window.history, "go");
+  show();
+  await pick(/^11:00/);
+  click("Continuer");
+  click("Envoyer la demande");
+  await waitFor(() => expect(nav.replace).toHaveBeenCalled());
+  expect(go).toHaveBeenCalledWith(-1);
+  go.mockRestore();
+});
+
+it("retour du navigateur : l'étape d'avant, le créneau gardé", async () => {
+  show();
+  await pick(/^11:00/);
+  click("Continuer");
+  expect(title("Tout est bon ?")).toBe(true);
+  window.history.back();
+  await waitFor(() => expect(title("Tout est bon ?")).toBe(false));
+  expect((screen.getByRole("radio", { name: /^11:00/ }) as HTMLInputElement).checked).toBe(true);
+});
+
+it("échec de l'envoi : dit à côté du bouton, rien n'est perdu", async () => {
+  api.create.mockRejectedValue(new Error("réseau"));
+  show();
+  await pick(/^11:00/);
+  click("Continuer");
+  click("Envoyer la demande");
+  expect(within(screen.getByRole("region", { name: "Envoi" })).getByText(await screen.findByText(/Impossible d'envoyer la demande/).then((n) => n.textContent!))).toBeTruthy();
 });
 
 it("demi-heures en un appui ; changer de date enlève le créneau", async () => {

@@ -13,9 +13,9 @@ export function DashboardRequestsCard({ requests, manager, href }: { requests: D
   const count = (status: DerogationRequestStatus) => requests.filter((r) => r.status === status).length;
   const rows = manager
     ? [
-        { label: "Nouvelles", value: count("REQUESTED"), highlight: true },
+        { label: "À traiter", value: count("REQUESTED"), highlight: true },
         { label: "En cours", value: count("IN_PROGRESS"), highlight: false },
-        { label: "Attente coach", value: count("NEEDS_CHANGE"), highlight: false },
+        { label: "Chez le coach", value: count("NEEDS_CHANGE"), highlight: false },
       ]
     : [
         { label: "À revoir", value: count("NEEDS_CHANGE"), highlight: true },

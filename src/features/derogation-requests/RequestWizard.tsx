@@ -84,6 +84,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
       });
       setSent(true);
       // `replace` : le retour ne ramène pas à une demande déjà envoyée.
+      await steps.rewind();
       router.replace(`${base}/${created.id}?sent=1`);
     } catch (err) {
       if (err instanceof ApiError && err.code === "DEROGATION_SLOT_CONFLICT") {
@@ -117,6 +118,22 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
   const chosen = slot ? `${formatDayLongCapitalized(slot.startAt, tz)}, ${slot.localStart}` : null;
   const place = slot ? (slot.venueName ? displayName(slot.venueName) : "À l'extérieur, à confirmer avec le club adverse") : null;
 
+  const errorNotice = error ? (
+        <Notice
+          tone="danger"
+          live
+          action={
+            error.requestId ? (
+              <Link href={`${base}/${error.requestId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline-offset-2 hover:underline">
+                Voir la demande
+              </Link>
+            ) : undefined
+          }
+        >
+          {error.message}
+        </Notice>
+  ) : null;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -140,26 +157,13 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
           <span className={step === 3 ? "lg:hidden" : undefined}>{TITLES[step]}</span>
           {step === 3 ? <span className="max-lg:hidden">{TITLES[2]}</span> : null}
         </h1>
-        <p className="text-reflow text-[17px] leading-snug text-muted">{match && step > 1 ? `${requestTitle(match)}, au lieu du ${match.matchDatetime ? `${formatDayLong(match.matchDatetime, tz)} à ${formatTime(match.matchDatetime, tz)}` : "créneau à confirmer"}` : "Celui que tu veux déplacer"}</p>
+        <p className="text-reflow text-[17px] leading-snug text-muted">{match && step > 1 ? `${requestTitle(match)}${match.venueName ? `, ${displayName(match.venueName)}` : ""}, au lieu du ${match.matchDatetime ? `${formatDayLong(match.matchDatetime, tz)} à ${formatTime(match.matchDatetime, tz)}` : "créneau à confirmer"}` : "Celui que tu veux déplacer"}</p>
       </div>
 
       {noCoordinator ? <Notice tone="warning">{NO_COORDINATOR_MESSAGE} Tu pourras préparer ta demande, mais pas l&apos;envoyer tant qu&apos;un coordinateur n&apos;est pas désigné par l&apos;administrateur.</Notice> : null}
 
-      {error ? (
-        <Notice
-          tone="danger"
-          live
-          action={
-            error.requestId ? (
-              <Link href={`${base}/${error.requestId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline-offset-2 hover:underline">
-                Voir la demande
-              </Link>
-            ) : undefined
-          }
-        >
-          {error.message}
-        </Notice>
-      ) : null}
+      {/* Créneau pris entre-temps : on est revenu à la liste. */}
+      {error && !slot ? errorNotice : null}
 
       {step === 1 ? (
         context.eligibleMatches.length === 0 ? (
@@ -231,8 +235,17 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
                   <p className="mt-1 text-[15px] text-muted">Choisis une heure dans la liste</p>
                 )}
               </div>
-              {match.isHome === false ? <Notice tone="info">{AWAY_NOTICE}</Notice> : null}
-              {slot?.warnings.length ? <Notice tone="warning">{PENDING_WARNING}</Notice> : null}
+              {/* Ordinateur : déjà dit à côté de la liste. */}
+              {match.isHome === false ? (
+                <div className="lg:hidden">
+                  <Notice tone="info">{AWAY_NOTICE}</Notice>
+                </div>
+              ) : null}
+              {slot?.warnings.length ? (
+                <div className="lg:hidden">
+                  <Notice tone="warning">{PENDING_WARNING}</Notice>
+                </div>
+              ) : null}
               {askName ? (
                 <Field label="Ton prénom" required hint="Le coordinateur verra qui fait la demande">
                   {(props) => <Input {...props} variant="soft" value={requesterName} maxLength={80} onChange={(e) => setRequesterName(e.target.value)} autoComplete="given-name" />}
@@ -243,6 +256,7 @@ export function RequestWizard({ source, basePath, context, initialMatchId }: { s
               </Field>
             </div>
             <p className="text-reflow px-1 text-sm text-muted">{askName ? "" : `Demande faite par ${context.requesterDisplayName}. `}Le coordinateur du club s&apos;occupe ensuite des démarches officielles. Le calendrier ne change pas tout seul.</p>
+            {slot ? errorNotice : null}
             <StepFoot always>
               <Button variant="primary" size="lg" loading={sending} disabled={!slot || noCoordinator || (askName && !requesterName.trim())} onClick={() => void send()}>
                 {sending ? "Envoi…" : "Envoyer la demande"}
