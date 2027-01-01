@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LicencieProfileEditForm } from "./LicencieProfileEditForm";
 import type { LicencieDto } from "@/lib/api/licencies";
+import type { TeamDto } from "@/lib/api/clubs";
 
 const { updateProfile } = vi.hoisted(() => ({ updateProfile: vi.fn() }));
 
@@ -35,5 +36,33 @@ describe("LicencieProfileEditForm — corps du PATCH", () => {
     const body = updateProfile.mock.calls[0]![2];
     expect(body).not.toHaveProperty("photoUrl");
     expect(body).toMatchObject({ email: "lina@exemple.test", phone: "0600000000" });
+  });
+});
+
+describe("LicencieProfileEditForm — équipe changée dans « Équipes et rôles », page ouverte", () => {
+  const teams = [
+    { id: "team-a", name: "U13 F" },
+    { id: "team-b", name: "U15 F" },
+  ] as unknown as TeamDto[];
+  const form = (teamId: string) => <LicencieProfileEditForm clubId="club-1" licencie={{ ...licencie, teamId }} mode="admin" teams={teams} />;
+  const team = () => screen.getByLabelText<HTMLSelectElement>(/Équipe principale/);
+  const save = () => fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+  it("montre la nouvelle équipe et ne renvoie pas l'ancienne", async () => {
+    const { rerender } = render(form("team-a"));
+    rerender(form("team-b"));
+    expect(team().value).toBe("team-b");
+    fireEvent.change(screen.getByLabelText(/Téléphone/), { target: { value: "0600000000" } });
+    save();
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
+    expect(updateProfile.mock.calls[0]![2]).not.toHaveProperty("teamId");
+  });
+
+  it("équipe choisie ici : envoyée, même « Sans équipe »", async () => {
+    render(form("team-a"));
+    fireEvent.change(team(), { target: { value: "" } });
+    save();
+    await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
+    expect(updateProfile.mock.calls[0]![2]).toMatchObject({ teamId: null });
   });
 });

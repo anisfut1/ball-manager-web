@@ -77,12 +77,15 @@ export function CreateDerogationAction({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
+  // Seule la saisie est gardée : si la conversation change de créneau, page ouverte, ce qui n'a pas été touché suit.
+  const [edits, setEdits] = useState<Partial<FormState>>({});
   const startForm = { ...INITIAL_FORM, ...initial };
-  const [form, setForm] = useState<FormState>(startForm);
+  const form: FormState = { ...startForm, ...edits };
+  const edit = (change: Partial<FormState>) => setEdits((current) => ({ ...current, ...change }));
   const [status, setStatus] = useState<Status>(null);
 
   function reset() {
-    setForm(startForm);
+    setEdits({});
     setStatus(null);
     setOpen(false);
   }
@@ -120,7 +123,7 @@ export function CreateDerogationAction({
 
         if (result.outcome === "success") {
           setStatus({ kind: "success", text: "Dérogation créée sur FBI." });
-          setForm(startForm);
+          setEdits({});
           setOpen(false);
           onSuccess?.();
           router.refresh();
@@ -165,27 +168,27 @@ export function CreateDerogationAction({
 
       <div className="flex flex-col divide-y divide-border rounded-[var(--radius-md)] border border-border bg-surface-raised px-3">
         <div className="flex flex-col">
-          <Checkbox label="Modifier la date" checked={form.modifierDate} onChange={(e) => setForm((f) => ({ ...f, modifierDate: e.target.checked }))} />
+          <Checkbox label="Modifier la date" checked={form.modifierDate} onChange={(e) => edit({ modifierDate: e.target.checked })} />
           {form.modifierDate ? (
             <div className="pb-3 pl-[30px]">
-              <Input type="date" aria-label="Nouvelle date" value={form.dateDerogation} onChange={(e) => setForm((f) => ({ ...f, dateDerogation: e.target.value }))} className="max-w-xs" />
+              <Input type="date" aria-label="Nouvelle date" value={form.dateDerogation} onChange={(e) => edit({ dateDerogation: e.target.value })} className="max-w-xs" />
             </div>
           ) : null}
         </div>
         <div className="flex flex-col">
-          <Checkbox label="Modifier l'horaire" checked={form.modifierHoraire} onChange={(e) => setForm((f) => ({ ...f, modifierHoraire: e.target.checked }))} />
+          <Checkbox label="Modifier l'horaire" checked={form.modifierHoraire} onChange={(e) => edit({ modifierHoraire: e.target.checked })} />
           {form.modifierHoraire ? (
             <div className="pb-3 pl-[30px]">
-              <Input type="time" aria-label="Nouvel horaire" value={form.horaire} onChange={(e) => setForm((f) => ({ ...f, horaire: e.target.value }))} className="max-w-xs" />
+              <Input type="time" aria-label="Nouvel horaire" value={form.horaire} onChange={(e) => edit({ horaire: e.target.value })} className="max-w-xs" />
             </div>
           ) : null}
         </div>
         {salles.length > 0 ? (
           <div className="flex flex-col">
-            <Checkbox label="Modifier la salle" checked={form.modifierSalle} onChange={(e) => setForm((f) => ({ ...f, modifierSalle: e.target.checked }))} />
+            <Checkbox label="Modifier la salle" checked={form.modifierSalle} onChange={(e) => edit({ modifierSalle: e.target.checked })} />
             {form.modifierSalle ? (
               <div className="pb-3 pl-[30px]">
-                <Select aria-label="Nouvelle salle" value={form.clubVenueId} onChange={(e) => setForm((f) => ({ ...f, clubVenueId: e.target.value }))} className="max-w-sm">
+                <Select aria-label="Nouvelle salle" value={form.clubVenueId} onChange={(e) => edit({ clubVenueId: e.target.value })} className="max-w-sm">
                   <option value="">Choisir le gymnase…</option>
                   {salles.map((venue) => (
                     <option key={venue.id} value={venue.id}>
@@ -200,17 +203,17 @@ export function CreateDerogationAction({
         <Checkbox
           label="Inverser la rencontre"
           checked={form.inverserRencontre}
-          onChange={(e) => setForm((f) => ({ ...f, inverserRencontre: e.target.checked, inverserEquipe: e.target.checked ? false : f.inverserEquipe }))}
+          onChange={(e) => edit({ inverserRencontre: e.target.checked, ...(e.target.checked ? { inverserEquipe: false } : {}) })}
         />
         <Checkbox
           label="Inverser seulement les équipes"
           checked={form.inverserEquipe}
-          onChange={(e) => setForm((f) => ({ ...f, inverserEquipe: e.target.checked, inverserRencontre: e.target.checked ? false : f.inverserRencontre }))}
+          onChange={(e) => edit({ inverserEquipe: e.target.checked, ...(e.target.checked ? { inverserRencontre: false } : {}) })}
         />
       </div>
 
       <Field label="Motif de la demande" required>
-        {(props) => <Textarea {...props} value={form.motif} onChange={(e) => setForm((f) => ({ ...f, motif: e.target.value }))} rows={3} />}
+        {(props) => <Textarea {...props} value={form.motif} onChange={(e) => edit({ motif: e.target.value })} rows={3} />}
       </Field>
 
       {!inversionValide ? <FormMessage tone="danger">« Inverser la rencontre » et « Inverser seulement les équipes » sont mutuellement exclusives.</FormMessage> : null}

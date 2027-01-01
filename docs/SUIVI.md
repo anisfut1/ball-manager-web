@@ -1,6 +1,6 @@
 # Suivi du projet : le site (`ball-manager-web`)
 
-Le point d'entrée pour reprendre ce dépôt : ce qu'il fait, où on en est, ce qui a été décidé, ce qui reste. À jour au **31 décembre 2026**.
+Le point d'entrée pour reprendre ce dépôt : ce qu'il fait, où on en est, ce qui a été décidé, ce qui reste. À jour au **1er janvier 2027**.
 
 Chaque dépôt a le sien : [API](https://github.com/anisfut1/ball-manager-back/blob/main/docs/SUIVI.md) · [app mobile](https://github.com/anisfut1/ball-manager-app/blob/main/docs/SUIVI.md) (dépôts privés).
 

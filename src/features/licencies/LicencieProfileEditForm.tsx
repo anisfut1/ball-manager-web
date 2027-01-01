@@ -42,7 +42,9 @@ export function LicencieProfileEditForm({
   const [licenseNumber, setLicenseNumber] = useState(licencie.licenseNumber ?? "");
   const [birthDate, setBirthDate] = useState(licencie.birthDate ?? "");
   const [active, setActive] = useState(licencie.active);
-  const [teamId, setTeamId] = useState(licencie.teamId ?? "");
+  // L'équipe se change aussi dans « Équipes et rôles », sur la même page : sans choix fait ici, on suit la fiche et on ne l'envoie pas.
+  const [chosenTeam, setChosenTeam] = useState<string | null>(null);
+  const teamId = chosenTeam ?? licencie.teamId ?? "";
   const [photoUrl, setPhotoUrl] = useState(licencie.photoUrl ?? "");
   const [email, setEmail] = useState(licencie.email ?? "");
   const [phone, setPhone] = useState(licencie.phone ?? "");
@@ -57,12 +59,15 @@ export function LicencieProfileEditForm({
         const contactFields = { email: email.trim() || null, phone: phone.trim() || null };
         const body =
           mode === "admin"
-            ? { ...contactFields, firstName, lastName, licenseNumber: licenseNumber.trim() || null, birthDate: birthDate || null, active, teamId: teamId || null }
+            ? { ...contactFields, firstName, lastName, licenseNumber: licenseNumber.trim() || null, birthDate: birthDate || null, active, ...(chosenTeam === null ? {} : { teamId: chosenTeam || null }) }
             : contactFields;
 
         await browserApi.licencies.updateProfile(clubId, licencie.id, body);
         setStatus({ kind: "success", text: "Profil mis à jour." });
-        router.refresh();
+        startTransition(() => {
+          router.refresh();
+          setChosenTeam(null);
+        });
       } catch (error) {
         setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Mise à jour impossible." });
       }
@@ -88,7 +93,7 @@ export function LicencieProfileEditForm({
             </Field>
             <Field label="Équipe principale">
               {(props) => (
-                <Select {...props} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+                <Select {...props} value={teamId} onChange={(e) => setChosenTeam(e.target.value)}>
                   <option value="">Sans équipe</option>
                   {teams.map((team) => (
                     <option key={team.id} value={team.id}>
