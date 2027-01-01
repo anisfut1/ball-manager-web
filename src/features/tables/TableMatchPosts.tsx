@@ -8,7 +8,7 @@ import type { TableAssignmentRole, TableAssignmentResultDto, TableAssignmentsFor
 import { TableAssignmentSlot } from "./TableAssignmentSlot";
 import { TableSuggestionsSheet } from "./TableSuggestionsSheet";
 import { TABLE_ROLES, TABLE_ROLE_LABELS } from "./role-labels";
-import { calledOffLabel } from "./table-weeks";
+import { calledOffLabel, missingRoles } from "./table-weeks";
 import type { TablesClient } from "./tables-client";
 
 /**
@@ -54,7 +54,7 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
       await client.unassign(match.match.id, role);
       onChanged("Poste libéré");
     } catch (error) {
-      setError({ role, message: error instanceof ApiError ? error.message : "Retrait impossible. Réessaie." });
+      setError({ role, message: error instanceof ApiError ? error.message : "Retrait impossible pour l'instant." });
     } finally {
       setRemovingRole(null);
     }
@@ -73,7 +73,7 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
       await client.setRefereeStatus(match.match.id, noRefereeNeeded);
       onChanged(noRefereeNeeded ? "Pas besoin d'arbitre pour ce match" : "Un arbitre du club est de nouveau nécessaire");
     } catch (error) {
-      setError({ role: "REFEREE", message: error instanceof ApiError ? error.message : "Changement impossible. Réessaie." });
+      setError({ role: "REFEREE", message: error instanceof ApiError ? error.message : "Changement impossible pour l'instant." });
     } finally {
       setTogglingReferee(false);
     }
@@ -81,25 +81,25 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
 
   const calledOff = calledOffLabel(match) !== null;
   // Match qui ne se joue pas : seules les personnes prévues restent, à retirer si besoin.
+  const firstEmpty = calledOff ? undefined : missingRoles(match)[0];
   const roles = calledOff ? TABLE_ROLES.filter((role) => slotByRole[role]) : TABLE_ROLES;
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
         {roles.map((role) => (
           <TableAssignmentSlot
             key={role}
             role={role}
             slot={slotByRole[role]}
+            first={role === firstEmpty}
             onChoose={() => setOpenRole(role)}
             onRemove={() => handleRemove(role)}
             removing={removingRole === role}
             readOnly={calledOff}
-            headerExtra={
+            extra={
               role === "REFEREE" && !calledOff ? (
-                <div className="border-t border-border pt-1">
-                  <Switch label="Pas besoin d'arbitre" checked={match.refereeNotNeeded} disabled={togglingReferee} onChange={(next) => void handleToggleRefereeNotNeeded(next)} />
-                </div>
+                <Switch label="Pas besoin d'arbitre" checked={match.refereeNotNeeded} disabled={togglingReferee} onChange={(next) => void handleToggleRefereeNotNeeded(next)} />
               ) : undefined
             }
             notice={role === "REFEREE" && match.refereeNotNeeded && !calledOff ? "Arbitre officiel FFBB déjà désigné" : undefined}
@@ -111,9 +111,13 @@ export function TableMatchPosts({ client, match, onChanged }: { client: TablesCl
       {openRole ? (
         <TableSuggestionsSheet
           client={client}
-          matchId={match.match.id}
+          match={match.match}
           role={openRole}
-          open={openRole !== null}
+          holder={slotByRole[openRole]?.licencie ?? null}
+          onRemove={() => {
+            setOpenRole(null);
+            void handleRemove(openRole);
+          }}
           onClose={() => setOpenRole(null)}
           onAssigned={(result) => handleAssigned(openRole, result)}
         />

@@ -8,10 +8,13 @@ export const TABLE_ROLE_LABELS: Record<TableAssignmentRole, string> = {
   REFEREE: "Arbitre",
 };
 
-/** "Choisir un marqueur" / "...un chronométreur" / "...un délégué de club" / "...un arbitre" (§72) — les 4 rôles sont masculins, toujours "un". */
-export function chooseRolePanelTitle(role: TableAssignmentRole): string {
-  return `Choisir un ${TABLE_ROLE_LABELS[role].toLowerCase()}`;
-}
+/** Titre du panneau où l'on choisit quelqu'un. */
+export const TABLE_ROLE_QUESTIONS: Record<TableAssignmentRole, string> = {
+  SCORER: "Qui tient la marque ?",
+  TIMEKEEPER: "Qui chronomètre ?",
+  CLUB_DELEGATE: "Qui est délégué de club ?",
+  REFEREE: "Qui arbitre ?",
+};
 
 export const TABLE_ROLES: readonly TableAssignmentRole[] = ["SCORER", "TIMEKEEPER", "CLUB_DELEGATE", "REFEREE"];
 

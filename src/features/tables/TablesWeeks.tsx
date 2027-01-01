@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, ClipboardList, MapPin } from "lucide-react";
-import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/States";
+import { JourneePicker } from "@/features/matches/JourneePicker";
+import { TeamGrid } from "@/features/teams/TeamGrid";
+import { teamsLabel } from "@/features/teams/team-groups";
 import type { TableAssignmentsForMatchDto } from "@/lib/api/tables";
+import { addDaysToDateString, formatWeekendLabel } from "@/lib/timezone";
+import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import { TABLE_ROLES, TABLE_ROLE_LABELS } from "./role-labels";
-import { calledOffLabel, matchesTablesFilter, missingRoles, slotOf, summarizeTables, tablesWeeks, type TablesFilter } from "./table-weeks";
+import { calledOffLabel, matchesTablesFilter, missingRoles, slotOf, summarizeTables, tablesWeeks, weekFromParam, type TablesFilter, type TablesSummary } from "./table-weeks";
 
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 const toggled = (set: ReadonlySet<string>, key: string) => {
@@ -18,12 +26,13 @@ const toggled = (set: ReadonlySet<string>, key: string) => {
   if (!next.delete(key)) next.add(key);
   return next;
 };
+const VIEWS: Record<TablesFilter, string | null> = { all: null, missing: "a-pourvoir", conflicts: "conflits" };
+const teamOf = (match: TableAssignmentsForMatchDto) => match.match.teamName ?? "Équipe";
 
 /**
- * Tables de marque, une ligne par semaine puis par match (plan 29), pour les
- * deux espaces : seuls les postes d'un match ouvert changent (`renderPosts`).
- * La semaine en cours (ou la première) est ouverte ; ce qui est ouvert le reste après une
- * désignation, la liste se relisant derrière.
+ * Tables de marque, une semaine à la fois (plan 38), pour les deux espaces : seuls les postes d'un match ouvert changent
+ * (`renderPosts`). Semaine, vue et équipes sont dans l'adresse. Sans semaine demandée, la première qui a un match ; ce qui
+ * est ouvert le reste après une désignation, la liste se relisant derrière.
  */
 export function TablesWeeks({
   matches,
@@ -33,9 +42,10 @@ export function TablesWeeks({
   focusMatchId = null,
   renderPosts,
 }: {
+  /** Plusieurs semaines : celle qu'on regarde, et les autres pour le sélecteur. */
   matches: TableAssignmentsForMatchDto[];
   timezone: string;
-  /** Samedi de la semaine en cours (« Cette semaine »). */
+  /** Samedi de la semaine en cours. */
   currentSaturday: string;
   /** Responsable, coach ou admin : montre les conflits. */
   canManage: boolean;
@@ -43,23 +53,32 @@ export function TablesWeeks({
   focusMatchId?: string | null;
   renderPosts: (match: TableAssignmentsForMatchDto) => ReactNode;
 }) {
-  const [filter, setFilter] = useState<TablesFilter>("all");
-  /** Semaines dont l'état n'est pas celui d'arrivée. */
-  const [switched, setSwitched] = useState<ReadonlySet<string>>(new Set());
+  const params = useSearchParams();
+  const pathname = usePathname();
   const [openMatches, setOpenMatches] = useState<ReadonlySet<string>>(() => new Set(focusMatchId ? [focusMatchId] : []));
 
-  const weeks = tablesWeeks(matches, timezone, currentSaturday);
-  const total = summarizeTables(matches);
-  const filters: { key: TablesFilter; label: string; count: number | null }[] = [
-    { key: "all", label: "Tous", count: null },
-    { key: "missing", label: canManage ? "À pourvoir" : "Postes libres", count: total.toAssign },
-    ...(canManage ? [{ key: "conflicts" as const, label: "Conflits", count: total.conflictSlots }] : []),
-  ];
-  const shown = weeks.map((week) => ({ week, days: week.days.map((d) => ({ ...d, matches: d.matches.filter((m) => matchesTablesFilter(m, filter)) })).filter((d) => d.matches.length > 0) })).filter(({ days }) => days.length > 0);
+  const weeks = tablesWeeks(matches, timezone);
+  const focusedWeek = weeks.find((week) => week.matches.some((m) => m.match.id === focusMatchId))?.saturday;
+  const saturday = weekFromParam(params.get("weekend"), timezone) ?? focusedWeek ?? weeks.find((week) => week.saturday >= currentSaturday)?.saturday ?? currentSaturday;
+  const week = weeks.find((w) => w.saturday === saturday);
+  const all = week?.matches ?? [];
 
-  // Semaines passées : la plus récente d'abord ouverte ; sinon la première.
-  const landing = shown.at(-1)?.week.saturday ?? "";
-  const landingWeek = landing < currentSaturday ? landing : shown[0]?.week.saturday;
+  const view: TablesFilter = params.get("vue") === "a-pourvoir" ? "missing" : canManage && params.get("vue") === "conflits" ? "conflicts" : "all";
+  const teams = [...new Set(matches.map(teamOf))].map((name) => ({ id: name, label: name }));
+  const chosen = (params.get("equipe") ?? "").split(",").filter((name) => teams.some((team) => team.id === name));
+  const ofTeam = (match: TableAssignmentsForMatchDto) => chosen.length === 0 || chosen.includes(teamOf(match));
+  const shown = (week?.days ?? []).map((day) => ({ ...day, matches: day.matches.filter((m) => ofTeam(m) && matchesTablesFilter(m, view)) })).filter((day) => day.matches.length > 0);
+
+  /** Même page, une autre semaine ou sans filtre ; le match d'une notification ne suit pas. */
+  const href = (changes: Record<string, string | null>) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [key, value] of Object.entries({ match: null, semaines: null, ...changes })) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    return `${pathname}${next.size ? `?${next}` : ""}`;
+  };
+  const weekHref = (target: string) => href({ weekend: target === currentSaturday ? null : target });
 
   // La ligne du match demandé, une seule fois : la relecture après une désignation ne doit pas déplacer la page.
   const focused = useRef(false);
@@ -71,146 +90,154 @@ export function TablesWeeks({
     row.scrollIntoView({ block: "center" });
   }, [focusMatchId, matches]);
 
-  if (weeks.length === 0) return <EmptyState icon={<ClipboardList />} title="Aucun match à domicile sur cette période" description="Les matchs apparaissent ici dès qu'ils sont publiés par la FFBB" />;
+  const listed = new Map(weeks.map((w) => [w.saturday, summarizeTables(w.matches.filter(ofTeam))]));
+  if (!listed.has(saturday)) listed.set(saturday, summarizeTables([]));
+  const before = [...listed.keys()].filter((key) => key < saturday).sort();
+  const after = [...listed.keys()].filter((key) => key > saturday).sort();
+  const summary = listed.get(saturday)!;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div role="group" aria-label="Filtrer les matchs" className="flex flex-wrap gap-2">
-        {filters.map((f) => {
-          const active = f.key === filter;
-          if (f.count === 0 && !active) return null;
-          return (
-            <button
-              key={f.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setFilter(f.key);
-                setSwitched(new Set());
-              }}
-              className={cn("focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold tracking-[-0.01em] transition-colors md:min-h-10", active ? "bg-foreground text-white" : "bg-surface-raised text-foreground hover:bg-surface-hover")}
-            >
-              {f.label}
-              {f.count === null ? null : <span className={cn("type-numeric", active ? "opacity-80" : "text-muted")}>{f.count}</span>}
-            </button>
-          );
-        })}
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+        <ChoiceSegments
+          label="Matchs affichés"
+          value={view}
+          onChange={(next) => rememberInUrl({ vue: VIEWS[next] })}
+          className={canManage ? "lg:w-[21rem]" : "lg:w-[16rem]"}
+          items={[{ value: "all", label: "Tous" }, { value: "missing", label: canManage ? "À pourvoir" : "Postes libres" }, ...(canManage ? [{ value: "conflicts" as const, label: "Conflits" }] : [])]}
+        />
+        <FilterBar label={teamsLabel(teams, chosen)} resetHref={chosen.length ? href({ equipe: null }) : null}>
+          {(close) => <TeamPanel key={chosen.join()} teams={teams} matches={all} initial={chosen} close={close} />}
+        </FilterBar>
+        <JourneePicker
+          unit="Semaine"
+          className="lg:ml-auto lg:w-[24rem]"
+          options={[...listed].sort(([a], [b]) => a.localeCompare(b)).map(([key, s]) => ({ saturday: key, label: formatWeekendLabel(key), count: s.matchCount, hint: s.matchCount === 0 ? "aucun match" : s.toAssign ? `${s.toAssign} à pourvoir` : "complet", href: weekHref(key), active: key === saturday, isCurrent: key === currentSaturday }))}
+          prevHref={weekHref(before.at(-1) ?? addDaysToDateString(saturday, -7))}
+          nextHref={weekHref(after[0] ?? addDaysToDateString(saturday, 7))}
+          currentHref={saturday === currentSaturday ? null : href({ weekend: currentSaturday })}
+          summary={<WeekSummary summary={summary} canManage={canManage} isCurrent={saturday === currentSaturday} />}
+        />
       </div>
 
-      {shown.length === 0 ? <EmptyState compact icon={<Check />} title={filter === "conflicts" ? "Plus aucun conflit" : "Toutes les tables sont complètes"} action={<Button onClick={() => setFilter("all")}>Tout afficher</Button>} /> : null}
+      {all.length === 0 ? (
+        <EmptyState compact icon={<ClipboardList />} title="Aucun match à domicile cette semaine-là" description="Les matchs apparaissent dès que la FFBB les publie." />
+      ) : shown.length === 0 ? (
+        <EmptyState
+          compact
+          icon={<Check />}
+          title={view === "conflicts" ? "Aucun conflit" : view === "missing" ? "Toutes les tables sont complètes" : "Aucun match de cette équipe cette semaine-là"}
+          action={<Button onClick={() => rememberInUrl({ vue: null, equipe: null })}>Tout afficher</Button>}
+        />
+      ) : null}
 
-      {shown.map(({ week, days }) => {
-        // Filtrée, chaque semaine montre directement ce qui est cherché.
-        const openByDefault = week.saturday === landingWeek || filter !== "all" || week.matches.some((m) => m.match.id === focusMatchId);
-        const open = openByDefault !== switched.has(week.saturday);
-        const summary = summarizeTables(week.matches);
-        const bodyId = `semaine-${week.saturday}`;
-        return (
-          <section key={week.saturday} aria-label={week.title} className="flex flex-col gap-3">
-            <h2>
-              <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => setSwitched((s) => toggled(s, week.saturday))} className={cn("focus-ring flex min-h-16 w-full items-center gap-3 rounded-[var(--radius-lg)] text-left transition-colors", open ? "px-1 py-1" : "bg-surface-raised px-4 py-3.5 hover:bg-surface-hover sm:px-5")}>
-                {/* Téléphone : les pastilles passent sous le titre, jamais à côté d'un texte écrasé. */}
-                <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <span className="min-w-0">
-                    <span className={cn("block text-foreground", open ? "type-section" : "type-card")}>{week.title}</span>
-                    <span className="type-meta block font-normal">
-                      {plural(summary.matchCount, "match")}
-                      {summary.totalSlots ? ` · ${plural(summary.assignedSlots, "poste")} rempli${summary.assignedSlots > 1 ? "s" : ""} sur ${summary.totalSlots}` : ""}
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap gap-1.5">
-                    {canManage && summary.conflictSlots ? (
-                      <StatusBadge size="sm" tone="danger">
-                        {plural(summary.conflictSlots, "conflit")}
-                      </StatusBadge>
-                    ) : null}
-                    {summary.totalSlots ? <PostsBadge missing={summary.toAssign} /> : null}
-                  </span>
-                </span>
-                <Chevron open={open} />
-              </button>
-            </h2>
-            {open ? (
-              <div id={bodyId} className="flex flex-col gap-4">
-                {days.map((day) => (
-                  <div key={day.label}>
-                    <h3 className="mb-2 px-1 text-[15px] font-semibold text-muted">{day.label}</h3>
-                    <ul className="surface-card divide-y divide-border px-4 sm:px-5">
-                      {day.matches.map((match) => (
-                        <MatchRow key={match.match.id} match={match} timezone={timezone} canManage={canManage} open={openMatches.has(match.match.id)} onToggle={() => setOpenMatches((s) => toggled(s, match.match.id))}>
-                          {renderPosts(match)}
-                        </MatchRow>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-          </section>
-        );
-      })}
+      {shown.map((day) => (
+        <section key={day.label} aria-label={day.label}>
+          <h2 className="mb-2 px-1 text-[15px] font-semibold text-muted">{day.label}</h2>
+          <ul className="surface-card divide-y divide-border px-4 sm:px-6">
+            {day.matches.map((match) => (
+              <MatchRow key={match.match.id} match={match} timezone={timezone} canManage={canManage} open={openMatches.has(match.match.id)} onToggle={() => setOpenMatches((s) => toggled(s, match.match.id))}>
+                {renderPosts(match)}
+              </MatchRow>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
 
-function Chevron({ open }: { open: boolean }) {
-  return <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-subtle transition-transform duration-150", open && "rotate-180")} />;
+/** « 8 postes à pourvoir, 1 conflit », sous les dates. */
+function WeekSummary({ summary, canManage, isCurrent }: { summary: TablesSummary; canManage: boolean; isCurrent: boolean }) {
+  const conflicts = canManage ? summary.conflictSlots : 0;
+  const alert = [summary.toAssign ? `${plural(summary.toAssign, "poste")} à pourvoir` : null, conflicts ? plural(conflicts, "conflit") : null].filter(Boolean).join(", ");
+  const calm = summary.matchCount === 0 ? "Aucun match" : summary.totalSlots ? `${plural(summary.assignedSlots, "poste")}, complet` : plural(summary.matchCount, "match");
+  return (
+    <span className={cn("text-sm", alert ? "font-medium text-warning" : "text-muted")}>
+      {alert || calm}
+      {isCurrent ? <span className="font-normal text-muted">, cette semaine</span> : null}
+    </span>
+  );
 }
 
-function PostsBadge({ missing }: { missing: number }) {
-  return missing ? (
-    <StatusBadge size="sm" tone="warning">
-      {missing} à pourvoir
-    </StatusBadge>
-  ) : (
-    <StatusBadge size="sm" tone="success">
-      Complet
-    </StatusBadge>
+function TeamPanel({ teams, matches, initial, close }: { teams: { id: string; label: string }[]; matches: TableAssignmentsForMatchDto[]; initial: string[]; close: () => void }) {
+  const [selected, setSelected] = useState(initial);
+  const count = (names: readonly string[]) => matches.filter((m) => names.includes(teamOf(m))).length;
+  const total = selected.length ? count(selected) : matches.length;
+  return (
+    <div className="flex flex-col gap-5">
+      <TeamGrid
+        teams={teams.map((team) => ({ ...team, hint: count([team.id]) ? plural(count([team.id]), "match") : "aucun", empty: count([team.id]) === 0 }))}
+        selected={selected}
+        onToggle={(id) => setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))}
+      />
+      <Button
+        variant="primary"
+        size="lg"
+        className="sticky bottom-0 w-full"
+        onClick={() => {
+          close();
+          rememberInUrl({ equipe: selected.join(",") || null });
+        }}
+      >
+        {total === 0 ? "Voir (aucun match)" : `Voir ${plural(total, "match")}`}
+      </Button>
+    </div>
   );
 }
 
 function MatchRow({ match, timezone, canManage, open, onToggle, children }: { match: TableAssignmentsForMatchDto; timezone: string; canManage: boolean; open: boolean; onToggle: () => void; children: ReactNode }) {
   const off = calledOffLabel(match);
   const missing = missingRoles(match);
-  const people = TABLE_ROLES.flatMap((role) => slotOf(match, role)?.licencie ?? []);
-  const names = people.map((p) => `${p.firstName} ${p.lastName}`);
+  const conflicts = canManage && !off ? TABLE_ROLES.flatMap((role) => slotOf(match, role) ?? []).filter((slot) => slot.hasConflict) : [];
+  const names = TABLE_ROLES.flatMap((role) => slotOf(match, role)?.licencie ?? []).map((p) => `${p.firstName} ${p.lastName}`);
   const venue = displayName(match.match.venueLabel) || "Lieu à confirmer";
-  const detail = off ? `Aucune table à tenir${names.length ? `. Était prévu : ${names.join(", ")}` : ""}` : missing.length ? `Manque : ${missing.map((role) => TABLE_ROLE_LABELS[role].toLowerCase()).join(", ")}` : venue;
+  const detail = off
+    ? `Aucune table à tenir${names.length ? `. Était prévu : ${names.join(", ")}` : ""}`
+    : conflicts.length
+      ? conflicts.map((slot) => `${slot.licencie.firstName} : ${slot.conflictReason ?? "conflit"}`).join(", ")
+      : missing.length
+        ? `Manque : ${missing.map((role) => TABLE_ROLE_LABELS[role].toLowerCase()).join(", ")}`
+        : names.join(", ");
   const bodyId = `postes-${match.match.id}`;
   return (
     <li id={`table-${match.match.id}`} className="scroll-mt-24">
-      <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={onToggle} className="focus-ring flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 py-3.5 text-left">
-        <span className={cn("type-numeric w-12 shrink-0 text-[17px]", off ? "text-subtle line-through" : "text-foreground")}>
+      <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={onToggle} className="focus-ring flex w-full items-center gap-4 py-4 text-left">
+        <span className={cn("type-numeric w-12 shrink-0 text-[17px] font-semibold", off ? "text-subtle line-through" : "text-foreground")}>
           {match.match.matchDatetime ? new Date(match.match.matchDatetime).toLocaleTimeString("fr-FR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" }) : "--:--"}
         </span>
-        <span className={cn("min-w-0 flex-1 text-[15px] font-semibold", off ? "text-muted line-through" : "text-foreground")}>
-          {match.match.teamName ?? "Équipe"} <span className="font-normal text-muted">contre {displayName(match.match.opponentName) || "adversaire à confirmer"}</span>
+        <span className="text-reflow min-w-0 flex-1">
+          <span className={cn("block text-base font-semibold tracking-[-0.02em]", off ? "text-muted line-through" : "text-foreground")}>
+            {teamOf(match)} {against(true, match.match.opponentName)}
+          </span>
+          <span className="block text-sm text-muted">{detail}</span>
         </span>
-        <span aria-hidden className="hidden -space-x-2 sm:flex">
-          {people.map((p) => (
-            <span key={p.id} className="rounded-full ring-2 ring-surface-raised">
-              <PersonAvatar size="sm" name={`${p.firstName} ${p.lastName}`} src={p.photoUrl} />
-            </span>
-          ))}
+        <span className="shrink-0">
+          {off ? (
+            <StatusBadge size="sm" tone={match.match.status === "postponed" ? "warning" : "danger"}>
+              {off}
+            </StatusBadge>
+          ) : conflicts.length ? (
+            <StatusBadge size="sm" tone="danger">
+              Conflit
+            </StatusBadge>
+          ) : missing.length ? (
+            <StatusBadge size="sm" tone="warning">
+              {missing.length}
+              <span className="sr-only sm:not-sr-only"> à pourvoir</span>
+            </StatusBadge>
+          ) : (
+            <StatusBadge size="sm" tone="success">
+              Complet
+            </StatusBadge>
+          )}
         </span>
-        {off ? (
-          <StatusBadge size="sm" tone={match.match.status === "postponed" ? "warning" : "danger"}>
-            {off}
-          </StatusBadge>
-        ) : canManage && match.hasConflict ? (
-          <StatusBadge size="sm" tone="danger">
-            Conflit
-          </StatusBadge>
-        ) : (
-          <PostsBadge missing={missing.length} />
-        )}
-        <Chevron open={open} />
-        <span className="basis-full pl-[60px] text-[13px] text-muted">{detail}</span>
+        <ChevronDown aria-hidden className={cn("size-[18px] shrink-0 text-subtle transition-transform duration-150", open && "rotate-180")} />
       </button>
       {open ? (
-        <div id={bodyId} className="flex flex-col gap-2.5 pb-4">
-          <p className="type-meta flex items-center gap-1">
-            <MapPin aria-hidden className="size-3.5 shrink-0 text-subtle" />
+        <div id={bodyId} className="flex flex-col pb-4">
+          <p className="flex items-center gap-1.5 pb-2 text-sm text-muted">
+            <MapPin aria-hidden strokeWidth={1.8} className="size-4 shrink-0" />
             {venue}
           </p>
           {children}

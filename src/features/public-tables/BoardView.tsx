@@ -48,14 +48,13 @@ export function BoardView({
   const client = useMemo(() => publicTablesClient(clubSlug, token), [clubSlug, token]);
   const [now] = useState(() => new Date());
   const currentSaturday = currentOrNextWeekendSaturday(clubTimezone, now);
-  /** Première semaine montrée, et combien. */
-  const [period, setPeriod] = useState({ saturday: currentSaturday, weeks: WEEKS_SHOWN });
+  const start = windowStart(weekFromParam(useSearchParams().get("weekend"), clubTimezone), currentSaturday);
   const [matches, setMatches] = useState<PublicTableAssignmentsForMatchDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
-    const { from, to } = weeksRangeFromSaturday(period.saturday, period.weeks, clubTimezone);
+    const { from, to } = weeksRangeFromSaturday(start, WEEKS_SHOWN, clubTimezone);
     listPublicTableAssignments(clubSlug, token, { from, to, calledOff: true })
       .then((result) => {
         setMatches(result.matches);
@@ -68,12 +67,12 @@ export function BoardView({
         }
         setError(err instanceof ApiError ? err.message : "Impossible de charger les matchs.");
       });
-  }, [clubSlug, clubTimezone, period, token, onTokenRefused]);
+  }, [clubSlug, clubTimezone, start, token, onTokenRefused]);
 
   useEffect(() => {
     refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `refresh` change avec `period`, on ne veut relancer QUE sur ces dépendances explicites.
-  }, [clubSlug, token, period]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `refresh` change avec `start`, on ne veut relancer QUE sur ces dépendances explicites.
+  }, [clubSlug, token, start]);
 
   useEffect(() => {
     if (!toast) return;
@@ -85,8 +84,6 @@ export function BoardView({
     setToast(message);
     refresh();
   }
-
-  const current = period.saturday === currentSaturday;
 
   return (
     <div className="flex flex-col gap-6">
@@ -114,9 +111,8 @@ export function BoardView({
         <ListSkeleton rows={3} />
       ) : (
         <>
-          {current ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}
+          {start === currentSaturday ? <MyTables matches={matches} meId={me.id} timezone={clubTimezone} now={now} /> : null}
           <TablesWeeks
-            key={period.saturday}
             matches={matches}
             timezone={clubTimezone}
             currentSaturday={currentSaturday}
@@ -128,20 +124,6 @@ export function BoardView({
           />
         </>
       )}
-      <nav aria-label="Autres semaines" className="flex flex-wrap justify-between gap-2">
-        <Button variant="ghost" icon={<ChevronLeft />} onClick={() => setPeriod({ saturday: addDaysToDateString(period.saturday, -7 * WEEKS_SHOWN), weeks: WEEKS_SHOWN })}>
-          Semaines passées
-        </Button>
-        {current ? (
-          <Button variant="ghost" icon={<ChevronDown />} onClick={() => setPeriod({ ...period, weeks: period.weeks + WEEKS_SHOWN })}>
-            Voir plus loin
-          </Button>
-        ) : (
-          <Button variant="secondary" icon={<CalendarCheck />} onClick={() => setPeriod({ saturday: currentSaturday, weeks: WEEKS_SHOWN })}>
-            Revenir à cette semaine
-          </Button>
-        )}
-      </nav>
     </div>
   );
 }
