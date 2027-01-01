@@ -36,7 +36,7 @@ describe("logo et couleur", () => {
     fireEvent.change(field(), { target: { value: "#1d4ed8" } });
     expect(save().disabled).toBe(true);
     fireEvent.change(field(), { target: { value: "bleu" } });
-    expect(screen.getByText("Format attendu : #RRGGBB.")).toBeTruthy();
+    expect(screen.getByText("Format attendu, par exemple #1D4ED8.")).toBeTruthy();
     fireEvent.click(save());
     expect(update).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Par défaut" }));

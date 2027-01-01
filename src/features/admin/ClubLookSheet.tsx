@@ -74,7 +74,7 @@ export function ClubLookSheet({ clubId, clubName, look, onClose, onSaved }: { cl
     <FormSheet
       title="Logo et couleur"
       dirty={Object.keys(changes).length > 0}
-      problem={() => (!logoValid ? "L'adresse du logo doit commencer par https://." : accentValid ? null : "La couleur s'écrit #RRGGBB.")}
+      problem={() => (!logoValid ? "L'adresse du logo doit commencer par https://." : accentValid ? null : "La couleur est à corriger.")}
       onSave={async () => {
         await browserApi.clubs.update(clubId, changes);
         onSaved(value);
@@ -99,7 +99,7 @@ export function ClubLookSheet({ clubId, clubName, look, onClose, onSaved }: { cl
       <Field label="Adresse du logo" optional hint="À la place d'un fichier" error={logoValid ? undefined : "L'adresse doit commencer par https://."}>
         {(props) => <Input {...props} type="url" inputMode="url" placeholder="https://…" value={isDataUrl ? "Image importée depuis l'appareil" : logo} readOnly={isDataUrl} onChange={(e) => setLogo(e.target.value)} />}
       </Field>
-      <Field label="Couleur du club" optional hint="Elle habille le logo et ce qui attend une réponse. Les boutons restent noirs." error={accentValid ? undefined : "Format attendu : #RRGGBB."}>
+      <Field label="Couleur du club" optional hint="Elle habille le logo et ce qui attend une réponse. Les boutons restent noirs." error={accentValid ? undefined : "Format attendu, par exemple #1D4ED8."}>
         {(props) => (
           <div className="flex items-center gap-2">
             <input
