@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClubVenueAdminDto, VenueClosureDto } from "@/lib/api/members";
 
-const { createVenueClosure, deleteVenueClosure, updateVenue } = vi.hoisted(() => ({ createVenueClosure: vi.fn(), deleteVenueClosure: vi.fn(), updateVenue: vi.fn() }));
-vi.mock("next/navigation", async () => (await import("@/lib/ui/navigation.fixture")).navigationMock("/gymnases"));
+const { createVenueClosure, deleteVenueClosure, updateVenue, refresh } = vi.hoisted(() => ({ refresh: vi.fn(), createVenueClosure: vi.fn(), deleteVenueClosure: vi.fn(), updateVenue: vi.fn() }));
+vi.mock("next/navigation", async () => (await import("@/lib/ui/navigation.fixture")).navigationMock("/gymnases", { refresh }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { members: { createVenueClosure, deleteVenueClosure, updateVenue } } }));
 
 import { VenuesBoard } from "./VenuesBoard";
@@ -64,7 +64,7 @@ describe("Gymnases : fermetures", () => {
     fireEvent.change(screen.getByLabelText(/^Du/), { target: { value: "2027-01-09" } });
     fireEvent.change(screen.getByLabelText(/^Au/), { target: { value: "2027-01-08" } });
     click("Ajouter");
-    expect(await screen.findByText(/date de fin doit être après/)).toBeTruthy();
+    expect(await screen.findByText(/La fin doit être après le début/)).toBeTruthy();
     expect(createVenueClosure).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText(/^Au/), { target: { value: "" } });
     click("Ajouter");
@@ -77,16 +77,24 @@ describe("Gymnases : fermetures", () => {
     show([closure()]);
     click(/^Supprimer la fermeture, Le Lido/);
     const question = within(await screen.findByRole("alertdialog"));
-    expect(question.getByText(/Le Lido, samedi 9 janvier/)).toBeTruthy();
+    expect(question.getByText(/^Le Lido, samedi 9 janvier/)).toBeTruthy();
     fireEvent.click(question.getByRole("button", { name: "Supprimer la fermeture" }));
     expect(await screen.findByText("Aucune fermeture à venir")).toBeTruthy();
+    // Sans relecture, « Retour » ramènerait la fermeture supprimée.
+    expect(refresh).toHaveBeenCalled();
   });
 
-  it("sans gymnase, rien à ajouter ; lecture en panne, dite dans sa vue", () => {
+  it("sans gymnase, rien à ajouter ; lecture en panne, dite dans sa vue, même après un ajout", async () => {
     show([], []);
     expect(screen.queryByRole("button")).toBeNull();
     cleanup();
+    createVenueClosure.mockResolvedValue(closure());
     show(null);
+    click("Nouvelle fermeture");
+    fireEvent.change(screen.getByLabelText(/^Du/), { target: { value: "2027-01-09" } });
+    click("Ajouter");
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    // Une seule fermeture passerait pour la liste complète.
     expect(screen.getByText("Fermetures indisponibles")).toBeTruthy();
   });
 });

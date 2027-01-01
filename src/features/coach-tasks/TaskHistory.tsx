@@ -24,7 +24,7 @@ export function TaskHistory({ load, timeZone, taskId, coachId }: { load: (filter
     let cancelled = false;
     load({ taskId, licencieId: coachId ?? undefined })
       .then((events) => !cancelled && setResult({ key, events, error: null }))
-      .catch((err: unknown) => !cancelled && setResult({ key, events: null, error: err instanceof ApiError ? err.message : "Réessayez dans un instant." }));
+      .catch((err: unknown) => !cancelled && setResult({ key, events: null, error: err instanceof ApiError ? err.message : "À réessayer dans un instant." }));
     return () => {
       cancelled = true;
     };

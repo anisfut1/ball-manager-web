@@ -40,6 +40,6 @@ describe("FormSheet", () => {
   it("création sans réponse : dit de vérifier avant de recommencer", async () => {
     show({ create: true, dirty: false, submitLabel: "Ajouter", onSave: () => Promise.reject(new Error("réseau")) });
     click("Ajouter");
-    expect(await screen.findByText(/Vérifiez la page avant de recommencer/)).toBeTruthy();
+    expect(await screen.findByText(/à vérifier avant de recommencer/)).toBeTruthy();
   });
 });

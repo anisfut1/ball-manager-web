@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
@@ -6,9 +7,12 @@ import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { buttonClasses } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ClubLogo } from "@/components/ui/Logo";
+import { displayName } from "@/lib/ui/display-name";
 import { cn } from "@/components/ui/cn";
 import { AutoPrintBooking, PrintBookingButton } from "@/features/matches/PrintBookingButton";
 import { buildBookingGrid, monthKey, monthRange, parseBookingMonth, shiftMonth, shortVenue, type BookingCell } from "@/features/matches/venue-booking";
+
+export const metadata: Metadata = { title: "Réservation de salle" };
 
 const arrow = "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-raised text-foreground transition-colors duration-150 hover:bg-surface-hover [&_svg]:size-5";
 
@@ -155,7 +159,7 @@ function Cell({ cell, clubSlug }: { cell: BookingCell; clubSlug: string }) {
   return (
     <Link
       href={`/c/${clubSlug}/matchs/${cell.matchId}`}
-      title={cell.opponent ? `vs ${cell.opponent}` : undefined}
+      title={cell.opponent ? `contre ${displayName(cell.opponent)}` : undefined}
       className={cn(
         "booking-cell mx-auto my-0.5 flex w-fit min-w-12 flex-col items-center rounded-md px-2 py-1 leading-tight",
         !cell.isHome ? "border border-dashed border-border-strong text-muted" : cell.venue ? "bg-warning-soft text-foreground" : "bg-accent-soft text-accent-text",

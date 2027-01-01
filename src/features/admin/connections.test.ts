@@ -46,7 +46,8 @@ describe("connexions", () => {
     expect(rows(without).map((r) => r.key)).toEqual(["ffbb", "fbi", "sheets", "reminders"]);
     expect(row("fbi", without).badge?.label).toBe("Pas connecté");
     expect(row("sheets", without).detail).toBe("Elles arrivent par FBI");
-    expect(row("fbi", fbi({ connected: false })).badge).toEqual({ label: "En erreur", tone: "danger" });
+    expect(row("fbi", fbi({ connected: false }))).toMatchObject({ badge: { label: "En erreur", tone: "danger" }, action: expect.stringContaining("Ouvrez FBI") });
+    expect(row("sheets", fbi({ autoImportEmarque: false })).badge?.label).toBe("Désactivé");
     expect(row("fbi", fbi({ activeJob: { type: "x", startedAt: NOW } })).detail).toBe("Une opération est en cours");
     expect(row("ffbb", { integrations: { ...INTEGRATIONS, ffbb: { ...INTEGRATIONS.ffbb, enabled: false } } }).badge?.label).toBe("Désactivé");
   });
@@ -55,6 +56,8 @@ describe("connexions", () => {
     expect(rows({ services: null }).map((r) => r.badge?.label ?? null)).toEqual([null, "En marche", null, null, null]);
     expect(row("fbi", { integrations: null })).toMatchObject({ badge: null, detail: "État indisponible" });
     expect(row("sheets", { tracking: null }).detail).toBe("État indisponible");
+    const failed = { ...INTEGRATIONS, ffbb: { ...INTEGRATIONS.ffbb, lastSyncStatus: "error" } } as IntegrationStatusDto;
+    expect(row("ffbb", { services: null, integrations: failed }).detail).toBe("Calendrier et classements, dernière mise à jour inconnue");
   });
 
   it.each([

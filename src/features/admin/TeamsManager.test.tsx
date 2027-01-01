@@ -50,16 +50,16 @@ describe("TeamsManager", () => {
 
   it("crée une équipe, catégorie en majuscules", async () => {
     show();
-    click("Nouvelle équipe");
-    click("Créer l'équipe");
+    click("Ajouter une équipe");
+    click("Ajouter");
     expect(await screen.findByText("Donnez un nom à l'équipe.")).toBeTruthy();
     fill(/^Nom/, " U15 M ");
     fill(/^Catégorie/, "u15");
     fill(/^Sexe/, "M");
     fill(/^Numéro/, "1");
     expect(screen.queryByText(WARNING)).toBeNull();
-    click("Créer l'équipe");
-    expect(await screen.findByText("U15 M créée")).toBeTruthy();
+    click("Ajouter");
+    expect(await screen.findByText("U15 M ajoutée")).toBeTruthy();
     expect(createTeam).toHaveBeenCalledExactlyOnceWith("club-1", { name: "U15 M", category: "U15", sexe: "M", numeroEquipe: "1" });
     expect(refresh).toHaveBeenCalled();
   });
@@ -75,6 +75,8 @@ describe("TeamsManager", () => {
     expect(screen.queryByText(WARNING)).toBeNull();
     click("Enregistrer");
     await waitFor(() => expect(updateTeam).toHaveBeenCalledWith("club-1", "U15 F", { name: "Cadettes" }));
+    // La liste relue n'est pas encore là : jamais l'ancien nom juste après « enregistrée ».
+    expect(screen.getByRole("button", { name: /^Cadettes/ })).toBeTruthy();
   });
 
   it("compléter une équipe sans catégorie n'avertit pas", () => {
@@ -87,9 +89,9 @@ describe("TeamsManager", () => {
   it("doublon refusé : le message de l'API, et la saisie reste", async () => {
     createTeam.mockRejectedValue(new ApiError(409, "TEAM_ALREADY_EXISTS", "L'équipe U15 F a déjà cette catégorie, ce sexe et ce numéro."));
     show();
-    click("Nouvelle équipe");
+    click("Ajouter une équipe");
     fill(/^Nom/, "Copie");
-    click("Créer l'équipe");
+    click("Ajouter");
     expect(await screen.findByText(/L'équipe U15 F a déjà/)).toBeTruthy();
     expect((screen.getByLabelText(/^Nom/) as HTMLInputElement).value).toBe("Copie");
   });
@@ -97,7 +99,7 @@ describe("TeamsManager", () => {
   it("« Supprimer » seulement sur une équipe vide, après confirmation", async () => {
     deleteTeam.mockResolvedValue(undefined);
     show(team("U15 F"), team("Vide"));
-    click("Nouvelle équipe");
+    click("Ajouter une équipe");
     expect(screen.queryByRole("button", { name: "Supprimer l'équipe" })).toBeNull();
     click("Annuler");
     click(/U15 F/);
@@ -105,7 +107,7 @@ describe("TeamsManager", () => {
     click("Annuler");
     click(/Vide/);
     click("Supprimer l'équipe");
-    expect(await screen.findByText("Supprimer l'équipe Vide ?")).toBeTruthy();
+    expect(await screen.findByText("Supprimer Vide ?")).toBeTruthy();
     expect(deleteTeam).not.toHaveBeenCalled();
     click("Supprimer Vide");
     expect(await screen.findByText("Vide supprimée")).toBeTruthy();

@@ -48,12 +48,12 @@ introduction sont rendus par `features/admin/AdminSection`. Onglets et entrées 
 |---|---|---|---|---|
 | layout admin | `admin/layout.tsx` | garde d'accès uniquement (nav déplacée dans la sidebar) | [x] | 390 · 768 · 1440 |
 | Connexions | `admin/integrations/page.tsx` | `ConnectionsBoard`, `UpdateFfbbButton` (plan 38) | [x] | 390 · 1280 |
-| FBI | `admin/integrations/fbi/page.tsx` | `FbiCredentialsForm`, `TestFbiConnectionButton`, `ProcessFbiJobsButton`, `ParseFbiDocumentsButton`, `ReconcileFbiScheduleButton`, `CheckAllDerogationsButton` | [x] | 390 · 1440 |
+| FBI | `admin/integrations/fbi/page.tsx` | `FbiActions`, `FbiCredentials` (plan 38) | [x] | 390 · 1280 |
 | Synchronisation | `admin/sync/page.tsx` | renvoie vers Connexions | [x] | |
 | Anomalies | `admin/issues/page.tsx` | `ResolveIssueButton` | [x] | 390 · 1440 |
 | Dérogations | `admin/derogations/page.tsx` | `DerogationsList`, `RespondToDerogationAction` | [x] | 768 · 1440 |
 | Équipes | `admin/teams/page.tsx` | `TeamsManager` | [x] | 390 · 1440 |
-| Paramètres | `admin/settings/page.tsx` | `ClubSettingsForm` | [x] | 390 · 1440 |
+| Club | `admin/settings/page.tsx` | `ClubBoard` et ses trois panneaux (plan 38) | [x] | 390 · 1280 |
 
 ### Plateforme — `/platform/*`
 

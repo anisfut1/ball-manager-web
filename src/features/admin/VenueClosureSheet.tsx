@@ -17,6 +17,8 @@ export function VenueClosureSheet({ clubId, venues, preferred, today, onClose, o
   const [period, setPeriod] = useState<VenueClosurePeriod>("day");
   const [reason, setReason] = useState("");
 
+  const badEnd = Boolean(startDate && endDate) && endDate < startDate;
+
   return (
     <FormSheet
       title="Nouvelle fermeture"
@@ -25,7 +27,7 @@ export function VenueClosureSheet({ clubId, venues, preferred, today, onClose, o
       dirty={Boolean(startDate || endDate || reason.trim()) || venueId !== first || period !== "day"}
       submitLabel="Ajouter"
       failure="Ajout impossible pour le moment."
-      problem={() => (!venueId || !startDate ? "Choisissez le gymnase et la date." : endDate && endDate < startDate ? "La date de fin doit être après la date de début." : null)}
+      problem={() => (!venueId || !startDate ? "Choisissez le gymnase et la date." : badEnd ? "La date de fin est à corriger." : null)}
       onSave={async () => {
         onCreated(await browserApi.members.createVenueClosure(clubId, { clubVenueId: venueId, startDate, endDate: endDate || startDate, period, ...(reason.trim() ? { reason: reason.trim() } : {}) }));
       }}
@@ -46,7 +48,7 @@ export function VenueClosureSheet({ clubId, venues, preferred, today, onClose, o
         <Field label="Du" required>
           {(props) => <Input {...props} type="date" min={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} />}
         </Field>
-        <Field label="Au" optional hint="Vide : un seul jour">
+        <Field label="Au" optional hint="Vide : un seul jour" error={badEnd ? "La fin doit être après le début." : undefined}>
           {(props) => <Input {...props} type="date" min={startDate || today} value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
         </Field>
       </div>

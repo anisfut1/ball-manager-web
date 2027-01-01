@@ -71,7 +71,7 @@ export default async function FbiPage({ params }: { params: Promise<{ clubSlug: 
       {fbi.activeJob ? (
         <div role="status" className="surface-card p-5 sm:p-6">
           <p className="text-base font-semibold tracking-[-0.02em] text-foreground">{JOB_LABELS[fbi.activeJob.type] ?? "Opération FBI"} en cours</p>
-          <p className="text-[15px] text-muted">Commencée {since(fbi.activeJob.startedAt, now)}. Les autres actions attendent qu&apos;elle se termine.</p>
+          <p className="text-[15px] text-muted">Commencée {since(fbi.activeJob.startedAt, now)}. Les autres demandes à FBI attendent qu&apos;elle se termine.</p>
         </div>
       ) : null}
       {fbi.configured && !services ? <Notice tone="warning">L&apos;état de l&apos;ordinateur du club n&apos;a pas pu être lu.</Notice> : null}
@@ -94,7 +94,7 @@ export default async function FbiPage({ params }: { params: Promise<{ clubSlug: 
             <h2 id="fbi-actions" className="type-section text-foreground">
               Lancer maintenant
             </h2>
-            <p className="type-meta">Tout se fait déjà seul, par l&apos;ordinateur du club quand il est allumé</p>
+            <p className="type-meta">L&apos;ordinateur du club s&apos;en charge quand il est allumé. La lecture des feuilles se fait tout de suite, sans lui.</p>
           </div>
           <FbiActions clubId={club.id} adminHref={`/c/${clubSlug}/admin`} sheetsOff={!fbi.autoImportEmarque} />
           <ul className="surface-card px-5 sm:px-6">
@@ -104,7 +104,7 @@ export default async function FbiPage({ params }: { params: Promise<{ clubSlug: 
       ) : (
         <div className="surface-card p-5 sm:p-6">
           <p className="text-base font-semibold tracking-[-0.02em] text-foreground">Facultatif</p>
-          <p className="text-reflow mt-1 text-[15px] text-muted">{club.name} fonctionne sans FBI : calendrier, résultats et classements viennent de la FFBB. Le connecter ajoute les feuilles de match, les compositions, les officiels, les statistiques et les dérogations.</p>
+          <p className="text-reflow mt-1 text-[15px] text-muted">{club.name} fonctionne sans FBI : calendrier, résultats et classements viennent de la FFBB. Le connecter ajoute les licences, les feuilles de match, les compositions, les officiels, les statistiques et les dérogations.</p>
         </div>
       )}
       <FbiCredentials clubId={club.id} configured={fbi.configured} username={fbi.username ?? null} />

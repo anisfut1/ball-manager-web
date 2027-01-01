@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, IconButton } from "@/components/ui/Button";
@@ -16,6 +16,7 @@ import { RowLine } from "@/components/ui/RowLine";
 import { Sheet } from "@/components/ui/Sheet";
 import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
+import { useLatestRef } from "@/components/ui/useLatestRef";
 import { ApiError } from "@/lib/api/client";
 import type { CoachTaskDto, CoachTaskListDto, CreateCoachTaskDto } from "@/lib/api/coachTasks";
 import { todayInTimezone } from "@/lib/timezone";
@@ -25,7 +26,7 @@ import type { CoachTasksClient } from "./client";
 import { coachName, concerns, progressText, targetsOf, taskWho } from "./progress";
 import { TaskFormSheet } from "./TaskFormSheet";
 import { TaskHistory } from "./TaskHistory";
-import { mondayOf, shiftWeek, weekTitle } from "./week";
+import { mondayOf, shiftWeek, weekFromParam, weekTitle } from "./week";
 
 const ALL = "";
 type Panel = { kind: "new" } | { kind: "task" | "edit" | "history"; id: string };
@@ -37,12 +38,21 @@ type Panel = { kind: "new" } | { kind: "task" | "edit" | "history"; id: string }
 export function CoachTasksManager({ client, playersHref, initial, timeZone }: { client: CoachTasksClient; playersHref: string | null; initial: CoachTaskListDto; timeZone: string }) {
   const params = useSearchParams();
   const pathname = usePathname();
+  const router = useRouter();
   const [data, setData] = useState(initial);
+  // Page relue après une écriture : même semaine, plus récente.
+  const [read, setRead] = useState(initial);
+  if (read !== initial) {
+    setRead(initial);
+    if (initial.week === data.week) setData(initial);
+  }
   const [loading, setLoading] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useToast();
   const latest = useRef(0);
+  /** Semaine demandée en dernier : deux appuis rapides avancent de deux semaines. */
+  const wanted = useRef(initial.week);
 
   const { week, coaches } = data;
   const thisWeek = mondayOf(todayInTimezone(timeZone));
@@ -53,6 +63,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
   /** La semaine affichée ne change qu'une fois l'autre lue ; une réponse en retard ne compte pas. */
   async function show(target: string) {
     const request = ++latest.current;
+    wanted.current = target;
     setLoading(true);
     setError(null);
     try {
@@ -61,16 +72,32 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
       setData(next);
       rememberInUrl({ semaine: target === thisWeek ? null : target });
     } catch (err) {
-      if (request === latest.current) setError(err instanceof ApiError ? err.message : target === week ? "La liste n'a pas pu être relue." : "Cette semaine n'a pas pu être lue.");
+      if (request !== latest.current) return;
+      wanted.current = week;
+      setError(err instanceof ApiError ? err.message : target === week ? "La liste n'a pas pu être relue." : "Cette semaine n'a pas pu être lue.");
     } finally {
       if (request === latest.current) setLoading(false);
     }
   }
 
+  // « Retour » peut rendre une page gardée en mémoire : l'adresse dit quelle semaine montrer. Et une page quittée ne
+  // réécrit plus l'adresse de la suivante.
+  const arrival = useRef(weekFromParam(params.get("semaine")) ?? thisWeek);
+  const showLatest = useLatestRef(show);
+  useEffect(() => {
+    if (arrival.current !== wanted.current) void showLatest.current(arrival.current);
+    const requests = latest;
+    return () => {
+      requests.current += 1;
+    };
+  }, [showLatest]);
+
   async function done(message: string) {
     setPanel(null);
     setToast(message);
     await show(week);
+    // Next garde la page 30 s : sans cela, « Retour » ramènerait la liste d'avant.
+    router.refresh();
   }
 
   const mine = data.tasks.filter((task) => concerns(task, coachId));
@@ -134,14 +161,14 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
         {view === "week" ? (
           <nav aria-label="Choisir la semaine" aria-busy={loading} className="flex flex-col items-center gap-1 lg:ml-auto lg:w-[21.5rem]">
             <div className="flex w-full items-center gap-2">
-              <IconButton label="Semaine précédente" className="bg-surface-raised text-foreground" onClick={() => void show(shiftWeek(week, -1))}>
+              <IconButton label="Semaine précédente" className="bg-surface-raised text-foreground" onClick={() => void show(shiftWeek(wanted.current, -1))}>
                 <ChevronLeft />
               </IconButton>
               <p aria-live="polite" className="min-w-0 flex-1 text-center leading-tight">
                 <span className="block text-lg font-semibold tracking-[-0.024em] text-foreground">{weekTitle(week)}</span>
                 <span className="text-sm text-muted">{summary}</span>
               </p>
-              <IconButton label="Semaine suivante" className="bg-surface-raised text-foreground" onClick={() => void show(shiftWeek(week, 1))}>
+              <IconButton label="Semaine suivante" className="bg-surface-raised text-foreground" onClick={() => void show(shiftWeek(wanted.current, 1))}>
                 <ChevronRight />
               </IconButton>
             </div>
@@ -163,7 +190,7 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
       {view === "history" ? (
         <TaskHistory load={client.history} timeZone={timeZone} coachId={coachId} />
       ) : mine.length === 0 ? (
-        <EmptyState icon={<ListChecks />} title={data.tasks.length ? "Aucune tâche pour ce coach" : "Aucune tâche"} description="Une tâche ajoutée avec « + » apparaît dans la liste de la semaine des coachs concernés." />
+        <EmptyState icon={<ListChecks />} title={data.tasks.length ? "Aucune tâche pour ce coach" : "Aucune tâche"} description="Une tâche ajoutée avec « + » apparaît dans la liste de la semaine des coachs concernés." action={data.tasks.length ? <Button onClick={() => rememberInUrl({ coach: null })}>Tout afficher</Button> : null} />
       ) : (
         <>
           {due.length ? rows(due) : <EmptyState compact icon={<ListChecks />} title={week === thisWeek ? "Rien à faire cette semaine" : "Rien à faire cette semaine-là"} />}
@@ -189,9 +216,9 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
           week={week}
           coachId={coachId}
           onClose={() => setPanel(opened ? { kind: "task", id: opened.id } : null)}
-          onSave={async (body: CreateCoachTaskDto) => {
+          onSave={async (body) => {
             if (opened) await client.update(opened.id, body);
-            else await client.create(body);
+            else await client.create(body as CreateCoachTaskDto);
             void done(opened ? "Tâche modifiée" : "Tâche ajoutée à la liste des coachs");
           }}
         />
@@ -211,8 +238,8 @@ export function CoachTasksManager({ client, playersHref, initial, timeZone }: { 
           }}
         />
       ) : null}
-      <Sheet open={panel?.kind === "history" && opened !== null} onClose={() => setPanel(opened ? { kind: "task", id: opened.id } : null)} title="Historique" description={opened?.title}>
-        {opened ? <TaskHistory load={client.history} timeZone={timeZone} taskId={opened.id} coachId={null} /> : null}
+      <Sheet open={panel?.kind === "history" && opened !== null} onClose={() => setPanel(opened ? { kind: "task", id: opened.id } : null)} title="Historique" description={opened ? `${opened.title}${coachId ? `, ${coachName(coaches, coachId)}` : ""}` : undefined}>
+        {opened ? <TaskHistory load={client.history} timeZone={timeZone} taskId={opened.id} coachId={coachId} /> : null}
       </Sheet>
     </div>
   );
@@ -247,14 +274,20 @@ function Progress({ task, coachId, text }: { task: CoachTaskDto; coachId: string
 
 function TaskSheet({ task, coaches, timeZone, week, onClose, onEdit, onHistory, onRemove }: { task: CoachTaskDto; coaches: CoachTaskListDto["coaches"]; timeZone: string; week: string; onClose: () => void; onEdit: () => void; onHistory: () => void; onRemove: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
+  /** Question ouverte : le panneau ne se ferme pas, mais le bouton reste actif pour retrouver le focus. */
+  const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   async function remove() {
-    setBusy(true);
+    setAsking(true);
     setError(null);
+    const ok = await confirm({ title: `Supprimer « ${task.title} » ?`, description: "La tâche disparaît de la liste des coachs, avec l'historique de ce qui a été coché.", confirmLabel: "Supprimer la tâche", destructive: true });
+    setAsking(false);
+    if (!ok) return;
+    setBusy(true);
     try {
-      if (await confirm({ title: `Supprimer « ${task.title} » ?`, description: "La tâche disparaît de la liste des coachs, avec l'historique de ce qui a été coché.", confirmLabel: "Supprimer la tâche", destructive: true })) await onRemove();
+      await onRemove();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Suppression impossible pour le moment.");
     } finally {
@@ -266,7 +299,7 @@ function TaskSheet({ task, coaches, timeZone, week, onClose, onEdit, onHistory, 
     <>
       <Sheet
         open
-        onClose={() => (busy ? undefined : onClose())}
+        onClose={() => (busy || asking ? undefined : onClose())}
         title={task.title}
         description={taskWho(task, coaches)}
         footer={

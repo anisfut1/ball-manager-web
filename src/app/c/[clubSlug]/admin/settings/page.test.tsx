@@ -24,7 +24,7 @@ afterEach(cleanup);
 it("compte les rôles des personnes actives et les accès ; « ?ouvrir=pause » ouvre le panneau", async () => {
   await show("pause");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Club");
-  expect(screen.getByText("1 administrateur, 0 coordinateur, 2 coachs")).toBeTruthy();
+  expect(screen.getByText("1 administrateur, 2 coachs")).toBeTruthy();
   expect(screen.getByText("1 personne sur 2 a son espace")).toBeTruthy();
   expect(screen.getByRole("dialog", { name: "Mettre les rappels en pause ?" })).toBeTruthy();
 });

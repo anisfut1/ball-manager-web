@@ -16,7 +16,7 @@
 | Un nombre s'écrit une fois | Pas « 1 match » à trois endroits |
 | L'action principale | **Une seule par bloc**, noire. Les autres sont grises |
 | Ajouter | « + » noir, à droite du filtre. Nulle part ailleurs |
-| Rien ne glisse sur le côté | Exceptions : plus de trois pages sœurs (à résoudre à l'étape 4), les derniers matchs, les personnes suivies, les week-ends d'une demande de dérogation, un tableau de statistiques |
+| Rien ne glisse sur le côté | Exceptions : les quatre pages de Réglages sur un petit téléphone (l'application les met sur deux lignes), les derniers matchs, les personnes suivies, les week-ends d'une demande de dérogation, un tableau de statistiques |
 | Filtre, vue et semaine | Dans l'adresse sur le site. Gardés au retour d'une fiche, sur le site et l'application |
 
 ## 2. Toucher

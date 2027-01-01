@@ -51,8 +51,8 @@ async function readDocuments(clubId: string): Promise<ActionStatusValue> {
     imported += result.imported;
     errors += result.errors;
   }
-  if (examined === 0) return success("Aucun document à lire pour l'instant.");
-  const parts = [`${examined} document${examined > 1 ? "s" : ""} lu${examined > 1 ? "s" : ""}`, `${imported} importé${imported > 1 ? "s" : ""}`];
+  if (examined === 0) return success("Aucune feuille à lire pour l'instant.");
+  const parts = [`${examined} feuille${examined > 1 ? "s" : ""} lue${examined > 1 ? "s" : ""}`, `${imported} importée${imported > 1 ? "s" : ""}`];
   if (errors > 0) parts.push(`${errors} en échec`);
   return errors > 0 ? failure(`${parts.join(", ")}.`) : success(`${parts.join(", ")}.`);
 }
@@ -67,7 +67,7 @@ interface FbiActionItem {
 }
 
 const ACTIONS: readonly FbiActionItem[] = [
-  { title: "Feuilles téléchargées", description: "Lit tout de suite celles déjà reçues, sans l'ordinateur du club. Sinon, elles sont cherchées seules après chaque match joué, pendant 7 jours.", label: "Lire", result: { segment: "feuilles?vue=toutes", label: "Voir les feuilles" }, run: readDocuments },
+  { title: "Feuilles téléchargées", description: "Lit tout de suite celles déjà reçues. Elles sont aussi cherchées automatiquement après chaque match joué, pendant 7 jours.", label: "Lire", result: { segment: "feuilles?vue=toutes", label: "Voir les feuilles" }, run: readDocuments },
   { title: "Calendrier", description: "Dates, horaires et salles : en cas d'écart, FBI fait foi. Comparé seul une fois par jour.", label: "Comparer", result: { segment: "issues", label: "Voir les anomalies" }, run: compareSchedule },
   {
     title: "Dérogations",
@@ -93,7 +93,7 @@ export function FbiActions({ clubId, adminHref, sheetsOff = false }: { clubId: s
   return (
     <ul className="surface-card divide-y divide-border px-5 sm:px-6">
       {ACTIONS.map((action) => (
-        <FbiAction key={action.title} clubId={clubId} adminHref={adminHref} {...action} description={sheetsOff && action.run === readDocuments ? "La recherche automatique est désactivée. Pour changer ce réglage, contactez l'équipe Ball Manager." : action.description} />
+        <FbiAction key={action.title} clubId={clubId} adminHref={adminHref} {...action} description={sheetsOff && action.run === readDocuments ? "Lit tout de suite celles déjà reçues. La recherche automatique est désactivée : pour changer ce réglage, contactez l'équipe Ball Manager." : action.description} />
       ))}
     </ul>
   );
@@ -105,8 +105,8 @@ function FbiAction({ clubId, adminHref, title, description, label, result, run }
   const [status, setStatus] = useState<ActionStatusValue | null>(null);
 
   function handleClick() {
+    setStatus({ kind: "pending", text: "En cours…" });
     startTransition(async () => {
-      setStatus({ kind: "pending", text: "En cours…" });
       try {
         setStatus(await run(clubId));
       } catch (error) {

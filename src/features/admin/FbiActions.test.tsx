@@ -79,6 +79,6 @@ describe("FbiActions", () => {
       .mockResolvedValueOnce({ candidatesExamined: 2, imported: 1, errors: 1 })
       .mockResolvedValue({ candidatesExamined: 0, imported: 0, errors: 0 });
     click("Lire, Feuilles téléchargées");
-    expect((await screen.findByRole("alert")).textContent).toBe("12 documents lus, 11 importés, 1 en échec.");
+    expect((await screen.findByRole("alert")).textContent).toBe("12 feuilles lues, 11 importées, 1 en échec.");
   });
 });

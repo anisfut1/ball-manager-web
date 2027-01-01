@@ -14,10 +14,15 @@ export const metadata: Metadata = { title: "Réglages du club" };
 const PANELS: readonly string[] = ["nom", "logo", "pause"] satisfies ClubPanel[];
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
-/** « 3 administrateurs, 1 coordinateur, 11 coachs » */
+/** « 3 administrateurs, 1 coordinateur, 11 coachs » : seulement ceux qui existent. */
 function rolesText(people: readonly LicencieDto[]): string {
   const active = people.filter((person) => person.active);
-  return [plural(active.filter((p) => p.publicAdmin).length, "administrateur"), plural(active.filter((p) => p.publicCoordinator).length, "coordinateur"), plural(active.filter((p) => p.publicCoach).length, "coach")].join(", ");
+  const counts: [number, string][] = [
+    [active.filter((p) => p.publicAdmin).length, "administrateur"],
+    [active.filter((p) => p.publicCoordinator).length, "coordinateur"],
+    [active.filter((p) => p.publicCoach).length, "coach"],
+  ];
+  return counts.filter(([n]) => n > 0).map(([n, word]) => plural(n, word)).join(", ") || "Aucun rôle donné";
 }
 
 /** Réglages du club : nom, logo, couleur, pause des rappels, et où se règlent les personnes (`PATCH /v1/clubs/:clubId`). */

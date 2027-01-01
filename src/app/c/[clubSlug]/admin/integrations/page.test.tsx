@@ -16,7 +16,7 @@ const page = () => ConnectionsPage({ params: Promise.resolve({ clubSlug: "demo" 
 
 beforeEach(() => {
   const ok = { state: "ok", lastAt: new Date().toISOString(), pending: 0, waiting: 0, resumeOn: null };
-  api.get.mockResolvedValue({ ffbb: { enabled: true, lastSyncAt: null, lastSyncStatus: null }, fbi: { configured: true, connected: true, lastLoginAt: null, activeJob: null } });
+  api.get.mockResolvedValue({ ffbb: { enabled: true, lastSyncAt: null, lastSyncStatus: null }, fbi: { configured: true, connected: true, autoImportEmarque: true, lastLoginAt: null, activeJob: null } });
   api.status.mockResolvedValue({ reminders: ok, ffbb: ok, clubComputer: ok, emarque: ok });
   api.tracking.mockResolvedValue([]);
   api.runs.mockResolvedValue([]);

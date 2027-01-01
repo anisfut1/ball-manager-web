@@ -17,21 +17,23 @@ export function ReminderPauseSheet({ clubId, today, pause, onClose, onChanged }:
   const [from, setFrom] = useState(start.from);
   const [resumeOn, setResumeOn] = useState(start.resumeOn);
   const [ending, setEnding] = useState(false);
+  /** Question ouverte : le panneau ne se ferme pas, mais le bouton reste actif pour retrouver le focus. */
+  const [asking, setAsking] = useState(false);
+  const tooEarly = Boolean(from && resumeOn) && (resumeOn <= from ? "La reprise doit être après le début de la pause." : resumeOn <= today && "La reprise doit être après aujourd'hui.");
   const [error, setError] = useState<string | null>(null);
   const [confirm, confirmDialog] = useConfirm();
 
   async function end() {
-    setEnding(true);
+    setAsking(true);
     setError(null);
     const ok = await confirm(
       pause?.active
         ? { title: "Reprendre les rappels maintenant ?", description: "Les rappels automatiques repartent pour tout le club, familles et coachs.", confirmLabel: "Reprendre les rappels" }
-        : { title: "Annuler la pause ?", description: "Les rappels automatiques continueront pendant ces dates.", confirmLabel: "Annuler la pause" },
+        : { title: "Annuler la pause ?", description: "Les rappels automatiques continueront pendant ces dates.", confirmLabel: "Annuler la pause", cancelLabel: "Retour" },
     );
-    if (!ok) {
-      setEnding(false);
-      return;
-    }
+    setAsking(false);
+    if (!ok) return;
+    setEnding(true);
     try {
       await browserApi.reminderPause.end(clubId);
       onChanged(null, pause?.active ? "Les rappels ont repris" : "Pause annulée");
@@ -47,12 +49,11 @@ export function ReminderPauseSheet({ clubId, today, pause, onClose, onChanged }:
       description={pause ? pauseText(pause) : undefined}
       dirty={from !== start.from || resumeOn !== start.resumeOn}
       create={!pause}
-      locked={ending}
+      locked={ending || asking}
       submitLabel={pause ? "Enregistrer" : "Mettre en pause"}
       problem={() => {
         if (!from || !resumeOn) return "Choisissez le début de la pause et la date de reprise.";
-        if (resumeOn <= from) return "La reprise doit être après le début de la pause.";
-        return resumeOn <= today ? "La reprise doit être après aujourd'hui." : null;
+        return tooEarly ? "La date de reprise est à corriger." : null;
       }}
       onSave={async () => {
         onChanged(await browserApi.reminderPause.set(clubId, { from, resumeOn }), "Pause enregistrée");
@@ -63,7 +64,7 @@ export function ReminderPauseSheet({ clubId, today, pause, onClose, onChanged }:
       <p className="text-base leading-snug text-muted">Plus aucun rappel automatique pour tout le club, familles et coachs. Les convocations et les matchs déplacés ou annulés partent toujours.</p>
       <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
         <Field label="Du">{(props) => <Input {...props} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />}</Field>
-        <Field label="Reprise le">{(props) => <Input {...props} type="date" min={addDaysToDateString(from > today ? from : today, 1)} value={resumeOn} onChange={(e) => setResumeOn(e.target.value)} />}</Field>
+        <Field label="Reprise le" hint="Les rappels repartent ce jour-là" error={tooEarly || undefined}>{(props) => <Input {...props} type="date" min={addDaysToDateString(from > today ? from : today, 1)} value={resumeOn} onChange={(e) => setResumeOn(e.target.value)} />}</Field>
       </div>
       {pause ? (
         <div className="flex flex-col items-start gap-2 border-t border-border pt-5">

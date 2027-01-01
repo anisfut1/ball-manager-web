@@ -18,7 +18,7 @@ export function FormSheet({
   dirty,
   create = false,
   submitLabel = "Enregistrer",
-  failure = "Enregistrement impossible. Réessayez.",
+  failure = "Enregistrement impossible pour le moment.",
   problem,
   locked = false,
   onSave,
@@ -72,7 +72,7 @@ export function FormSheet({
       await onSave();
     } catch (err) {
       // Réponse perdue pendant une création : renvoyer pourrait tout mettre en double.
-      setError(err instanceof ApiError ? err.message : create ? "Pas de réponse. Vérifiez la page avant de recommencer : c'est peut-être déjà enregistré." : failure);
+      setError(err instanceof ApiError ? err.message : create ? "Pas de réponse. C'est peut-être déjà enregistré : à vérifier avant de recommencer." : failure);
     } finally {
       busy.current = false;
       setSaving(false);

@@ -12,18 +12,18 @@ import { displayName } from "@/lib/ui/display-name";
 
 /** Gymnases du club : allumé, le gymnase est proposé dans le planning des demandes de dérogation. */
 export function VenuesList({ clubId, venues, onChanged }: { clubId: string; venues: readonly ClubVenueAdminDto[]; onChanged: (venue: ClubVenueAdminDto) => void }) {
-  const [saving, setSaving] = useState<string | null>(null);
+  const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
   async function toggle(venue: ClubVenueAdminDto, active: boolean) {
     setError(null);
-    setSaving(venue.id);
+    setSaving((ids) => new Set(ids).add(venue.id));
     try {
       onChanged(await browserApi.members.updateVenue(clubId, venue.id, { active }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Modification impossible pour le moment.");
     } finally {
-      setSaving(null);
+      setSaving((ids) => new Set([...ids].filter((id) => id !== venue.id)));
     }
   }
 
@@ -39,7 +39,7 @@ export function VenuesList({ clubId, venues, onChanged }: { clubId: string; venu
       <ul className="surface-card divide-y divide-border px-5 sm:px-6">
         {venues.map((venue) => (
           <li key={venue.id} className="py-2.5">
-            <Switch checked={venue.active} disabled={saving === venue.id} onChange={(next) => void toggle(venue, next)} label={displayName(venue.name)} description={venue.address ?? undefined} />
+            <Switch checked={venue.active} disabled={saving.has(venue.id)} onChange={(next) => void toggle(venue, next)} label={displayName(venue.name)} description={venue.address ?? undefined} />
           </li>
         ))}
       </ul>

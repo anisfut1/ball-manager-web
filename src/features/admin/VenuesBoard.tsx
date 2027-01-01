@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CloudOff, Plus } from "lucide-react";
 import { IconButton } from "@/components/ui/Button";
 import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
@@ -23,6 +23,8 @@ const ALL = "";
 
 /** Gymnases du club (plan 38) : les jours où ils sont fermés, et ceux proposés aux dérogations. `null` : lecture en panne. */
 export function VenuesBoard({ clubId, clubSlug, timeZone, venues: readVenues, closures: readClosures }: { clubId: string; clubSlug: string; timeZone: string; venues: ClubVenueAdminDto[] | null; closures: VenueClosureDto[] | null }) {
+  // Après chaque écriture : Next garde la page 30 s, et l'ancienne reviendrait avec « Retour ».
+  const router = useRouter();
   const params = useSearchParams();
   const pathname = usePathname();
   const [venues, setVenues] = useState(readVenues);
@@ -47,9 +49,11 @@ export function VenuesBoard({ clubId, clubSlug, timeZone, venues: readVenues, cl
 
   function created(closure: VenueClosureDto) {
     setAdding(false);
-    setClosures((list) => [...(list ?? []), closure].sort((a, b) => a.startDate.localeCompare(b.startDate)));
+    // Liste illisible : une fermeture seule passerait pour la liste complète.
+    setClosures((list) => list && [...list, closure].sort((a, b) => a.startDate.localeCompare(b.startDate)));
     // Ajoutée pour un autre gymnase que celui affiché : on la montre.
     if (venue !== ALL && venue !== closure.clubVenueId) rememberInUrl({ gymnase: null });
+    router.refresh();
     setToast(closure.conflicts.length ? `Fermeture ajoutée, ${closure.conflicts.length} à déplacer` : "Fermeture ajoutée, rien à déplacer");
   }
 
@@ -90,6 +94,7 @@ export function VenuesBoard({ clubId, clubSlug, timeZone, venues: readVenues, cl
             venues={venues}
             onChanged={(updated) => {
               setVenues((list) => list?.map((v) => (v.id === updated.id ? updated : v)) ?? null);
+              router.refresh();
               setToast(`${displayName(updated.name)} : ${updated.active ? "proposé" : "plus proposé"} pour les dérogations`);
             }}
           />
@@ -99,9 +104,11 @@ export function VenuesBoard({ clubId, clubSlug, timeZone, venues: readVenues, cl
           clubId={clubId}
           clubSlug={clubSlug}
           timeZone={timeZone}
+          filtered={venue !== ALL}
           closures={closures.filter((closure) => venue === ALL || closure.clubVenueId === venue)}
           onDeleted={(closure) => {
             setClosures((list) => list?.filter((c) => c.id !== closure.id) ?? null);
+            router.refresh();
             setToast("Fermeture supprimée");
           }}
         />

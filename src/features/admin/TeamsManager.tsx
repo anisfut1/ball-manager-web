@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
 import type { TeamDto } from "@/lib/api/clubs";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { useSaved } from "@/lib/ui/use-saved";
 import { useToast } from "@/lib/ui/use-toast";
 import { classificationLabel, sortTeams } from "./teams";
 import { TeamSheet } from "./TeamSheet";
@@ -19,10 +20,11 @@ import { TeamSheet } from "./TeamSheet";
  * Équipes du club. Elles arrivent de la FFBB ; on peut aussi en créer avant leur engagement : elle les retrouve ensuite par
  * catégorie, sexe et numéro, jamais par le nom (docs/TEAMS.md du back). `open` : équipe demandée par l'adresse (`?equipe=`).
  */
-export function TeamsManager({ clubId, teams, deletableIds, open = null }: { clubId: string; teams: TeamDto[]; deletableIds: string[]; open?: string | null }) {
+export function TeamsManager({ clubId, teams: readTeams, deletableIds, open = null }: { clubId: string; teams: TeamDto[]; deletableIds: string[]; open?: string | null }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | "new" | null>(open);
   const [toast, setToast] = useToast();
+  const [teams, setTeams] = useSaved(readTeams);
   const sorted = sortTeams(teams);
   const disabled = sorted.filter((team) => !team.active);
   const view = useSearchParams().get("vue") === "desactivees" && disabled.length > 0 ? "off" : "on";
@@ -54,7 +56,7 @@ export function TeamsManager({ clubId, teams, deletableIds, open = null }: { clu
             {shown.length} équipe{shown.length > 1 ? "s" : ""}
           </p>
         )}
-        <IconButton label="Nouvelle équipe" variant="primary" size="lg" onClick={() => setEditing("new")}>
+        <IconButton label="Ajouter une équipe" variant="primary" size="lg" onClick={() => setEditing("new")}>
           <Plus />
         </IconButton>
       </div>
@@ -89,8 +91,9 @@ export function TeamsManager({ clubId, teams, deletableIds, open = null }: { clu
           team={editing === "new" ? null : team}
           deletable={team !== null && deletableIds.includes(team.id)}
           onClose={close}
-          onSaved={(message) => {
+          onSaved={(message, saved) => {
             close();
+            if (saved) setTeams(teams.map((t) => (t.id === saved.id ? saved : t)));
             setToast(message);
             router.refresh();
           }}

@@ -66,7 +66,7 @@ export function ClubLookSheet({ clubId, clubName, look, onClose, onSaved }: { cl
       setLogo(await fileToLogoDataUrl(file));
       setFileError(null);
     } catch {
-      setFileError("Impossible de lire cette image.");
+      setFileError("Cette image n'a pas pu être lue.");
     }
   }
 

@@ -10,6 +10,7 @@ import { Toast } from "@/components/ui/Toast";
 import type { ReminderPauseDto } from "@/lib/api/reminderPause";
 import { FALLBACK_ACCENT } from "@/lib/ui/accent";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { useSaved } from "@/lib/ui/use-saved";
 import { useToast } from "@/lib/ui/use-toast";
 import { ClubLookSheet, type ClubLook } from "./ClubLookSheet";
 import { ClubNameSheet, type ClubIdentity } from "./ClubNameSheet";
@@ -18,12 +19,6 @@ import { ReminderPauseSheet } from "./ReminderPauseSheet";
 import { timezoneCity } from "./timezones";
 
 export type ClubPanel = "nom" | "logo" | "pause";
-
-/** Dernière valeur enregistrée ici, tant que la page relue ne l'apporte pas : jamais l'ancienne juste après un envoi. */
-function useSaved<T>(read: T) {
-  const [saved, setSaved] = useState<{ over: T; value: T } | null>(null);
-  return [saved && saved.over === read ? saved.value : read, (value: T) => setSaved({ over: read, value })] as const;
-}
 
 /**
  * Réglages du club (plan 38) : la page se lit, chaque ligne ouvre son panneau. `pause` et les phrases de « Personnes »
@@ -81,7 +76,7 @@ export function ClubBoard({ clubId, clubSlug, club, pause: readPause, today, rol
         <RowLine icon={<KeyRound />} title="Accès" detail={access ?? "Qui a un compte, qui inviter, et les demandes"} href={`/c/${clubSlug}/joueurs/acces`} />
       </ul>
       <ul className="surface-card px-5 sm:px-6">
-        <RowLine icon={<Globe />} title="Page publique du club" detail="Ce que voient les licenciés et les visiteurs" href={`/public/${clubSlug}/matchs`} external />
+        <RowLine icon={<Globe />} title="Page publique du club" detail="Ce que voient les visiteurs" href={`/public/${clubSlug}/matchs`} external />
       </ul>
 
       {panel === "nom" ? (

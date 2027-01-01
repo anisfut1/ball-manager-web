@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachTaskDto, CoachTaskListDto } from "@/lib/api/coachTasks";
 
-vi.mock("next/navigation", async () => (await import("@/lib/ui/navigation.fixture")).navigationMock("/taches"));
+vi.mock("next/navigation", async () => (await import("@/lib/ui/navigation.fixture")).navigationMock("/taches", { refresh }));
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 import { CoachTasksManager } from "./CoachTasksManager";
 
 const COACHES = [["a", "Ada"], ["b", "Alix"], ["c", "Lou"], ["d", "Noa"]].map(([id, firstName]) => ({ id: id!, firstName: firstName!, lastName: "Exemple" }));
@@ -65,8 +66,10 @@ describe("Tâches des coachs", () => {
     show();
     click("Semaine suivante");
     click("Semaine précédente");
-    expect(client.list.mock.calls).toEqual([["2027-01-11"], ["2026-12-28"]]);
-    await act(async () => answers[1]!({ ...LIST, week: "2026-12-28" }));
+    click("Semaine précédente");
+    // Deux appuis rapides comptent : on part de la semaine demandée, pas de celle encore affichée.
+    expect(client.list.mock.calls).toEqual([["2027-01-11"], ["2027-01-04"], ["2026-12-28"]]);
+    await act(async () => answers[2]!({ ...LIST, week: "2026-12-28" }));
     await act(async () => answers[0]!({ ...LIST, week: "2027-01-11" }));
     expect(text()).toContain("28 décembre au 3 janvier");
     expect(window.location.search).toBe("?semaine=2026-12-28");
@@ -79,6 +82,20 @@ describe("Tâches des coachs", () => {
     await waitFor(() => expect(window.location.search).toBe(""));
   });
 
+  it("« Retour » : la semaine de l'adresse, même si la page gardée en montre une autre ; page quittée, l'adresse ne bouge plus", async () => {
+    window.history.replaceState(null, "", "/taches?semaine=2027-01-11");
+    client.list.mockResolvedValue({ ...LIST, week: "2027-01-11" });
+    const { unmount } = show();
+    await waitFor(() => expect(text()).toContain("11 au 17 janvier"));
+    let answer: (value: CoachTaskListDto) => void = () => undefined;
+    client.list.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    click("Semaine suivante");
+    unmount();
+    window.history.replaceState(null, "", "/matchs");
+    await act(async () => answer({ ...LIST, week: "2027-01-18" }));
+    expect(window.location.search).toBe("");
+  });
+
   it("toucher une tâche : précisions, qui l'a faite et quand, modifier, historique", async () => {
     show();
     click(/^Envoyer la composition/);
@@ -88,7 +105,7 @@ describe("Tâches des coachs", () => {
     fireEvent.change(screen.getByLabelText(/^Tâche/), { target: { value: "Envoyer l'équipe" } });
     click("Enregistrer");
     expect(await screen.findByText("Tâche modifiée")).toBeTruthy();
-    expect(client.update).toHaveBeenCalledWith("t1", { title: "Envoyer l'équipe", notes: null, licencieId: null, recurrence: "weekly", startWeek: "2026-11-30" });
+    expect(client.update).toHaveBeenCalledWith("t1", { title: "Envoyer l'équipe" });
     click(/^Bilan/);
     expect(sheet().getByText("Avant le 10")).toBeTruthy();
     click("Historique de cette tâche");
@@ -104,6 +121,7 @@ describe("Tâches des coachs", () => {
     fireEvent.click(question.getByRole("button", { name: "Supprimer la tâche" }));
     expect(await screen.findByText("Tâche supprimée")).toBeTruthy();
     expect(client.remove).toHaveBeenCalledWith("t2");
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
   it("nouvelle tâche : un nom est demandé ; le coach affiché et la semaine sont proposés ; le focus reste dans le champ", async () => {
@@ -111,7 +129,7 @@ describe("Tâches des coachs", () => {
     pickCoach(/^Alix/);
     click("Nouvelle tâche");
     click("Ajouter");
-    expect(await screen.findByText("Donnez un nom à la tâche.")).toBeTruthy();
+    expect(await screen.findByText("Il manque le nom de la tâche.")).toBeTruthy();
     const title = screen.getByLabelText<HTMLInputElement>(/^Tâche/);
     title.focus();
     for (const value of ["S", "Sa", "Saisir"]) {

@@ -27,7 +27,7 @@ describe("Réglages, Club", () => {
     expect(screen.getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
       ["Rôles1 administrateur", "/c/demo/joueurs"],
       ["Accès3 personnes sur 4 ont leur espace", "/c/demo/joueurs/acces"],
-      ["Page publique du clubCe que voient les licenciés et les visiteurs(nouvel onglet)", "/public/demo/matchs"],
+      ["Page publique du clubCe que voient les visiteurs(nouvel onglet)", "/public/demo/matchs"],
     ]);
   });
 
@@ -64,6 +64,7 @@ describe("Réglages, Club", () => {
     fill(/^Reprise le/, "2026-12-25");
     click("Mettre en pause");
     expect(await screen.findByText(/après le début/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Reprise le/).getAttribute("aria-invalid")).toBe("true");
     expect(api.set).not.toHaveBeenCalled();
     fill(/^Reprise le/, "2027-01-04");
     click("Mettre en pause");
@@ -86,7 +87,7 @@ describe("Réglages, Club", () => {
     expect(row(/^Pause des rappels/).textContent).toContain("En marche");
     cleanup();
     show({ pause: { value: { ...ACTIVE, from: "2026-12-28", active: false } } });
-    expect(row(/^Pause des rappels/).textContent).toContain("Prévue du lundi 28 décembre, reprise le lundi 4 janvier");
+    expect(row(/^Pause des rappels/).textContent).toContain("Prévue du 28 décembre au 3 janvier, reprise le lundi 4 janvier");
     click(/^Pause des rappels/);
     click("Annuler la pause");
     fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Annuler la pause" }));

@@ -56,7 +56,7 @@ export function connections({ integrations, services, tracking, now }: { integra
       key: "ffbb",
       title: "FFBB",
       badge: ffbb && !ffbb.enabled ? OFF : services ? BADGES[services.ffbb.state] : null,
-      detail: services || ffbb ? `Calendrier et classements, ${last("à jour", services ? services.ffbb.lastAt : ffbb?.lastSyncAt, "aucune mise à jour réussie")}` : UNKNOWN,
+      detail: services || ffbb ? `Calendrier et classements, ${last("à jour", services ? services.ffbb.lastAt : ffbb?.lastSyncStatus === "success" ? ffbb.lastSyncAt : null, services ? "aucune mise à jour réussie" : "dernière mise à jour inconnue")}` : UNKNOWN,
       action: warning(services?.ffbb.state, `Les scores et les matchs déplacés peuvent être en retard. ${CONTACT}`),
     },
     {
@@ -64,7 +64,7 @@ export function connections({ integrations, services, tracking, now }: { integra
       title: "FBI",
       badge: !fbi ? null : !fbi.configured ? { label: "Pas connecté", tone: "neutral" } : fbi.connected ? ON : { label: "En erreur", tone: "danger" },
       detail: !fbi ? UNKNOWN : !fbi.configured ? "Facultatif : feuilles de match, statistiques et dérogations" : fbi.activeJob ? "Une opération est en cours" : last("Dernier accès", fbi.lastLoginAt, "Aucun accès pour l'instant"),
-      action: null,
+      action: fbi?.configured && !fbi.connected ? "Ouvrez FBI pour voir l'erreur et vérifier les identifiants." : null,
     },
   ];
   if (!services) {
@@ -93,7 +93,8 @@ export function connections({ integrations, services, tracking, now }: { integra
     {
       key: "sheets",
       title: "Feuilles et statistiques",
-      badge: services ? BADGES[services.emarque.state] : null,
+      // L'API dit « ok » même quand la recherche automatique est coupée pour le club.
+      badge: fbi?.configured && !fbi.autoImportEmarque ? OFF : services ? BADGES[services.emarque.state] : null,
       detail: fbi && !fbi.configured ? "Elles arrivent par FBI" : sheets ? sheets.join(", ") || "Aucun match joué cette saison" : services?.emarque.waiting ? count(services.emarque.waiting, "feuille à lire", "feuilles à lire") : UNKNOWN,
       action: warning(services?.emarque.state, `Des statistiques de match sont en retard. ${CONTACT}`),
     },

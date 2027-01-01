@@ -114,7 +114,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**
-- **Étape 4** : l'astérisque des champs obligatoires a disparu partout ; écrire « (facultatif) » sur les champs d'administration qui le sont (`TeamSheet`, `ClubSettingsForm`, `ClubAppearanceForm`, `CreateClubForm`…).
+- **Étape 4** : l'astérisque des champs obligatoires a disparu partout ; écrire « (facultatif) » sur les champs d'administration qui le sont (fait pour les réglages au lot 3 ; reste `CreateClubForm`).
 - **API** : couleur des clubs dans la liste publique, demandes refusées dans `accountPeople` (`CHOIX.md` §6).
 - **Après la refonte (demande du 31/12) : les animations de chargement**, site et application, en repartant du logo BM animé de la page d'accueil (plans 32 et 37). Maquettes animées à valider avant de coder. Jusque-là : la forme de la page en gris (`REGLES_UI.md` §5).
 - **Mention « Ball Manager est indépendant de la FFBB »** : retirée à la demande du club (31/12). Elle n'était que dans le pied de la page d'accueil ; absente de l'application et de la fiche des stores. Ne pas la remettre. En ligne avec la refonte.
