@@ -65,7 +65,7 @@ export default async function FbiPage({ params }: { params: Promise<{ clubSlug: 
 
       {failing ? (
         <Notice tone="danger" title={fbi.lastError ? "Dernière erreur" : "La connexion à FBI ne fonctionne plus"}>
-          {fbi.lastError?.replace("dans Intégrations", "ci-dessous") ?? "Vérifiez les identifiants ci-dessous, puis testez la connexion."} Le calendrier et les résultats restent disponibles.
+          {fbi.lastError?.replace(/dans (Intégrations|Connexions)/, "ci-dessous") ?? "Vérifiez les identifiants ci-dessous, puis testez la connexion."} Le calendrier et les résultats restent disponibles.
         </Notice>
       ) : null}
       {fbi.activeJob ? (
