@@ -159,6 +159,51 @@ Statut : **validé le 31/12/2026**, les trois lots sont codés. Déjà validés 
 
 Trois lots : 1. entraînements, séance, appel ; 2. convocation, relance, maillots ; 3. sondages, dérogations. Aucun changement d'API ni de droit.
 
+### Étape 4 en détail : le club, l'administration, la plateforme
+
+Statut : **à valider** (maquettes du 01/01/2027). Relevé complet des écrans fait sur le site et l'application : chaque bouton et chaque information garde une place, sauf ce qui est listé dans « Retiré ou déplacé ».
+
+**Les trois idées**
+1. **L'accueil dit quoi faire** : une liste « À traiter », une ligne par sujet, qui ouvre la bonne page.
+2. **Une chose à un seul endroit** : cinq pages « Suivi » deviennent trois ; tout ce qui se connecte (FFBB, FBI, ordinateur du club) est sur une page.
+3. **Une page lue avant d'être remplie** : les réglages et la fiche d'une personne sont des lignes ; chaque ligne ouvre son panneau, avec un seul bouton « Enregistrer ».
+
+| Écran | Aujourd'hui | Proposé | Maquette |
+|---|---|---|---|
+| Accueil du club | Prochain match, quatre chiffres, demandes, résultats, raccourcis | Prochain match, « À traiter », ce week-end, demandes de dérogation, derniers résultats | `a1`, `w-a1` |
+| Menu d'administration (application) | Dans « Mes clubs » du profil, trois appuis | Une page : Suivi, Organisation, Réglages, avec ce qui attend. Ouverte aussi depuis l'accueil d'un administrateur | `a22` |
+| Suivi | 5 onglets qui débordent, titre toujours « Suivi » | 3 pages : Anomalies, Dérogations FBI, Feuilles. Le titre est la page ouverte | `a2`, `a3`, `a5` |
+| Anomalies | Deux badges par carte, « Retirées » repliées en bas | Vues « À traiter » et « Retirées » ; « Appeler Alix » ; les feuilles à vérifier renvoient à Feuilles | `a2` |
+| Dérogations FBI | 2 rangées de filtres, vert et rouge pleins, confirmation dans la ligne | « En cours » et « Archives », un filtre (conflits, états FBI), « On attend votre réponse » d'abord, un bouton noir, détails repliés ; la fenêtre commune avant tout envoi à la FFBB | `a3`, `a4`, `w-a3` |
+| Feuilles | « Feuilles à récupérer », « Stats » et une partie d'Anomalies | Une page : À récupérer, À vérifier, Toutes (filtre : en attente, sans feuille, publiées). « Publier quand même » et « Relancer » au même endroit | `a5`, `a6`, `w-a5` |
+| Joueurs | Trois blocs de gestion, six pastilles, trois commandes par personne | Demandes, puis recherche, un filtre, « + ». Une ligne par personne ; son état seulement s'il manque quelque chose. Changer d'équipe reste dans la ligne et par glisser sur ordinateur | `a7`, `a8`, `w-a7` |
+| Fiche d'une personne | Neuf champs au milieu de la page, tableau de dix colonnes | Trois lignes (équipes et rôles, coordonnées, accès), la saison, les matchs à déplier (les dix chiffres dedans) | `a9`, `a10` |
+| Accès | « Accès publics », rangé sous Tables ; demandes à deux endroits | « Qui a son espace ? » : Demandes, À inviter, Avec un compte. Ouvert depuis Joueurs, Réglages et Tables | `a11` |
+| Tables de marque | Toutes les semaines repliées, jusqu'à quatre boutons noirs | Une semaine à la fois, filtre par équipe ; on choisit une personne puis on valide | `a12`, `a13` |
+| Réglages, Club | Trois formulaires et trois boutons noirs | Des lignes ; chaque réglage dans son panneau ; la pause demande confirmation | `a14`, `a15` |
+| Connexions | « Synchronisation », « Intégrations » et « État des services » répètent la même chose | Une page : cinq services, dernières mises à jour. FBI : en cours depuis quand, les cinq actions, identifiants | `a16`, `a17`, `w-a14` |
+| Gymnases | Fermetures et gymnases à la suite | Deux vues, « + », conflits à déplacer | `a18` |
+| Équipes (réglages) | Liste et panneau | Même modèle : liste, « + », panneau ; lien depuis la page de l'équipe | modèle `a18` |
+| Tâches des coachs | Une carte et trois icônes par tâche | Semaine et Historique, filtre par coach, avancement ; modifier et supprimer dans la tâche | `a19` |
+| Sondages du club | Ancien modèle | Celui des coachs (étape 3) ; en plus : destinataires, brouillons, export CSV, filtre par catégorie, relance d'une sélection | `a20`, `k13` à `k15` |
+| Réservation de salle | Dix mois qui glissent, mois orange | Même feuille et même PDF ; un mois à la fois avec les flèches, « À domicile » et « Tous » | sans maquette : seule la barre change |
+| Plateforme | Liste, formulaire et maintenance sur une page | « Clubs » et « Maintenance », « + » pour créer ; mots simples, suppression avec confirmation rouge | `a21` |
+
+**Retiré ou déplacé (à valider)**
+- Accueil : « Accès rapides » (répète le menu) retiré ; les chiffres « Cette journée » et « À venir » passent dans la phrase sous la date ; « Résultats » et « Victoires », montrés à qui n'administre pas, restent pour eux.
+- « Synchronisation » quitte Suivi pour « Connexions » ; les douze statuts e-Marque deviennent le filtre de « Toutes », sans les lignes à zéro ; le texte d'erreur technique reste, dans le détail d'une mise à jour.
+- « Stats » devient « Feuilles, Toutes ». Les anciennes adresses continuent de marcher.
+
+**Vouvoiement** dans tout l'espace du club et la plateforme. Les blocs partagés avec l'espace licencié reçoivent le ton en paramètre.
+
+**Corrigé en même temps** (défauts du relevé, 21 sur le site et 19 dans l'application) : formulaire officiel prérempli avec l'ancien créneau ; nouvel envoi possible après « résultat incertain » ; profil qui remet l'ancienne équipe ; match annulé en « Prochain match » ou compté dans la réservation ; compteurs « À venir » et « Archives » faux ; saisie perdue au retour dans l'application ; une lecture ratée qui fait tomber toute la page ; « 2026-02-31 » accepté ; échecs affichés en vert.
+
+**À décider par le club**
+1. Dans l'application, déposer une feuille de match et importer le fichier Excel des licences : proposé par un lien vers le site (un téléphone n'a pas ces fichiers).
+2. Dans l'application, un compte administrateur sans fiche « Admin » voit le nombre de dérogations mais pas la page. Proposé : lui ouvrir la page, l'API vérifiant le droit comme aujourd'hui.
+
+**Quatre lots** : 1. accueil, menu, Suivi ; 2. joueurs, fiche, accès, tables ; 3. réglages, connexions, tâches, réservation ; 4. sondages du club, plateforme, ton et mots partout. Aucun changement d'API ni de droit prévu ; un manque se dit avant de coder.
+
 ### L'administration, page par page (étape 4)
 
 Aucune n'est laissée dans l'ancien style. Les bases de l'étape 1 les habillent déjà ; chacune est ensuite reprise une par une.
