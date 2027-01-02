@@ -124,6 +124,7 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 - **API** : couleur des clubs dans la liste publique, demandes refusées dans `accountPeople` (`CHOIX.md` §6).
 - **Mention « Ball Manager est indépendant de la FFBB »** : retirée à la demande du club (31/12). Elle n'était que dans le pied de la page d'accueil ; absente de l'application et de la fiche des stores. Ne pas la remettre. En ligne avec la refonte.
 - **Film de présentation (`video/`)** : ne se construit plus, plusieurs écrans qu'il montrait ont été refaits depuis l'étape 1. À refaire avec les nouveaux écrans, après la refonte. Ni le site ni ses contrôles n'en dépendent.
+- **PDF de réservation de salle : revoir sa présentation et ses informations**, demandé par le club le 02/01, une fois le design terminé (site et application, même feuille).
 - Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).
 - Après le 31 janvier : retirer le code des anciens liens personnels.
 - Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.
