@@ -10,10 +10,10 @@ import type { TeamLifeClient } from "./team-life-client";
 beforeEach(() => window.history.replaceState(null, "", "/public/demo/matchs/m1"));
 afterEach(cleanup);
 
-const show = (data: MatchTeamLifeDto, over: Partial<TeamLifeClient> = {}) => {
+const show = (data: MatchTeamLifeDto, over: Partial<TeamLifeClient> = {}, tablesHref?: string) => {
   const client = { match: vi.fn().mockResolvedValue(data), openAvailability: vi.fn().mockResolvedValue(matchData()), remind: vi.fn().mockResolvedValue(data), ...over } as unknown as TeamLifeClient;
   const onHidden = vi.fn();
-  render(<MatchTeamLifePanel client={client} matchId="m1" timezone="Europe/Paris" matchHref="/public/demo/matchs/m1" onHidden={onHidden} />);
+  render(<MatchTeamLifePanel client={client} matchId="m1" timezone="Europe/Paris" matchHref="/public/demo/matchs/m1" tablesHref={tablesHref} onHidden={onHidden} />);
   return { client, onHidden };
 };
 const ready = () => screen.findByRole("heading", { name: "Préparer le match" });
@@ -43,6 +43,16 @@ describe("Préparer le match : une seule action en noir, celle à faire", () => 
 });
 
 describe("Rien ne disparaît", () => {
+  it("la table de marque du match, à domicile seulement (plan 42)", async () => {
+    show(matchData(), {}, "/public/demo/tables?match=m1");
+    await ready();
+    expect(screen.getByRole("link", { name: /^Table de marque/ }).getAttribute("href")).toBe("/public/demo/tables?match=m1");
+    cleanup();
+    show(matchData({}, { isHome: false }), {}, "/public/demo/tables?match=m1");
+    await ready();
+    expect(screen.queryByRole("link", { name: /^Table de marque/ })).toBeNull();
+  });
+
   it("disponibilités : chiffres, noms par réponse, relance", async () => {
     show(matchData());
     await ready();

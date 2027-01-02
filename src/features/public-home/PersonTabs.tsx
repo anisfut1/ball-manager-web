@@ -46,8 +46,8 @@ export function PersonTabs({ data, answers, activeId, onSelect, onAdd }: { data:
         })}
       </ul>
       {onAdd ? (
-        <button type="button" onClick={onAdd} aria-label="Ajouter un enfant" className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground [&_svg]:size-4">
-          <UserPlus aria-hidden /> Ajouter
+        <button type="button" onClick={onAdd} className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full bg-surface-raised px-4 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground [&_svg]:size-4">
+          <UserPlus aria-hidden /> Ajouter un enfant
         </button>
       ) : null}
     </nav>

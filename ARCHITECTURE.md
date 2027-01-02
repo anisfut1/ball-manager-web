@@ -588,17 +588,21 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 | Brique | Où | Rôle |
 |---|---|---|
 | `DayList`, `TimeMark`, `groupByDay` | `src/features/days/` | Toute liste datée : une carte, jour par jour (accueil, agenda, planning) |
-| `TodoRow`, `TodoRowContext` | `src/features/team-life/TodoRow.tsx` | Une chose à faire. Le contexte dit si elle vient d'être faite, et si sa date doit être écrite (hors de son jour) |
-| `ActionCenter` | `src/features/team-life/` | Range les actions par jour, garde une réponse donnée à sa place, écrit l'échec sous la ligne |
+| `buildEntries`, `nextMatchEntry` | `src/features/public-home/home-entries.ts` | Réunit l'agenda, les actions et les postes de table : une entrée par match ou par séance, clé `M:<id>` ou `T:<id>`. Une action absente de l'agenda a sa propre entrée |
+| `HomePlanning`, `NextMatchPanel` | `src/features/public-home/` | « Mon planning », et ce que le prochain match attend sous sa photo |
+| `useReplies`, `useAnswer` | `src/features/team-life/` | Envoi optimiste avec le lien de la bonne personne ; puis les morceaux d'une réponse (dite, « Modifier », boutons, erreur), que chaque ligne place. Le focus suit |
+| `FamilyMatchBlock`, `CoachMatchBlock` | `src/features/team-life/MatchActionCards.tsx` | Les mêmes blocs sur l'accueil et sur la fiche d'un match (`ActionCenter`) |
+| `coachSummary` | `src/features/team-life/coach-step.ts` | Ce que le coach lit d'un match, et la seule action du moment |
 | `Podium` | `src/features/tables/Podium.tsx`, `podium.module.css` | Dessiné en CSS, unités relatives à la largeur du cadre ; aucun filtre, donc même rendu dans Safari |
-| `PostTile` | `src/features/tables/TableAssignmentSlot.tsx` | Un poste de table, le même dans les deux espaces |
+| `PodiumCard`, `standing.ts` | `src/features/tables/` | Le podium en tête de la page Tables, le rang et l'écart. L'espace licencié le lit avec le jeton de la personne (`getMemberTableLeaderboard`), l'espace club avec la session (`loadClubLeaderboard`) : sans preuve, l'API réduit les noms et donne aux mineurs un identifiant au hasard |
+| `TablesLayout`, `TablesWeeks`, `PostTile` | `src/features/tables/` | La page, ses cartes de match et leurs quatre postes, les mêmes dans les deux espaces ; seul `renderPosts` change (`TableMatchPosts` désigne, `PublicMatchPosts` s'inscrit) |
 | `NextEvents`, `AttendanceHistory`, `OccurrenceView` | `src/features/team-life/` | Page Entraînements : prochain rendez-vous, assiduité, séance et appel. La séance ouverte est dans l'adresse (`rememberInUrl`, `push`) |
 | `RemindSheet` | `src/features/reminders/` | Le panneau de relance de toute l'application ; `RemindBlock` (match, séance), `RemindButton` (sondage) et `TrainingRemindSheet` (depuis la liste) l'ouvrent |
 | `ConvocationEditor` | `src/features/team-life/` | Page de convocation : brouillon enregistré 0,5 s après la dernière frappe, un envoi à la fois, aperçu de l'API relu ensuite ; « Envoyer » reste fermé tant que l'aperçu ne correspond pas |
 | `CountsRow` | `src/features/team-life/` | Les chiffres d'une séance ou d'un match, côte à côte |
 | `LicensedStage`, `STEP_TEXT` | `src/features/licensed-access/`, `src/features/accounts/AccountAuthForm.tsx` | L'étape remonte à l'écran, qui porte le titre ; dans un panneau, le formulaire écrit son titre lui-même |
 | `Ring` | `src/components/ui/` | Attente courte : anneau fin, de la taille des icônes du bouton |
-| `SlowLogo` | `src/components/brand/` | Logo d'attente, posé une fois dans `app/layout.tsx`. CSS seul : il suit `data-loading="page"` (`PageSkeleton`, `ListSkeleton`) après 1,5 s. `ListSkeleton part` : morceau d'une page déjà là, sans logo |
+| `SlowLogo` | `src/components/brand/` | Logo d'attente, posé une fois dans `app/layout.tsx`. CSS seul : il suit `data-loading="page"` (`PageSkeleton`, `ListSkeleton`) après 0,5 s. `ListSkeleton part` : morceau d'une page déjà là, sans logo |
 | `CodeInput` | `src/components/ui/` | Six cases dessinées, un seul champ (`one-time-code`) |
 | `ClubSpaceEntry` | `src/components/public/` | L'entrée vers l'espace club, seulement pour qui y a droit ; menu du haut et Mon compte |
 | `ResultsFilter` | `src/features/results/` | Le bouton de filtre commun ; le choix est dans l'adresse |

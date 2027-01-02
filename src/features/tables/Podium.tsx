@@ -18,14 +18,14 @@ export function shortName({ firstName, lastName }: TableLeaderboardEntryDto["lic
  * Podium en verre teinté (plan 38). La couleur et la hauteur suivent le RANG
  * donné par l'API : deux premières places à égalité sont toutes deux dorées.
  */
-export function Podium({ entries, hrefOf }: { entries: TableLeaderboardEntryDto[]; hrefOf: (entry: TableLeaderboardEntryDto) => string | null }) {
+export function Podium({ entries, hrefOf = () => null, compact = false }: { entries: TableLeaderboardEntryDto[]; hrefOf?: (entry: TableLeaderboardEntryDto) => string | null; /** En tête de la page Tables : des marches basses, posées sur la carte (plan 42). */ compact?: boolean }) {
   return (
-    <section aria-label="Podium" className={styles.frame}>
+    <section aria-label="Podium" className={cn(styles.frame, compact && styles.compact)}>
       <ol className={styles.steps}>
         {entries.map((entry, i) => (
           // Clé par position : deux entrées réduites peuvent partager un nom et un identifiant.
           <li key={`podium-${i}`} className="contents">
-            <Spot entry={entry} href={hrefOf(entry)} place={PLACE[i]} />
+            <Spot entry={entry} href={hrefOf(entry)} place={PLACE[i]} first={compact} />
           </li>
         ))}
       </ol>
@@ -33,7 +33,7 @@ export function Podium({ entries, hrefOf }: { entries: TableLeaderboardEntryDto[
   );
 }
 
-function Spot({ entry, href, place }: { entry: TableLeaderboardEntryDto; href: string | null; place?: string }) {
+function Spot({ entry, href, place, first }: { entry: TableLeaderboardEntryDto; href: string | null; place?: string; /** Le prénom seul. */ first: boolean }) {
   const { licencie, done } = entry;
   const rank = Math.min(entry.rank, 3);
   const name = `${licencie.firstName} ${licencie.lastName}`;
@@ -47,7 +47,7 @@ function Spot({ entry, href, place }: { entry: TableLeaderboardEntryDto; href: s
       <span className={styles.step}>
         <span className="sr-only">{`${entry.rank === 1 ? "1re" : `${entry.rank}e`} place, ${name}, `}</span>
         <span aria-hidden className={styles.name}>
-          {shortName(licencie)}
+          {first ? licencie.firstName : shortName(licencie)}
         </span>
         <span className={cn("type-numeric", styles.count)}>{done}</span>
         <span className={styles.unit}> table{done > 1 ? "s" : ""}</span>

@@ -1,7 +1,7 @@
 import { LOGO_PATHS } from "@/features/landing/logo-motion";
 
 /**
- * Page encore en gris après 1,5 seconde (plan 41) : le logo BM au centre, traversé lentement par une ombre. Posé une fois
+ * Page encore en gris après 0,5 seconde (plan 41) : le logo BM au centre, traversé lentement par une ombre. Posé une fois
  * dans la mise en page racine, donc jamais deux à l'écran ; `.slow-logo` (globals.css) le montre tant qu'un squelette de
  * page (`data-loading="page"`) est là. Aucun JavaScript, aucun contenu retardé.
  */

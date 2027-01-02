@@ -19,6 +19,9 @@ function requiredRoles(match: TableAssignmentsForMatchDto): TableAssignmentRole[
   return calledOffLabel(match) ? [] : TABLE_ROLES.filter((role) => role !== "REFEREE" || !match.refereeNotNeeded);
 }
 
+/** Personnes prises ailleurs au même moment ; aucune si le match ne se joue pas. */
+export const conflictSlots = (match: TableAssignmentsForMatchDto): TableAssignmentSlotDto[] => (calledOffLabel(match) ? [] : TABLE_ROLES.flatMap((role) => slotOf(match, role) ?? []).filter((slot) => slot.hasConflict));
+
 export const missingRoles = (match: TableAssignmentsForMatchDto): TableAssignmentRole[] => requiredRoles(match).filter((role) => !slotOf(match, role));
 
 export interface TablesSummary {
@@ -32,15 +35,14 @@ export interface TablesSummary {
 export function summarizeTables(matches: readonly TableAssignmentsForMatchDto[]): TablesSummary {
   const totalSlots = matches.reduce((n, m) => n + requiredRoles(m).length, 0);
   const toAssign = matches.reduce((n, m) => n + missingRoles(m).length, 0);
-  const conflictSlots = matches.reduce((n, m) => n + (calledOffLabel(m) ? 0 : TABLE_ROLES.filter((role) => slotOf(m, role)?.hasConflict).length), 0);
-  return { matchCount: matches.length, totalSlots, assignedSlots: totalSlots - toAssign, toAssign, conflictSlots };
+  return { matchCount: matches.length, totalSlots, assignedSlots: totalSlots - toAssign, toAssign, conflictSlots: matches.reduce((n, m) => n + conflictSlots(m).length, 0) };
 }
 
 export type TablesFilter = "all" | "missing" | "conflicts";
 
 export function matchesTablesFilter(match: TableAssignmentsForMatchDto, filter: TablesFilter): boolean {
   if (filter === "missing") return missingRoles(match).length > 0;
-  if (filter === "conflicts") return summarizeTables([match]).conflictSlots > 0;
+  if (filter === "conflicts") return conflictSlots(match).length > 0;
   return true;
 }
 

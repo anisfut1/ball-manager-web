@@ -33,7 +33,7 @@ Légende : **R** = redesign effectué · **M** = largeurs réellement vérifiée
 | Détail match | `c/[clubSlug]/matchs/[id]/page.tsx` | Scoreboard, Tabs, `DerogationCard`, `CreateDerogationAction`, `RespondToDerogationAction` | [x] | 390 · 768 · 1440 |
 | Joueurs | `c/[clubSlug]/joueurs/page.tsx` | `RosterBoard`, `LicenceImportPanel`, `AccessRow` | [x] | 390 · 1440 |
 | Fiche joueur | `c/[clubSlug]/joueurs/[licencieId]/page.tsx` | `LicencieProfileEditForm` | [x] | 390 · 1440 |
-| Tables de marque | `c/[clubSlug]/tables/page.tsx` | `TablesBoard`, `TablesWeeks`, `TableAssignmentSlot`, `TableSuggestionsSheet` | [x] | 390 · 768 · 1440 |
+| Tables de marque | `c/[clubSlug]/tables/page.tsx` | `PodiumCard`, `TablesBoard`, `TablesWeeks`, `PostTile`, `TableSuggestionsSheet` | [x] | 390 · 768 · 1440 |
 | Accès | `c/[clubSlug]/joueurs/acces/page.tsx` | `AccessBoard`, `ToInvite`, `WithAccount`, `SignupLink` | [x] | 390 · 1440 |
 
 ### Administration club — `/c/[clubSlug]/admin/*`

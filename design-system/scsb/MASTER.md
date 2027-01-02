@@ -30,7 +30,9 @@
 | Texte (police) | Inter, une seule famille. 600 pour les titres, lettres serrées ; chiffres de même largeur. Jamais de capitales | `.type-*` |
 | Formes | Boutons, filtres, barres : tout ronds. Champ 18, menu 22, panneau 32 | `--radius-*` |
 | Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, sélecteur de pages sœurs, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
-| Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière | `podium.module.css` |
+| Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière. Version basse en tête de la page Tables | `podium.module.css` |
+| Poste de table | Visage de 50, prénom et poste dessous, quatre de front. Le sien : rond noir. Libre : pointillé et « + » | `PostTile` |
+| Affiche du prochain match | Plaque de verre sombre sur la photo, deux logos de 56 sur blanc, « vs » | `NextMatchCard` |
 | Chiffres d'une séance ou d'un match | Côte à côte, 34, un filet entre eux ; zéro en gris ; le mot dessous. Jamais une carte par chiffre | `CountsRow` |
 | Présence dans un tableau | Rond : ✓ sur noir, R ambre, A rouge, ? en creux. La lettre suffit sans la couleur | `AttendanceHistory` |
 | Étapes d'une tâche | Rond de 28 : numéro sur gris, ✓ sur noir quand c'est fait. Dans un parcours, trois traits en haut de l'écran | `MatchTeamLifePanel`, `StepBars`, `StepFoot` |
@@ -40,7 +42,7 @@
 | Avancement | Barre noire sur gris de 6 de haut, la phrase dessous ; un seul concerné : un état | `CoachTasksManager` |
 | Champ | Filet gris sur fond blanc ; sur une carte blanche seule (connexion, compte) : fond gris, sans filet, 54 de haut. Le nom au-dessus, « (facultatif) » si besoin, jamais d'astérisque | `Input variant="soft"` |
 | Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
-| Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf une attente : le gris de chargement, le logo au reflet après 1,5 seconde (`SlowLogo`) et l'anneau des boutons (`Ring`) | `globals.css` |
+| Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf une attente : le gris de chargement, le logo au reflet après 0,5 seconde (`SlowLogo`) et l'anneau des boutons (`Ring`) | `globals.css` |
 
 ## 3. Le logo BM et la page d'accueil publique
 

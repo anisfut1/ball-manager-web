@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, Check } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Check, ChevronRight, ClipboardList } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -49,7 +50,7 @@ const GROUPS = [
  * (l'API répond 403 → bloc absent). Trois étapes distinctes — disponibilités,
  * convocation, maillots — et un seul bouton noir : celui de l'étape à faire.
  */
-export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHidden }: { client: TeamLifeClient; matchId: string; timezone: string; /** Adresse de la fiche ; la convocation est `…/convocation`. */ matchHref: string; /** La personne n'est pas coach de ce match : le bloc reste absent. */ onHidden?: () => void }) {
+export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, tablesHref, onHidden }: { client: TeamLifeClient; matchId: string; timezone: string; /** Adresse de la fiche ; la convocation est `…/convocation`. */ matchHref: string; /** Page Tables, ouverte sur ce match : pour qui peut y désigner quelqu'un. */ tablesHref?: string; /** La personne n'est pas coach de ce match : le bloc reste absent. */ onHidden?: () => void }) {
   const say = useSay();
   const [data, setData] = useState<MatchTeamLifeDto | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -308,6 +309,21 @@ export function MatchTeamLifePanel({ client, matchId, timezone, matchHref, onHid
             </Button>
           )}
         </Step>
+        {/* Sans numéro : la table se tient à domicile seulement, et sur sa propre page. */}
+        {tablesHref && data.match.isHome && !closed ? (
+          <li>
+            <Link href={tablesHref} className="row-link flex min-h-16 items-center gap-3.5 py-3.5">
+              <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center text-muted [&_svg]:size-5 [&_svg]:stroke-[1.6]">
+                <ClipboardList />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-semibold leading-7 tracking-[-0.024em] text-foreground">Table de marque</span>
+                <span className="text-reflow block text-sm text-muted">Voir et compléter les postes de ce match</span>
+              </span>
+              <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
+            </Link>
+          </li>
+        ) : null}
       </ol>
 
       {laundryOpen ? (

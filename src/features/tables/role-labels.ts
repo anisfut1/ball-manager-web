@@ -23,3 +23,14 @@ export function roleTally(byRole: readonly { role: TableAssignmentRole; count: n
   const text = byRole.map((r) => `${TABLE_ROLE_LABELS[r.role].toLowerCase()} ${r.count} fois`).join(", ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** Sous un visage, quatre de front : le nom entier est lu par les lecteurs d'écran. */
+export const TABLE_ROLE_SHORT: Record<TableAssignmentRole, string> = { ...TABLE_ROLE_LABELS, TIMEKEEPER: "Chrono", CLUB_DELEGATE: "Délégué" };
+
+/** Titre du panneau où un joueur ou un parent prend un poste. */
+export const TABLE_ROLE_OFFERS: Record<TableAssignmentRole, string> = {
+  SCORER: "Tenir la marque ?",
+  TIMEKEEPER: "Tenir le chronomètre ?",
+  CLUB_DELEGATE: "Être délégué de club ?",
+  REFEREE: "Arbitrer ce match ?",
+};

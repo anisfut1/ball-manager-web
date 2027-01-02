@@ -31,13 +31,13 @@ it("le logo d'attente ne suit que les squelettes de page, pas un morceau ni un p
   expect(css).toContain('body:has([data-loading="page"]:not([role="dialog"] *)) .slow-logo');
 });
 
-it("jamais avant 1,5 seconde, caché par défaut, ne bloque aucun toucher, ignoré des lecteurs d'écran", () => {
+it("jamais avant une demi-seconde, caché par défaut, ne bloque aucun toucher, ignoré des lecteurs d'écran", () => {
   const rule = css.slice(css.indexOf("  .slow-logo {"), css.indexOf("}", css.indexOf("  .slow-logo {")));
   expect(rule).toContain("display: none");
   expect(rule).toContain("pointer-events: none");
   expect(rule).toContain("opacity: var(--slow)");
   // Un seul minuteur, sur `body` : deux attentes qui se suivent ne le relancent pas.
-  expect(css).toMatch(/body:has\(\[data-loading="page"\]:not\(\[role="dialog"\] \*\)\) \{\s+animation: slow-wait 0\.3s var\(--ease-out\) 1\.5s both/);
+  expect(css).toMatch(/body:has\(\[data-loading="page"\]:not\(\[role="dialog"\] \*\)\) \{\s+animation: slow-wait 0\.3s var\(--ease-out\) 0\.5s both/);
   const { container } = render(<SlowLogo />);
   expect(container.firstElementChild!.getAttribute("aria-hidden")).toBe("true");
 });

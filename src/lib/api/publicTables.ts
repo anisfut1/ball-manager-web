@@ -163,6 +163,11 @@ export async function getTableLeaderboard(clubSlug: string, viewer?: PublicViewe
   return apiFetch<TableLeaderboardDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/table-leaderboard`, viewerInit(viewer));
 }
 
+/** Le même classement, lu par une personne reconnue : noms entiers, photos, et son propre identifiant (un anonyme reçoit un identifiant au hasard pour un mineur). */
+export async function getMemberTableLeaderboard(clubSlug: string, token: string): Promise<TableLeaderboardDto> {
+  return publicFetch<TableLeaderboardDto>(`/v1/public/clubs/${encodeURIComponent(clubSlug)}/table-leaderboard`, token);
+}
+
 export type PublicLicencieMatch = components["schemas"]["LicencieSearchResultDto"]["licencies"][number];
 
 /** POST …/licencies/search — prénom + nom, ordre libre, fautes tolérées ; au plus 5 fiches (prénom + initiale). */
