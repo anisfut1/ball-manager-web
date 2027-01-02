@@ -1,6 +1,6 @@
 import { requireClubContext } from "@/lib/tenancy/club-context";
 import { hasAnyRole } from "@/lib/permissions/roles";
-import { getTableLeaderboard } from "@/lib/api/publicTables";
+import { loadClubLeaderboard } from "@/features/tables/club-leaderboard";
 import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
 import { leaderboardSummary, TableLeaderboard } from "@/features/tables/TableLeaderboard";
 
@@ -10,7 +10,7 @@ export default async function TableLeaderboardPage({ params }: { params: Promise
   const club = await requireClubContext(clubSlug);
   // Ouvert à tout le club : le retour mène à une page que la personne peut ouvrir.
   const canTables = hasAnyRole(club.roles, ["club_admin", "responsable_tables"]);
-  const leaderboard = await getTableLeaderboard(clubSlug);
+  const leaderboard = await loadClubLeaderboard(clubSlug);
 
   return (
     <PageContainer width="default">

@@ -52,6 +52,9 @@ it("choisir une équipe ouvre sa page ; la choisir à nouveau enlève le filtre"
 it("une équipe : bilan en mots, classement annoncé même absent, résultats avec leur date", () => {
   show([{ ...match, competitionType: "league", venueLabel: "GYMNASE CLAVEL" }], "seniors-2-m");
   expect(screen.getByText("1 victoire, 0 défaite")).toBeTruthy();
+  // Venus de l'accueil (plan 42).
+  expect(document.body.textContent).toContain("100 % de victoires");
+  expect(screen.getByRole("link", { name: "Plus large victoire +14 contre St Gély" }).getAttribute("href")).toBe("/m/m1");
   expect(screen.getByText("Classement pas encore disponible")).toBeTruthy();
   const row = within(screen.getByRole("region", { name: "Derniers résultats" })).getByRole("link");
   expect(row.getAttribute("aria-label")).toContain("dimanche 13 décembre à 12:00, victoire 72 à 58");

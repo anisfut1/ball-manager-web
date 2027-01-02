@@ -31,7 +31,8 @@ Maquettes : [`design-plans/38-maquettes/`](../design-plans/38-maquettes/index.ht
 | Pages sœurs (Matchs, Résultats, Dérogations) | Trait sous le mot ; A, les pages écrites en grand dans le titre | **B** : le titre est la page ouverte, un sélecteur en verre à côté (dessous sur téléphone) |
 | Filtres | Rangées de pastilles à faire glisser | **Un seul bouton de filtre**, qui dit ce qui est choisi ; équipes en grille dans un panneau |
 | Cartes sur ordinateur | Deux ou trois colonnes de cartes | **Une colonne**, une ligne par élément : repère à gauche, texte au milieu, réponse à droite |
-| « À faire » | Une carte par chose à faire | **Une seule carte, jour par jour** ; la date n'est écrite qu'une fois |
+| « À faire », « Déjà fait », « Mon agenda » | Une carte par chose à faire ; puis trois listes, où le même rendez-vous revenait jusqu'à trois fois | **Une seule liste, « Mon planning »**, jour par jour, réponses comprises (plan 42) |
+| Affiche du prochain match | « contre », les logos en haut à droite | **« vs »** entre les deux logos, sur la plaque. Nulle part ailleurs (plan 42) |
 | Fiche de match | Cinq onglets à faire glisser | **Trois vues** : Infos, Équipes, Stats |
 | Score | « 58 à 41 », « 58 – 41 » | **« 58 : 41 »**, perdant en gris, le club qui reçoit à gauche |
 | État d'un match, d'un poste | Étiquettes colorées | **Un point et un mot** |
@@ -51,7 +52,7 @@ Maquettes : [`design-plans/38-maquettes/`](../design-plans/38-maquettes/index.ht
 |---|---|---|---|
 | Liste jour par jour | `DayList`, `groupByDay` (`src/features/days/`) | Même nom de rôle, à garder identique | Une carte ; jour en 13 px gris 600 ; un filet entre deux jours, un autre entre deux lignes, en retrait |
 | Heure d'une ligne | `TimeMark` | idem | Colonne de 48 ; début 17 px 600, fin 13 px gris dessous ; barrée si annulé ou reporté |
-| Une chose à faire | `TodoRow`, `TodoTitle`, `TodoPlace` | idem | Titre 16 px 600 ; lieu 13 px avec épingle. Réponses : colonne de 312 à droite si la carte dépasse 672, dessous sinon |
+| Une ligne du planning | `HomePlanning`, `useAnswer` | idem | Heure, titre en 600, une phrase en 14 gris. Réponses : colonne de 312 à droite si la carte dépasse 672, dessous sinon |
 | Réponses | `ChoiceButtons` | idem | Boutons ronds de 44 de haut, gris. Choisi : plein vert, rouge ou ambre, texte blanc. « Je confirme » noir tant que rien n'est répondu |
 | Filtre à un seul choix | `FilterBar` + `FilterOptions` | même panneau | Une ligne de 52 par choix, son nombre à droite, rond noir coché |
 | Ligne de match | `TimelineRow` | `MatchRow` | Voir `REGLES_UI.md` §1 |
@@ -89,16 +90,17 @@ Unité `u` : largeur du cadre ÷ 358. Le tout grandit et rétrécit ensemble ; l
 ## 5. Les écrans des familles
 
 ### Accueil
-1. « Ta semaine au club », puis la personne et ses équipes ; « Mon équipe », « Mon planning » (et « Nouveau sondage » pour un coach), gris.
-2. Une pastille par personne suivie : prénom, rôle, nombre à faire sur la couleur du club. La personne ouverte est en noir.
-3. **Prochain match** : photo du panier, « Dans 2 j 20 h 14 min » en haut à gauche ; en bas, une plaque de verre sombre avec la date, l'affiche, le lieu, la journée. Texte blanc à 4,5:1 au moins.
-4. **Ma checklist** (coach) : « Rien à faire cette semaine » si elle est vide.
-5. **À faire**, avec le nombre : une carte, jour par jour, à l'heure de chaque chose. Un sondage n'a pas de jour : à la fin. Une réponse donnée reste en place, avec « Fait » sous l'heure ; elle passe dans « Déjà fait » à la visite suivante. Réponse non partie : dit sous la ligne, et l'ancienne réponse revient.
-6. Derniers matchs, agenda, bilan de la saison, tables de marque, raccourcis.
+Validé le 02/01/2027 ([plan 42](../design-plans/42-accueil-plus-court.md)) : une chose n'est écrite qu'une fois. Dans l'ordre, sur téléphone :
+1. « Ta semaine au club » ; une pastille par personne suivie (prénom, rôle, nombre à faire sur la couleur du club), puis « Ajouter un enfant ». Une seule personne : son nom et ses équipes, sans pastille.
+2. **Prochain match**, une carte. Photo du panier (352 de haut au moins), « Dans 2 j 20 h 14 min » en haut à gauche ; en bas, une plaque de verre sombre centrée : date, **les deux logos (56) au-dessus des noms, celui qui reçoit à gauche, « vs » au milieu**, lieu et côté, journée. Nom sur deux lignes au plus. Dessous, dans la même carte, **ce que ce match attend de la personne** : convocation, disponibilité, maillots, « Tu es marqueur », ou les chiffres du coach et l'action du moment. Rien à dire : la photo seule. Ce match n'est plus dans la liste.
+3. **La saison**, une carte : une ligne par équipe (bilan, cinq derniers, le plus récent à droite) vers ses résultats, puis « Tables de marque » (nombre tenu, rang). Pas de match joué, ou panne : pas de ligne.
+4. « Administration du club » (qui a accès à l'espace club) et « Ma checklist », repliée : « 2 à faire cette semaine, 1 en retard ».
+5. **Mon planning**, avec le nombre de réponses attendues : agenda, réponses et postes de table en **une seule liste**, jour par jour. Sans réponse : les boutons. Répondu : la réponse en couleur et en mots, « Modifier » à droite, à la même place. Coach : une phrase et **un seul bouton** (Demander, Préparer, Mettre à jour, Relancer, Compléter, Attribuer, Suivre) ; le reste est sur la fiche du match, table comprise. Un seul bouton noir par jour.
+6. Sondages (une ligne chacun), derniers matchs, raccourcis.
 
-Sur ordinateur, ce qui est court (3, 4, bilan, tables, raccourcis) va dans une colonne de 340 à droite.
+Un bouton à droite remplace le › : la ligne s'ouvre quand même. Sur ordinateur : 5 et 6 à gauche ; 2, 3, 4 et les raccourcis dans la colonne de 340 à droite.
 
-Chaque chose à faire garde tout : convocation (rendez-vous, lieu et adresse, message du coach, message complet), disponibilité, entraînement (« Horaire modifié »), maillots, sondage, et pour le coach un bloc par match avec ses trois lignes (convocation, table, maillots).
+« % de victoires » et « Plus large victoire » sont sur la page Résultats de l'équipe et sur la page de l'équipe.
 
 ### Fiche joueur
 Portrait rond, prénom en gris, nom en grand, équipes jouées puis « coach U9 M ». Quatre chiffres sur une ligne (matchs, points, par match, tables), tirs et temps de jeu dessous. Meilleur match, prochain match, derniers matchs (score, issue en mots, numéro, capitaine, points, minutes), tables. Sur ordinateur, le portrait reste à gauche. Une valeur absente est un tiret.
@@ -115,11 +117,18 @@ Nom, « 9 joueurs, 1 coach », « Ajouter à mon agenda ». Trois vues : Vue d'e
 Tout, Matchs, Entraînements ; semaine avec flèches ; une carte, jour par jour. Un match s'ouvre ; une séance seulement pour qui la gère.
 
 ### Tables de marque
-Les deux espaces ont la même page. Vues « Tous », « À pourvoir » (« Postes libres » pour un joueur) et « Conflits », filtre par équipe, puis **une semaine à la fois** : sous les dates, ce qui manque (« 8 postes à pourvoir, 1 conflit ») ; la flèche › saute à la prochaine semaine qui a un match parmi les six lues, toucher les dates les liste ; vers le passé, une semaine à la fois. Sans choix, la première semaine qui a un match.
+La même page dans les deux espaces ([plan 42](../design-plans/42-accueil-plus-court.md)) :
+1. **Le podium de la saison**, version basse du §4 (marches 124, 98 et 84 ; portraits 68, 54 et 50, prénom seul), posé sur la carte ; « Classement » ouvre la page entière. Dessous : « 4 tables, 4e du club » et « À 2 tables du podium » (ou « Sur le podium ») ; pour la gestion, le total de la saison et le nombre de personnes. Aucune table tenue : une phrase, sans marches.
+2. **« Ta prochaine table »** avec sa date dans une case de 54, puis « et 2 autres ».
+3. Vues « Tous », « À pourvoir » (« Postes libres » pour un joueur), « Conflits » ; le filtre des équipes est un **bouton rond** à côté : une pastille s'il est posé, et son nom dessous avec une croix. Puis **une semaine à la fois** : sous les dates, ce qui manque ; la flèche › saute à la prochaine semaine qui a un match parmi les six lues, toucher les dates les liste. Sans choix, la première semaine qui a un match.
+4. **Un match, une carte, quatre postes de front** : visage de 50 et prénom ; le sien en noir, « Toi » ; libre, un rond en pointillé « + ». Un conflit : un filet rouge, et sa raison dessous. Arbitre déjà désigné : ✓ « FFBB ». Complet, et la personne n'y est pas : une ligne avec les quatre visages, un toucher l'ouvre. Carte large : l'affiche à gauche, les postes à droite.
+5. « Accès » en bas pour l'administrateur.
 
-Une ligne par match : l'heure, l'affiche, puis le conflit et ce qui manque. Ouverte, ses quatre postes, personne à gauche, bouton à droite : **seul le premier poste vide est noir**. « Modifier » ou « Remplacer » ouvre le panneau, où l'on retire aussi la personne.
+**Joueur ou parent** : « + » ouvre « Tenir la marque ? » : pour qui dans la famille, ce que la personne tient déjà cette semaine-là, « Je m'en occupe », « Plus tard ». Son équipe joue à ce moment : averti, puis « Choisir quand même ». Toucher son poste : se retirer, avec confirmation.
 
-**« Qui chronomètre ? »** : on choisit une personne (Recommandés, Peut-être disponibles, Pas disponibles, chacune avec sa raison), puis « Choisir Noa ». Quelqu'un dont l'équipe joue au même moment : une question avant. Déjà pris ailleurs : pas de rond.
+**Qui désigne** : toucher une case ouvre **« Qui chronomètre ? »** : on choisit une personne (Recommandés, Peut-être disponibles, Pas disponibles, chacune avec sa raison), puis « Choisir Noa » ; on y retire aussi la personne. Celui de l'arbitre porte « Pas besoin d'arbitre ». Quelqu'un dont l'équipe joue au même moment : une question avant. Déjà pris ailleurs : pas de rond.
+
+Essayé sur ordinateur : deux colonnes de cartes. Un nombre impair laissait un vide : une colonne, postes à droite.
 
 ### Sondage
 Titre, question, détails, date limite à la couleur du club. « Je réponds pour » si l'on suit plusieurs personnes. Les choix dans une carte, bouton noir « Envoyer la réponse pour Lina ». Qui voit quoi est écrit dessous.
@@ -270,7 +279,9 @@ L'espace du club et la plateforme vouvoient, les familles et les coachs sont tut
 | Date et résultat de chaque action FBI | Sur la maquette, pas à l'écran : l'API ne les donne pas. Chaque ligne dit ce que fait l'action. « Licences » mène à Joueurs, où se trouve le bouton |
 | Ordinateur du club, sur la page FBI | Montré seulement quand il n'est pas « En marche » ; toujours dans Connexions |
 | Recherche et filtre des joueurs | Gardés dans l'onglet, pas dans l'adresse : on les retrouve en revenant d'une fiche |
-| Classement et Accès, sur les Tables | En haut à droite sur le site (en bas sur la maquette du téléphone et dans l'application) |
+| Classement et Accès, sur les Tables | « Classement » sur le podium, « Accès » en bas (plan 42) |
+| Séance d'une famille, dans « Mon planning » du site | La maquette du plan 42 montre un › : le site n'a pas de page de séance pour une famille, la ligne ne s'ouvre pas |
+| « Lina est convoquée » | Écrit « Lina a une convocation » : on n'accorde jamais à une personne |
 | Adresse de la salle dans les listes | L'API ne l'envoie pas |
 
 ### Relancer quelques personnes, réserver une salle (plan 39, 01/01/2027)

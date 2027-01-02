@@ -180,6 +180,66 @@
   line-height: 1.2;
 }
 
+/* Version basse (page Tables, plan 42) : les marches touchent le bas du cadre, qui se fond dans la carte. */
+.compact {
+  border-radius: 0;
+  background: linear-gradient(180deg, #fff, #eef0f4);
+  box-shadow: none;
+}
+.compact .steps {
+  gap: calc(12 * var(--u));
+  padding: calc(8 * var(--u)) calc(16 * var(--u)) 0;
+}
+.compact .spot,
+.compact .spot[data-rank="1"] {
+  flex-basis: calc(98 * var(--u));
+  border-radius: calc(22 * var(--u)) calc(22 * var(--u)) 0 0;
+}
+.compact .spot[data-rank="1"] {
+  --h: 124;
+  --face: 68;
+  --bead: 22;
+  --num: 38;
+}
+.compact .spot[data-rank="2"] {
+  --h: 98;
+  --face: 54;
+  --bead: 22;
+  --num: 34;
+}
+.compact .spot[data-rank="3"] {
+  --h: 84;
+  --face: 50;
+  --bead: 22;
+  --num: 32;
+}
+.compact .step,
+.compact .spot[data-rank="1"] .step {
+  margin-top: calc(-4 * var(--u));
+  padding: calc(23 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u));
+}
+.compact .step::before {
+  inset: calc(5 * var(--u)) calc(5 * var(--u)) 0;
+  border-radius: calc(18 * var(--u)) calc(18 * var(--u)) 0 0;
+}
+.compact .portrait {
+  font-size: calc(var(--face) * 0.32 * var(--u));
+}
+.compact .name,
+.compact .spot[data-rank="1"] .name {
+  font-size: max(13px, calc(14 * var(--u)));
+}
+.compact .count {
+  margin-top: 0;
+}
+.compact .unit {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 a.spot {
   transition: transform var(--duration-base) var(--ease-out);
 }

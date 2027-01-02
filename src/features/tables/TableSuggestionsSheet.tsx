@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -13,7 +13,7 @@ import { PersonAvatar } from "@/components/ui/Avatar";
 import { cn } from "@/components/ui/cn";
 import { officialSchedule } from "@/features/admin/derogation-groups";
 import { ApiError } from "@/lib/api/client";
-import type { TableAssignmentRole, TableAssignmentResultDto, TableAssignmentsForMatchDto, TableSuggestionCandidateDto, TableSuggestionsDto, TableUnavailableCandidateDto } from "@/lib/api/tables";
+import type { TableAssignmentRole, TableAssignmentResultDto, TableAssignmentSlotDto, TableAssignmentsForMatchDto, TableSuggestionCandidateDto, TableSuggestionsDto, TableUnavailableCandidateDto } from "@/lib/api/tables";
 import { against } from "@/lib/ui/against";
 import { TABLE_ROLE_QUESTIONS } from "./role-labels";
 import type { TablesClient } from "./tables-client";
@@ -38,7 +38,8 @@ export function TableSuggestionsSheet({
   client,
   match,
   role,
-  holder,
+  holder: slot,
+  before,
   onClose,
   onAssigned,
   onRemove,
@@ -48,13 +49,16 @@ export function TableSuggestionsSheet({
   match: TableAssignmentsForMatchDto["match"];
   role: TableAssignmentRole;
   /** Personne déjà à ce poste : on peut la retirer d'ici. */
-  holder: { id: string; firstName: string; lastName: string } | null;
+  holder: TableAssignmentSlotDto | null;
+  /** En tête du panneau : « Pas besoin d'arbitre ». */
+  before?: ReactNode;
   onClose: () => void;
   onAssigned: (result: TableAssignmentResultDto) => void;
   onRemove: () => void;
   /** Le poste a changé ailleurs : la page derrière est à relire. */
   onStale: () => void;
 }) {
+  const holder = slot?.licencie ?? null;
   const [data, setData] = useState<TableSuggestionsDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -160,6 +164,20 @@ export function TableSuggestionsSheet({
         }
       >
         <div className="flex flex-col gap-5">
+          {slot && !moved ? (
+            <div className="flex items-center gap-3">
+              <PersonAvatar name={`${slot.licencie.firstName} ${slot.licencie.lastName}`} src={slot.licencie.photoUrl} />
+              <p className="text-reflow min-w-0 flex-1">
+                <span className="block text-sm text-muted">Tient ce poste</span>
+                <span className="block font-semibold text-foreground">
+                  {slot.licencie.firstName} {slot.licencie.lastName}
+                </span>
+                {slot.teams.length ? <span className="block text-sm text-muted">{slot.teams.map((t) => t.name).join(", ")}</span> : null}
+                {slot.hasConflict && slot.conflictReason ? <span className="block text-sm font-medium text-danger">Conflit : {slot.conflictReason}</span> : null}
+              </p>
+            </div>
+          ) : null}
+          {before}
           <label className="relative block">
             <span className="sr-only">Chercher un nom ou une équipe</span>
             <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" aria-hidden />

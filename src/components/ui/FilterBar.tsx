@@ -13,7 +13,7 @@ const WIDE = "(min-width: 768px)";
  * croix dès qu'un filtre est posé. Le panneau monte du bas sur téléphone, s'ouvre sous le bouton sur ordinateur.
  * `add` : l'action « + » de la page, toujours à sa droite.
  */
-export function FilterBar({ label, resetHref, onReset, add, children }: { label: string; /** Adresse sans aucun filtre ; `null` : rien n'est filtré. */ resetHref: string | null; /** À la place de l'adresse, quand le filtre n'y est pas (Joueurs). */ onReset?: () => void; add?: ReactNode; children: (close: () => void) => ReactNode }) {
+export function FilterBar({ label, resetHref, onReset, add, round = false, children }: { label: string; /** Adresse sans aucun filtre ; `null` : rien n'est filtré. */ resetHref: string | null; /** À la place de l'adresse, quand le filtre n'y est pas (Joueurs). */ onReset?: () => void; add?: ReactNode; /** Bouton rond à côté d'un sélecteur (Tables) : une pastille si un filtre est posé ; la page écrit son nom dessous. */ round?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState<"sheet" | "panel" | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -39,6 +39,13 @@ export function FilterBar({ label, resetHref, onReset, add, children }: { label:
   }, [open]);
 
   const on = resetHref !== null || onReset !== undefined;
+  const triggerProps = {
+    "aria-label": `Filtrer : ${label}`,
+    "aria-haspopup": "dialog" as const,
+    "aria-expanded": open !== null,
+    "aria-controls": open === "panel" ? panelId : undefined,
+    onClick: () => setOpen((current) => (current ? null : window.matchMedia(WIDE).matches ? "panel" : "sheet")),
+  };
   const resetClass = "mr-[3px] inline-flex size-11 shrink-0 items-center justify-center rounded-full md:size-10";
   const cross = (
     <span aria-hidden className="inline-flex size-[34px] items-center justify-center rounded-full bg-white/20">
@@ -48,45 +55,48 @@ export function FilterBar({ label, resetHref, onReset, add, children }: { label:
   return (
     <div
       ref={root}
-      className="relative flex min-w-0 items-center gap-2"
+      className={cn("relative flex items-center gap-2", round ? "shrink-0" : "min-w-0")}
       onBlur={(event) => open === "panel" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(null)}
     >
-      <div className={cn("flex h-[50px] min-w-0 flex-1 items-center rounded-full md:h-[46px] md:max-w-[22rem] md:flex-none", on ? "bg-foreground text-surface-raised" : "bg-surface-raised text-foreground")}>
-        <button
-          ref={trigger}
-          type="button"
-          aria-label={`Filtrer : ${label}`}
-          aria-haspopup="dialog"
-          aria-expanded={open !== null}
-          aria-controls={open === "panel" ? panelId : undefined}
-          onClick={() => setOpen((current) => (current ? null : window.matchMedia(WIDE).matches ? "panel" : "sheet"))}
-          className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full pl-[18px] pr-2 text-left text-base font-semibold tracking-[-0.02em]"
-        >
-          <SlidersHorizontal aria-hidden strokeWidth={1.9} className="size-[19px] shrink-0" />
-          <span className="min-w-0 flex-1 truncate">{label}</span>
-          {on ? null : <ChevronDown aria-hidden className="mr-2 size-[18px] shrink-0 text-muted" />}
+      {round ? (
+        <button ref={trigger} type="button" {...triggerProps} title="Filtrer" className="relative inline-flex size-[50px] shrink-0 items-center justify-center rounded-full bg-surface-raised text-foreground hover:bg-surface-hover md:size-[46px]">
+          <SlidersHorizontal aria-hidden strokeWidth={1.9} className="size-[19px]" />
+          {on ? <span aria-hidden className="absolute right-0.5 top-0.5 size-3 rounded-full bg-foreground ring-2 ring-surface" /> : null}
         </button>
-        {onReset ? (
+      ) : (
+        <div className={cn("flex h-[50px] min-w-0 flex-1 items-center rounded-full md:h-[46px] md:max-w-[22rem] md:flex-none", on ? "bg-foreground text-surface-raised" : "bg-surface-raised text-foreground")}>
           <button
+            ref={trigger}
             type="button"
-            aria-label="Enlever les filtres"
-            className={resetClass}
-            onClick={() => {
-              setOpen(null);
-              onReset();
-            }}
+            {...triggerProps}
+            className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full pl-[18px] pr-2 text-left text-base font-semibold tracking-[-0.02em]"
           >
-            {cross}
+            <SlidersHorizontal aria-hidden strokeWidth={1.9} className="size-[19px] shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{label}</span>
+            {on ? null : <ChevronDown aria-hidden className="mr-2 size-[18px] shrink-0 text-muted" />}
           </button>
-        ) : resetHref !== null ? (
-          <Link href={resetHref} scroll={false} onClick={() => setOpen(null)} aria-label="Enlever les filtres" className={resetClass}>
-            {cross}
-          </Link>
-        ) : null}
-      </div>
+          {onReset ? (
+            <button
+              type="button"
+              aria-label="Enlever les filtres"
+              className={resetClass}
+              onClick={() => {
+                setOpen(null);
+                onReset();
+              }}
+            >
+              {cross}
+            </button>
+          ) : resetHref !== null ? (
+            <Link href={resetHref} scroll={false} onClick={() => setOpen(null)} aria-label="Enlever les filtres" className={resetClass}>
+              {cross}
+            </Link>
+          ) : null}
+        </div>
+      )}
       {add}
       {open === "panel" ? (
-        <div id={panelId} data-filter-panel role="dialog" aria-label="Filtrer" className="absolute left-0 top-[calc(100%+10px)] z-40 w-[35rem] max-w-[calc(100vw-3rem)] rounded-[var(--radius-xl)] bg-surface-raised p-6 shadow-4 [animation:rise-in_var(--duration-base)_var(--ease-out)]">
+        <div id={panelId} data-filter-panel role="dialog" aria-label="Filtrer" className={cn("absolute top-[calc(100%+10px)] z-40 w-[35rem] max-w-[calc(100vw-3rem)] rounded-[var(--radius-xl)] bg-surface-raised p-6 shadow-4 [animation:rise-in_var(--duration-base)_var(--ease-out)]", round ? "right-0" : "left-0")}>
           {children(close)}
         </div>
       ) : null}

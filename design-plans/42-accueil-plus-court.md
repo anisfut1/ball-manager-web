@@ -1,6 +1,6 @@
 # Plan 42 : l'accueil et les tables, plus courts
 
-Statut : **proposé le 02/01/2027**, après l'essai de la 1.1.0 par le club. Site et application.
+Statut : **validé le 02/01/2027** par le club, après l'essai de la 1.1.0. **Codé sur le site** (branche `claude/accueil`, pas en ligne) ; l'application suit. Différences avec les maquettes : [`CHOIX.md`](../design-system/CHOIX.md).
 
 Maquettes (données fictives) : [accueil](42-accueil.png), [tables](42-tables.png).
 
@@ -37,7 +37,7 @@ Chargement : le logo après 0,5 seconde au lieu de 1,5.
 | « À faire », « Déjà fait », « Mon agenda » | Réunis dans « Mon planning » |
 | Boutons « Mon équipe » et « Mon planning » | Onglet « Équipe » ; « Tout voir » |
 | Ligne « Lina Martin, joue en U13 F » quand il y a plusieurs personnes | Déjà écrit sur les pastilles |
-| « % de victoires » et « Plus large victoire » | À déplacer sur la page Résultats de l'équipe |
+| « % de victoires » et « Plus large victoire » | Page Résultats de l'équipe, et page de l'équipe |
 | Maillots et table, en boutons sous chaque match du coach | Fiche du match, « Préparer le match » |
 
 Aucun changement d'API ni de droit.

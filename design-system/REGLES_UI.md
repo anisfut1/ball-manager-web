@@ -93,7 +93,7 @@ La confirmation est toujours la même : une question avec le nom (« Supprimer N
 - **Tutoiement** pour les licenciés et les familles, **vouvoiement** dans l'espace du club, l'administration et la page d'accueil publique. Un écran partagé suit l'endroit où il s'ouvre (`useSay`) ; ce que recevra une famille tutoie toujours.
 - Écriture qui convient à tous : « Présent·e », « Incertain·e ». Ne jamais accorder à une personne : « Poste libéré », pas « Camille est retirée ».
 - Pas de point d'exclamation. Pas de point à la fin d'un titre ou d'un bouton (sauf page d'accueil publique). Pas de titre en capitales.
-- « U13 F contre Étoile du Port », et « à Étoile du Port » quand on se déplace. Jamais « @ ».
+- « U13 F contre Étoile du Port », et « à Étoile du Port » quand on se déplace. Jamais « @ ». Seule exception : « vs » entre les deux logos de l'affiche du prochain match ; un lecteur d'écran entend « contre ».
 
 ## 8. Dates, heures, nombres
 
@@ -155,7 +155,7 @@ Mêmes pages, mêmes mots, mêmes états, même ordre. Une évolution se fait de
 |---|---|---|
 | Jamais la fenêtre du navigateur pour confirmer | ESLint `no-alert` (site) | Étape 1 |
 | Aucun tutoiement dans l'espace du club ni la plateforme, écrans partagés compris (le test suit les imports depuis ces pages) | `src/lib/ui/tone.test.tsx` (site) | Étape 4 |
-| Aucun mot « on n'écrit pas » (« Impossible de », « synchronisation », « Erreur », « OK », point au milieu) | `src/lib/ui/words.test.ts` (site) | Étape 4 |
+| Aucun mot « on n'écrit pas » (« Impossible de », « synchronisation », « Erreur », « OK », « vs » hors de l'affiche du prochain match, point au milieu) | `src/lib/ui/words.test.ts` (site) | Étape 4 |
 | Le bouton d'une confirmation dit toujours ce qu'il fait | Texte obligatoire dans `Dialog.tsx` (site) | Étape 4 |
 | Pas de date mise en forme hors de l'outil commun ; pas de couleur en dur dans un écran | À poser après la mise en ligne | |
 

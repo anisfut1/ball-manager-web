@@ -290,11 +290,11 @@ describe("Accueil : une seule liste, réponses comprises (plan 42)", () => {
   });
 
   it("une action sans entrée d'agenda s'affiche quand même", async () => {
-    await show({ center: f.centerOf({ upcoming: [], actions: [f.trainingAction({ training: f.training("x", f.U13) }), f.convocationAction({ match: f.lifeMatch("m9", f.U13, "Lunel", { startsAt: "2099-01-24T13:00:00.000Z" }) })] }) });
+    await show({ center: f.centerOf({ upcoming: [], actions: [f.trainingAction({ training: f.training("x", f.U13) }), f.convocationAction({ match: f.lifeMatch("m9", f.U13, "Union du Lac", { startsAt: "2099-01-24T13:00:00.000Z" }) })] }) });
     expect(row("Entraînement")).toBeTruthy();
-    expect(row("Contre Lunel").textContent).toContain("Lina a une convocation");
+    expect(row("Contre Union du Lac").textContent).toContain("Lina a une convocation");
     // Heure du match changée depuis l'envoi : l'ancienne est dite.
-    expect(row("Contre Lunel").textContent).toContain("Annoncé dans la convocation : Sam. 10 janv., 14:00");
+    expect(row("Contre Union du Lac").textContent).toContain("Annoncé dans la convocation : Sam. 10 janv., 14:00");
   });
 
   it("répondre dans la liste : la réponse reste en place, en mots, et « Modifier » rouvre les boutons", async () => {

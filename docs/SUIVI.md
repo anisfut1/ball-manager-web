@@ -79,6 +79,7 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [39](../design-plans/39-relance-au-choix-et-reservation.md) | Relancer quelques personnes ; réservation de salle pour les coordinateurs | **Validé**, codé dans la branche de refonte, avant l'essai sur téléphones |
 | [40](../design-plans/40-emails-partage-stores.md) | Emails, images de partage, fiche des stores (étape 5) | **Validé.** Images et page hors ligne codées ; emails sur une branche de l'API, **à fusionner le jour de la mise en ligne** ; captures des stores après l'essai |
 | [41](../design-plans/41-animations-de-chargement.md) | Animations de chargement : le logo au reflet, l'anneau fin | **Validé**, codé dans la branche de refonte |
+| [42](../design-plans/42-accueil-plus-court.md) | Accueil et tables, plus courts ; logo d'attente après 0,5 seconde | **Validé**, codé sur la branche `claude/accueil`, **pas en ligne**. Même chantier dans l'application |
 
 **Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
 - étape 4, lot 1 (accueil, menu, Suivi) : fusionné dans la branche de refonte ;

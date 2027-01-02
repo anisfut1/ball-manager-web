@@ -30,7 +30,7 @@ export function ChoiceSegments<T extends string>({ label, value, items, onChange
             tabIndex={active || (index === 0 && !items.some((i) => i.value === value)) ? 0 : -1}
             onClick={() => onChange(item.value)}
             className={cn(
-              "min-h-11 md:min-h-[38px] min-w-0 flex-1 rounded-full px-2 text-[15px] font-medium leading-tight transition-[background-color,color] duration-[var(--duration-base)]",
+              "min-h-11 md:min-h-[38px] min-w-0 flex-1 rounded-full px-2 text-[15px] font-medium leading-tight max-[359px]:px-0.5 max-[359px]:text-[13px] transition-[background-color,color] duration-[var(--duration-base)]",
               active ? cn("bg-surface-raised font-semibold shadow-2", item.tone === "danger" ? "text-danger" : item.tone === "warning" ? "text-warning" : "text-foreground") : "text-muted hover:text-foreground",
             )}
           >
