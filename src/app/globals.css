@@ -409,11 +409,11 @@
   }
 
   /*
-   * Page encore en gris après 1,5 s (SlowLogo.tsx) : elle s'efface un peu, ses blocs cessent de briller, le logo se pose au
+   * Page encore en gris après 0,5 s (SlowLogo.tsx) : elle s'efface un peu, ses blocs cessent de briller, le logo se pose au
    * centre. Un seul minuteur, porté par `body` : deux squelettes qui se suivent comptent pour une seule attente.
    */
   body:has([data-loading="page"]:not([role="dialog"] *)) {
-    animation: slow-wait 0.3s var(--ease-out) 1.5s both;
+    animation: slow-wait 0.3s var(--ease-out) 0.5s both;
   }
   [data-loading="page"]:not([role="dialog"] *) {
     opacity: calc(1 - 0.45 * var(--slow));
@@ -451,7 +451,7 @@
     }
   }
   .slow-logo [data-shade] {
-    animation: logo-shade 3.6s cubic-bezier(0.45, 0, 0.35, 1) 1.5s infinite both;
+    animation: logo-shade 3.6s cubic-bezier(0.45, 0, 0.35, 1) 0.5s infinite both;
   }
 
   /* entrée du contenu principal, une seule fois */

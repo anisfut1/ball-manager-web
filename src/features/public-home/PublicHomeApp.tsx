@@ -1,42 +1,38 @@
 "use client";
 
-import { LinkEndNotice } from "./LinkEndNotice";
-import { actionKey } from "@/features/team-life/action-status";
-import { openConflicts } from "@/features/team-life/match-conflicts";
-import { HomeMatchConflicts } from "@/features/team-life/MatchConflicts";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, CalendarDays, CalendarPlus, CalendarRange, ChevronRight, Dumbbell, Hand, ListChecks, UserRound, Users, Vote } from "lucide-react";
-import { CountUp } from "@/components/motion/CountUp";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { CalendarClock, CalendarDays, CalendarPlus, ChevronRight, Dumbbell, ListChecks, UserPlus, UserRound, Users, Vote } from "lucide-react";
+import { ClubSpaceEntry } from "@/components/public/ClubSpaceEntry";
+import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { Sheet } from "@/components/ui/Sheet";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
+import { AdoptLinksNotice } from "@/features/accounts/AdoptLinksNotice";
 import { CoachChecklist } from "@/features/coach-tasks/CoachChecklist";
-import { formatShortDateTime } from "@/features/derogation-requests/labels";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
 import { LicensedSearchCard } from "@/features/licensed-access/LicensedSearchCard";
-import { usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
-import { TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
+import { PollActionCard, isPollDone } from "@/features/polls/PollActionCard";
 import { PollResultCards } from "@/features/polls/PollResultCards";
-import { ActionCenter, useActionCenter, type ActionCenterState } from "@/features/team-life/ActionCenter";
-import { forPerson } from "@/features/team-life/action-status";
-import { buildAgenda, type AgendaItem } from "@/features/team-life/agenda";
+import { usePublicIdentity, type PublicIdentity } from "@/features/public/PublicIdentityProvider";
+import { useActionCenter, type ActionCenterState } from "@/features/team-life/ActionCenter";
+import { actionKey, forPerson } from "@/features/team-life/action-status";
+import { openConflicts } from "@/features/team-life/match-conflicts";
+import { HomeMatchConflicts } from "@/features/team-life/MatchConflicts";
+import { useReplies } from "@/features/team-life/use-replies";
 import { isAccountToken } from "@/lib/account/client";
 import { ApiError } from "@/lib/api/client";
 import { getPublicHome, type PublicHomeDto } from "@/lib/api/publicHome";
-import { getTableLeaderboard, type TableLeaderboardDto } from "@/lib/api/publicTables";
-import { displayName } from "@/lib/ui/display-name";
-import { AgendaRow } from "./AgendaRow";
-import { DayList } from "@/features/days/DayList";
-import { groupByDay } from "@/features/days/group-by-day";
+import { buildEntries, nextMatchEntry, type PollAction } from "./home-entries";
+import { HomePlanning, waitingAnswers } from "./HomePlanning";
+import { LinkEndNotice } from "./LinkEndNotice";
 import { NextMatchCard } from "./NextMatchCard";
+import { NextMatchPanel } from "./NextMatchPanel";
 import { PersonTabs } from "./PersonTabs";
 import { RecentMatches } from "./RecentMatches";
-import { TeamRecords } from "./TeamRecords";
-import { AdoptLinksNotice } from "@/features/accounts/AdoptLinksNotice";
+import { SeasonCard } from "./SeasonCard";
 
 interface HomeClub {
   name: string;
@@ -45,10 +41,9 @@ interface HomeClub {
 }
 
 /**
- * Accueil personnel (retour du club, 2026-10-01 ; plan 21) : un onglet par
- * personne suivie, puis pour elle seule le prochain match, le bilan et les
- * derniers matchs de ses équipes, ce qu'il y a à faire, ses tables et son
- * agenda. Données réelles uniquement (ball-manager-back `/home`).
+ * Accueil personnel (plans 21 et 42) : un onglet par personne suivie, puis
+ * pour elle seule le prochain match et sa réponse, la saison, et « Mon
+ * planning », où l'agenda et les réponses ne font qu'une liste. Données réelles uniquement (ball-manager-back `/home`).
  */
 export function PublicHomeApp({ clubSlug, club }: { clubSlug: string; club: HomeClub }) {
   const { identity, forget, switchTo } = usePublicIdentity();
@@ -79,29 +74,12 @@ function useHome(clubSlug: string, token: string) {
   return { home: current?.home ?? null, error: current?.error ?? null, retry };
 }
 
-/** Tables tenues cette saison (classement public) : bloc secondaire, une panne n'empêche pas l'accueil. */
-function useTablesDone(clubSlug: string, licencieId: string): number | null {
-  const [board, setBoard] = useState<TableLeaderboardDto | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    getTableLeaderboard(clubSlug)
-      .then((result) => !cancelled && setBoard(result))
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [clubSlug]);
-  return board ? (board.entries.find((e) => e.licencie.id === licencieId)?.done ?? 0) : null;
-}
-
 function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSlug: string; club: HomeClub; identity: PublicIdentity; onForget: () => void; onSwitch: (token: string) => void }) {
   const { home, error, retry } = useHome(clubSlug, identity.token);
   const [addingPerson, setAddingPerson] = useState(false);
   // Onglet demandé, retenu tant que l'identité n'a pas changé : il est marqué tout de suite.
   const [asked, setAsked] = useState<{ from: PublicIdentity; licencieId: string } | null>(null);
   const center = useActionCenter(clubSlug, identity.token);
-  const tablesDone = useTablesDone(clubSlug, identity.licencie.id);
-  const base = `/public/${clubSlug}`;
 
   if (error instanceof ApiError && error.isUnauthorized) {
     return <ErrorState title="Lien personnel expiré" description="Ton lien a été remplacé ou révoqué. Demande un nouveau lien." action={<Button onClick={onForget}>Demander un nouveau lien</Button>} />;
@@ -111,12 +89,13 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
   const switching = asked?.from === identity;
   const activeId = switching ? asked.licencieId : identity.licencie.id;
   const severalPeople = (center.data?.people.length ?? 0) > 1;
+  /** Les réponses attendues changent le haut de la page : tout arrive ensemble, rien ne se décale. */
+  const ready = home !== null && !switching && (center.data !== null || center.failed);
   const canAdd = center.data?.canAddRelative ?? false;
   const coachTeams = home?.teams.filter((t) => t.relation === "COACH") ?? [];
   const playerTeams = home?.teams.filter((t) => t.relation === "PLAYER") ?? [];
   // Une entrée par équipe (coach d'abord) : coacher et jouer dans la même équipe ne donne qu'un bouton.
   const myTeams = [...coachTeams.map((t) => ({ id: t.id, name: t.name, coach: true })), ...playerTeams.map((t) => ({ id: t.id, name: t.name, coach: false }))].filter((t, i, all) => all.findIndex((o) => o.id === t.id) === i);
-  const primaryTeam = myTeams[0] ?? null;
   const roleLine = [
     ...playerTeams.map((t) => `joue en ${t.name}`),
     ...coachTeams.map((t) => `coach ${t.name}`),
@@ -128,30 +107,22 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
     <div className="flex flex-col gap-6">
       <LinkEndNotice clubSlug={clubSlug} endsOn={home?.personalLinkEndsOn} />
       <AdoptLinksNotice />
-      <header className="enter flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div className="text-reflow flex flex-col gap-2">
-          <h1 className="type-title text-foreground">Ta semaine au club</h1>
-          <p className="text-[17px] leading-snug text-muted">
-            {person.firstName} {person.lastName}
-            {roleLine.length ? <span>, {roleLine.join(", ")}</span> : null}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-auto max-sm:[&>*]:px-3">
-          {primaryTeam ? (
-            <ButtonLink href={`${base}/equipes/${primaryTeam.id}`} variant="secondary" icon={<Users />}>
-              {primaryTeam.coach ? "Fiche équipe" : "Mon équipe"} {primaryTeam.name}
-            </ButtonLink>
-          ) : null}
-          <ButtonLink href={`${base}/planning`} variant="secondary" aria-label="Mon planning" icon={<CalendarRange />}>
-            <span className="sm:hidden">Planning</span>
-            <span className="max-sm:hidden">Mon planning</span>
-          </ButtonLink>
-          {home?.roles.coach ? (
-            <ButtonLink href={`${base}/sondages/nouveau`} variant="secondary" icon={<Vote />}>
-              Nouveau sondage
-            </ButtonLink>
-          ) : null}
-        </div>
+      <header className="enter text-reflow flex flex-col gap-2">
+        <h1 className="type-title text-foreground">Ta semaine au club</h1>
+        {/* Plusieurs personnes : les pastilles disent déjà qui, et en quelle équipe. */}
+        {ready && !severalPeople ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <p className="text-reflow text-[17px] leading-snug text-muted">
+              {person.firstName} {person.lastName}
+              {roleLine.length ? <span>, {roleLine.join(", ")}</span> : null}
+            </p>
+            {canAdd ? (
+              <Button variant="ghost" icon={<UserPlus />} onClick={() => setAddingPerson(true)} className="-ml-3 px-3">
+                Ajouter un enfant
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
       {center.data && severalPeople ? (
@@ -171,10 +142,10 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
 
       {error ? (
         <ErrorState title="Accueil indisponible" description={error.message} action={<Button onClick={retry}>Réessayer</Button>} />
-      ) : !home || switching ? (
+      ) : !ready || !home ? (
         <ListSkeleton rows={5} />
       ) : (
-        <PersonContent key={identity.token} clubSlug={clubSlug} club={club} identity={identity} home={home} center={center} myTeams={myTeams} tablesDone={tablesDone} onAddPerson={severalPeople ? undefined : () => setAddingPerson(true)} />
+        <PersonContent key={identity.token} clubSlug={clubSlug} club={club} identity={identity} home={home} center={center} myTeams={myTeams} />
       )}
 
       <Sheet
@@ -197,34 +168,38 @@ interface MyTeam {
 }
 
 /** Tout ce qui dépend de la personne affichée. */
-function PersonContent({ clubSlug, club, identity, home, center, myTeams, tablesDone, onAddPerson }: { clubSlug: string; club: HomeClub; identity: PublicIdentity; home: PublicHomeDto; center: ActionCenterState; myTeams: MyTeam[]; tablesDone: number | null; onAddPerson?: () => void }) {
+function PersonContent({ clubSlug, club, identity, home, center, myTeams }: { clubSlug: string; club: HomeClub; identity: PublicIdentity; home: PublicHomeDto; center: ActionCenterState; myTeams: MyTeam[] }) {
+  const { viewer } = usePublicIdentity();
+  const [now] = useState(() => new Date());
   const base = `/public/${clubSlug}`;
-  const cardClub = { name: club.name, logoUrl: club.logoUrl };
+  const { timezone } = club;
   const mine = center.data ? forPerson(center.data, identity.licencie.id) : null;
+  const replies = useReplies(clubSlug, center);
   const conflicts = mine ? openConflicts(mine.matchConflicts, mine.actions, (a) => center.answers[actionKey(a)] ?? a.currentResponse) : [];
-  const agenda = buildAgenda(home, mine);
-  const coaches = home.teams.some((t) => t.relation === "COACH");
-  // Un match reporté ou annulé ne se compte pas à rebours : il reste dans l'agenda, avec son état.
-  const nextMatch = agenda.find((item) => item.kind === "MATCH" && item.entry.match.status !== "postponed" && item.entry.match.status !== "cancelled" && item.entry.match.scoreHome === null && (item.entry.match.matchDatetime ?? "") >= new Date().toISOString());
-  /** L'agenda, sans le match déjà montré en photo. */
-  const later = agenda.filter((item) => item !== nextMatch);
-  const shortcuts: { href: string; label: string; hint?: string; icon: React.ReactNode }[] = [
-    ...myTeams.slice(1).map((t) => ({ href: `${base}/equipes/${t.id}`, label: `${t.coach ? "Fiche équipe" : "Mon équipe"} ${t.name}`, icon: <Users /> })),
-    ...(home.roles.coach || home.roles.admin ? [{ href: `${base}/entrainements`, label: "Entraînements", hint: "Présences et séances", icon: <Dumbbell /> }] : []),
-    ...(home.roles.coach || home.roles.admin ? [{ href: `${base}/sondages`, label: "Sondages", hint: "Questions à tes équipes et réponses", icon: <Vote /> }] : []),
-    ...(home.roles.coach ? [{ href: `${base}/derogations/nouvelle`, label: "Demander une dérogation", icon: <CalendarPlus /> }] : []),
-    ...(home.roles.coach || home.roles.coordinator || home.roles.admin ? [{ href: `${base}/derogations`, label: "Dérogations", hint: "Suivi des demandes", icon: <CalendarClock /> }] : []),
-    ...(home.roles.admin ? [{ href: `${base}/taches-coachs`, label: "Tâches coachs", icon: <ListChecks /> }] : []),
-    { href: `${base}/compte`, label: isAccountToken(identity.token) ? "Mon compte" : "Créer mon compte", icon: <UserRound /> },
-  ];
 
-  /** Un entraînement ne s'ouvre que pour son coach : la page Entraînements est réservée aux coachs. */
-  const agendaHref = (item: AgendaItem): string | null => {
-    if (item.kind === "MATCH") return `${base}/matchs/${item.entry.match.id}`;
-    const e = item.event;
-    if (e.kind === "MATCH") return `${base}/matchs/${e.id}`;
-    return item.relations.includes("COACH") && e.team ? `${base}/entrainements?equipe=${e.team.id}&seance=${e.id}` : null;
-  };
+  const entries = buildEntries(home, mine);
+  const next = nextMatchEntry(entries, now);
+  /** La liste, sans le match de la photo : ses réponses sont déjà sous la photo. */
+  const later = entries.filter((entry) => entry.key !== next?.key);
+  const waiting = waitingAnswers(later, replies);
+  const coaches = home.teams.some((t) => t.relation === "COACH");
+  const plays = home.teams.some((t) => t.relation === "PLAYER");
+  // À répondre, puis ceux qui ont une réponse, puis ceux qui sont clos.
+  const polls = (mine?.actions ?? []).filter((a): a is PollAction => a.type === "CLUB_POLL").sort((a, b) => Number(b.open) - Number(a.open) || Number(isPollDone(a)) - Number(isPollDone(b)));
+
+  const staff = home.roles.coach || home.roles.admin;
+  const shortcuts: { href: string; label: string; icon: React.ReactNode }[] = [
+    ...(home.roles.coach ? [{ href: `${base}/sondages/nouveau`, label: "Nouveau sondage", icon: <Vote /> }] : []),
+    // La première équipe est derrière l'onglet « Équipe ».
+    ...myTeams.slice(1).map((t) => ({ href: `${base}/equipes/${t.id}`, label: `${t.coach ? "Fiche équipe" : "Mon équipe"} ${t.name}`, icon: <Users /> })),
+    ...(staff ? [{ href: `${base}/entrainements`, label: "Entraînements", icon: <Dumbbell /> }] : []),
+    ...(staff ? [{ href: `${base}/sondages`, label: "Sondages", icon: <Vote /> }] : []),
+    ...(home.roles.coach ? [{ href: `${base}/derogations/nouvelle`, label: "Demander une dérogation", icon: <CalendarPlus /> }] : []),
+    ...(staff || home.roles.coordinator ? [{ href: `${base}/derogations`, label: "Dérogations", icon: <CalendarClock /> }] : []),
+    ...(home.roles.admin ? [{ href: `${base}/taches-coachs`, label: "Tâches coachs", icon: <ListChecks /> }] : []),
+    // « Mon compte » est sous les initiales, en haut de la page.
+    ...(home.roles.coach && !isAccountToken(identity.token) ? [{ href: `${base}/compte`, label: "Créer mon compte", icon: <UserRound /> }] : []),
+  ];
 
   return (
     <>
@@ -233,19 +208,76 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
           Aucune équipe n&apos;est encore associée à ton profil. Un responsable du club peut t&apos;ajouter à ton équipe {home.roles.coach ? "ou à celles que tu coaches " : ""}depuis la liste des joueurs.
         </Notice>
       ) : null}
+      <HomeMatchConflicts conflicts={conflicts} timezone={timezone} base={base} named={(center.data?.people.length ?? 0) > 1} />
 
-      {/* Téléphone : prochain match, checklist, à faire, derniers matchs, agenda, puis le reste. Ordinateur : ce qui est court dans la colonne de droite (plan 38). */}
-      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-6">
-        <div className="flex min-w-0 flex-col gap-9 empty:hidden lg:col-start-2 lg:row-start-1">
-          {nextMatch?.kind === "MATCH" ? <NextMatchCard match={nextMatch.entry.match} href={`${base}/matchs/${nextMatch.entry.match.id}`} club={cardClub} timezone={club.timezone} /> : null}
-          {/* Checklist hebdomadaire des coachs (demande du club, 2026-11-30). */}
-          <CoachChecklist clubSlug={clubSlug} token={identity.token} isCoach={home.roles.coach} />
+      {/* Téléphone : une colonne, dans l'ordre du plan 42. Ordinateur : le planning à gauche, ce qui est court à droite. */}
+      <div className="grid grid-cols-1 gap-9 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">
+          {next ? (
+            <NextMatchCard match={next.item.entry.match} href={`${base}/matchs/${next.item.entry.match.id}`} club={{ name: club.name, logoUrl: club.logoUrl }} timezone={timezone}>
+              {next.actions.length || next.duties.length ? <NextMatchPanel entry={next} replies={replies} timezone={timezone} base={base} /> : null}
+            </NextMatchCard>
+          ) : null}
+          <SeasonCard clubSlug={clubSlug} clubName={club.name} token={identity.token} licencieId={identity.licencie.id} teams={myTeams} base={base} />
+          <div className="surface-card divide-y divide-border px-4 empty:hidden sm:px-5">
+            <ClubSpaceEntry viewer={viewer} clubSlug={clubSlug} className="row-link flex min-h-16 w-full items-center gap-3 py-3 text-left">
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-foreground">Administration du club</span>
+                <span className="text-reflow block text-sm text-muted">{viewer?.isClubAdmin ? "Suivi, organisation, réglages" : "L'espace de gestion du club"}</span>
+              </span>
+              <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
+            </ClubSpaceEntry>
+            {/* Checklist hebdomadaire des coachs (demande du club, 2026-11-30). */}
+            <CoachChecklist clubSlug={clubSlug} token={identity.token} isCoach={home.roles.coach} />
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-9 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <HomeMatchConflicts conflicts={conflicts} timezone={club.timezone} base={base} named={(center.data?.people.length ?? 0) > 1} />
-          <ActionCenter clubSlug={clubSlug} timezone={club.timezone} {...center} data={mine} onAddPerson={onAddPerson} />
-          <PollResultCards results={mine?.pollResults ?? []} clubSlug={clubSlug} timezone={club.timezone} />
+          <section aria-labelledby="planning-title" className="flex min-w-0 flex-col gap-3">
+            <SectionHeader
+              id="planning-title"
+              title={
+                <>
+                  Mon planning{" "}
+                  {waiting > 0 ? (
+                    <span className="type-numeric inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] tracking-normal text-accent-ink">
+                      {waiting}
+                      <span className="sr-only"> réponse{waiting > 1 ? "s" : ""} attendue{waiting > 1 ? "s" : ""}</span>
+                    </span>
+                  ) : null}
+                </>
+              }
+              action={
+                /* Retour du club, 2026-10-10 : le planning doit rester bien visible, il est beaucoup cliqué. */
+                <Link href={`${base}/planning`} aria-label="Tout voir : planning complet" className="row-link -my-2 inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-sm font-medium text-muted hover:text-foreground">
+                  Tout voir
+                  <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4" />
+                </Link>
+              }
+            />
+            {center.failed && !center.data ? (
+              // Jamais de vide : on pourrait croire qu'il n'y a rien à confirmer.
+              <ErrorState title="Réponses indisponibles" description="Tes convocations et tes réponses sont peut-être en attente. Vérifie ta connexion, puis réessaie." action={<Button onClick={center.reload}>Réessayer</Button>} />
+            ) : null}
+            {later.length ? (
+              <HomePlanning entries={later} base={base} clubName={club.name} timezone={timezone} replies={replies} named={home.teams.length > 1 || coaches} mixed={coaches && plays} />
+            ) : center.data ? (
+              <EmptyState compact icon={<CalendarDays />} title={next ? "Rien d'autre de prévu" : "Rien de prévu"} description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
+            ) : null}
+          </section>
+
+          {polls.length ? (
+            <section aria-label={polls.length > 1 ? "Sondages" : "Sondage"}>
+              <ul className="surface-card divide-y divide-border px-4 sm:px-5">
+                {polls.map((a) => (
+                  <li key={a.poll.id}>
+                    <PollActionCard action={a} timezone={timezone} href={`${base}/sondages/${a.poll.id}`} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <PollResultCards results={mine?.pollResults ?? []} clubSlug={clubSlug} timezone={timezone} />
           {/* Un coach a forcément un compte (demande du club, 2026-12-25) ; les autres peuvent encore venir par un lien personnel. */}
           {!home.roles.coach && !isAccountToken(identity.token) ? (
             <Notice tone="info" title="Crée ton compte">
@@ -256,63 +288,11 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
             </Notice>
           ) : null}
           <RecentMatches results={home.recentResults} base={base} clubName={club.name} />
-
-          <section aria-labelledby="agenda-title" className="flex min-w-0 flex-col gap-3">
-            <SectionHeader
-              id="agenda-title"
-              title="Mon agenda"
-              description={coaches ? "Tes matchs à coacher et tes entraînements" : "Tes matchs et tes entraînements"}
-              action={
-                /* Retour du club, 2026-10-10 : le planning doit rester bien visible, il est beaucoup cliqué. */
-                <ButtonLink href={`${base}/planning`} variant="ghost" size="sm" iconRight={<ChevronRight />}>
-                  Planning complet
-                </ButtonLink>
-              }
-            />
-            {later.length === 0 ? (
-              <EmptyState compact icon={<CalendarDays />} title={nextMatch ? "Rien d'autre de prévu" : "Rien de prévu"} description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
-            ) : (
-              <DayList
-                counted
-                groups={groupByDay(later, (item) => item.at, club.timezone)}
-                itemKey={(item) => item.key}
-                render={(item) => <AgendaRow item={item} href={agendaHref(item)} clubName={club.name} timezone={club.timezone} showRelations={home.teams.length > 1 || coaches} />}
-              />
-            )}
-          </section>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-9 lg:col-start-2 lg:row-start-2">
-          <TeamRecords clubSlug={clubSlug} teams={myTeams} base={base} />
-          <section aria-labelledby="duties-title" className="flex flex-col gap-3">
-            <SectionHeader id="duties-title" title="Mes tables de marque" as="h2" action={home.tableDuties.length ? <span className="type-meta shrink-0">{`${home.tableDuties.length} prévue${home.tableDuties.length > 1 ? "s" : ""}`}</span> : null} />
-            <ul className="surface-card divide-y divide-border px-4 sm:px-5">
-              {home.tableDuties.map((d) => (
-                <li key={`${d.matchId}-${d.role}`} className="py-3.5">
-                  <p className="text-reflow text-[15px] font-semibold text-foreground">{[TABLE_ROLE_LABELS[d.role], d.teamName].filter(Boolean).join(", ")}</p>
-                  <p className="text-reflow text-[13px] text-muted">
-                    {formatShortDateTime(d.matchDatetime, club.timezone)}
-                    {d.opponentName ? ` contre ${displayName(d.opponentName)}` : ""}
-                  </p>
-                </li>
-              ))}
-              <li>
-                <Link href={`${base}/tables`} data-press className="row-link flex items-center gap-3 py-3.5">
-                  <Hand aria-hidden strokeWidth={1.6} className="size-5 shrink-0 text-muted" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold text-foreground">Se positionner</span>
-                    <span className="block text-[13px] text-muted">
-                      {tablesDone === null ? "–" : <CountUp value={tablesDone} />} table{(tablesDone ?? 0) > 1 ? "s" : ""} tenue{(tablesDone ?? 0) > 1 ? "s" : ""} cette saison
-                    </span>
-                  </span>
-                  <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
-                </Link>
-              </li>
-            </ul>
-          </section>
-
-          <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">
-            <SectionHeader id="shortcuts-title" title="Raccourcis" as="h2" />
+        {shortcuts.length ? (
+          <section aria-labelledby="shortcuts-title" className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2 lg:pt-5">
+            <SectionHeader id="shortcuts-title" title="Raccourcis" />
             <ul className="surface-card divide-y divide-border px-4 sm:px-5">
               {shortcuts.map((item) => (
                 <li key={item.href}>
@@ -320,17 +300,14 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams, tables
                     <span aria-hidden className="inline-flex text-muted [&_svg]:size-5 [&_svg]:stroke-[1.6]">
                       {item.icon}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-medium text-foreground">{item.label}</span>
-                      {item.hint ? <span className="block text-[13px] text-muted">{item.hint}</span> : null}
-                    </span>
+                    <span className="min-w-0 flex-1 font-medium text-foreground">{item.label}</span>
                     <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 text-subtle" />
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
-        </aside>
+        ) : null}
       </div>
     </>
   );

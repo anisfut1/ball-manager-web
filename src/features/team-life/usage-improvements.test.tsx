@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import { repliesOf } from "@/features/public-home/home.fixtures";
 import { afterEach, describe, expect, it } from "vitest";
-import { AvailabilityCard } from "./MatchActionCards";
+import { FamilyMatchBlock } from "./MatchActionCards";
 import { collectTeams } from "./PublicTeamsApp";
 import { reminderText } from "./RemindBlock";
 
@@ -17,10 +18,10 @@ describe("Améliorations d'usage (retour du club, 2026-10-10)", () => {
 
   it("accueil : « Le coach attend ta réponse » seulement tant que la personne n'a pas répondu", () => {
     const action = { type: "MATCH_AVAILABILITY" as const, licencieId: "l", firstName: "Lina", match, currentResponse: null, reminded: true, reminderMessage: null };
-    render(<AvailabilityCard action={action} timezone="Europe/Paris" value={null} saving={false} onRespond={() => undefined} />);
+    render(<FamilyMatchBlock action={action} timezone="Europe/Paris" replies={repliesOf(null)} />);
     expect(screen.getByText("Le coach attend ta réponse")).toBeTruthy();
     cleanup();
-    render(<AvailabilityCard action={action} timezone="Europe/Paris" value="AVAILABLE" saving={false} onRespond={() => undefined} />);
+    render(<FamilyMatchBlock action={action} timezone="Europe/Paris" replies={repliesOf("AVAILABLE")} />);
     expect(screen.queryByText("Le coach attend ta réponse")).toBeNull();
   });
 

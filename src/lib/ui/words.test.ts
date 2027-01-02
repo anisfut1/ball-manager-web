@@ -12,6 +12,9 @@ const FORBIDDEN: readonly [string, RegExp][] = [
   ["un bouton dit ce qu'il fait", /^(OK|Valider|Confirmer|Soumettre|Sauvegarder|Éditer|Recharger)$/],
   ["contre ou à, pas « vs »", /\bvs\b/],
 ];
+/** Seule exception (plan 42) : entre les deux logos de l'affiche du prochain match. */
+const POSTER = /^src\/features\/public-home\/NextMatchCard\.tsx : vs$/;
+
 /** Documents, pas écrans : feuille imprimée du gymnase, pages légales, titres d'onglet. */
 const DOCUMENT = /reservation-salle|confidentialite|suppression-compte|support\/|\/page\.tsx$|layout\.tsx$/;
 
@@ -30,7 +33,8 @@ describe("mots des écrans", () => {
       [...readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "").matchAll(/"([^"\n]{2,})"|`([^`\n]{2,})`|>([^<>{}]{2,})</g)]
         .map((match) => (match[1] ?? match[2] ?? match[3])!.trim())
         .filter((text) => pattern.test(text) && !(text.includes(" · ") && DOCUMENT.test(file)) && !FROM_API.test(text))
-        .map((text) => `${file} : ${text}`),
+        .map((text) => `${file} : ${text}`)
+        .filter((line) => !POSTER.test(line)),
     );
     expect(files.length).toBeGreaterThan(200);
     expect(found).toEqual([]);

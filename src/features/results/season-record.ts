@@ -34,3 +34,9 @@ export function seasonRecord(results: readonly MatchListItemDto[]): SeasonRecord
     .sort((a, b) => b.gap - a.gap)[0];
   return { results: [...results], won, lost, draw, played, pct: played ? Math.round((won / played) * 100) : 0, best: best ?? null };
 }
+
+/** « 7 victoires, 2 défaites », et les nuls s'il y en a. */
+export function recordLabel({ won, lost, draw }: Pick<SeasonRecord, "won" | "lost" | "draw">): string {
+  const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+  return [plural(won, "victoire"), plural(lost, "défaite"), draw > 0 ? plural(draw, "nul") : null].filter(Boolean).join(", ");
+}

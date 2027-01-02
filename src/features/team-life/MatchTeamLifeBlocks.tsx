@@ -24,7 +24,7 @@ export function PublicMatchTeamLifeBlock({ clubSlug, matchId, timezone, matchHre
   if (!identity) return null;
   return (
     <CoachOnly key={`${identity.token}:${matchId}`} clubSlug={clubSlug} activeToken={identity.token}>
-      {(client, onHidden) => <MatchTeamLifePanel client={client} matchId={matchId} timezone={timezone} matchHref={matchHref} onHidden={onHidden} />}
+      {(client, onHidden) => <MatchTeamLifePanel client={client} matchId={matchId} timezone={timezone} matchHref={matchHref} tablesHref={`/public/${clubSlug}/tables?match=${matchId}`} onHidden={onHidden} />}
     </CoachOnly>
   );
 }

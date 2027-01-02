@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { CountUp } from "@/components/motion/CountUp";
 import type { MatchListItemDto } from "@/lib/api/matches";
+import { cn } from "@/components/ui/cn";
+import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 import { matchOutcome, outcomeWord } from "@/features/matches/match-display";
 import type { ResultGroup } from "./result-groups";
-import { seasonRecord } from "./season-record";
+import { seasonRecord, type SeasonRecord } from "./season-record";
 
 /** Les dernières cases de feuille de marque, de la plus ancienne à la plus récente. */
 export function FormStrip({ results, limit = 5, size = "md" }: { results: MatchListItemDto[]; limit?: number; size?: "sm" | "md" }) {
@@ -21,6 +23,17 @@ export function FormStrip({ results, limit = 5, size = "md" }: { results: MatchL
         );
       })}
     </span>
+  );
+}
+
+/** « Plus large victoire +12 contre Étoile du Port » : ouvre ce match. */
+export function BestWin({ best, matchBasePath, className }: { best: NonNullable<SeasonRecord["best"]>; matchBasePath: string; className?: string }) {
+  return (
+    <Link href={`${matchBasePath}/${best.match.id}`} className={cn("text-reflow inline-flex min-h-8 w-fit items-center text-sm text-muted transition-colors hover:text-foreground", className)}>
+      <span>
+        Plus large victoire <span className="type-numeric text-foreground">+{best.gap}</span> {against(best.match.isHome, best.match.opponentName)}
+      </span>
+    </Link>
   );
 }
 

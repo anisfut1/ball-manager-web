@@ -9,15 +9,11 @@ import { matchOutcome } from "@/features/matches/match-display";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import { ResultsFilter } from "./ResultsFilter";
 import { StandingsTable } from "./StandingsTable";
-import { FormStrip, SeasonBoard } from "./SeasonBoard";
+import { BestWin, FormStrip, SeasonBoard } from "./SeasonBoard";
 import { displayName } from "@/lib/ui/display-name";
 import { CUPS_KEY, type CupGroup } from "./cup-groups";
 import { ordinal, clubStandingRow, type ResultGroup } from "./result-groups";
-
-function recordLabel(record: ResultGroup["record"]): string {
-  const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
-  return [plural(record.won, "victoire"), plural(record.lost, "défaite"), record.draw > 0 ? plural(record.draw, "nul") : null].filter(Boolean).join(", ");
-}
+import { recordLabel, seasonRecord } from "./season-record";
 
 /**
  * Onglet « Résultats » de l'espace public (retour du club, 2026-10-01) :
@@ -132,6 +128,7 @@ function Overview({ groups, basePath }: { groups: ResultGroup[]; basePath: strin
 function GroupDetail({ group, matchBasePath, club }: { group: ResultGroup; matchBasePath: string; club: MatchCardClub }) {
   const pool = group.standings[0] ?? null;
   const position = pool ? clubStandingRow(pool)?.position : null;
+  const { pct, best } = seasonRecord(group.results);
   return (
     <div className="flex flex-col gap-9">
       {group.results.length > 0 || position != null ? (
@@ -150,6 +147,10 @@ function GroupDetail({ group, matchBasePath, club }: { group: ResultGroup; match
             <div className="flex flex-col gap-2">
               <p className="text-[15px] font-semibold text-foreground">{recordLabel(group.record)}</p>
               <FormStrip results={group.results} />
+              <p className="text-sm text-muted">
+                <span className="type-numeric text-foreground">{pct} %</span> de victoires
+              </p>
+              {best ? <BestWin best={best} matchBasePath={matchBasePath} /> : null}
             </div>
           ) : null}
         </section>

@@ -263,7 +263,7 @@ L'espace du club et la plateforme vouvoient, les familles et les coachs sont tut
 | Couleur de chaque club dans « Choisis ton club » | La liste publique de l'API ne la donne pas : orange pâle pour tous, sauf un club déjà ouvert sur le téléphone. À ajouter à l'API |
 | Profil de l'application | Le nom affiché est celui de la personne ouverte, l'email dit « Connecté avec » ; la suppression garde sa page détaillée (ce qui est effacé, ce qui reste) |
 | Application, à rapprocher à l'étape 3 | Bloc d'un match du coach (trois lignes), « Nouveau sondage » en haut de l'accueil, épingle devant le lieu |
-| **Animations de chargement** | **Le reflet**, choisi le 01/01/2027 parmi cinq ([plan 41](../design-plans/41-animations-de-chargement.md)) : logo gris traversé par une ombre, après 1,5 seconde. Écartés : lignes orange, ballon qui rebondit, pastille avec texte (« plus sobre et classe »), filet en haut, ballon en trait fin |
+| **Animations de chargement** | **Le reflet**, choisi le 01/01/2027 parmi cinq ([plan 41](../design-plans/41-animations-de-chargement.md)) : logo gris traversé par une ombre, après 0,5 seconde. Écartés : lignes orange, ballon qui rebondit, pastille avec texte (« plus sobre et classe »), filet en haut, ballon en trait fin |
 | Boutons « Agenda » et « Partager » sur la fiche de match | Dessinés, jamais demandés : à proposer |
 | Feuilles à récupérer | Les équipes y gardent leur nom FFBB (« Basket Club 1 – Cercle du Pont ») : c'est celui qu'on cherche dans FBI |
 | « Responsable des tables » parmi les rôles d'une personne | Sur la maquette, pas à l'écran : dans l'API c'est un rôle de compte de l'espace du club, pas de la fiche. À décider avec l'API |

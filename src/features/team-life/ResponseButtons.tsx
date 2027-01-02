@@ -17,7 +17,7 @@ const ACTIVE: Record<Tone, string> = {
 export interface Choice<T extends string> {
   value: T;
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   tone: Tone;
   /** L'action attendue : noire tant que rien n'est répondu (une seule par bloc). */
   primary?: boolean;
@@ -29,7 +29,7 @@ export interface Choice<T extends string> {
  */
 export function ChoiceButtons<T extends string>({ choices, value, onChange, disabled, label }: { choices: Choice<T>[]; value: T | null; onChange: (value: T) => void; disabled?: boolean; label: string }) {
   return (
-    <div role="group" aria-label={label} className={cn("grid gap-2", choices.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+    <div role="group" aria-label={label} className={cn("grid gap-2", choices.length === 2 ? "grid-cols-2" : "grid-cols-[repeat(auto-fit,minmax(5rem,1fr))]")}>
       {choices.map((choice) => {
         const selected = value === choice.value;
         return (
@@ -41,16 +41,18 @@ export function ChoiceButtons<T extends string>({ choices, value, onChange, disa
             onClick={() => onChange(choice.value)}
             className={cn(
               "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold tracking-[-0.01em] transition-[background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
-              // 3 choix : sans icône, texte un peu plus petit (« Indisponible » entier) ;
-              // 2 choix : le libellé peut passer sur deux lignes (« Lina ne pourra pas venir »).
-              choices.length === 3 ? "px-1 text-[13px]" : "h-auto min-h-11 px-3 py-2 leading-tight",
+              // 3 choix : sans icône, texte un peu plus petit (« Indisponible » entier), sur deux rangs si le texte est agrandi ;
+              // 2 choix : le libellé peut passer sur deux lignes.
+              choices.length === 3 ? "px-0.5 text-xs min-[360px]:text-[13px]" : "h-auto min-h-11 px-3 py-2 leading-tight",
               selected ? ACTIVE[choice.tone] : choice.primary && value === null ? "bg-foreground text-white hover:bg-foreground/85" : "bg-surface-muted text-foreground hover:bg-surface-sunken active:bg-surface-sunken",
             )}
           >
-            <span aria-hidden className={choices.length === 3 ? "hidden" : "inline-flex"}>
-              {choice.icon}
-            </span>
-            <span className={choices.length === 3 ? "truncate" : "text-center"}>{choice.label}</span>
+            {choice.icon && choices.length !== 3 ? (
+              <span aria-hidden className="inline-flex">
+                {choice.icon}
+              </span>
+            ) : null}
+            <span className="text-center">{choice.label}</span>
           </button>
         );
       })}
