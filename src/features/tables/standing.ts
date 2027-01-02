@@ -5,8 +5,8 @@ type Board = Pick<TableLeaderboardDto, "entries">;
 /** La ligne d'une personne ; `null` : aucune table tenue cette saison. */
 export const standingOf = (board: Board, licencieId: string): TableLeaderboardEntryDto | null => board.entries.find((e) => e.licencie.id === licencieId) ?? null;
 
-/** « 4e du club ». En tête : la place, pour ne pas accorder à la personne. */
-export const clubRank = (rank: number): string => (rank === 1 ? "1re place du club" : `${rank}e du club`);
+/** « 4e du club » ; « en tête du club » pour qui est premier, sans accorder. */
+export const clubRank = (rank: number): string => (rank === 1 ? "en tête du club" : `${rank}e du club`);
 
 /** « À 2 tables du podium » : l'écart avec la 3e place, jamais un chiffre inventé. `null` : il reste une place sur le podium, à prendre. */
 export function podiumGap(board: Board, licencieId: string): string | null {

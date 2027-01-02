@@ -36,11 +36,11 @@ export function FaceStack({ people }: { people: readonly TableAssignmentSlotDto[
  * Un poste : un visage et un prénom, ou un rond en pointillé « + ». Quatre de front (plan 42). Avec `onPress`, toute la
  * case se touche ; `action` dit ce qui se passe. Sans : on lit seulement.
  */
-export function PostTile({ role, slot, mine = false, skipped = false, busy = false, action, onPress }: { role: TableAssignmentRole; slot: TableAssignmentSlotDto | null; /** La personne affichée tient ce poste : en noir, « Toi ». */ mine?: boolean; /** Arbitre désigné par la FFBB : personne à chercher. */ skipped?: boolean; busy?: boolean; /** « Choisir un arbitre » : le nom du bouton pour les lecteurs d'écran. */ action?: string; onPress?: () => void }) {
+export function PostTile({ role, slot, mine = false, teams, skipped = false, busy = false, action, onPress }: { role: TableAssignmentRole; slot: TableAssignmentSlotDto | null; /** La personne affichée tient ce poste : en noir, « Toi ». */ mine?: boolean; /** Gestion : l'équipe de la personne, sous son poste. */ teams?: string; /** Arbitre désigné par la FFBB : personne à chercher. */ skipped?: boolean; busy?: boolean; /** « Choisir un arbitre » : le nom du bouton pour les lecteurs d'écran. */ action?: string; onPress?: () => void }) {
   const person = slot?.licencie ?? null;
   const face = "size-[50px] text-[15px]";
   const who = skipped ? "FFBB" : person ? (mine ? "Toi" : person.firstName) : "Libre";
-  const spoken = skipped ? "arbitre officiel FFBB déjà désigné" : person ? [fullName(person), mine ? "toi" : null, slot?.hasConflict ? "conflit" : null].filter(Boolean).join(", ") : "poste libre";
+  const spoken = skipped ? "arbitre officiel FFBB déjà désigné" : person ? [fullName(person), teams, mine ? "toi" : null, slot?.hasConflict ? "conflit" : null].filter(Boolean).join(", ") : "poste libre";
   const content: ReactNode = (
     <>
       <span aria-hidden className={cn("mb-1.5 inline-flex rounded-full", slot?.hasConflict && !skipped && "ring-2 ring-danger ring-offset-2")}>
@@ -62,6 +62,11 @@ export function PostTile({ role, slot, mine = false, skipped = false, busy = fal
       <span aria-hidden className="block max-w-full text-[13px] leading-snug text-muted">
         {TABLE_ROLE_SHORT[role]}
       </span>
+      {teams && person && !skipped ? (
+        <span aria-hidden className="text-reflow block max-w-full text-[13px] leading-snug text-muted">
+          {teams}
+        </span>
+      ) : null}
     </>
   );
   const shape = "flex w-full min-w-0 flex-col items-center rounded-[var(--radius-sm)] py-1 text-center";

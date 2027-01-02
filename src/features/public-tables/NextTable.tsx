@@ -8,6 +8,7 @@ import { TABLE_ROLES, TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
 import { calledOffLabel, slotOf } from "@/features/tables/table-weeks";
 import type { TableAssignmentRole, TableAssignmentsForMatchDto } from "@/lib/api/tables";
 import { against } from "@/lib/ui/against";
+import { displayName } from "@/lib/ui/display-name";
 
 interface Duty {
   match: TableAssignmentsForMatchDto["match"];
@@ -56,6 +57,7 @@ function DutyRow({ duty: { match, role }, timezone, href, first = false }: { dut
         <span className="block text-sm text-muted">
           {match.teamName ?? "Équipe"} {against(true, match.opponentName)}
         </span>
+        <span className="block text-sm text-muted">{displayName(match.venueLabel) || "Lieu à confirmer"}</span>
       </span>
       <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
     </Link>

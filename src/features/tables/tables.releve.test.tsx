@@ -65,7 +65,8 @@ describe("Tables, espace club : rien ne disparaît", () => {
     await showClub();
     for (const part of ["Marqueur", "Chronométreur", "Délégué de club", "Arbitre", "Alix Exemple", "Conflit, Camille : Match extérieur avec U18 (M) à 14:30"]) expect(document.body.innerHTML).toContain(part);
     expect(button(/Arbitre : arbitre officiel FFBB déjà désigné/)).toBeTruthy();
-    // L'équipe de la personne est dans le panneau de son poste.
+    // L'équipe de la personne : sous son poste, et dans le panneau.
+    expect(button(/^Modifier le marqueur/).textContent).toBe("AEAlixMarqueurU18 (M)");
     api.suggestions.mockResolvedValue({ recommended: [], available: [], unavailable: [] });
     fireEvent.click(button(/^Modifier le marqueur/));
     expect((await screen.findByRole("dialog", { name: "Qui tient la marque ?" })).textContent).toContain("Tient ce posteAlix ExempleU18 (M)");
@@ -169,6 +170,7 @@ describe("Tables, espace public : rien ne disparaît", () => {
     expect(screen.queryByRole("switch")).toBeNull();
     // Déjà marqueur sur ce match : l'API refuse un second poste, on ne le propose pas.
     expect(screen.queryByRole("button", { name: /^Tenir ce poste/ })).toBeNull();
+    expect(text()).toContain("Tu tiens déjà un poste sur ce match. Pour en changer, retire-toi d'abord.");
     fireEvent.click(button(/^Me retirer, poste de marqueur/));
     fireEvent.click(within(await screen.findByRole("alertdialog", { name: "Te retirer de cette table ?" })).getByRole("button", { name: "Me retirer" }));
     await waitFor(() => expect(api.del).toHaveBeenCalledWith("demo", "as:alix", "m1", "SCORER"));
@@ -209,14 +211,14 @@ describe("Tables, espace public : rien ne disparaît", () => {
     await waitFor(() => expect(api.del).toHaveBeenCalledWith("demo", "as:camille", "m1", "TIMEKEEPER"));
   });
 
-  it("son équipe joue sur ce créneau : averti, « Choisir quand même » ; autre refus : dit, et la page est relue", async () => {
+  it("son équipe joue sur ce créneau : averti, « Me positionner quand même » ; autre refus : dit, et la page est relue", async () => {
     const { ApiError } = await import("@/lib/api/client");
     api.put.mockRejectedValueOnce(new ApiError(409, "MATCH_CONFLICT", "Match à domicile avec U18 (M) à 14:00"));
     await showPublic(false, "sacha");
     fireEvent.click(button(/^Tenir ce poste, délégué de club/));
     fireEvent.click(await screen.findByRole("button", { name: "Je m'en occupe" }));
-    expect(await screen.findByText(/Match à domicile avec U18 \(M\) à 14:00\. Si Alix ne joue pas ce match/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Choisir quand même" }));
+    expect(await screen.findByText(/Match à domicile avec U18 \(M\) à 14:00\. Si tu ne joues pas ce match, tu peux quand même faire la table/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Me positionner quand même" }));
     await waitFor(() => expect(api.put).toHaveBeenLastCalledWith("demo", "as:alix", "m1", "CLUB_DELEGATE", undefined, true));
     cleanup();
     api.put.mockRejectedValueOnce(new ApiError(409, "TABLE_ASSIGNMENT_CONFLICT", "Ce poste est déjà pris."));
@@ -225,8 +227,32 @@ describe("Tables, espace public : rien ne disparaît", () => {
     fireEvent.click(button(/^Tenir ce poste, délégué de club/));
     fireEvent.click(await screen.findByRole("button", { name: "Je m'en occupe" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Ce poste est déjà pris.");
-    expect(screen.queryByRole("button", { name: "Choisir quand même" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Me positionner quand même" })).toBeNull();
     await waitFor(() => expect(api.publicList.mock.calls.length).toBe(reads + 1));
+  });
+
+  it("pendant l'envoi, la personne ne change pas ; « quand même » vise celle qui a été refusée", async () => {
+    const { ApiError } = await import("@/lib/api/client");
+    let refuse: (error: unknown) => void = () => undefined;
+    api.put.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
+    await showPublic(false, "sacha", { family: [{ id: "adam", firstName: "Adam", token: "as:adam" }] });
+    fireEvent.click(button(/^Tenir ce poste, délégué de club/));
+    const sheet = await offer("Être délégué de club ?");
+    const choose = (name: string) => fireEvent.click(within(sheet).getByRole("radio", { name }));
+    choose("Adam");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Je m'en occupe" }));
+    expect(within(sheet).getByRole<HTMLButtonElement>("radio", { name: "Alix" }).disabled).toBe(true);
+    choose("Alix");
+    await act(async () => refuse(new ApiError(409, "MATCH_CONFLICT", "Match à domicile avec U18 (M) à 14:00")));
+    expect(sheet.textContent).toContain("Possible seulement si Adam ne joue pas ce match.");
+    // Changer de personne après le refus : on repart d'une demande simple.
+    choose("Alix");
+    expect(within(sheet).queryByRole("button", { name: /quand même/ })).toBeNull();
+    choose("Adam");
+    api.put.mockRejectedValueOnce(new ApiError(409, "MATCH_CONFLICT", "Match à domicile avec U18 (M) à 14:00"));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Je m'en occupe" }));
+    fireEvent.click(await within(sheet).findByRole("button", { name: "Choisir Adam quand même" }));
+    await waitFor(() => expect(api.put).toHaveBeenLastCalledWith("demo", "as:adam", "m1", "CLUB_DELEGATE", undefined, true));
   });
 
   it("podium : sa place et l'écart ; sur le podium ; aucune table tenue ; moins de trois personnes", async () => {
@@ -369,7 +395,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
   it("licencié : notification vers un match hors de ces semaines, on le dit", async () => {
     address({ match: "loin" });
     render(<BoardView clubSlug="demo" clubTimezone="Europe/Paris" token="as:alix" me={{ id: "x", firstName: "Alix", lastName: "E" }} canManage={false} onTokenRefused={vi.fn()} onSignOut={vi.fn()} focusMatchId="loin" />);
-    expect(await screen.findByText(/Le match demandé n'est pas dans ces semaines/)).toBeTruthy();
+    expect(await screen.findByText(/Le match demandé n'est pas dans ces semaines : cherche sa date/)).toBeTruthy();
   });
 
   it("semaine en cours vide : on arrive sur la première qui a un match", async () => {
@@ -404,7 +430,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
     const item = document.getElementById("table-off")!;
     expect(item.textContent).toContain("Reporté");
     expect(item.textContent).toContain("Aucune table à tenir. Était prévu : Alix Exemple");
-    expect(within(item).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Retirer le marqueur. Marqueur : Alix Exemple"]);
+    expect(within(item).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Retirer le marqueur. Marqueur : Alix Exemple, U18 (M)"]);
   });
 
   it("forfait et annulé en rouge, reporté en ambre (REGLES_UI.md §9)", async () => {
@@ -449,7 +475,7 @@ describe("Tables : semaines, filtres, matchs annulés (plan 29)", () => {
     const mine = await screen.findByRole("region", { name: "Ta prochaine table" });
     const duties = () => within(mine).getAllByRole("link").map((l) => l.getAttribute("href"));
     expect(duties()).toEqual(["/public/demo/matchs/m1"]);
-    for (const part of ["sam.", "12", "samedi 12 décembre", "Marqueur, 14:00", "U13 (F) contre Agde"]) expect(mine.textContent).toContain(part);
+    for (const part of ["sam.", "12", "samedi 12 décembre", "Marqueur, 14:00", "U13 (F) contre AgdeGymnase Démo"]) expect(mine.textContent).toContain(part);
     fireEvent.click(within(mine).getByRole("button", { name: "et 1 autre" }));
     expect(duties()).toEqual(["/public/demo/matchs/m1", "/public/demo/matchs/apres"]);
     expect(screen.queryByRole("radio", { name: /^Conflits/ })).toBeNull();

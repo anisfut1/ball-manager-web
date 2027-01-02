@@ -9,11 +9,12 @@ import { Notice } from "@/components/ui/Notice";
 import { Sheet } from "@/components/ui/Sheet";
 import { PostGrid, PostTile } from "@/features/tables/PostTiles";
 import { TABLE_ROLES, TABLE_ROLE_LABELS, TABLE_ROLE_OFFERS } from "@/features/tables/role-labels";
-import { calledOffLabel, conflictSlots, slotOf } from "@/features/tables/table-weeks";
+import { calledOffLabel, conflictSlots, missingRoles, slotOf } from "@/features/tables/table-weeks";
 import { longDay, timeOf } from "@/features/team-life/labels";
 import { ApiError } from "@/lib/api/client";
 import { deletePublicTableAssignment, putPublicTableAssignment, type PublicTableAssignmentsForMatchDto, type TableAssignmentRole } from "@/lib/api/publicTables";
 import { saturdayOfWeek } from "@/lib/timezone";
+import { useSay } from "@/lib/ui/tone";
 import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
 
@@ -75,6 +76,7 @@ export function PublicMatchPosts({ clubSlug, people, timezone, match, matches, o
           return <PostTile key={role} role={role} slot={slot} mine={person?.id === me.id} skipped={skipped} busy={removing === role} action={person ? `${person.id === me.id ? "Me retirer" : `Retirer ${person.firstName}`}, poste de ${post}` : `Tenir ce poste, ${post}`} onPress={press} />;
         })}
       </PostGrid>
+      {!canOffer && missingRoles(match).length ? <p className="text-reflow text-sm text-muted">Tu tiens déjà un poste sur ce match. Pour en changer, retire-toi d&apos;abord.</p> : null}
       {offer ? <OfferSheet clubSlug={clubSlug} people={people} timezone={timezone} role={offer} match={match} matches={matches} onClose={() => setOffer(null)} onChanged={onChanged} onStale={onStale} /> : null}
       {confirmDialog}
     </>
@@ -87,7 +89,9 @@ function OfferSheet({ clubSlug, people, timezone, role, match, matches, onClose,
   const [saving, setSaving] = useState(false);
   /** Refus de l'API ; `force` : son équipe joue à ce moment, la personne peut quand même tenir la table. */
   const [refusal, setRefusal] = useState<{ message: string; force: boolean } | null>(null);
+  const say = useSay();
   const person = people.find((p) => p.id === chosen) ?? people[0];
+  const own = person.id === people[0].id;
   const already = holds(match, person.id)[0];
   const at = match.match.matchDatetime;
   const week = at ? saturdayOfWeek(at, timezone) : null;
@@ -95,7 +99,8 @@ function OfferSheet({ clubSlug, people, timezone, role, match, matches, onClose,
     .filter((m) => m.match.id !== match.match.id && !calledOffLabel(m) && m.match.matchDatetime !== null && saturdayOfWeek(m.match.matchDatetime, timezone) === week)
     .flatMap((m) => holds(m, person.id).map((r) => `${TABLE_ROLE_LABELS[r]}, ${longDay(m.match.matchDatetime!, timezone).toLowerCase()} à ${timeOf(m.match.matchDatetime!, timezone)}`));
 
-  async function take(force: boolean) {
+  /** La personne est celle du toucher : un « quand même » ne vise jamais quelqu'un d'autre. */
+  async function take(person: TablePerson, force: boolean) {
     setSaving(true);
     setRefusal(null);
     try {
@@ -128,8 +133,8 @@ function OfferSheet({ clubSlug, people, timezone, role, match, matches, onClose,
       }
       footer={
         <div className="flex flex-col gap-1">
-          <Button variant="primary" size="lg" loading={saving} disabled={Boolean(already)} onClick={() => void take(refusal?.force ?? false)}>
-            {refusal?.force ? "Choisir quand même" : "Je m'en occupe"}
+          <Button variant="primary" size="lg" loading={saving} disabled={Boolean(already)} onClick={() => void take(person, refusal?.force ?? false)}>
+            {refusal?.force ? (own ? "Me positionner quand même" : `Choisir ${person.firstName} quand même`) : "Je m'en occupe"}
           </Button>
           <Button variant="ghost" size="lg" disabled={saving} onClick={onClose}>
             Plus tard
@@ -142,6 +147,7 @@ function OfferSheet({ clubSlug, people, timezone, role, match, matches, onClose,
           <ChoiceSegments
             label="Pour qui ?"
             value={chosen}
+            disabled={saving}
             onChange={(next) => {
               setChosen(next);
               setRefusal(null);
@@ -168,7 +174,7 @@ function OfferSheet({ clubSlug, people, timezone, role, match, matches, onClose,
         {refusal ? (
           <Notice tone={refusal.force ? "warning" : "danger"} live>
             {refusal.message}
-            {refusal.force ? `. Si ${person.firstName} ne joue pas ce match, c'est possible quand même.` : "."}
+            {refusal.force ? `. ${own ? say("Si tu ne joues pas ce match, tu peux quand même faire la table.", "Si vous ne jouez pas ce match, vous pouvez quand même faire la table.") : `Possible seulement si ${person.firstName} ne joue pas ce match.`}` : "."}
           </Notice>
         ) : null}
       </div>

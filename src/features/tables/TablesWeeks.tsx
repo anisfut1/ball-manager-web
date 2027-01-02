@@ -18,6 +18,7 @@ import type { TableAssignmentsForMatchDto } from "@/lib/api/tables";
 import { addDaysToDateString, formatWeekendLabel } from "@/lib/timezone";
 import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
+import { useSay } from "@/lib/ui/tone";
 import { rememberInUrl } from "@/lib/ui/remember-in-url";
 import { FaceStack } from "./PostTiles";
 import { TABLE_ROLES } from "./role-labels";
@@ -61,6 +62,7 @@ export function TablesWeeks({
 }) {
   const params = useSearchParams();
   const pathname = usePathname();
+  const say = useSay();
   const [openMatches, setOpenMatches] = useState<ReadonlySet<string>>(() => new Set(focusMatchId ? [focusMatchId] : []));
 
   const weeks = tablesWeeks(matches, timezone);
@@ -107,9 +109,9 @@ export function TablesWeeks({
 
   return (
     <div className="flex flex-col gap-5">
-      {focusMatchId && params.get("match") && !focusedWeek ? <Notice tone="info">Le match demandé n&apos;est pas dans ces semaines : cherchez sa date ci-dessous.</Notice> : null}
+      {focusMatchId && params.get("match") && !focusedWeek ? <Notice tone="info">Le match demandé n&apos;est pas dans ces semaines : {say("cherche sa date ci-dessous.", "cherchez sa date ci-dessous.")}</Notice> : null}
       <div className="flex flex-col gap-3 @2xl:flex-row @2xl:flex-wrap @2xl:items-start @2xl:gap-4">
-        <div className="flex items-center gap-2">
+        <div className="relative flex items-center gap-2">
           <ChoiceSegments
             label="Matchs affichés"
             value={view}

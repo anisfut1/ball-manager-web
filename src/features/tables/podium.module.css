@@ -187,6 +187,8 @@
   box-shadow: none;
 }
 .compact .steps {
+  /* sur une carte large (tablette), les marches gardent une taille de téléphone */
+  --u: calc(min(100cqw, 26rem) / 358);
   gap: calc(12 * var(--u));
   padding: calc(8 * var(--u)) calc(16 * var(--u)) 0;
 }

@@ -128,7 +128,7 @@ Chaque bloc : **ce que ça fait** → écrans → routes API principales (préfi
 ### 3.7 Tables de marque
 - Matchs à domicile, une semaine à la fois (`?weekend=`), vues « Tous », « À pourvoir », « Conflits » et filtre par équipe ; 4 postes : marqueur, chronométreur, délégué de club, arbitre (« pas besoin d'arbitre » possible).
 - **Suggestions expliquées** : priorité aux personnes dont l'équipe joue juste avant/après au même endroit, équité sur la saison ; indisponibles listés avec la raison (conflit de match, déjà affecté ailleurs).
-- « **Choisir quand même** » : un joueur dont l'équipe joue sur le créneau peut s'inscrire ; le conflit reste affiché.
+- « **Me positionner quand même** » : un joueur dont l'équipe joue sur le créneau peut s'inscrire ; le conflit reste affiché.
 - Espace licencié : toucher « + » puis confirmer pour prendre un poste (pour soi, ou pour une personne de son compte), toucher le sien pour se retirer ; coachs et admins désignent n'importe qui.
 - Photo de la fiche dans le rond de chaque affectation et suggestion.
 - **Classement** de la saison (tables tenues, ex æquo au même rang), podium en verre des trois premiers (la couleur suit le rang, ex æquo compris), visible de tous (photos réservées aux membres autorisés).

@@ -14,6 +14,8 @@ export interface ActionCenterState {
   tokens: string[];
   /** Dernier chargement en échec (les données d'avant, s'il y en a, restent affichées). */
   failed: boolean;
+  /** « Réessayer » en cours : l'erreur reste affichée jusqu'à la réponse. */
+  retrying: boolean;
   /** Réponses données depuis le chargement : partagées avec les nombres des onglets de l'accueil. */
   answers: LocalAnswers;
   setAnswer: (key: string, value: string | null) => void;
@@ -29,6 +31,7 @@ export function useActionCenter(clubSlug: string, activeToken: string): ActionCe
   const [state, setState] = useState<{ data: ActionCenterDto | null; tokens: string[]; failed: boolean }>({ data: null, tokens: [], failed: false });
   const [answers, setAnswers] = useState<LocalAnswers>({});
   const [attempt, setAttempt] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   useEffect(() => {
     let cancelled = false;
     const deviceTokens = [...new Set([activeToken, ...getDeviceTokens(clubSlug)])];
@@ -41,17 +44,18 @@ export function useActionCenter(clubSlug: string, activeToken: string): ActionCe
         setState({ data: result, tokens: deviceTokens, failed: false });
         setAnswers({});
       })
-      .catch(() => !cancelled && setState((s) => ({ ...s, failed: true })));
+      .catch(() => !cancelled && setState((s) => ({ ...s, failed: true })))
+      .finally(() => !cancelled && setRetrying(false));
     return () => {
       cancelled = true;
     };
   }, [clubSlug, activeToken, attempt]);
   const setAnswer = useCallback((key: string, value: string | null) => setAnswers((a) => ({ ...a, [key]: value })), []);
   const reload = useCallback(() => {
-    setState((s) => ({ ...s, failed: false }));
+    setRetrying(true);
     setAttempt((n) => n + 1);
   }, []);
-  return { ...state, answers, setAnswer, reload };
+  return { ...state, retrying, answers, setAnswer, reload };
 }
 
 /**
@@ -79,7 +83,7 @@ export function ActionCenter({ clubSlug, timezone, matchId, ...center }: ActionC
       <ul className="surface-card @container divide-y divide-border px-4 sm:px-5">
         {actions.map((a) => (
           <li key={actionKey(a)} className="py-4">
-            <FamilyMatchBlock action={a} replies={replies} timezone={timezone} />
+            <FamilyMatchBlock action={a} replies={replies} timezone={timezone} named={data.people.length > 1} />
           </li>
         ))}
       </ul>

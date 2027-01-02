@@ -31,7 +31,7 @@ export function NextMatchCard({ match, href, club, timezone, named = false, chil
         className="relative isolate flex min-h-88 grow flex-col justify-between gap-10 overflow-hidden bg-photo p-3 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         style={{ viewTransitionName: `match-${match.id}` }}
       >
-        <Image src={hoop} alt="" fill sizes="(min-width: 1024px) 340px, 100vw" className="-z-10 object-cover object-[50%_53%]" />
+        <Image src={hoop} alt="" fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 340px, 100vw" className="-z-10 object-cover object-[50%_53%]" />
         <span className="w-fit rounded-full bg-white/90 empty:invisible px-3.5 py-2 text-[13px] font-semibold text-[#1d1d1f]">
           {match.matchDatetime ? (
             // « Dans » appartient au compte à rebours : le match commencé, la pastille disparaît tout entière.

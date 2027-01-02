@@ -40,6 +40,8 @@ export function useAnswer(action: AnswerableAction, replies: Replies, { subject,
   const buttons = useRef<HTMLDivElement>(null);
   const modifyButton = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
+  /** Augmente après un échec : les boutons sont revenus, le focus aussi. */
+  const [returned, setReturned] = useState(0);
   const value = replies.valueOf(action);
   const said = value && value !== "PENDING" ? SAID[value] : undefined;
   const open = !said || editing;
@@ -50,14 +52,19 @@ export function useAnswer(action: AnswerableAction, replies: Replies, { subject,
     moved.current = false;
     if (open) (buttons.current?.querySelector<HTMLElement>("[aria-pressed=true]") ?? buttons.current?.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
     else modifyButton.current?.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, returned]);
 
-  const choose = (next: string) => {
+  const choose = async (next: string) => {
     moved.current = true;
     setEditing(false);
-    if (next !== value) replies.respond(action, next);
+    if (next === value || (await replies.respond(action, next))) return;
+    // Échec : les boutons se rouvrent avec l'ancienne réponse. Le focus ne revient que si la personne n'est pas partie ailleurs.
+    const active = document.activeElement;
+    moved.current = active === null || active === document.body || active === modifyButton.current || Boolean(buttons.current?.contains(active));
+    setEditing(true);
+    setReturned((n) => n + 1);
   };
-  const shared = { disabled: replies.busy(action), label: `${GROUP[action.type]} ${action.firstName}`, onChange: choose };
+  const shared = { disabled: replies.busy(action), label: `${GROUP[action.type]} ${action.firstName}`, onChange: (next: string) => void choose(next) };
 
   return {
     said: said && !editing ? <span className={cn("font-semibold", said.tone)}>{said.label}</span> : null,
@@ -106,10 +113,10 @@ export function ReplyError() {
   );
 }
 
-/** Maillots : « J'ai vu » en attendant, « Vu » ensuite. */
+/** Maillots : « J'ai vu » en attendant, « C'est noté » ensuite. */
 export function SeenButton({ seen, busy, onSeen }: { seen: boolean; busy: boolean; onSeen: () => void }) {
   return seen ? (
-    <span className="inline-flex min-h-11 items-center text-sm font-semibold text-success">Vu</span>
+    <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-success">C&apos;est noté</span>
   ) : (
     <Button loading={busy} onClick={onSeen} className="px-4">
       J&apos;ai vu

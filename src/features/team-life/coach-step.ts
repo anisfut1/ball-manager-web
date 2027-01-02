@@ -18,7 +18,7 @@ export interface CoachSummary {
   lead: string;
   /** Les autres réponses : « 2 en attente, 1 refus ». */
   answers: string | null;
-  /** Table et maillots qui restent à faire. */
+  /** Table et maillots qui restent à faire, ou « Table et maillots faits ». `null` : trop tôt pour en parler. */
   missing: string | null;
   /** L'action du moment ; `null` : tout est prêt. */
   step: CoachStep | null;
@@ -27,9 +27,9 @@ export interface CoachSummary {
 /** Ce que le coach lit d'un match, et la seule chose à faire maintenant (plan 42). Même fonction dans l'app. */
 export function coachSummary(a: CoachMatchAction): CoachSummary {
   const tableLeft = a.tables && !areTablesFilled(a) ? a.tables : null;
-  const missing = [tableLeft ? (tableLeft.filled ? `Table : ${count(tableLeft.filled, "poste")} sur ${tableLeft.total}` : "Table à compléter") : null, a.laundryAssigned ? null : "Maillots à attribuer"].filter(Boolean).join(". ") || null;
+  const missing = [tableLeft ? (tableLeft.filled ? `Table : ${count(tableLeft.filled, "poste")} sur ${tableLeft.total}` : "Table à compléter") : null, a.laundryAssigned ? null : "Maillots à attribuer"].filter(Boolean).join(". ") || (a.tables ? "Table et maillots faits" : "Maillots faits");
 
-  if (a.stage === "ASK_AVAILABILITY") return { lead: "Disponibilités à demander", answers: null, missing, step: { label: "Demander", name: "Demander les disponibilités", target: "sheet", strong: true } };
+  if (a.stage === "ASK_AVAILABILITY") return { lead: "Disponibilités à demander", answers: null, missing: null, step: { label: "Demander", name: "Demander les disponibilités", target: "sheet", strong: true } };
 
   if (a.stage === "PREPARE_CONVOCATION") {
     const c = a.availabilityCounts;
@@ -52,7 +52,7 @@ export function coachSummary(a: CoachMatchAction): CoachSummary {
         : tableLeft
           ? step("Compléter", "Compléter la table de marque", "tables")
           : !a.laundryAssigned
-            ? step("Attribuer", "Attribuer les maillots")
+            ? step("Choisir", "Choisir qui lave les maillots")
             : c?.declined
               ? step("Suivre", "Suivre les réponses")
               : null,

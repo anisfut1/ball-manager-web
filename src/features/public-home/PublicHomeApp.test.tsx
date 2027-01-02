@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import type { ActionCenterDto } from "@/lib/api/teamLife";
@@ -167,7 +167,7 @@ describe("Accueil : rien ne disparaît", () => {
   it("maillots de la famille : match, consigne et « J'ai vu »", async () => {
     api.seen.mockResolvedValue({});
     await show({ center: f.centerOf({ actions: [f.laundryAction()] }) });
-    expect(text()).toContain("Lina : maillots à laver après le match");
+    expect(text()).toContain("Maillots : c'est ton tourLavage après le match");
     fireEvent.click(screen.getByRole("button", { name: /J'ai vu/ }));
     await waitFor(() => expect(api.seen).toHaveBeenCalledWith("demo", "as:l1", "m1"));
   });
@@ -202,12 +202,12 @@ describe("Accueil : rien ne disparaît", () => {
     expect(step("b")).toEqual([["Mettre à jour", "/public/demo/matchs/b#vie-equipe"]]);
     expect(step("c")).toEqual([["Relancer", "/public/demo/matchs/c#vie-equipe"]]);
     expect(step("d")).toEqual([["Compléter", "/public/demo/tables?match=d"]]);
-    expect(step("e")).toEqual([["Attribuer", "/public/demo/matchs/e#vie-equipe"]]);
+    expect(step("e")).toEqual([["Choisir", "/public/demo/matchs/e#vie-equipe"]]);
     expect(step("g")).toEqual([]);
-    expect(row("Club a").textContent).toContain("Disponibilités à demander");
+    expect(row("Club a").textContent).toContain("Gymnase ClavelDisponibilités à demander");
     expect(row("Club b").textContent).toContain("Le match a été modifié depuis l'envoi de la convocation.");
     expect(row("Club c").textContent).toContain("7 confirmés sur 9. Table : 1 poste sur 3. Maillots à attribuer");
-    expect(row("Club g").textContent).toContain("7 confirmés sur 9. Tout est prêt");
+    expect(row("Club g").textContent).toContain("7 confirmés sur 9. Maillots faits");
     expect(within(row("Club a")).getAllByRole("link")[0]!.getAttribute("href")).toBe("/public/demo/matchs/a");
     const black = within(planning()).getAllByRole("link").filter((l) => /\bbg-foreground\b/.test(l.className));
     expect(black.map((l) => l.textContent)).toEqual(["Demander"]);
@@ -215,7 +215,7 @@ describe("Accueil : rien ne disparaît", () => {
 
   it("coach : réponses au prochain entraînement, avec le lien vers la séance", async () => {
     await show({ home: f.COACH_HOME, center: f.centerOf({ people: [f.ALIX], actions: [f.coachTrainingAction()] }) });
-    expect(row("Entraînement U13 (F)").textContent).toContain("6 présents, 2 absents, 1 incertain, 3 sans réponse");
+    expect(row("Entraînement U13 (F)").textContent).toContain("Gymnase Clavel6 présents, 2 absents, 1 incertain, 3 sans réponse");
     expect(within(row("Entraînement U13 (F)")).getByRole("link").getAttribute("href")).toBe("/public/demo/entrainements?equipe=t13&seance=e1");
   });
 
@@ -249,7 +249,8 @@ describe("Accueil : rien ne disparaît", () => {
     await show({ home: { ...f.COACH_HOME, tableDuties: [duty, { ...duty, matchId: "m3", role: "REFEREE" }, { ...duty, matchId: "m1", role: "TIMEKEEPER" }] } });
     expect(row("Lunel").textContent).toContain("Tu es marqueur");
     expect(within(row("Lunel")).getByRole("link").getAttribute("href")).toBe("/public/demo/tables?match=m4");
-    expect(row("Agde").textContent).toContain("Tu es arbitre");
+    expect(within(row("Agde")).getByRole("link", { name: /^Tu es arbitre/ }).getAttribute("href")).toBe("/public/demo/tables?match=m3");
+    expect(within(nextPanel()).getByRole("link", { name: /^Tu es chronométreur/ }).getAttribute("href")).toBe("/public/demo/tables?match=m1");
     expect(rows().filter((li) => li.textContent?.includes("Agde"))).toHaveLength(1);
     expect(nextPanel().textContent).toContain("Tu es chronométreur");
   });
@@ -284,8 +285,8 @@ describe("Accueil : une seule liste, réponses comprises (plan 42)", () => {
   it("aucun doublon : même match et même séance, une seule entrée ; le prochain match n'est que sous la photo", async () => {
     await show({ center: f.centerOf({ actions: [f.trainingAction(), f.availabilityAction(), f.convocationAction(), f.laundryAction()], upcoming: [f.trainingEvent("e1", f.U13), { ...f.trainingEvent("m3", f.U13), kind: "MATCH", title: "Agde" }] }) });
     expect(rows().map((li) => li.textContent?.replace(/\s+/g, " "))).toEqual([expect.stringContaining("Entraînement"), expect.stringContaining("À Agde")]);
-    for (const part of ["Lina a une convocation", "Lina : maillots à laver"]) expect(nextPanel().textContent).toContain(part);
-    expect(planning().textContent).not.toMatch(/Sète|convocation|maillots/);
+    for (const part of ["Lina a une convocation", "Maillots : c'est ton tour"]) expect(nextPanel().textContent).toContain(part);
+    expect(planning().textContent).not.toMatch(/Sète|convocation|Maillots/);
     expect(within(planning()).getByRole("heading", { level: 2 }).textContent).toBe("Mon planning 2 réponses attendues");
   });
 
@@ -335,6 +336,29 @@ describe("Accueil : une seule liste, réponses comprises (plan 42)", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Réponse non enregistrée");
     expect(row("Entraînement").textContent).toContain("Présent·e");
     expect(row("Entraînement").contains(screen.getByRole("alert"))).toBe(true);
+    // Les boutons sont revenus, l'ancienne réponse choisie, et le focus avec.
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Présent·e", pressed: true }));
+  });
+
+  it("première réponse non partie : le focus revient sur les boutons", async () => {
+    api.respond.mockRejectedValue(new Error("réseau"));
+    await show({ center: f.centerOf({ actions: [f.trainingAction()] }) });
+    fireEvent.click(screen.getByRole("button", { name: "Absent·e" }));
+    await screen.findByRole("alert");
+    expect(screen.getByRole("group", { name: "Réponse pour Lina" }).contains(document.activeElement)).toBe(true);
+  });
+
+  it("coache et joue le même match : la réponse demandée et l'action du coach, les deux", async () => {
+    const at = f.lifeMatch("m3", f.U13, "Agde", { isHome: false });
+    const center = (action: ActionCenterDto["actions"][number]) => f.centerOf({ people: [{ ...f.ALIX, playerTeams: [f.U13] }], actions: [f.coachMatchAction({ match: at }), action] });
+    await show({ home: f.COACH_HOME, center: center(f.availabilityAction({ match: at })) });
+    expect(within(row("Agde")).getByRole("group", { name: "Disponibilité de Lina" })).toBeTruthy();
+    expect(within(row("Agde")).getByRole("link", { name: /^Préparer la convocation/ })).toBeTruthy();
+    cleanup();
+    await show({ home: f.COACH_HOME, center: center(f.convocationAction({ match: at })) });
+    // « Je confirme » est le seul bouton noir.
+    expect(within(row("Agde")).getByRole("button", { name: "Je confirme" }).className).toContain("bg-foreground");
+    expect(within(row("Agde")).getByRole("link", { name: /^Préparer la convocation/ }).className).not.toMatch(/\bbg-foreground\b/);
   });
 
   it("rien à dire pour le prochain match : la photo seule", async () => {
@@ -438,7 +462,7 @@ describe("Accueil : la saison", () => {
     expect(team!.getAttribute("href")).toBe("/public/demo/resultats?equipe=u13-f");
     expect(team!.textContent).toContain("U13 (F)2 victoires, 1 défaite");
     expect(within(team!).getByLabelText(/^Forme : /)).toBeTruthy();
-    expect([tables!.textContent, tables!.getAttribute("href")]).toEqual(["Tables de marque4 tenues, 1re place du club", "/public/demo/tables"]);
+    expect([tables!.textContent, tables!.getAttribute("href")]).toEqual(["Tables de marque4 tenues, en tête du club", "/public/demo/tables"]);
     expect(api.board).toHaveBeenCalledWith("demo", "as:l1");
     expect(api.matches.mock.calls.map((c) => c[1].teamId).sort()).toEqual(["t13", "t15"]);
   });
@@ -475,11 +499,43 @@ describe("Accueil : comptes et pannes", () => {
 
   it("accueil indisponible : « Réessayer » recharge", async () => {
     api.token.value = "as:l1";
-    api.home.mockRejectedValueOnce(new Error("réseau")).mockResolvedValue(f.homeOf());
-    api.center.mockResolvedValue(f.centerOf());
+    let answer: (home: PublicHomeDto) => void = () => undefined;
+    api.home.mockRejectedValueOnce(new Error("réseau")).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    api.center.mockResolvedValue(f.centerOf({ actions: [f.trainingAction()] }));
     render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
     expect(await screen.findByText("Accueil indisponible")).toBeTruthy();
+    // Ce que l'autre lecture a dit reste utilisable, aussi pendant « Réessayer » : jamais de retour au gris.
+    expect(await screen.findByRole("group", { name: "Réponse pour Lina" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(screen.getByText("Accueil indisponible")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Réponse pour Lina" })).toBeTruthy();
+    expect(document.querySelector('[data-loading="page"]')).toBeNull();
+    await act(async () => answer(f.homeOf()));
+    expect(screen.queryByText("Accueil indisponible")).toBeNull();
+    expect(screen.getByRole("link", { name: /^Prochain match/ })).toBeTruthy();
+  });
+
+  it("une seule lecture arrivée : on voit ce qu'elle dit, jamais « Rien de prévu »", async () => {
+    const pending = new Promise<never>(() => undefined);
+    api.token.value = "as:l1";
+    api.home.mockResolvedValue(f.homeOf({ upcoming: [f.homeOf().upcoming[0]!] }));
+    api.center.mockReturnValue(pending);
+    render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
+    expect(await screen.findByRole("link", { name: /^Prochain match/ })).toBeTruthy();
+    expect(text()).not.toContain("Rien d'autre de prévu");
+    cleanup();
+    api.home.mockReturnValue(pending);
+    api.center.mockResolvedValue(f.centerOf({ upcoming: [] }));
+    render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
+    expect(await screen.findByRole("heading", { name: /^Mon planning/ })).toBeTruthy();
+    expect(text()).not.toMatch(/Rien de prévu|Aucune équipe/);
+  });
+
+  it("accueil rechargé : tout revient", async () => {
+    api.token.value = "as:l1";
+    api.home.mockResolvedValue(f.homeOf());
+    api.center.mockResolvedValue(f.centerOf());
+    render(<PublicHomeApp clubSlug="demo" club={CLUB} />);
     expect(await screen.findByRole("heading", { name: "Mon planning" })).toBeTruthy();
   });
 

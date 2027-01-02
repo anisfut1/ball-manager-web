@@ -90,6 +90,7 @@ export function TableMatchPosts({ client, match, meId = null, onChanged, onStale
               key={role}
               role={role}
               slot={slot}
+              teams={slot?.teams.map((t) => t.name).join(", ")}
               mine={slot !== null && slot.licencie.id === meId}
               skipped={role === "REFEREE" && match.refereeNotNeeded && !calledOff}
               busy={removingRole === role}

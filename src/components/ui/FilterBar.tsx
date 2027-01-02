@@ -13,7 +13,7 @@ const WIDE = "(min-width: 768px)";
  * croix dès qu'un filtre est posé. Le panneau monte du bas sur téléphone, s'ouvre sous le bouton sur ordinateur.
  * `add` : l'action « + » de la page, toujours à sa droite.
  */
-export function FilterBar({ label, resetHref, onReset, add, round = false, children }: { label: string; /** Adresse sans aucun filtre ; `null` : rien n'est filtré. */ resetHref: string | null; /** À la place de l'adresse, quand le filtre n'y est pas (Joueurs). */ onReset?: () => void; add?: ReactNode; /** Bouton rond à côté d'un sélecteur (Tables) : une pastille si un filtre est posé ; la page écrit son nom dessous. */ round?: boolean; children: (close: () => void) => ReactNode }) {
+export function FilterBar({ label, resetHref, onReset, add, round = false, children }: { label: string; /** Adresse sans aucun filtre ; `null` : rien n'est filtré. */ resetHref: string | null; /** À la place de l'adresse, quand le filtre n'y est pas (Joueurs). */ onReset?: () => void; add?: ReactNode; /** Bouton rond à côté d'un sélecteur (Tables) : une pastille si un filtre est posé ; la page écrit son nom dessous. Son panneau part du bord gauche du premier parent `relative`, et tient dans le `@container` qui l'entoure. */ round?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState<"sheet" | "panel" | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -55,7 +55,7 @@ export function FilterBar({ label, resetHref, onReset, add, round = false, child
   return (
     <div
       ref={root}
-      className={cn("relative flex items-center gap-2", round ? "shrink-0" : "min-w-0")}
+      className={cn("flex items-center gap-2", round ? "shrink-0" : "relative min-w-0")}
       onBlur={(event) => open === "panel" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(null)}
     >
       {round ? (
@@ -96,7 +96,7 @@ export function FilterBar({ label, resetHref, onReset, add, round = false, child
       )}
       {add}
       {open === "panel" ? (
-        <div id={panelId} data-filter-panel role="dialog" aria-label="Filtrer" className={cn("absolute top-[calc(100%+10px)] z-40 w-[35rem] max-w-[calc(100vw-3rem)] rounded-[var(--radius-xl)] bg-surface-raised p-6 shadow-4 [animation:rise-in_var(--duration-base)_var(--ease-out)]", round ? "right-0" : "left-0")}>
+        <div id={panelId} data-filter-panel role="dialog" aria-label="Filtrer" className={cn("absolute left-0 top-[calc(100%+10px)] z-40 rounded-[var(--radius-xl)] bg-surface-raised p-6 shadow-4 [animation:rise-in_var(--duration-base)_var(--ease-out)]", round ? "w-[min(35rem,100cqw)]" : "w-[35rem] max-w-[calc(100vw-3rem)]")}>
           {children(close)}
         </div>
       ) : null}

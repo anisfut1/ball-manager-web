@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-/** Page Tables des deux espaces (plan 42). Téléphone : le podium en tête, puis les matchs. Ordinateur : les matchs à gauche, ce qui est court à droite. */
+/** Page Tables des deux espaces (plan 42). Étroit : le podium en tête, puis les matchs. Dès 896 de contenu (menu de l'espace club déduit) : les matchs à gauche, ce qui est court à droite. */
 export function TablesLayout({ side, children, foot }: { side: ReactNode; children: ReactNode; foot?: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4">
-      <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1">{side}</div>
-      <div className="@container min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
-      {foot ? <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-2">{foot}</div> : null}
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-[minmax(0,1fr)_340px] @4xl:grid-rows-[auto_1fr] @4xl:gap-x-6 @4xl:gap-y-4">
+        <div className="flex min-w-0 flex-col gap-4 @4xl:col-start-2 @4xl:row-start-1">{side}</div>
+        <div className="@container min-w-0 @4xl:col-start-1 @4xl:row-span-2 @4xl:row-start-1">{children}</div>
+        {foot ? <div className="flex min-w-0 flex-col gap-4 @4xl:col-start-2 @4xl:row-start-2">{foot}</div> : null}
+      </div>
     </div>
   );
 }

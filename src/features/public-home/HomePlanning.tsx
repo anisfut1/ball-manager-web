@@ -12,7 +12,7 @@ import { actionKey, actionStatus, byUrgency, isAnswerable, type CoachMatchAction
 import { CoachReminder } from "@/features/team-life/CoachReminder";
 import { coachSummary } from "@/features/team-life/coach-step";
 import { countsSummary, locationLabel, timeOf, upperFirst } from "@/features/team-life/labels";
-import { CHANGED_TEXT, CoachMatchBlock, CoachStepLink, dutyText, FamilyMatchBlock, type AvailabilityAction, type FamilyMatchAction } from "@/features/team-life/MatchActionCards";
+import { CHANGED_TEXT, CoachMatchBlock, CoachStepLink, DutyLink, dutyText, FamilyMatchBlock, type AvailabilityAction, type FamilyMatchAction } from "@/features/team-life/MatchActionCards";
 import { type Answer, useAnswer } from "@/features/team-life/use-answer";
 import type { Replies } from "@/features/team-life/use-replies";
 import type { HomeRelation } from "@/lib/api/publicHome";
@@ -141,11 +141,12 @@ function QuickRow({ action, ...props }: { action: QuickAnswer; entry: HomeEntry;
 function Row({ entry, context, strong, quick }: { entry: HomeEntry; context: Context; strong: boolean; quick?: { action: QuickAnswer; answer: Answer } }) {
   const { base, timezone, replies, mixed } = context;
   const d = describe(entry, context);
-  const coach = entry.actions.find(isCoachMatch);
+  // Une demande à la personne et une action du coach : les deux, chacune avec son bouton.
+  const coach = quick ? undefined : entry.actions.find(isCoachMatch);
   const summary = coach ? coachSummary(coach) : null;
   const training = entry.actions.find((a) => a.type === "COACH_TRAINING_SUMMARY");
   const counts = training?.type === "COACH_TRAINING_SUMMARY" ? (training.training.counts ? countsSummary(training.training.counts) : "Réponses de l'équipe") : null;
-  // Le reste a son propre bloc sous la ligne : convocation, maillots, seconde équipe coachée sur le même match.
+  // Le reste a son propre bloc sous la ligne : convocation, maillots, match coaché où la personne joue aussi.
   const blocks = entry.actions.filter((a) => a !== quick?.action && a !== coach && a !== training);
 
   const isMatch = entry.key.startsWith("M:");
@@ -155,13 +156,16 @@ function Row({ entry, context, strong, quick }: { entry: HomeEntry; context: Con
       {quick.answer.said}
       {d.place ? `, ${d.place}` : null}
     </>
-  ) : summary ? (
-    [summary.lead, coach!.stage === "ASK_AVAILABILITY" ? null : summary.missing].filter(Boolean).join(". ") + (summary.step ? "" : ". Tout est prêt")
   ) : (
-    (counts ?? [d.place, question].filter(Boolean).join(". "))
+    [d.place, question].filter(Boolean).join(". ")
   );
+  const figures = summary ? [summary.lead, summary.missing].filter(Boolean).join(". ") : counts;
+  // Un seul bouton noir : « Je confirme » passe avant celui du coach.
+  const confirming = entry.actions.some((a) => a.type === "CONVOCATION_RESPONSE" && !a.matchClosed && (replies.valueOf(a) ?? "PENDING") === "PENDING");
+  /** Rien d'autre que le poste de table : la ligne entière ouvre la table. */
+  const dutyOnly = !entry.item && !entry.actions.length;
   const relation = mixed && d.relations.length ? d.relations.map((r) => (r === "COACH" ? "Tu coaches" : "Ton équipe")).join(", ") : null;
-  const right: ReactNode = quick?.answer.modify ?? (summary?.step ? <CoachStepLink step={summary.step} match={coach!.match} base={base} strong={strong && summary.step.strong} /> : null);
+  const right: ReactNode = quick?.answer.modify ?? (summary?.step ? <CoachStepLink step={summary.step} match={coach!.match} base={base} strong={strong && !confirming && summary.step.strong} /> : null);
 
   const head = (
     <>
@@ -169,7 +173,8 @@ function Row({ entry, context, strong, quick }: { entry: HomeEntry; context: Con
       <span className="min-w-0 flex-1">
         <span className={cn("text-reflow block font-semibold leading-snug text-foreground", d.calledOff && "line-through")}>{d.title}</span>
         {place ? <span className="text-reflow block text-sm text-muted">{place}</span> : null}
-        {entry.duties.length ? <span className="text-reflow block text-sm font-medium text-foreground">{dutyText(entry.duties)}</span> : null}
+        {figures ? <span className="text-reflow block text-sm text-muted">{figures}</span> : null}
+        {dutyOnly ? <span className="text-reflow block text-sm font-medium text-foreground">{dutyText(entry.duties)}</span> : null}
         {relation ? <span className="block text-sm text-muted">{relation}</span> : null}
         {d.reason ? <span className="text-reflow block text-sm text-muted">Motif : {d.reason}</span> : null}
         {coach?.matchChanged ? <span className="text-reflow block text-sm font-medium text-warning">{CHANGED_TEXT}</span> : null}
@@ -198,12 +203,13 @@ function Row({ entry, context, strong, quick }: { entry: HomeEntry; context: Con
         )}
         {right ? <div className="ml-auto flex shrink-0">{right}</div> : (quick?.answer.choices ?? null)}
       </div>
+      {entry.duties.length && !dutyOnly ? <DutyLink duties={entry.duties} base={base} /> : null}
       {quick?.answer.error}
       {quick && !replies.valueOf(quick.action) && quick.action.reminderMessage ? <CoachReminder message={quick.action.reminderMessage} /> : null}
       {[...blocks].sort(byUrgency).map((a) => (
         <div key={actionKey(a)} className="@2xl:pl-15">
           {a.type === "COACH_MATCH" ? (
-            <CoachMatchBlock action={a} base={base} named />
+            <CoachMatchBlock action={a} base={base} named={coach !== undefined} strong={strong && !confirming && !coach} />
           ) : a.type === "TRAINING_RESPONSE" || a.type === "COACH_TRAINING_SUMMARY" ? null : (
             <FamilyMatchBlock action={a satisfies FamilyMatchAction} replies={replies} timezone={timezone} strong={strong} />
           )}

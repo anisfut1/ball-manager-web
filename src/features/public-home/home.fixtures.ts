@@ -60,7 +60,7 @@ export const training = (id: string, team: Team, startsAt = "2099-01-07T17:30:00
 });
 
 /** Une réponse déjà connue, sans rien envoyer. */
-export const repliesOf = (value: string | null): Replies => ({ valueOf: () => value, seen: () => false, busy: () => false, failed: () => false, respond: () => undefined, markSeen: () => undefined });
+export const repliesOf = (value: string | null): Replies => ({ valueOf: () => value, seen: () => false, busy: () => false, failed: () => false, respond: async () => true, markSeen: () => undefined });
 
 const PERSON = { licencieId: "l1", firstName: "Lina" };
 

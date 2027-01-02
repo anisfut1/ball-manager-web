@@ -38,6 +38,7 @@ Chargement : le logo après 0,5 seconde au lieu de 1,5.
 | Boutons « Mon équipe » et « Mon planning » | Onglet « Équipe » ; « Tout voir » |
 | Ligne « Lina Martin, joue en U13 F » quand il y a plusieurs personnes | Déjà écrit sur les pastilles |
 | « % de victoires » et « Plus large victoire » | Page Résultats de l'équipe, et page de l'équipe |
+| Journée et compétition, sur les lignes du planning | Sur la photo du prochain match, et sur la fiche |
 | Maillots et table, en boutons sous chaque match du coach | Fiche du match, « Préparer le match » |
 
 Aucun changement d'API ni de droit.

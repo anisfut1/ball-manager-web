@@ -25,10 +25,10 @@ const WIDE = "@2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-6";
 const waitingText = "text-reflow font-semibold leading-snug text-accent-text";
 
 /** Ce que la famille a à faire pour un match : sous sa photo (accueil), dans sa ligne (planning) ou sur sa fiche. */
-export function FamilyMatchBlock({ action, replies, timezone, strong }: { action: FamilyMatchAction; replies: Replies; timezone: string; strong?: boolean }) {
+export function FamilyMatchBlock({ action, replies, timezone, strong, named = false }: { action: FamilyMatchAction; replies: Replies; timezone: string; strong?: boolean; /** Plusieurs personnes dans la même liste (fiche d'un match). */ named?: boolean }) {
   if (action.type === "CONVOCATION_RESPONSE") return <ConvocationBlock action={action} replies={replies} timezone={timezone} strong={strong} />;
   if (action.type === "MATCH_AVAILABILITY") return <AvailabilityBlock action={action} replies={replies} />;
-  return <LaundryBlock action={action} replies={replies} />;
+  return <LaundryBlock action={action} replies={replies} named={named} />;
 }
 
 /** « Lina est disponible pour ce match ? » : ce n'est pas une convocation. */
@@ -108,12 +108,16 @@ function ConvocationBlock({ action, replies, timezone, strong }: { action: Convo
 }
 
 /** Famille ou joueur qui lave les maillots : « J'ai vu ». */
-function LaundryBlock({ action, replies }: { action: LaundryDutyAction; replies: Replies }) {
+function LaundryBlock({ action, replies, named }: { action: LaundryDutyAction; replies: Replies; named: boolean }) {
+  const seen = replies.seen(action);
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-reflow font-medium text-foreground">{action.firstName} : maillots à laver après le match</p>
-        <SeenButton seen={replies.seen(action)} busy={replies.busy(action)} onSeen={() => replies.markSeen(action)} />
+        <p className="text-reflow">
+          <span className={seen ? "block font-semibold text-foreground" : "block font-semibold text-accent-text"}>Maillots : c&apos;est ton tour</span>
+          <span className="block text-sm text-muted">{named ? `${action.firstName}, lavage après le match` : "Lavage après le match"}</span>
+        </p>
+        <SeenButton seen={seen} busy={replies.busy(action)} onSeen={() => replies.markSeen(action)} />
       </div>
       {replies.failed(action) ? <ReplyError /> : null}
     </div>
@@ -137,6 +141,17 @@ export function DutyBlock({ duties, base }: { duties: readonly TableDuty[]; base
   );
 }
 
+/** La même chose, sous une ligne du planning. */
+export function DutyLink({ duties, base }: { duties: readonly TableDuty[]; base: string }) {
+  return (
+    <Link href={`${base}/tables?match=${duties[0]!.matchId}`} className="row-link -my-2 inline-flex min-h-11 w-fit items-center gap-1 pl-15 text-sm font-semibold text-foreground">
+      <span className="text-reflow">{dutyText(duties)}</span>
+      <span className="sr-only">, ouvrir la table de marque</span>
+      <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />
+    </Link>
+  );
+}
+
 export const CHANGED_TEXT = "Le match a été modifié depuis l'envoi de la convocation.";
 
 export function CoachStepLink({ step, match, base, strong }: { step: CoachStep; match: CoachMatchAction["match"]; base: string; strong: boolean }) {
@@ -148,7 +163,7 @@ export function CoachStepLink({ step, match, base, strong }: { step: CoachStep; 
 }
 
 /** Coach, sous la photo du prochain match : les chiffres, ce qui manque, et l'action du moment. */
-export function CoachMatchBlock({ action, base, named = false }: { action: CoachMatchAction; base: string; /** Deux équipes du club l'une contre l'autre : dire laquelle. */ named?: boolean }) {
+export function CoachMatchBlock({ action, base, named = false, strong = true }: { action: CoachMatchAction; base: string; /** Bouton noir permis : aucun autre dans le bloc ni dans le jour. */ strong?: boolean; /** Deux équipes du club l'une contre l'autre : dire laquelle. */ named?: boolean }) {
   const s = coachSummary(action);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
@@ -157,10 +172,10 @@ export function CoachMatchBlock({ action, base, named = false }: { action: Coach
           {named ? `${action.match.team.name} : ` : null}
           {s.lead}
         </p>
-        <p className="text-sm text-muted">{[s.answers, s.missing].filter(Boolean).join(". ") || (s.step ? null : "Tout est prêt")}</p>
+        <p className="text-sm text-muted">{[s.answers, s.missing].filter(Boolean).join(". ") || null}</p>
         {action.matchChanged ? <p className="text-sm font-medium text-warning">{CHANGED_TEXT}</p> : null}
       </div>
-      {s.step ? <CoachStepLink step={s.step} match={action.match} base={base} strong={s.step.strong} /> : null}
+      {s.step ? <CoachStepLink step={s.step} match={action.match} base={base} strong={strong && s.step.strong} /> : null}
     </div>
   );
 }

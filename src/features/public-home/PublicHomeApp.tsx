@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { SectionHeader } from "@/components/ui/PageHeader";
 import { Sheet } from "@/components/ui/Sheet";
-import { ListSkeleton } from "@/components/ui/Skeleton";
+import { ListSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { AdoptLinksNotice } from "@/features/accounts/AdoptLinksNotice";
 import { CoachChecklist } from "@/features/coach-tasks/CoachChecklist";
@@ -57,25 +57,28 @@ export function PublicHomeApp({ clubSlug, club }: { clubSlug: string; club: Home
 function useHome(clubSlug: string, token: string) {
   const [state, setState] = useState<{ token: string; home: PublicHomeDto | null; error: Error | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   useEffect(() => {
     let cancelled = false;
     getPublicHome(clubSlug, token)
       .then((home) => !cancelled && setState({ token, home, error: null }))
-      .catch((err: unknown) => !cancelled && setState({ token, home: null, error: err instanceof Error ? err : new Error("À réessayer dans un instant.") }));
+      .catch((err: unknown) => !cancelled && setState((s) => ({ token, home: s?.token === token ? s.home : null, error: err instanceof Error ? err : new Error("À réessayer dans un instant.") })))
+      .finally(() => !cancelled && setRetrying(false));
     return () => {
       cancelled = true;
     };
   }, [clubSlug, token, attempt]);
   const current = state?.token === token ? state : null;
+  /** L'erreur et ce qui est déjà lu restent affichés jusqu'à la réponse : jamais de retour au gris. */
   const retry = () => {
-    setState(null);
+    setRetrying(true);
     setAttempt((n) => n + 1);
   };
-  return { home: current?.home ?? null, error: current?.error ?? null, retry };
+  return { home: current?.home ?? null, error: current?.error ?? null, retry, retrying };
 }
 
 function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSlug: string; club: HomeClub; identity: PublicIdentity; onForget: () => void; onSwitch: (token: string) => void }) {
-  const { home, error, retry } = useHome(clubSlug, identity.token);
+  const { home, error, retry, retrying } = useHome(clubSlug, identity.token);
   const [addingPerson, setAddingPerson] = useState(false);
   // Onglet demandé, retenu tant que l'identité n'a pas changé : il est marqué tout de suite.
   const [asked, setAsked] = useState<{ from: PublicIdentity; licencieId: string } | null>(null);
@@ -86,14 +89,14 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
   }
 
   const person = home?.licencie ?? identity.licencie;
+  /** Une seule des deux lectures suffit : l'accueil, ou ce que les réponses disent déjà de la personne. */
+  const shown = home ?? homeFromCenter(center.data, identity.licencie.id);
   const switching = asked?.from === identity;
   const activeId = switching ? asked.licencieId : identity.licencie.id;
   const severalPeople = (center.data?.people.length ?? 0) > 1;
-  /** Les réponses attendues changent le haut de la page : tout arrive ensemble, rien ne se décale. */
-  const ready = home !== null && !switching && (center.data !== null || center.failed);
   const canAdd = center.data?.canAddRelative ?? false;
-  const coachTeams = home?.teams.filter((t) => t.relation === "COACH") ?? [];
-  const playerTeams = home?.teams.filter((t) => t.relation === "PLAYER") ?? [];
+  const coachTeams = shown?.teams.filter((t) => t.relation === "COACH") ?? [];
+  const playerTeams = shown?.teams.filter((t) => t.relation === "PLAYER") ?? [];
   // Une entrée par équipe (coach d'abord) : coacher et jouer dans la même équipe ne donne qu'un bouton.
   const myTeams = [...coachTeams.map((t) => ({ id: t.id, name: t.name, coach: true })), ...playerTeams.map((t) => ({ id: t.id, name: t.name, coach: false }))].filter((t, i, all) => all.findIndex((o) => o.id === t.id) === i);
   const roleLine = [
@@ -110,7 +113,7 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
       <header className="enter text-reflow flex flex-col gap-2">
         <h1 className="type-title text-foreground">Ta semaine au club</h1>
         {/* Plusieurs personnes : les pastilles disent déjà qui, et en quelle équipe. */}
-        {ready && !severalPeople ? (
+        {home && !switching && !severalPeople && (center.data || center.failed) ? (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p className="text-reflow text-[17px] leading-snug text-muted">
               {person.firstName} {person.lastName}
@@ -141,11 +144,20 @@ function PersonalHome({ clubSlug, club, identity, onForget, onSwitch }: { clubSl
       ) : null}
 
       {error ? (
-        <ErrorState title="Accueil indisponible" description={error.message} action={<Button onClick={retry}>Réessayer</Button>} />
-      ) : !ready || !home ? (
+        <ErrorState
+          title="Accueil indisponible"
+          description={shown ? "Une partie de la page manque. À réessayer dans un instant." : error.message}
+          action={
+            <Button loading={retrying} onClick={retry}>
+              Réessayer
+            </Button>
+          }
+        />
+      ) : null}
+      {shown && !switching ? (
+        <PersonContent key={identity.token} clubSlug={clubSlug} club={club} identity={identity} home={shown} homeState={home ? "read" : error ? "failed" : "loading"} center={center} myTeams={myTeams} />
+      ) : error ? null : (
         <ListSkeleton rows={5} />
-      ) : (
-        <PersonContent key={identity.token} clubSlug={clubSlug} club={club} identity={identity} home={home} center={center} myTeams={myTeams} />
       )}
 
       <Sheet
@@ -167,12 +179,29 @@ interface MyTeam {
   coach: boolean;
 }
 
+/** L'accueil d'après les seules réponses, en attendant le reste (ou s'il est en panne) : ses équipes, rien d'inventé. */
+function homeFromCenter(data: ActionCenterState["data"], licencieId: string): PublicHomeDto | null {
+  const person = data?.people.find((p) => p.licencieId === licencieId);
+  if (!person) return null;
+  const { firstName, lastName, coachTeams, playerTeams } = person;
+  return {
+    licencie: { id: licencieId, firstName, lastName },
+    personalLinkEndsOn: null,
+    roles: { coach: coachTeams.length > 0, coordinator: false, admin: false },
+    teams: [...coachTeams.map((t) => ({ ...t, relation: "COACH" as const })), ...playerTeams.map((t) => ({ ...t, relation: "PLAYER" as const }))],
+    upcoming: [],
+    recentResults: [],
+    tableDuties: [],
+  };
+}
+
 /** Tout ce qui dépend de la personne affichée. */
-function PersonContent({ clubSlug, club, identity, home, center, myTeams }: { clubSlug: string; club: HomeClub; identity: PublicIdentity; home: PublicHomeDto; center: ActionCenterState; myTeams: MyTeam[] }) {
+function PersonContent({ clubSlug, club, identity, home, homeState, center, myTeams }: { clubSlug: string; club: HomeClub; identity: PublicIdentity; home: PublicHomeDto; /** `read` : `home` vient de l'API ; sinon il est tiré des réponses. */ homeState: "read" | "loading" | "failed"; center: ActionCenterState; myTeams: MyTeam[] }) {
   const { viewer } = usePublicIdentity();
   const [now] = useState(() => new Date());
   const base = `/public/${clubSlug}`;
   const { timezone } = club;
+  const complete = homeState === "read" && center.data !== null;
   const mine = center.data ? forPerson(center.data, identity.licencie.id) : null;
   const replies = useReplies(clubSlug, center);
   const conflicts = mine ? openConflicts(mine.matchConflicts, mine.actions, (a) => center.answers[actionKey(a)] ?? a.currentResponse) : [];
@@ -203,7 +232,7 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams }: { cl
 
   return (
     <>
-      {home.teams.length === 0 ? (
+      {homeState === "read" && home.teams.length === 0 ? (
         <Notice tone="info">
           Aucune équipe n&apos;est encore associée à ton profil. Un responsable du club peut t&apos;ajouter à ton équipe {home.roles.coach ? "ou à celles que tu coaches " : ""}depuis la liste des joueurs.
         </Notice>
@@ -217,6 +246,8 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams }: { cl
             <NextMatchCard match={next.item.entry.match} href={`${base}/matchs/${next.item.entry.match.id}`} club={{ name: club.name, logoUrl: club.logoUrl }} timezone={timezone}>
               {next.actions.length || next.duties.length ? <NextMatchPanel entry={next} replies={replies} timezone={timezone} base={base} /> : null}
             </NextMatchCard>
+          ) : homeState === "loading" ? (
+            <Skeleton className="h-88 w-full rounded-[var(--radius-xl)]" />
           ) : null}
           <SeasonCard clubSlug={clubSlug} clubName={club.name} token={identity.token} licencieId={identity.licencie.id} teams={myTeams} base={base} />
           <div className="surface-card divide-y divide-border px-4 empty:hidden sm:px-5">
@@ -257,13 +288,15 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams }: { cl
             />
             {center.failed && !center.data ? (
               // Jamais de vide : on pourrait croire qu'il n'y a rien à confirmer.
-              <ErrorState title="Réponses indisponibles" description="Tes convocations et tes réponses sont peut-être en attente. Vérifie ta connexion, puis réessaie." action={<Button onClick={center.reload}>Réessayer</Button>} />
+              <ErrorState title="Réponses indisponibles" description="Tes convocations et tes réponses sont peut-être en attente. Vérifie ta connexion, puis réessaie." action={<Button loading={center.retrying} onClick={center.reload}>Réessayer</Button>} />
             ) : null}
             {later.length ? (
               <HomePlanning entries={later} base={base} clubName={club.name} timezone={timezone} replies={replies} named={home.teams.length > 1 || coaches} mixed={coaches && plays} />
-            ) : center.data ? (
+            ) : complete ? (
               <EmptyState compact icon={<CalendarDays />} title={next ? "Rien d'autre de prévu" : "Rien de prévu"} description={home.teams.length ? "Les prochains matchs (publiés par la FFBB) et les entraînements de tes équipes apparaîtront ici." : "Ton agenda s'affichera dès qu'une équipe sera associée à ton profil."} />
             ) : null}
+            {/* L'autre lecture arrive : la liste n'est pas finie, jamais « Rien de prévu ». */}
+            {homeState === "loading" || (!center.data && !center.failed) ? <ListSkeleton rows={later.length ? 1 : 3} part /> : null}
           </section>
 
           {polls.length ? (
@@ -279,7 +312,7 @@ function PersonContent({ clubSlug, club, identity, home, center, myTeams }: { cl
           ) : null}
           <PollResultCards results={mine?.pollResults ?? []} clubSlug={clubSlug} timezone={timezone} />
           {/* Un coach a forcément un compte (demande du club, 2026-12-25) ; les autres peuvent encore venir par un lien personnel. */}
-          {!home.roles.coach && !isAccountToken(identity.token) ? (
+          {homeState === "read" && !home.roles.coach && !isAccountToken(identity.token) ? (
             <Notice tone="info" title="Crée ton compte">
               Les liens personnels vont être remplacés par des comptes (email et mot de passe), un par personne : chaque parent peut avoir le sien.{" "}
               <Link href={`${base}/compte`} className="font-medium underline underline-offset-4">
