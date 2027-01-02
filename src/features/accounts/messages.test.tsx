@@ -7,7 +7,7 @@ import { accountErrorMessage } from "./messages";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/api/browserClient", () => ({ browserApi: { accountLinks: { remove: vi.fn(), removeAccount: vi.fn() } } }));
-const { AccountLinksPanel } = await import("./AccountLinksPanel");
+const { WithAccount } = await import("@/features/access/WithAccount");
 
 afterEach(cleanup);
 
@@ -23,11 +23,11 @@ describe("invitation : message du refus du back", () => {
 });
 
 describe("textes des rattachements : plus de « sans validation »", () => {
-  it("le panneau « Comptes rattachés » n'affiche pas « sans validation »", () => {
-    const { container } = render(<AccountLinksPanel clubId="c" links={[{ id: "l", licencieId: "f", firstName: "Lina", lastName: "MARTIN", email: "a@exemple.test", status: "active", source: "request", createdAt: "2026-12-01T10:00:00Z" }]} />);
+  it("la vue « Avec un compte » n'affiche pas « sans validation »", () => {
+    const { container } = render(<WithAccount clubId="c" clubSlug="demo" entries={[]} links={[{ id: "l", licencieId: "f", firstName: "Lina", lastName: "MARTIN", email: "a@exemple.test", status: "active", source: "request", createdAt: "2026-12-01T10:00:00Z" }]} />);
     expect(container.textContent).not.toMatch(/sans validation/i);
   });
-  it.each(["src/features/accounts/AccountLinksPanel.tsx", "src/lib/api/accounts.ts"])("%s : commentaires à jour (ni « sans validation », ni rétablissement par accept)", (file) => {
+  it.each(["src/features/access/WithAccount.tsx", "src/lib/api/accounts.ts"])("%s : commentaires à jour (ni « sans validation », ni rétablissement par accept)", (file) => {
     const source = readFileSync(file, "utf-8");
     expect(source).not.toMatch(/sans validation/i);
     expect(source).not.toMatch(/rétablissable par/i);

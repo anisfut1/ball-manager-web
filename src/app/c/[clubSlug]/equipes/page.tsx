@@ -3,8 +3,9 @@ import Link from "next/link";
 import { ChevronRight, Shirt } from "lucide-react";
 import { requireClubContext } from "@/lib/tenancy/club-context";
 import { api } from "@/lib/api/server";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { sectionTabs } from "@/components/shell/club-sections";
+import { ListHeader } from "@/components/ui/ListHeader";
 import { EmptyState } from "@/components/ui/States";
 import { teamDisplayName } from "@/features/team-life/labels";
 
@@ -20,8 +21,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
     .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   return (
     <PageContainer className="gap-6">
-      <PageHeader title="Équipes" description="Prochain match, entraînements et effectif de chaque équipe" />
-      <ClubSectionTabs clubSlug={clubSlug} section="equipes" active="equipes" roles={club.roles} />
+      <ListHeader title="Équipes" tabs={sectionTabs(clubSlug, "equipes", "equipes", club.roles)} description="Prochain match, entraînements et effectif de chaque équipe" />
       {teams.length ? (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {teams.map((t) => (
@@ -35,7 +35,7 @@ export default async function ClubTeamsPage({ params }: { params: Promise<{ club
           ))}
         </ul>
       ) : (
-        <EmptyState title="Aucune équipe" description="Les équipes apparaissent après la synchronisation FFBB" />
+        <EmptyState title="Aucune équipe" description="Les équipes apparaissent avec la prochaine mise à jour de la FFBB" />
       )}
     </PageContainer>
   );

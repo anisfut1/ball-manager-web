@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Ban, CalendarX2, CheckCircle2, Flag, Hourglass, House, Route, XCircle } from "lucide-react";
+import { Ban, CalendarX2, CheckCircle2, Flag, Hourglass, XCircle } from "lucide-react";
 import type { BadgeTone } from "@/components/ui/Badge";
 import type { MatchListItemDto } from "@/lib/api/matches";
 
@@ -56,7 +56,7 @@ export function derogationBadge(status: MatchListItemDto["derogationStatus"]): {
 /** « n° 1502 · J9 · Départementale » : de quoi retrouver la rencontre sur la FFBB ou FBI. */
 export function matchReference(match: Pick<MatchListItemDto, "numero" | "journee" | "competitionName">): string {
   const journee = match.journee?.trim();
-  return [match.numero ? `n° ${match.numero}` : null, journee ? (/^\d+$/.test(journee) ? `J${journee}` : journee) : null, match.competitionName].filter(Boolean).join(" · ");
+  return [match.numero ? `n° ${match.numero}` : null, journee ? (/^\d+$/.test(journee) ? `J${journee}` : journee) : null, match.competitionName].filter(Boolean).join(", ");
 }
 
 /** Statut exceptionnel d'une rencontre (reporté/annulé/forfait) — `null` pour un match normal. */
@@ -71,13 +71,6 @@ export function matchStatusBadge(status: MatchListItemDto["status"]): { label: s
     default:
       return null;
   }
-}
-
-/** Domicile/extérieur : icône + libellé (jamais la couleur seule). */
-export function sideBadge(isHome: boolean | null): { label: string; tone: BadgeTone; icon: ReactNode } | null {
-  if (isHome === true) return { label: "Domicile", tone: "accent", icon: <House /> };
-  if (isHome === false) return { label: "Extérieur", tone: "neutral", icon: <Route /> };
-  return null;
 }
 
 /** Résultat/statut affiché sous une rencontre (score si connu, sinon report/annulation/forfait/à venir). */
@@ -117,6 +110,11 @@ export function matchOutcome(match: Pick<MatchListItemDto, "scoreHome" | "scoreA
   return "draw";
 }
 
+/** « victoire », « défaite » ou « match nul » : à dire avec un score, dont l'ordre suit le terrain et non le club. */
+export function outcomeWord(outcome: MatchOutcome | null): string | null {
+  return outcome === "win" ? "victoire" : outcome === "loss" ? "défaite" : outcome === "draw" ? "match nul" : null;
+}
+
 /** « 5 » → « Journée 5 » ; libellé brut conservé sinon. */
 export function journeeLabel(journee: string | null): string | null {
   if (!journee) return null;
@@ -131,5 +129,5 @@ export function journeeLabel(journee: string | null): string | null {
  */
 export function clubSideLabel(match: { teamName: string | null; categoryLabel?: string | null }, clubName: string): string {
   if (match.teamName) return match.teamName;
-  return match.categoryLabel ? `${clubName} · ${match.categoryLabel}` : clubName;
+  return match.categoryLabel ? `${clubName}, ${match.categoryLabel}` : clubName;
 }

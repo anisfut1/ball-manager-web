@@ -3,23 +3,27 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "./cn";
 
 const control =
-  "w-full min-w-0 rounded-[var(--radius-sm)] border border-border-strong bg-surface-raised text-base text-foreground outline-none transition-[border-color,box-shadow] duration-[var(--duration-base)] placeholder:text-subtle hover:border-[color-mix(in_oklab,var(--foreground)_24%,transparent)] focus-visible:border-foreground focus-visible:shadow-[0_0_0_1px_var(--foreground)] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted aria-invalid:border-danger aria-invalid:focus-visible:shadow-[0_0_0_3px_var(--danger-soft)] sm:text-sm";
+  "w-full min-w-0 rounded-[var(--radius-md)] border text-base text-foreground outline-none transition-[border-color,box-shadow] duration-[var(--duration-base)] placeholder:text-subtle focus-visible:border-foreground focus-visible:shadow-[0_0_0_1px_var(--foreground)] focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted aria-invalid:border-danger aria-invalid:focus-visible:shadow-[0_0_0_3px_var(--danger-soft)] sm:text-[15px]";
 
-export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(control, "h-11 px-3.5 sm:h-10", className)} {...props} />;
+const outlined = "border-border-strong bg-surface-raised hover:border-subtle";
+/** Sur une carte blanche (connexion, compte, demande au club) : fond gris, sans filet. */
+const soft = "border-transparent bg-surface-muted";
+
+export function Input({ className, variant = "outlined", ...props }: ComponentProps<"input"> & { variant?: "outlined" | "soft" }) {
+  return <input className={cn(control, variant === "soft" ? cn(soft, "h-[54px]") : cn(outlined, "h-12"), "px-4", className)} {...props} />;
 }
 
-export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea className={cn(control, "min-h-24 px-3.5 py-2.5 leading-relaxed", className)} {...props} />;
+export function Textarea({ className, variant = "outlined", ...props }: ComponentProps<"textarea"> & { variant?: "outlined" | "soft" }) {
+  return <textarea className={cn(control, variant === "soft" ? soft : outlined, "min-h-24 px-4 py-3 leading-relaxed", className)} {...props} />;
 }
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
     <span className="relative flex w-full min-w-0">
-      <select className={cn(control, "h-11 appearance-none pl-3.5 pr-10 sm:h-10", className)} {...props}>
+      <select className={cn(control, outlined, "h-12 appearance-none pl-4 pr-11", className)} {...props}>
         {children}
       </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
     </span>
   );
 }
@@ -53,10 +57,9 @@ export function Field({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="flex items-baseline gap-2 text-[13px] font-medium text-foreground">
+      <label htmlFor={id} className="flex items-baseline gap-2 px-1 text-sm font-semibold text-foreground">
         {label}
-        {required ? <span className="text-danger" aria-hidden>*</span> : null}
-        {optional ? <span className="text-xs font-normal text-muted">Optionnel</span> : null}
+        {optional ? <span className="font-normal text-muted">(facultatif)</span> : null}
       </label>
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined, required })}
       {hint && !error ? (

@@ -15,7 +15,7 @@ export function HomeMatchConflicts({ conflicts, timezone, base, named }: { confl
           {c.matches.map((m) => (
             <li key={m.id}>
               <Link href={`${base}/matchs/${m.id}`} className="font-medium text-foreground underline underline-offset-4">
-                {timeOf(m.startsAt, timezone)} · {m.teamName}
+                {timeOf(m.startsAt, timezone)}, {m.teamName}
                 {m.opponent ? ` ${m.isHome === false ? "à" : "contre"} ${displayName(m.opponent)}` : ""}
               </Link>
               {m.relation === "COACH" ? " (coach)" : ""}

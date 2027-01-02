@@ -13,6 +13,18 @@ export function formatDay(iso: string, timezone: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, day: "numeric", month: "long" });
 }
 
+/** « Jusqu'à 19:00 » aujourd'hui, « Jusqu'à demain, 19:00 », « Jusqu'à dimanche, 19:00 » dans les 6 jours, puis la date. */
+export function untilLabel(iso: string, timezone: string, now: Date = new Date()): string {
+  const key = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: timezone });
+  const date = new Date(iso);
+  const days = Math.round((Date.parse(key(date)) - Date.parse(key(now))) / 86_400_000);
+  const time = date.toLocaleTimeString("fr-FR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" });
+  if (days === 0) return `Jusqu'à ${time}`;
+  if (days === 1) return `Jusqu'à demain, ${time}`;
+  if (days > 1 && days < 7) return `Jusqu'à ${date.toLocaleDateString("fr-FR", { timeZone: timezone, weekday: "long" })}, ${time}`;
+  return `Jusqu'au ${formatDateTime(iso, timezone)}`;
+}
+
 /**
  * Titre du sondage s'il existe, puis la question en texte secondaire. Sans titre (anciens sondages,
  * ou titre vide après nettoyage) : la question seule, jamais répétée.
@@ -51,13 +63,14 @@ export function plural(n: number, one: string, many: string = `${one}s`): string
   return `${n} ${n > 1 ? many : one}`;
 }
 
-export const ANSWER_TYPE_LABELS = { single: "Choix unique", multiple: "Choix multiple", text: "Texte libre" } as const;
-export const AUDIENCE_LABELS = { all: "tous les licenciés", categories: "catégories", teams: "équipes", staff: "Staff (ancienne définition, coachs compris)" } as const;
+export const ANSWER_TYPE_LABELS = { single: "Un choix", multiple: "Plusieurs choix", text: "Texte libre" } as const;
 export const GROUP_LABELS = { staff: "Staff", coaches: "Coachs" } as const;
 
-/** Audience en une phrase : groupes (Staff, Coachs) avant les catégories ; ancien « staff » signalé. */
-export function audienceLabel(audience: { type: keyof typeof AUDIENCE_LABELS; categories: readonly (string | null)[]; groups?: readonly ("staff" | "coaches")[] }): string {
-  if (audience.type !== "categories") return AUDIENCE_LABELS[audience.type];
+/** À qui va le sondage : « Tout le club », « Coachs, U11, U13 », les équipes par leur nom ; ancien « staff » signalé. */
+export function audienceLabel(audience: { type: "all" | "categories" | "teams" | "staff"; categories: readonly (string | null)[]; groups?: readonly ("staff" | "coaches")[] }, teamNames: readonly string[] = []): string {
+  if (audience.type === "all") return "Tout le club";
+  if (audience.type === "staff") return "Staff (ancienne définition, coachs compris)";
+  if (audience.type === "teams") return teamNames.join(", ") || "Certaines équipes";
   const parts = [...(["staff", "coaches"] as const).filter((g) => audience.groups?.includes(g)).map((g) => GROUP_LABELS[g]), ...audience.categories.map((c) => c ?? "Sans catégorie")];
-  return parts.length ? `catégories et groupes (${parts.join(", ")})` : AUDIENCE_LABELS.categories;
+  return parts.join(", ") || "Certaines catégories";
 }

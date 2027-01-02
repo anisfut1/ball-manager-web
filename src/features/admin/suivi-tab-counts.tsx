@@ -5,6 +5,11 @@ export function suiviTabCounts(clubId: string) {
   return {
     issues: <SuiviCount clubId={clubId} of="issues" />,
     derogations: <SuiviCount clubId={clubId} of="derogations" />,
-    sync: <SuiviCount clubId={clubId} of="services" />,
+    feuilles: <SuiviCount clubId={clubId} of="sheets" />,
   };
+}
+
+/** Compteurs des onglets de « Réglages ». */
+export function settingsTabCounts(clubId: string) {
+  return { integrations: <SuiviCount clubId={clubId} of="services" /> };
 }

@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { TeamDto } from "@/lib/api/clubs";
-import { listMatches, type ListMatchesParams, type MatchListItemDto } from "@/lib/api/matches";
+import { listMatches, type MatchListItemDto } from "@/lib/api/matches";
 import type { ApiFetcher } from "@/lib/api/client";
 import { applyMatchFilters, type MatchFiltersState } from "./match-filters";
 import { buildServerMatchQuery, loadMatchesForView } from "./load-matches";
@@ -91,13 +91,13 @@ function fakeServer(toInclusive = false) {
 }
 
 const SCENARIOS: { name: string; filters: MatchFiltersState }[] = [
-  { name: "Journée (vue par défaut)", filters: { when: "weekend", side: "all", team: null, weekend: null } },
-  { name: "Journée + équipe 03", filters: { when: "weekend", side: "all", team: "t-03", weekend: null } },
-  { name: "À venir", filters: { when: "upcoming", side: "all", team: null, weekend: null } },
-  { name: "À venir + domicile", filters: { when: "upcoming", side: "home", team: null, weekend: null } },
-  { name: "Passés", filters: { when: "past", side: "all", team: null, weekend: null } },
-  { name: "Passés + équipe 07", filters: { when: "past", side: "all", team: "t-07", weekend: null } },
-  { name: "À venir + équipe 12 + extérieur", filters: { when: "upcoming", side: "away", team: "t-12", weekend: null } },
+  { name: "Journée (vue par défaut)", filters: { when: "weekend", side: "all", teams: [], weekend: null } },
+  { name: "Journée + équipe 03", filters: { when: "weekend", side: "all", teams: ["t-03"], weekend: null } },
+  { name: "À venir", filters: { when: "upcoming", side: "all", teams: [], weekend: null } },
+  { name: "À venir + domicile", filters: { when: "upcoming", side: "home", teams: [], weekend: null } },
+  { name: "Passés", filters: { when: "past", side: "all", teams: [], weekend: null } },
+  { name: "Passés + équipe 07", filters: { when: "past", side: "all", teams: ["t-07"], weekend: null } },
+  { name: "À venir + équipe 12 + extérieur", filters: { when: "upcoming", side: "away", teams: ["t-12"], weekend: null } },
 ];
 
 async function legacy(filters: MatchFiltersState, toInclusive = false) {
@@ -174,34 +174,25 @@ describe("parité : le filtrage serveur affiche exactement les mêmes matchs", (
 describe("buildServerMatchQuery", () => {
   it("n'utilise jamais `period` (sémantique non confirmée, Q-014) et garde from/to pour la période", () => {
     for (const s of SCENARIOS) {
-      const query = buildServerMatchQuery(s.filters, TEAMS, SEASON_START, NOW);
+      const query = buildServerMatchQuery(s.filters, SEASON_START, NOW);
       expect(query).not.toHaveProperty("period");
     }
-    expect(buildServerMatchQuery(SCENARIOS[2]!.filters, TEAMS, SEASON_START, NOW)).toEqual({ from: NOW.toISOString() });
-    expect(buildServerMatchQuery(SCENARIOS[4]!.filters, TEAMS, SEASON_START, NOW)).toEqual({ from: SEASON_START.toISOString(), to: NOW.toISOString() });
+    expect(buildServerMatchQuery(SCENARIOS[2]!.filters, SEASON_START, NOW)).toEqual({ from: NOW.toISOString() });
+    expect(buildServerMatchQuery(SCENARIOS[4]!.filters, SEASON_START, NOW)).toEqual({ from: SEASON_START.toISOString(), to: NOW.toISOString() });
   });
 
-  it("mode Journée : toute la saison (le sélecteur de journée en a besoin), seuls équipe et lieu partent au serveur", () => {
-    expect(buildServerMatchQuery({ when: "weekend", side: "home", team: "t-03", weekend: null }, TEAMS, SEASON_START, NOW)).toEqual({
-      from: SEASON_START.toISOString(),
-      teamId: "t-03",
-      homeAway: "home",
-    });
-  });
-
-  it("un identifiant d'équipe inconnu (URL bricolée) n'est jamais transmis à l'API", () => {
-    const query = buildServerMatchQuery({ when: "upcoming", side: "all", team: "pas-une-equipe", weekend: null }, TEAMS, SEASON_START, NOW);
-
-    expect(query).toEqual({ from: NOW.toISOString() });
+  it("ni équipe ni lieu ne partent au serveur : le panneau de filtre a besoin du compte de chaque équipe", () => {
+    expect(buildServerMatchQuery({ when: "weekend" }, SEASON_START, NOW)).toEqual({ from: SEASON_START.toISOString() });
+    for (const s of SCENARIOS) expect(Object.keys(buildServerMatchQuery(s.filters, SEASON_START, NOW)).every((key) => key === "from" || key === "to")).toBe(true);
   });
 });
 
 describe("loadMatchesForView : appels réseau", () => {
-  it("flag activé sans équipe : équipes et matchs en parallèle (aucun aller-retour de plus)", async () => {
+  it("équipes et matchs en parallèle, avec ou sans équipe choisie", async () => {
     const order: string[] = [];
     await loadMatchesForView({
       serverFilters: true,
-      filters: SCENARIOS[2]!.filters,
+      filters: SCENARIOS[1]!.filters,
       seasonStart: SEASON_START,
       now: NOW,
       fetchTeams: async () => {
@@ -217,16 +208,6 @@ describe("loadMatchesForView : appels réseau", () => {
     });
 
     expect(order.slice(0, 2)).toEqual(["teams:start", "matches:start"]);
-  });
-
-  it("flag activé avec équipe : les équipes d'abord (validation de l'id), puis les matchs filtrés", async () => {
-    const fetchMatches = vi.fn<(params: ListMatchesParams) => Promise<MatchListItemDto[]>>(async () => []);
-    const fetchTeams = vi.fn(async () => TEAMS);
-
-    await loadMatchesForView({ serverFilters: true, filters: SCENARIOS[1]!.filters, seasonStart: SEASON_START, now: NOW, fetchTeams, fetchMatches });
-
-    expect(fetchTeams).toHaveBeenCalledBefore(fetchMatches);
-    expect(fetchMatches).toHaveBeenCalledWith({ from: SEASON_START.toISOString(), teamId: "t-03" });
   });
 });
 

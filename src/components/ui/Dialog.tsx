@@ -8,21 +8,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
-import { cn } from "./cn";
 import { Portal } from "./Portal";
 import { useLatestRef } from "./useLatestRef";
 
 /**
- * Modale centrée (alertdialog) pour les confirmations destructives —
- * remplace `window.confirm` avec le même contrat bloquant côté appelant.
+ * LA confirmation (REGLES_UI.md §3), la même partout : une question avec le nom, une phrase, un bouton qui répète
+ * l'action (rouge si c'est définitif, noir sinon), puis « Annuler ». Panneau du bas sur téléphone, fenêtre sur ordinateur.
  */
 export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirmer",
+  confirmLabel,
   cancelLabel = "Annuler",
   destructive,
   confirmDisabled,
@@ -33,7 +31,8 @@ export function ConfirmDialog({
   open: boolean;
   title: string;
   description?: ReactNode;
-  confirmLabel?: string;
+  /** Répète l'action : « Supprimer Noa », jamais « Oui » ni « Confirmer ». */
+  confirmLabel: string;
   cancelLabel?: string;
   destructive?: boolean;
   confirmDisabled?: boolean;
@@ -68,7 +67,7 @@ export function ConfirmDialog({
   return (
     <Portal>
       <div
-        className="fixed inset-0 z-[70] flex items-end justify-center p-3 sm:items-center sm:p-6"
+        className="fixed inset-0 z-[70] flex items-end justify-center p-2 pb-[calc(env(safe-area-inset-bottom)+8px)] sm:items-center sm:p-6"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -79,47 +78,25 @@ export function ConfirmDialog({
           tabIndex={-1}
           aria-label={cancelLabel}
           onClick={onCancel}
-          className="absolute inset-0 cursor-default bg-[rgb(23_23_26/0.32)] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
+          className="absolute inset-0 cursor-default bg-[rgb(20_20_22/0.34)] [animation:fade-in_var(--duration-base)_var(--ease-out)]"
         />
-        <div className="pb-safe relative w-full max-w-md rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-4 [animation:rise-in_var(--duration-slow)_var(--ease-out)] sm:p-6">
-          <div className="flex items-start gap-4">
-            {destructive ? (
-              <span
-                aria-hidden
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-[color-mix(in_oklab,var(--danger)_22%,transparent)] bg-danger-soft text-danger"
-              >
-                <AlertTriangle className="size-[18px]" />
-              </span>
+        <div className="relative w-full max-w-md rounded-[var(--radius-xl)] bg-surface-raised p-6 shadow-4 [animation:rise-in_var(--duration-slow)_var(--ease-out)] sm:p-6">
+          <div className="text-reflow flex flex-col gap-2">
+            <h2 id={titleId} className="type-section text-foreground">
+              {title}
+            </h2>
+            {description ? (
+              <div id={descId} className="text-base leading-relaxed text-muted">
+                {description}
+              </div>
             ) : null}
-            <div className="text-reflow flex flex-col gap-1.5">
-              <h2 id={titleId} className="type-section text-foreground">
-                {title}
-              </h2>
-              {description ? (
-                <div
-                  id={descId}
-                  className="text-sm leading-relaxed text-muted"
-                >
-                  {description}
-                </div>
-              ) : null}
-            </div>
           </div>
-          <div
-            className={cn(
-              "mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-            )}
-          >
-            <Button ref={cancelRef} variant="secondary" onClick={onCancel}>
-              {cancelLabel}
-            </Button>
-            <Button
-              variant={destructive ? "danger" : "primary"}
-              disabled={confirmDisabled}
-              loading={confirmLoading}
-              onClick={onConfirm}
-            >
+          <div className="mt-6 flex flex-col gap-2">
+            <Button size="lg" variant={destructive ? "danger" : "primary"} disabled={confirmDisabled} loading={confirmLoading} onClick={onConfirm}>
               {confirmLabel}
+            </Button>
+            <Button size="lg" ref={cancelRef} variant="secondary" onClick={onCancel}>
+              {cancelLabel}
             </Button>
           </div>
         </div>
@@ -128,10 +105,13 @@ export function ConfirmDialog({
   );
 }
 
-interface ConfirmOptions {
+export interface ConfirmOptions {
   title: string;
   description?: ReactNode;
-  confirmLabel?: string;
+  /** Répète l'action : « Supprimer Noa », jamais « Oui » ni « Confirmer ». */
+  confirmLabel: string;
+  /** « Annuler » par défaut. */
+  cancelLabel?: string;
   destructive?: boolean;
 }
 
@@ -170,7 +150,8 @@ export function useConfirm(): [
       open={state !== null}
       title={state?.title ?? ""}
       description={state?.description}
-      confirmLabel={state?.confirmLabel}
+      confirmLabel={state?.confirmLabel ?? ""}
+      cancelLabel={state?.cancelLabel}
       destructive={state?.destructive}
       onConfirm={onConfirm}
       onCancel={onCancel}

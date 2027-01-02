@@ -36,7 +36,7 @@ describe("en-tête et mentions", () => {
     expect(screen.getByText(/Jusqu'au .* 20 déc\. à 20:00/)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Quel jour pour le repas ?" })).toBeTruthy();
     expect(screen.getByText("À la salle des fêtes")).toBeTruthy();
-    expect(screen.getByText("Tu peux changer ta réponse jusqu'à la clôture.")).toBeTruthy();
+    expect(screen.getByText("Tu peux changer ta réponse jusqu'à la fin.")).toBeTruthy();
     expect(screen.getByText("Seuls les responsables du club voient les réponses.")).toBeTruthy();
   });
 

@@ -53,6 +53,7 @@
 15. [Points techniques à sécuriser dès le début](#15-points-techniques-à-sécuriser-dès-le-début)
 16. [Découpage en phases de développement](#16-découpage-en-phases-de-développement)
 17. [Page d'accueil publique](#17-page-daccueil-publique)
+18. [Écrans des familles](#18-écrans-des-familles-refonte-plan-38)
 
 ---
 
@@ -398,8 +399,8 @@ interface FFBBProvider {
 > `docs/FFBB.md`/`docs/JOBS.md`) — plus dans ce repository.
 
 - L'horloge de l'API déclenche la synchronisation toutes les 15 minutes, sauf la nuit.
-- Chaque run crée une ligne `sync_runs` avec statut et stats (créés / mis à jour / inchangés / erreurs), consultable via `GET /v1/clubs/:clubId/sync-runs` sur `/c/{slug}/admin/sync`.
-- Bouton "Relancer maintenant" (`/c/{slug}/admin/integrations`) réservé à `club_admin` pour le debug — appelle `POST /v1/clubs/:clubId/integrations/ffbb/sync`, ce n'est pas un import manuel de données, juste un déclenchement anticipé du même pipeline automatique.
+- Chaque run crée une ligne `sync_runs` avec statut et stats (créés / mis à jour / inchangés / erreurs), consultable via `GET /v1/clubs/:clubId/integrations/sync-runs` sur `/c/{slug}/admin/integrations` (« Connexions »).
+- Bouton « Mettre à jour maintenant » (`/c/{slug}/admin/integrations`, ligne FFBB) réservé à `club_admin` pour le debug — appelle `POST /v1/clubs/:clubId/integrations/ffbb/sync`, ce n'est pas un import manuel de données, juste un déclenchement anticipé du même pipeline automatique.
 
 ---
 
@@ -581,3 +582,42 @@ Chaque phase est livrable et utile seule (ex. la Phase 1 seule remplace déjà u
 - **Logo animé.** `logo-motion.ts` calcule l'image à chaque instant, sans DOM, donc testable ; `AnimatedLogo.tsx` l'applique au SVG. Le serveur envoie le logo terminé, montré après 3 secondes même sans JavaScript. L'app a sa propre version, une image animée faite des mêmes tracés ([sa documentation](https://github.com/anisfut1/ball-manager-app/blob/main/docs/MOBILE_ARCHITECTURE.md)).
 - **Google.** `/` est en tête du plan du site ; `/login` est en `noindex`.
 - **Direction artistique** : [`MASTER.md`](design-system/scsb/MASTER.md), §3.
+
+## 18. Écrans des familles (refonte, plan 38)
+
+| Brique | Où | Rôle |
+|---|---|---|
+| `DayList`, `TimeMark`, `groupByDay` | `src/features/days/` | Toute liste datée : une carte, jour par jour (accueil, agenda, planning) |
+| `buildEntries`, `nextMatchEntry` | `src/features/public-home/home-entries.ts` | Réunit l'agenda, les actions et les postes de table : une entrée par match ou par séance, clé `M:<id>` ou `T:<id>`. Une action absente de l'agenda a sa propre entrée |
+| `HomePlanning`, `NextMatchPanel` | `src/features/public-home/` | « Mon planning », et ce que le prochain match attend sous sa photo |
+| `useReplies`, `useAnswer` | `src/features/team-life/` | Envoi optimiste avec le lien de la bonne personne ; puis les morceaux d'une réponse (dite, « Modifier », boutons, erreur), que chaque ligne place. Le focus suit |
+| `FamilyMatchBlock`, `CoachMatchBlock` | `src/features/team-life/MatchActionCards.tsx` | Les mêmes blocs sur l'accueil et sur la fiche d'un match (`ActionCenter`) |
+| `coachSummary` | `src/features/team-life/coach-step.ts` | Ce que le coach lit d'un match, et la seule action du moment |
+| `Podium` | `src/features/tables/Podium.tsx`, `podium.module.css` | Dessiné en CSS, unités relatives à la largeur du cadre ; aucun filtre, donc même rendu dans Safari |
+| `PodiumCard`, `standing.ts` | `src/features/tables/` | Le podium en tête de la page Tables, le rang et l'écart. L'espace licencié le lit avec le jeton de la personne (`getMemberTableLeaderboard`), l'espace club avec la session (`loadClubLeaderboard`) : sans preuve, l'API réduit les noms et donne aux mineurs un identifiant au hasard |
+| `TablesLayout`, `TablesWeeks`, `PostTile` | `src/features/tables/` | La page, ses cartes de match et leurs quatre postes, les mêmes dans les deux espaces ; seul `renderPosts` change (`TableMatchPosts` désigne, `PublicMatchPosts` s'inscrit) |
+| `NextEvents`, `AttendanceHistory`, `OccurrenceView` | `src/features/team-life/` | Page Entraînements : prochain rendez-vous, assiduité, séance et appel. La séance ouverte est dans l'adresse (`rememberInUrl`, `push`) |
+| `RemindSheet` | `src/features/reminders/` | Le panneau de relance de toute l'application ; `RemindBlock` (match, séance), `RemindButton` (sondage) et `TrainingRemindSheet` (depuis la liste) l'ouvrent |
+| `ConvocationEditor` | `src/features/team-life/` | Page de convocation : brouillon enregistré 0,5 s après la dernière frappe, un envoi à la fois, aperçu de l'API relu ensuite ; « Envoyer » reste fermé tant que l'aperçu ne correspond pas |
+| `CountsRow` | `src/features/team-life/` | Les chiffres d'une séance ou d'un match, côte à côte |
+| `LicensedStage`, `STEP_TEXT` | `src/features/licensed-access/`, `src/features/accounts/AccountAuthForm.tsx` | L'étape remonte à l'écran, qui porte le titre ; dans un panneau, le formulaire écrit son titre lui-même |
+| `Ring` | `src/components/ui/` | Attente courte : anneau fin, de la taille des icônes du bouton |
+| `SlowLogo` | `src/components/brand/` | Logo d'attente, posé une fois dans `app/layout.tsx`. CSS seul : il suit `data-loading="page"` (`PageSkeleton`, `ListSkeleton`) après 0,5 s. `ListSkeleton part` : morceau d'une page déjà là, sans logo |
+| `CodeInput` | `src/components/ui/` | Six cases dessinées, un seul champ (`one-time-code`) |
+| `ClubSpaceEntry` | `src/components/public/` | L'entrée vers l'espace club, seulement pour qui y a droit ; menu du haut et Mon compte |
+| `ResultsFilter` | `src/features/results/` | Le bouton de filtre commun ; le choix est dans l'adresse |
+
+Les lignes s'adaptent à la largeur de leur **carte** (`@container`), pas à celle de l'écran. Mesures et choix : [`CHOIX.md`](design-system/CHOIX.md).
+
+### Parcours et formulaires (étape 3)
+- `lib/ui/use-steps.ts` : parcours par étapes, gardé dans l'adresse (`?etape=2`) ; `allowed` empêche d'ouvrir une étape sans ce qui la précède. Convocation, sondage, dérogation. Habillage : `components/ui/Steps.tsx` (`StepBars`, `StepFoot`), choix : `components/ui/Mark.tsx`.
+- `lib/ui/use-leave-guard.ts` : saisie non envoyée, un lien de la page ou la fermeture de l'onglet demande avant de partir. Le retour du navigateur n'est pas couvert.
+- Vues et filtres : `rememberInUrl` puis `useSearchParams` (Next suit `replaceState`), sans état en double.
+- `derogation-requests/slot-rows.ts` : la journée d'un gymnase en lignes (libre, occupé, refusé avec sa raison), fonction pure et testée. L'API décide de ce qui est libre ; l'écran n'en retire rien.
+
+### Ton et sondages (étape 4)
+- `lib/ui/tone.tsx` : `FormalTone` entoure l'espace du club et la plateforme ; `useSay()` rend `say("tu", "vous")` dans un composant partagé. Sans lui, on tutoie. Une fonction sans composant reçoit `say` en paramètre. Les phrases sans personne (« À réessayer dans un instant ») n'en ont pas besoin.
+- `lib/ui/tone.test.tsx` et `lib/ui/words.test.ts` lisent le code des écrans (le premier suit les imports depuis `app/c` et `app/platform`) et refusent le tutoiement dans l'espace du club, et les mots abandonnés partout.
+- `features/matches/VenueBookingView.tsx` : la feuille de réservation, serveur, pour les deux espaces ; chacun lui donne sa façon de lire matchs et équipes. Côté licenciés, `VenueBookingAccess` ne montre la page qu'au coordinateur et à l'administrateur ; son contenu est déjà public.
+- `features/polls/recipients.tsx` : ligne d'une personne, cases et « Tout choisir », pour le club et les coachs.
+- `features/polls/` : `PollCard` (liste), `detail-blocks` (barres, lignes, blocs dépliés) servent aux sondages du club et à ceux des coachs ; seuls les appels d'API diffèrent. Les catégories du filtre viennent toujours des résultats sans filtre.

@@ -21,7 +21,7 @@ const UNITS = [
  * Chaque chiffre qui change tombe en place (`.tick`). Rien côté serveur :
  * les cases affichent un tiret jusqu'à l'hydratation. Passé l'heure, plus rien.
  */
-export function Countdown({ to, className, inline = false }: { to: string; className?: string; /** Sur une ligne : « 2 j 20 h 45 min 24 s ». */ inline?: boolean }) {
+export function Countdown({ to, className, inline = false }: { to: string; className?: string; /** Sur une ligne, sans les secondes (choix du club) : « 2 j 20 h 45 min ». */ inline?: boolean }) {
   const now = useSyncExternalStore(subscribe, nowSeconds, serverSeconds);
   const target = Math.floor(new Date(to).getTime() / 1000);
   if (!Number.isFinite(target)) return null;
@@ -31,7 +31,9 @@ export function Countdown({ to, className, inline = false }: { to: string; class
   if (inline) {
     return (
       <span role="timer" aria-label="Temps restant avant le match" className={className}>
-        {UNITS.map((unit) => `${rest === null ? "–" : Math.floor((rest % unit.mod) / unit.size)} ${unit.short}`).join(" ")}
+        {UNITS.filter((unit) => unit.key !== "s" && !(unit.key === "d" && rest !== null && rest < unit.size))
+          .map((unit) => `${rest === null ? "–" : Math.floor((rest % unit.mod) / unit.size)} ${unit.short}`)
+          .join(" ")}
       </span>
     );
   }
@@ -44,7 +46,7 @@ export function Countdown({ to, className, inline = false }: { to: string; class
           return (
             <div key={unit.key} className="board-cell flex flex-col items-center px-1 pb-2 pt-2.5">
               {/* la clé change avec la valeur : l'animation rejoue à chaque changement */}
-              <span key={value ?? "x"} className="tick type-numeric text-2xl leading-none text-white">
+              <span key={value ?? "x"} className="tick type-numeric text-2xl leading-none text-foreground">
                 {value ?? "–"}
               </span>
               <span className="board-muted mt-1 text-[11px]">{unit.label}</span>

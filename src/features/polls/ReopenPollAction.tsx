@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import type { PollDto } from "@/lib/api/polls";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field, FormMessage, Input } from "@/components/ui/Field";
 import { cn } from "@/components/ui/cn";
+import { useClubTimeHint } from "@/lib/ui/club-time";
+import { useSay } from "@/lib/ui/tone";
 import { zonedIso } from "@/features/derogation-requests/labels";
 import { dateKeyOf, timeOf } from "@/features/team-life/labels";
 import { closesAtFromPreset, REOPEN_PRESETS, reopenChoice, reopenErrorMessage, type ReopenPresetId } from "./reopen";
@@ -14,7 +16,9 @@ import { closesAtFromPreset, REOPEN_PRESETS, reopenChoice, reopenErrorMessage, t
 type Mode = "keep" | "new";
 
 /** Bouton « Rouvrir » et sa boîte de dialogue : garder la date de fin d'origine (si elle est à venir) ou en choisir une nouvelle. */
-export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened, informal = false, describeError = reopenErrorMessage }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void; /** Espace des coachs : on tutoie. */ informal?: boolean; describeError?: (error: unknown) => string }) {
+export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopened, trigger, describeError }: { pollId: string; closesAt: string; timezone: string; reopen: (pollId: string, closesAt?: string) => Promise<PollDto>; onReopened: () => void; /** Autre déclencheur que le bouton gris. */ trigger?: (open: () => void) => ReactNode; describeError?: (error: unknown) => string }) {
+  const clubTime = useClubTimeHint(timezone);
+  const say = useSay();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("new");
   const [date, setDate] = useState("");
@@ -56,7 +60,7 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
       setOpen(false);
       onReopened();
     } catch (e) {
-      setError(describeError(e));
+      setError((describeError ?? ((cause) => reopenErrorMessage(cause, say)))(e));
     } finally {
       setBusy(false);
     }
@@ -64,22 +68,26 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
 
   return (
     <>
-      <Button variant="secondary" icon={<RotateCcw />} onClick={show}>
-        Rouvrir
-      </Button>
+      {trigger ? (
+        trigger(show)
+      ) : (
+        <Button variant="secondary" icon={<RotateCcw />} onClick={show}>
+          Rouvrir
+        </Button>
+      )}
       <ConfirmDialog
         open={open}
         title="Rouvrir ce sondage ?"
         description={
           <div className="flex flex-col gap-4">
-            <p>Les licenciés pourront de nouveau répondre. Les réponses reçues sont conservées. Ceux qui n&apos;ont pas répondu seront prévenus.</p>
+            <p>Chacun pourra de nouveau répondre. Les réponses reçues sont gardées. Ceux qui n&apos;ont pas répondu seront prévenus.</p>
             {choice.canKeep ? (
               <div role="radiogroup" aria-label="Date de fin" className="flex flex-col">
                 <ModeOption checked={mode === "keep"} onSelect={() => setMode("keep")} label={choice.keepLabel!} />
                 <ModeOption checked={mode === "new"} onSelect={() => setMode("new")} label="Choisir une nouvelle date" />
               </div>
             ) : (
-              <p className="font-medium text-foreground">La date de fin d&apos;origine est passée : {informal ? "choisis" : "choisissez"} une nouvelle date.</p>
+              <p className="font-medium text-foreground">La date de fin d&apos;origine est passée : {say("choisis", "choisissez")} une nouvelle date.</p>
             )}
             {needsDate ? (
               <div className="flex flex-col gap-3">
@@ -91,14 +99,14 @@ export function ReopenPollAction({ pollId, closesAt, timezone, reopen, onReopene
                   ))}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Date de fin" required hint={`Heure de ${timezone}`}>
+                  <Field label="Date de fin" required hint={clubTime}>
                     {(props) => <Input {...props} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}
                   </Field>
                   <Field label="Heure de fin" required>
                     {(props) => <Input {...props} type="time" value={time} onChange={(e) => setTime(e.target.value)} />}
                   </Field>
                 </div>
-                {chosen && !chosenInFuture ? <p className="text-[13px] font-medium text-danger">La date de fin doit être dans le futur.</p> : null}
+                {chosen && !chosenInFuture ? <p className="text-[13px] font-medium text-danger">La date de fin doit être à venir.</p> : null}
               </div>
             ) : null}
             {error ? <FormMessage tone="danger">{error}</FormMessage> : null}

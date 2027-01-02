@@ -29,6 +29,7 @@ describe("apple-app-site-association", () => {
     expect(paths.some((p) => p.startsWith("/c/"))).toBe(false);
     expect(UNIVERSAL_LINK_COMPONENTS.find((c) => c["/"] === "/public/*/auth/*")?.exclude).toBe(true);
     // Les exclusions doivent précéder la règle générale (Apple applique la première qui correspond).
+    expect(paths.indexOf("/public/*/matchs/reservation-salle")).toBeLessThan(paths.indexOf("/public/*"));
     expect(paths.indexOf("/public/*/session")).toBeLessThan(paths.indexOf("/public/*"));
   });
   it("Team ID invalide : pas de fichier", () => {

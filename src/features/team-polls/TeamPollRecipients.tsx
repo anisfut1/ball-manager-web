@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { PollRecipientDto, PollRecipientListDto, PollResultsDto } from "@/lib/api/polls";
-import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { SectionHeader } from "@/components/ui/PageHeader";
+import { Select } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/components/ui/cn";
-import { formatDateTime } from "@/features/polls/format";
+import { plural } from "@/features/polls/format";
+import { ChooseAll, RecipientRow, useChosen } from "@/features/polls/recipients";
 
 interface Page {
   key: string;
@@ -15,10 +14,10 @@ interface Page {
   next: string | null;
 }
 
-const EMPTY: Record<string, string> = { no_response: "Tout le monde a répondu.", answered: "Aucune réponse pour l'instant.", unreachable: "Tout le monde est joignable." };
+const EMPTY: Record<string, string> = { no_response: "Personne à relancer.", answered: "Aucune réponse pour l'instant.", unreachable: "Tout le monde est joignable." };
 
 /** Qui a répondu quoi : sans réponse d'abord, puis les réponses (toutes, ou choix par choix) et les non joignables. */
-export function TeamPollRecipients({ results, load, timezone }: { results: PollResultsDto; load: (params: { status: string; cursor?: string }) => Promise<PollRecipientListDto>; timezone: string }) {
+export function TeamPollRecipients({ results, load, timezone, remind }: { results: PollResultsDto; load: (params: { status: string; cursor?: string }) => Promise<PollRecipientListDto>; timezone: string; /** Bouton de relance des personnes cochées ; absent : on ne peut pas relancer. */ remind?: (people: readonly PollRecipientDto[], label: string) => ReactNode }) {
   const { totals } = results;
   const [status, setStatus] = useState("no_response");
   const [page, setPage] = useState<Page | null>(null);
@@ -48,9 +47,11 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
     { value: "no_response", label: "Sans réponse", count: totals.noResponse },
     { value: "answered", label: "Réponses", count: totals.answered },
     ...(results.answerType === "text" ? [] : results.options.map((o) => ({ value: `option:${o.id}`, label: o.label, count: o.count }))),
-    { value: "unreachable", label: "Non joignables", count: totals.unreachableNoResponse },
+    { value: "unreachable", label: "Sans compte", count: totals.unreachableNoResponse },
   ];
   const current = page?.key === key ? page : null;
+  const choice = useChosen(`${key}|${totals.answered}|${results.reminders.used}`, current?.rows ?? []);
+  const canChoose = remind !== undefined && status === "no_response";
 
   async function showMore() {
     if (!current?.next || more === "busy") return;
@@ -66,43 +67,42 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
   }
 
   return (
-    <section aria-labelledby="recipients-title" className="flex flex-col gap-3">
-      <SectionHeader id="recipients-title" title="Qui a répondu quoi" />
-      <div role="group" aria-label="Filtrer les personnes" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        {filters.map((f) => {
-          const on = f.value === status;
-          return (
-            <button
-              key={f.value}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                setStatus(f.value);
-                setMore("idle");
-              }}
-              className={cn("inline-flex h-11 max-w-64 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:h-9", on ? "border-foreground bg-foreground text-surface-raised" : "border-border-strong bg-surface-raised text-foreground hover:bg-surface-hover")}
-            >
-              <span className="truncate">{f.label}</span>
-              <span className="type-numeric opacity-70">{f.count}</span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-1">
+      <Select
+        aria-label="Filtrer les personnes"
+        value={status}
+        onChange={(e) => {
+          setStatus(e.target.value);
+          setMore("idle");
+        }}
+      >
+        {filters.map((f) => (
+          <option key={f.value} value={f.value}>
+            {f.label} ({f.count})
+          </option>
+        ))}
+      </Select>
+      {canChoose && current?.rows.length ? (
+        <div className="flex flex-col gap-3 pb-1 pt-2">
+          <ChooseAll count={current.rows.length} waiting={totals.noResponse} chosen={choice.chosen.length} onAll={choice.all} onNone={choice.none} />
+          {choice.chosen.length ? remind(choice.chosen, `Relancer ${plural(choice.chosen.length, "personne")}`) : null}
+        </div>
+      ) : null}
       {failedKey === key ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="py-3 text-sm text-danger">
           La liste n&apos;a pas pu être chargée.{" "}
           <button type="button" className="font-medium underline underline-offset-4" onClick={() => setAttempt((n) => n + 1)}>
             Réessayer
           </button>
         </p>
       ) : !current ? (
-        <Skeleton className="h-28 w-full rounded-[var(--radius-xl)]" />
+        <Skeleton className="mt-2 h-28 w-full" />
       ) : current.rows.length === 0 ? (
-        <p className="type-meta">{EMPTY[status] ?? "Personne n'a choisi cette réponse."}</p>
+        <p className="py-3 text-sm text-muted">{EMPTY[status] ?? "Personne n'a choisi cette réponse."}</p>
       ) : (
-        <ul className="surface-card divide-y divide-border overflow-hidden">
+        <ul className="divide-y divide-border">
           {current.rows.map((r) => (
-            <Person key={r.licencieId} person={r} timezone={timezone} />
+            <RecipientRow key={r.licencieId} person={r} timezone={timezone} detail={[r.team?.name, r.response ? null : r.reachable ? "pas encore répondu" : "sans compte"].filter(Boolean).join(", ")} selected={choice.has(r.licencieId)} onToggle={canChoose ? () => choice.toggle(r.licencieId) : undefined} />
           ))}
         </ul>
       )}
@@ -114,23 +114,6 @@ export function TeamPollRecipients({ results, load, timezone }: { results: PollR
           {more === "failed" ? <p role="alert" className="text-sm text-danger">La suite n&apos;a pas pu être chargée. Réessaie.</p> : null}
         </div>
       ) : null}
-    </section>
-  );
-}
-
-/** Réponse complète, jamais coupée (un texte libre peut être long), puis sa date. */
-function Person({ person: r, timezone }: { person: PollRecipientDto; timezone: string }) {
-  const name = `${r.firstName} ${r.lastName}`.trim();
-  const answer = r.response ? (r.response.text ?? r.response.optionLabels.join(" · ")) : null;
-  return (
-    <li className="flex items-start gap-3 px-4 py-3">
-      <PersonAvatar name={name} />
-      <div className="text-reflow min-w-0 flex-1 self-center">
-        <p className="text-sm font-medium text-foreground">{name}</p>
-        {answer ? <p className="whitespace-pre-line text-sm text-foreground">{answer}</p> : null}
-        {r.answeredAt ? <p className="type-meta">{formatDateTime(r.answeredAt, timezone)}</p> : null}
-      </div>
-      {answer ? null : <span className="type-meta self-center text-right">{r.reachable ? "Pas encore répondu" : "Sans compte"}</span>}
-    </li>
+    </div>
   );
 }

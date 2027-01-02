@@ -56,7 +56,7 @@ export function buildResultGroups(matches: MatchListItemDto[], standings: PoolSt
   }
 
   for (const pool of standings) {
-    const label = pool.teamName ?? (pool.categoryLabel ? `${clubName} · ${pool.categoryLabel}` : null);
+    const label = pool.teamName ?? (pool.categoryLabel ? `${clubName}, ${pool.categoryLabel}` : null);
     if (!label) continue;
     ensure(label, pool.competitionName).standings.push(pool);
   }

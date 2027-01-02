@@ -1,11 +1,14 @@
 /**
  * Mise en page du texte d'une image de partage. `next/og` ne mesure rien pour
  * nous : un nom trop long déborderait ou perdrait une ligne. Les largeurs sont
- * estimées, un peu larges, d'après les polices Archivo de `fonts/`.
+ * estimées, un peu larges, d'après les polices Inter de `fonts/`.
  */
 
-/** Caractères présents dans nos polices réduites (latin, ponctuation française). */
-const COVERED = /[\u0020-\u007e\u00a0-\u017f\u2010-\u2015\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2116\u2122]/;
+/**
+ * Caractères présents dans nos polices réduites (latin, ponctuation française). Le trait d'union invisible (U+00AD) et
+ * U+0149 n'y sont pas. `share-fit.test.ts` compare cette liste aux fichiers.
+ */
+const COVERED = /[\u0020-\u007e\u00a0-\u00ac\u00ae-\u0148\u014a-\u017f\u2010-\u2015\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2116\u2122]/;
 
 /**
  * Texte dessinable. Un caractère absent de nos polices ferait appeler un
@@ -24,7 +27,7 @@ export function drawable(text: string): string {
 /** Largeur estimée, en proportion de la taille du texte. */
 function widthOf(text: string): number {
   let width = 0;
-  for (const char of text) width += /[MWŒÆm—]/.test(char) ? 0.92 : /[\s.,:;·'’!|()\-ijlIftr]/.test(char) ? 0.36 : /[A-ZÀ-Þ0-9]/.test(char) ? 0.68 : 0.58;
+  for (const char of text) width += /[MWŒÆmwœŵŴ@%‰№…—―]/.test(char) ? 0.98 : /[\s.,:;·'’!|()\-ijlIftr]/.test(char) ? 0.36 : /[A-ZÀ-Þ0-9]/.test(char) ? 0.72 : 0.58;
   return width;
 }
 
@@ -47,8 +50,6 @@ interface Room {
   max: number;
   min: number;
   lines?: number;
-  /** Capitales étroites : environ 85 % de la largeur du texte courant. */
-  condensed?: boolean;
 }
 
 export interface FittedText {
@@ -58,9 +59,9 @@ export interface FittedText {
 }
 
 /** Plus grande taille qui fait tenir le texte ; à la plus petite, il est coupé par « … », jamais au milieu d'une lettre. */
-export function fitText(raw: string, { width, max, min, lines = 1, condensed = false }: Room): FittedText {
+export function fitText(raw: string, { width, max, min, lines = 1 }: Room): FittedText {
   const text = drawable(raw);
-  const room = (fontSize: number) => width / (fontSize * (condensed ? 0.85 : 1));
+  const room = (fontSize: number) => width / fontSize;
   for (let fontSize = max; fontSize >= min; fontSize -= 1) {
     const used = countLines(text, room(fontSize));
     if (used <= lines) return { text, fontSize, lines: used };

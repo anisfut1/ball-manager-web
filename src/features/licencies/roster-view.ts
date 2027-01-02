@@ -6,13 +6,13 @@ export type RosterFilter = "all" | "off" | "mail" | "team" | "coach" | "gone";
 
 /** Ce que l'on regarde dans la liste des joueurs : gardé le temps de l'onglet, pour revenir d'une fiche au même endroit. */
 interface RosterView {
-  /** Équipes ouvertes (`teamId`, ou `NO_TEAM`). */
-  open: string[];
+  /** Équipes ouvertes (`teamId`, ou `NO_TEAM`) ; `null` : rien touché encore. */
+  open: string[] | null;
   filter: RosterFilter;
   query: string;
 }
 
-const DEFAULT_VIEW: RosterView = { open: [], filter: "all", query: "" };
+const DEFAULT_VIEW: RosterView = { open: null, filter: "all", query: "" };
 const storageKey = (clubSlug: string) => `bm_joueurs:${clubSlug}`;
 const listeners = new Set<() => void>();
 /** Repli seulement quand l'écriture est refusée (stockage bloqué ou plein). */

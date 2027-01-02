@@ -9,7 +9,6 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => ({ id: "u1", email: null }) }));
 vi.mock("@/features/auth/LoginForm", () => ({ LoginForm: () => <p>Formulaire</p> }));
-vi.mock("@/components/brand/SheetPreview", () => ({ SheetPreview: () => null }));
 vi.mock("@/components/brand/StoreBadges", () => ({ StoreBadges: () => null }));
 const { default: LoginPage } = await import("./page");
 afterEach(cleanup);
@@ -23,4 +22,7 @@ it("session fermée depuis un autre appareil : le formulaire, pas une boucle de 
   render(await open({ session: "fermee" }));
   expect(screen.getByText(/Votre session est fermée/)).toBeTruthy();
   expect(screen.getByText("Formulaire")).toBeTruthy();
+  // Licencié ou parent sans compte, dirigeant : chacun sait quoi faire.
+  expect(screen.getByRole("link", { name: "Trouver mon club" }).getAttribute("href")).toBe("/#clubs");
+  expect(screen.getByText(/Dirigeant : demandez à l'administrateur/)).toBeTruthy();
 });

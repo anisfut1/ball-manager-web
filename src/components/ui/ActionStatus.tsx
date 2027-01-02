@@ -1,5 +1,6 @@
-import { CheckCircle2, Info, Loader2, OctagonAlert } from "lucide-react";
+import { CheckCircle2, Info, OctagonAlert } from "lucide-react";
 import { cn } from "./cn";
+import { Ring } from "./Ring";
 
 export type ActionStatusValue = { kind: "pending" | "success" | "info" | "error"; text: string };
 
@@ -10,7 +11,7 @@ export type ActionStatusValue = { kind: "pending" | "success" | "info" | "error"
 export function ActionStatus({ status, className }: { status: ActionStatusValue | null; className?: string }) {
   if (!status) return null;
   const icon =
-    status.kind === "pending" ? <Loader2 className="animate-spin text-muted" /> : status.kind === "success" ? <CheckCircle2 className="text-success" /> : status.kind === "info" ? <Info className="text-info" /> : <OctagonAlert className="text-danger" />;
+    status.kind === "pending" ? <Ring className="mt-px size-4 text-muted" /> : status.kind === "success" ? <CheckCircle2 className="text-success" /> : status.kind === "info" ? <Info className="text-info" /> : <OctagonAlert className="text-danger" />;
   return (
     <p
       role={status.kind === "error" ? "alert" : "status"}

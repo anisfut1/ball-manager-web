@@ -4,7 +4,7 @@ import { DEROGATION_REQUEST_ROLES, hasAnyRole, type ClubRole } from "@/lib/permi
 /**
  * Pages de l'espace club rangées en onglets (plan 27) : source unique du menu
  * (`nav.ts` : une entrée par section) et de la barre d'onglets
- * (`ClubSectionTabs`). Une page garde son adresse ; un onglet sans droit
+ * (`ListHeader`, par `sectionTabs`). Une page garde son adresse ; un onglet sans droit
  * n'existe pas, il n'est jamais grisé ni verrouillé.
  */
 interface SectionTab {
@@ -47,4 +47,9 @@ export function clubSection(slug: string, section: ClubSectionKey, roles: readon
     title,
     tabs: (tabs as readonly SectionTab[]).filter((t) => !t.roles || hasAnyRole(roles, t.roles)).map((t) => ({ key: t.key, label: t.label, href: `/c/${slug}/${t.segment}` })),
   };
+}
+
+/** Pages sœurs d'une section, pour le titre d'une page de liste (`ListHeader`). */
+export function sectionTabs<S extends ClubSectionKey>(slug: string, section: S, active: ClubTabKey<S>, roles: readonly ClubRole[]): { href: string; label: string; active: boolean }[] {
+  return clubSection(slug, section, roles).tabs.map((tab) => ({ href: tab.href, label: tab.label, active: tab.key === active }));
 }

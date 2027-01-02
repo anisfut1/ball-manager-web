@@ -2,14 +2,22 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { clubSideLabel } from "@/features/matches/match-display";
-import { RecordsBoard } from "@/features/public-home/TeamRecords";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/components/ui/cn";
+import { SectionHeader } from "@/components/ui/PageHeader";
+import { clubSideLabel, matchOutcome, outcomeWord } from "@/features/matches/match-display";
+import { OutcomeBox } from "@/features/matches/MatchCard";
+import { BestWin } from "@/features/results/SeasonBoard";
 import { clubStandingRow, groupKey, ordinal } from "@/features/results/result-groups";
 import { playedResults, seasonRecord, type SeasonRecord } from "@/features/results/season-record";
+import type { MatchListItemDto } from "@/lib/api/matches";
 import { listPublicMatches, listPublicStandings } from "@/lib/api/publicMatches";
 import { currentSeasonStart } from "@/lib/season";
+import { against } from "@/lib/ui/against";
 import { displayName } from "@/lib/ui/display-name";
+
+/** Derniers résultats montrés en cases, comme sur la page Résultats. */
+const FORM_LIMIT = 24;
 
 interface Results {
   record: SeasonRecord;
@@ -51,19 +59,76 @@ export function TeamResults({ clubSlug, clubName, team, base }: { clubSlug: stri
   if (!results) return null;
   const last = results.record.results[0]!;
   const away = last.isHome === false;
-  const score = away ? `${last.scoreAway}–${last.scoreHome}` : `${last.scoreHome}–${last.scoreAway}`;
-  const link = "inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-accent-text hover:underline [&_svg]:size-4 [&_svg]:shrink-0";
+  // Le club qui reçoit est à gauche : dire l'issue, sinon « 35 : 41 » gagné à l'extérieur se lit comme une défaite.
+  const score = `${outcomeWord(matchOutcome(last)) ?? "score"} ${last.scoreHome} : ${last.scoreAway}`;
+  const link = "row-link flex min-h-12 items-center gap-3 py-3 text-[15px] font-medium text-foreground";
+  const chevron = <ChevronRight aria-hidden strokeWidth={1.75} className="row-chevron size-4 shrink-0 text-subtle" />;
   return (
-    <div className="flex flex-col gap-2 lg:col-span-2">
-      <RecordsBoard rows={[{ team, record: results.record }]} base={base} />
-      <div className="flex flex-col px-1 sm:flex-row sm:flex-wrap sm:gap-x-8">
+    <div className="flex flex-col gap-3">
+      <RecordBoard team={team.name} record={results.record} base={base} />
+      <div className="surface-card divide-y divide-border px-4 sm:px-5">
         <Link href={`${base}/matchs/${last.id}`} className={link}>
-          Dernier match : {score} {away ? "à" : "contre"} {displayName(last.opponentName)} <ArrowRight aria-hidden />
+          <span className="text-reflow flex-1">
+            Dernier match, {score} {away ? "à" : "contre"} {displayName(last.opponentName)}
+          </span>
+          {chevron}
         </Link>
         <Link href={`${base}/resultats?equipe=${results.key}`} className={link}>
-          {results.rank ? `${ordinal(results.rank.position)} sur ${results.rank.of} de sa poule, classement et tous les résultats` : "Classement et tous les résultats"} <ArrowRight aria-hidden />
+          <span className="text-reflow flex-1">{results.rank ? `${ordinal(results.rank.position)} sur ${results.rank.of} de sa poule, classement et tous les résultats` : "Classement et tous les résultats"}</span>
+          {chevron}
         </Link>
       </div>
     </div>
+  );
+}
+
+function resultLabel(m: MatchListItemDto): string {
+  const outcome = matchOutcome(m);
+  return `${outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Match nul"} ${m.scoreHome} : ${m.scoreAway} ${against(m.isHome, m.opponentName)}`;
+}
+
+/** Bilan de la saison de l'équipe : victoires et défaites en grand, derniers résultats, part des victoires, plus large victoire. */
+function RecordBoard({ team, record, base }: { team: string; record: SeasonRecord; base: string }) {
+  return (
+    <section aria-labelledby="records-title" className="flex flex-col gap-3">
+      <SectionHeader id="records-title" title="Bilan de la saison" />
+      <div className="surface-card @container px-4 sm:px-5">
+        <div className="flex flex-col gap-3 py-4 @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:gap-x-8">
+          <p className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <Tally count={record.won} word="victoire" strong />
+            <Tally count={record.lost} word="défaite" />
+            {record.draw ? <Tally count={record.draw} word="nul" /> : null}
+          </p>
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            {/* Du plus récent (à droite, visible d'abord) au plus ancien : la suite se fait glisser. */}
+            <ul aria-label={`Derniers résultats ${team}`} className="scrollbar-none flex w-fit min-w-0 flex-row-reverse gap-1 overflow-x-auto py-0.5">
+              {record.results.slice(0, FORM_LIMIT).map((m) => (
+                <li key={m.id} className="shrink-0">
+                  <Link href={`${base}/matchs/${m.id}`} aria-label={resultLabel(m)} title={resultLabel(m)} className="block rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground">
+                    <OutcomeBox outcome={matchOutcome(m) ?? "draw"} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <span className="shrink-0 text-sm text-muted">
+              <span className="type-numeric text-foreground">{record.pct} %</span> de victoires
+            </span>
+          </div>
+          {record.best ? <BestWin best={record.best} matchBasePath={`${base}/matchs`} className="@2xl:ml-auto" /> : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Tally({ count, word, strong = false }: { count: number; word: string; strong?: boolean }) {
+  return (
+    <span className="flex items-baseline gap-1.5">
+      <span className={cn("type-numeric text-[34px] leading-none", strong ? "text-foreground" : "text-subtle")}>{count}</span>{" "}
+      <span className="text-sm text-muted">
+        {word}
+        {count > 1 ? "s" : ""}
+      </span>
+    </span>
   );
 }

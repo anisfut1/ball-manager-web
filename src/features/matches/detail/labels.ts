@@ -1,17 +1,21 @@
 import type { BadgeTone } from "@/components/ui/Badge";
 
-export type MatchTab = "informations" | "composition" | "statistiques" | "officiels" | "emarque";
+export type MatchTab = "informations" | "composition" | "statistiques";
 
 export const MATCH_TABS: { value: MatchTab; label: string }[] = [
-  { value: "informations", label: "Informations" },
-  { value: "composition", label: "Composition" },
-  { value: "statistiques", label: "Statistiques" },
-  { value: "officiels", label: "Officiels" },
-  { value: "emarque", label: "e-Marque" },
+  { value: "informations", label: "Infos" },
+  { value: "composition", label: "Équipes" },
+  { value: "statistiques", label: "Stats" },
 ];
 
 export function parseMatchTab(value: string | string[] | undefined): MatchTab {
   return MATCH_TABS.some((t) => t.value === value) ? (value as MatchTab) : "informations";
+}
+
+/** Blocs d'Infos qui étaient des onglets (avant le plan 38) : les liens déjà partagés ouvrent Infos à leur hauteur. */
+export type MatchSection = "officiels" | "emarque";
+export function parseMatchSection(value: string | string[] | undefined): MatchSection | null {
+  return value === "officiels" || value === "emarque" ? value : null;
 }
 
 export const REFEREE_ROLE_LABELS: Record<string, string> = { referee_1: "1er arbitre", referee_2: "2e arbitre", referee_3: "3e arbitre" };
@@ -41,7 +45,7 @@ export const EMARQUE_STATUS: Record<string, { label: string; tone: BadgeTone }> 
   downloaded: { label: "Téléchargé", tone: "info" },
   parsing: { label: "Traitement en cours", tone: "info" },
   imported: { label: "Importé", tone: "success" },
-  error: { label: "Erreur de traitement", tone: "danger" },
+  error: { label: "Feuille non lue", tone: "danger" },
   needs_review: { label: "En cours de vérification", tone: "warning" },
   not_available: { label: "Pas de feuille e-Marque", tone: "neutral" },
   received: { label: "Feuille reçue", tone: "success" },

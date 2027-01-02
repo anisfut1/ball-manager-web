@@ -1,71 +1,53 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowLeft, Hourglass, Send } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { cn } from "@/components/ui/cn";
+import { Check, Clock3 } from "lucide-react";
+import { Button, ButtonLink } from "@/components/ui/Button";
 
-/** Pastille de confirmation : coche dans un halo, apparition douce. */
-function StatusMark({ tone, children }: { tone: "success" | "info"; children: ReactNode }) {
+/** Fin du parcours : ce qui se passe maintenant, et où aller en attendant. */
+function Panel({ icon, title, children, clubSlug, onBack, backLabel, page }: { icon: ReactNode; title: string; children: ReactNode; clubSlug: string; onBack: () => void; backLabel: string; page: boolean }) {
+  const Heading = page ? "h1" : "h2";
   return (
-    <span className={cn("licensed-pop relative inline-flex size-14 items-center justify-center rounded-full", tone === "success" ? "bg-success-soft text-success" : "bg-info-soft text-info")}>
-      <span aria-hidden className={cn("absolute inset-0 rounded-full", tone === "success" ? "licensed-ring-success" : "licensed-ring-info")} />
-      {children}
-    </span>
-  );
-}
-
-function Panel({ mark, title, children, onBack, backLabel }: { mark: ReactNode; title: string; children: ReactNode; onBack: () => void; backLabel: string }) {
-  return (
-    <div role="status" aria-live="polite" className="licensed-rise flex flex-col items-center gap-4 text-center">
-      {mark}
-      <div className="text-reflow flex flex-col gap-2">
-        <h2 className="text-2xl font-medium text-foreground">{title}</h2>
-        {children}
+    <div role="status" aria-live="polite" className="licensed-rise flex flex-col items-center py-4 text-center">
+      <span aria-hidden className="inline-flex size-[84px] items-center justify-center rounded-full bg-surface-raised text-foreground [&_svg]:size-9 [&_svg]:stroke-[1.8]">
+        {icon}
+      </span>
+      <Heading className={page ? "type-title mt-6 text-foreground" : "type-section mt-4 text-foreground"}>{title}</Heading>
+      <p className="text-reflow mt-2.5 max-w-[34ch] text-[17px] leading-snug text-muted">{children}</p>
+      <div className="mt-8 flex w-full max-w-sm flex-col gap-1.5">
+        <ButtonLink href={`/public/${clubSlug}/matchs`} size="lg" className="bg-surface-raised">
+          Voir les matchs du club
+        </ButtonLink>
+        <Button variant="ghost" onClick={onBack}>
+          {backLabel}
+        </Button>
       </div>
-      <Button variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onBack}>
-        {backLabel}
-      </Button>
     </div>
   );
 }
 
+interface DoneProps {
+  clubSlug: string;
+  clubName: string;
+  onBack: () => void;
+  /** Seul à l'écran : porte le titre de la page. */
+  page: boolean;
+}
+
 /** « Je ne me trouve pas » : demande partie chez les administrateurs du club. */
-export function LicensedRequestSent({ email, clubName, onBack }: { email: string; clubName: string; onBack: () => void }) {
+export function LicensedRequestSent({ email, ...props }: DoneProps & { email: string }) {
   return (
-    <Panel
-      mark={
-        <StatusMark tone="success">
-          <Send aria-hidden className="size-6" />
-        </StatusMark>
-      }
-      title="Demande envoyée"
-      onBack={onBack}
-      backLabel="Revenir à la recherche"
-    >
-      <p className="text-[15px] leading-relaxed text-muted">
-        L&apos;administrateur de {clubName} va vérifier ta fiche et te répondre à <span className="font-medium text-foreground">{email}</span>.
-      </p>
+    <Panel icon={<Check />} title="Demande envoyée" backLabel="Revenir à la recherche" {...props}>
+      {props.clubName} te répondra à <span className="font-medium text-foreground">{email}</span>
     </Panel>
   );
 }
 
 /** Compte : rattachement en attente de l'administrateur du club (adresse inconnue de la fiche). */
-export function LicensedAccountPending({ firstName, clubName, onBack }: { firstName: string; clubName: string; onBack: () => void }) {
+export function LicensedAccountPending({ firstName, ...props }: DoneProps & { firstName: string }) {
   return (
-    <Panel
-      mark={
-        <StatusMark tone="info">
-          <Hourglass aria-hidden className="size-6" />
-        </StatusMark>
-      }
-      title="Demande transmise au club"
-      onBack={onBack}
-      backLabel="Revenir à la recherche"
-    >
-      <p className="text-[15px] leading-relaxed text-muted">
-        Ton compte est créé. Pour protéger le profil de {firstName}, un administrateur de {clubName} valide le rattachement. Tu y auras accès dès qu&apos;il accepte, en te reconnectant avec ton email et ton mot de passe.
-      </p>
+    <Panel icon={<Clock3 />} title="Le club doit valider" backLabel="Chercher un autre nom" {...props}>
+      Ton compte est prêt. Pour protéger le profil de {firstName}, un administrateur de {props.clubName} confirme ce rattachement. Ton espace s&apos;ouvre dès qu&apos;il accepte, avec ton email et ton mot de passe.
     </Panel>
   );
 }

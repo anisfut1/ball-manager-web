@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Ring } from "@/components/ui/Ring";
 import { LicensedAccessGate } from "@/features/licensed-access/LicensedAccessGate";
 import { usePublicIdentity } from "./PublicIdentityProvider";
 
@@ -23,16 +23,16 @@ export function PublicLoginApp({ clubSlug }: { clubSlug: string }) {
   if (identity !== null) {
     return (
       <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-sm text-muted">
-        <Loader2 aria-hidden className="size-5 animate-spin" />
+        <Ring className="size-5" />
         {identity ? "Ouverture de ton espace…" : "Chargement…"}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center gap-2 px-4 pb-10">
+    <div className="flex flex-col items-center gap-4 px-4 pb-10 pt-6 sm:px-6">
       <LicensedAccessGate module="home" />
-      <Link href={`/public/${clubSlug}/resultats`} className="type-meta relative underline-offset-4 hover:text-foreground hover:underline">
+      <Link href={`/public/${clubSlug}/resultats`} className="relative inline-flex min-h-11 items-center text-center text-[15px] font-medium text-muted hover:text-foreground">
         Voir les résultats et les matchs sans me connecter
       </Link>
     </div>

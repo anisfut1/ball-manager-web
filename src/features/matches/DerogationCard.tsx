@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { DataList } from "@/components/ui/DataList";
 import { FormMessage } from "@/components/ui/Field";
+import { acceptedSentence, describeRequestedChanges } from "@/features/admin/derogation-groups";
 import type { DerogationStatusDto } from "@/lib/api/matches";
 import { RespondToDerogationAction } from "@/features/derogations/RespondToDerogationAction";
 import { CreateDerogationAction } from "@/features/derogations/CreateDerogationAction";
@@ -44,7 +45,7 @@ function resolveDemandeurTeam(derogation: { demandeur: string | null; domicile: 
  * affiche aussi le bouton Accepter/Refuser (`RespondToDerogationAction`)
  * — ÉCRIT réellement sur FBI/FFBB, jamais annulable depuis cet outil.
  */
-export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubId: string; matchId: string; derogation: DerogationStatusDto | null; isAdmin: boolean }) {
+export function DerogationCard({ clubId, matchId, matchDatetime, title, derogation, isAdmin }: { clubId: string; matchDatetime: string | null; /** « U15 M contre Union du Lac ». */ title: string; matchId: string; derogation: DerogationStatusDto | null; isAdmin: boolean }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState<Status | null>(null);
@@ -89,6 +90,7 @@ export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubI
               { label: "Demandeur", value: `${derogation.demandeur ?? "—"}${demandeurTeam ? ` (${demandeurTeam})` : ""}` },
               { label: "Rencontre initiale", value: `${derogation.dateRencontre ?? "—"} ${derogation.heure ?? ""}`.trim() },
               { label: "Rencontre demandée", value: `${derogation.dateRencontreDemandee ?? "—"} ${derogation.heureDemandee ?? ""}`.trim() },
+              { label: "Changements demandés", value: describeRequestedChanges({ ...derogation, matchDatetime }).join(", ") || "Non lus sur FBI", span: 2 },
               { label: "Motif de la demande", value: derogation.motif ?? "—", span: 2 },
               { label: "Date de dérogation", value: derogation.dateDerogation ?? "—" },
             ]}
@@ -108,7 +110,7 @@ export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubI
             </div>
           ) : null}
 
-          {isAdmin && derogation.actionRequired && derogation.id ? <RespondToDerogationAction clubId={clubId} derogationId={derogation.id} /> : null}
+          {isAdmin && derogation.actionRequired && derogation.id ? <RespondToDerogationAction key={derogation.checkedAt} clubId={clubId} derogationId={derogation.id} title={title} outcome={acceptedSentence(title, { ...derogation, matchDatetime })} /> : null}
         </div>
       ) : (
         <p className="type-meta">Aucune dérogation connue pour ce match pour l&apos;instant.</p>
@@ -131,7 +133,7 @@ export function DerogationCard({ clubId, matchId, derogation, isAdmin }: { clubI
             )
           ) : null}
           {/* "sur chaque rencontre faut un bouton 'Créer une dérogation'" (demande du club, 2026-09-28) — toujours disponible, indépendamment d'une dérogation déjà connue ou non pour ce match. */}
-          <CreateDerogationAction clubId={clubId} matchId={matchId} />
+          <CreateDerogationAction title={title} clubId={clubId} matchId={matchId} />
         </div>
       ) : null}
     </Card>

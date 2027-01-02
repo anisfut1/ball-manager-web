@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { StoreBadges } from "@/components/brand/StoreBadges";
 import { cn } from "@/components/ui/cn";
@@ -11,9 +10,6 @@ import type { LandingClub } from "./club-search";
 import styles from "./landing.module.css";
 // Unsplash, photo-1628779238951-be2c9f2a59f4 (licence Unsplash, usage commercial permis), marques du ballon remplacées par le logo BM.
 import hoop from "./panier.jpg";
-
-/** Police de cette page seulement (plan 32). */
-const inter = Inter({ subsets: ["latin"], axes: ["opsz"] });
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -33,7 +29,7 @@ function PhoneExample() {
       <div className="relative h-full overflow-hidden rounded-[46px] border-4 border-[#0b0b0c] bg-[#f3f4f7] px-3.5 pt-[52px]">
         <span className="absolute left-1/2 top-[11px] h-6 w-[84px] -translate-x-1/2 rounded-full bg-[#0b0b0c]" />
         <div className="rounded-[18px] bg-white p-4 shadow-[0_1px_3px_rgb(0_0_0/0.07)]">
-          <p className="text-[12.5px] font-medium text-[#b8460f]">Convocation · Lina</p>
+          <p className="text-[12.5px] font-medium text-[#b8460f]">Convocation, Lina</p>
           <p className="mt-0.5 text-[17px] font-semibold tracking-[-0.02em]">U13 F contre Étoile du Port</p>
           <p className="text-[12.5px] text-[#6e6e73]">Samedi, 15:00</p>
           <div className="my-3 flex flex-col gap-1.5 rounded-xl bg-[#f1f2f5] px-3 py-2.5 text-[13px] leading-normal">
@@ -51,7 +47,7 @@ function PhoneExample() {
 /** Page d'accueil de www.ball-manager.fr pour une personne non connectée (design-plans/32-page-d-accueil-publique.md). */
 export function Landing({ clubs }: { clubs: readonly LandingClub[] }) {
   return (
-    <div className={cn(inter.className, "flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[linear-gradient(#fbfbfd,#f5f5f7_800px)] text-[#1d1d1f]")}>
+    <div className={cn("flex min-h-dvh flex-1 flex-col overflow-x-clip bg-[linear-gradient(#fbfbfd,#f5f5f7_800px)] text-[#1d1d1f]")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <a href="#main" className="sr-only z-[80] rounded-full bg-white px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
 
@@ -101,7 +97,7 @@ export function Landing({ clubs }: { clubs: readonly LandingClub[] }) {
       </main>
 
       <footer className="mx-auto flex w-full flex-wrap items-center gap-x-6 px-5 pb-8 text-[13px] text-[#6e6e73] sm:w-[calc(100%-48px)] sm:max-w-[1072px] sm:border-t sm:border-[#dcdce0] sm:px-0 sm:pt-3">
-        <p className="w-full border-t border-[#dcdce0] pt-5 sm:mr-auto sm:w-auto sm:border-0 sm:pt-0">Ball Manager est indépendant de la FFBB</p>
+        <p className="w-full border-t border-[#dcdce0] pt-5 sm:mr-auto sm:w-auto sm:border-0 sm:pt-0">Ball Manager</p>
         {([["/support", "Aide"], ["/confidentialite", "Confidentialité"], ["/suppression-compte", "Supprimer mon compte"], ["/login", "Se connecter"]] as const).map(([href, label]) => (
           <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-[#1d1d1f] hover:underline">{label}</Link>
         ))}

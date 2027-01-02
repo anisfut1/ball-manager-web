@@ -36,7 +36,8 @@ npm run lint && npm run typecheck && npm test && npm run build
 | Une fonction, une page, l'appel API qu'elle fait | [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §3 et §4 |
 | Ce qui a changé, et quand | [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §10 |
 | Pourquoi un écran est fait ainsi | [`design-plans/`](../design-plans), un fichier par chantier |
-| Les règles visuelles | [`design-system/scsb/MASTER.md`](../design-system/scsb/MASTER.md) |
+| L'apparence : couleurs, texte, logo | [`design-system/scsb/MASTER.md`](../design-system/scsb/MASTER.md) |
+| Les règles d'interface, site et application | [`design-system/REGLES_UI.md`](../design-system/REGLES_UI.md) |
 | Les sessions et le raccourci installé sur le téléphone | [`PWA_SESSION.md`](PWA_SESSION.md) |
 | L'ancienne séparation site / API | [`MIGRATION_TO_API.md`](MIGRATION_TO_API.md) ; [`migration/`](migration/README.md) est le dossier d'octobre, plus tenu à jour |
 
@@ -73,7 +74,23 @@ Tous les plans 04 à 31 sont **faits et en ligne** (ceux de l'app, avec la versi
 | [34](../design-plans/34-une-seule-connexion.md) | Une seule connexion sur tout le site | **En ligne** ; lot 2 fait par le plan 36 |
 | [35](../design-plans/35-logos-stores.md) | Logos App Store et Google Play | **En ligne** |
 | [36](../design-plans/36-fin-connexion-unique.md) | Fin de la connexion unique (lot 2 du plan 34) | **Codé** ; reste la dernière étape du volet technique, trois jours au moins après la mise en ligne |
-| [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Codé** dans `ball-manager-app` ; à essayer sur un iPhone et un Android, puis mise à jour à distance |
+| [37](../design-plans/37-logo-anime-app.md) | Logo BM animé à l'ouverture de l'application | **Prêt** : essayé sur un iPhone et un Android le 31/12, envoi en attente |
+| [38](../design-plans/38-refonte-app-et-site.md) | Refaire l'application et le site avec la direction de la page d'accueil | **Validé.** Étape 1 (bases) codée sur la branche `claude/refonte-da`, **pas en ligne** : mise en ligne en une fois après l'étape 4. Étape 2 (familles) : les trois lots sont codés (onglets, Matchs, fiche de match ; accueil, résultats, équipe, planning, fiche joueur, tables et podium, sondage ; choix du club, connexion, profil). Étape 3 (coachs) : maquettes validées, les trois lots sont codés (entraînements, séance, appel ; convocation, relance, maillots ; sondages, dérogations). Étape 4 (club et administration) : les quatre lots sont codés. Ensuite : essai sur de vrais appareils, mise en ligne, puis étape 5 (emails, partage, stores). Tous les choix : [`CHOIX.md`](../design-system/CHOIX.md) |
+| [39](../design-plans/39-relance-au-choix-et-reservation.md) | Relancer quelques personnes ; réservation de salle pour les coordinateurs | **Validé**, codé dans la branche de refonte, avant l'essai sur téléphones |
+| [40](../design-plans/40-emails-partage-stores.md) | Emails, images de partage, fiche des stores (étape 5) | **Validé.** Images et page hors ligne codées ; emails sur une branche de l'API, **à fusionner le jour de la mise en ligne** ; captures des stores après l'essai |
+| [41](../design-plans/41-animations-de-chargement.md) | Animations de chargement : le logo au reflet, l'anneau fin | **Validé**, codé dans la branche de refonte |
+| [42](../design-plans/42-accueil-plus-court.md) | Accueil et tables, plus courts ; logo d'attente après 0,5 seconde | **Validé**, codé sur la branche `claude/accueil`, **pas en ligne**. Même chantier dans l'application |
+
+**Plan 38, à reprendre aux étapes suivantes** (relevé à la relecture de l'étape 1) :
+- étape 4, lot 1 (accueil, menu, Suivi) : fusionné dans la branche de refonte ;
+- fiche d'un match : l'API n'y dit pas qu'une réponse FBI est déjà en route ; elle refuse un second envoi, mais « Accepter » y reste actif après un rechargement. À ajouter à l'API ;
+- à décider : « Mes équipes » dans le filtre de l'espace club (le compte devrait dire quelles équipes il coache) ; hauteur du titre quand la page a des boutons, sur téléphone ;
+- étape 4, lot 2 (joueurs, fiche, accès, tables) : codé. Manques de l'API à décider : « Responsable des tables » n'est pas un rôle de la fiche ; une notification de table ne dit pas la semaine du match ;
+- étape 4, lot 3 (réglages, connexions, tâches, réservation) : codé. L'API ne donne ni date ni résultat par action FBI (la maquette en montrait) ; seules les mises à jour FFBB ont un historique ;
+- étape 4, lot 4 (sondages du club, plateforme, vouvoiement et mots partout) : codé. Le ton est porté par `FormalTone`, et deux tests empêchent le retour du tutoiement et des mots abandonnés ;
+- **à faire dans l'API** : elle ne relance jamais le coach qui envoie la relance d'un sondage d'équipe, mais le compte et le liste parmi les « Sans réponse » ; il peut donc se cocher, et le nombre annoncé dépasse d'un celui des personnes relancées ;
+- **à faire dans l'API au moment de la mise en ligne** : ses messages parlent encore de « Intégrations », « synchronisation » et « poste du club » ; les nouveaux mots sont « Connexions », « mise à jour » et « ordinateur du club » ;
+- à chaque écran : forme de la page pendant le chargement, textes de panne et confirmations selon `REGLES_UI.md`.
 
 Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé et scores par période (PR 123 à 127), protection contre les scripts étrangers (PR 117), Google (PR 118 et 129).
 
@@ -89,7 +106,10 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 | Les boutons FBI restent tous affichés | L'ordinateur du club les exécute |
 | Les anciens liens personnels s'arrêtent le 31 janvier 2027 | Chacun crée un compte |
 | On ne coupe pas ses notifications une par une | Proposé puis abandonné le 26/12 |
-| La page d'accueil ne ressemble pas à une page fabriquée par une IA | Ni slogan, ni colonnes d'arguments, ni titres en majuscules ; le logo animé fait l'identité. Style à part (verre, police Inter), pour cette page seulement |
+| Une même action se fait pareil partout | Un seul modèle de page de liste, un seul bouton de filtre, une seule confirmation : `REGLES_UI.md`. Une règle se change pour tous, ou se respecte |
+| Les choix du club sont écrits, avec leur raison | `design-system/CHOIX.md` : une proposition déjà refusée ne revient pas ; sert de base à l'application |
+| La couleur du club est rare | Boutons noirs ; elle reste sur le blason, les compteurs et « on attend ta réponse » |
+| La page d'accueil ne ressemble pas à une page fabriquée par une IA | Ni slogan, ni colonnes d'arguments, ni titres en majuscules ; le logo animé fait l'identité. Son style est devenu celui du site (plan 38) |
 | Le site ne propose plus de s'ajouter à l'écran d'accueil | L'app des stores le remplace ; les raccourcis existants marchent |
 | Une nouvelle version d'un outil attend 14 jours | Sauf correctif de sécurité (`.github/dependabot.yml`) |
 
@@ -100,6 +120,11 @@ Fait sans plan de ce dossier : feuilles e-Marque à récupérer, dépôt groupé
 2. **Suivre Google** : le plan du site a été déclaré le 31/12, vérifier qu'il est lu début janvier.
 
 **Ensuite**
+- **Étape 4** : l'astérisque des champs obligatoires a disparu partout ; écrire « (facultatif) » sur les champs d'administration qui le sont (fait : réglages au lot 3, ajout d'un club au lot 4).
+- **API** : couleur des clubs dans la liste publique, demandes refusées dans `accountPeople` (`CHOIX.md` §6).
+- **Mention « Ball Manager est indépendant de la FFBB »** : retirée à la demande du club (31/12). Elle n'était que dans le pied de la page d'accueil ; absente de l'application et de la fiche des stores. Ne pas la remettre. En ligne avec la refonte.
+- **Film de présentation (`video/`)** : ne se construit plus, plusieurs écrans qu'il montrait ont été refaits depuis l'étape 1. À refaire avec les nouveaux écrans, après la refonte. Ni le site ni ses contrôles n'en dépendent.
+- **PDF de réservation de salle : revoir sa présentation et ses informations**, demandé par le club le 02/01, une fois le design terminé (site et application, même feuille).
 - Plan 33, « Inscrire mon club » : un lien sera à ajouter sur la page d'accueil (plan 32).
 - Après le 31 janvier : retirer le code des anciens liens personnels.
 - Les constats ouverts de [`FONCTIONNALITES.md`](FONCTIONNALITES.md) §8 et §9.

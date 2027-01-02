@@ -31,6 +31,7 @@ export interface BookingGrid {
   teams: string[];
   days: BookingDay[];
   mainVenue: string | null;
+  /** Matchs qui ont besoin d'une salle : ni annulés ni reportés (ils restent barrés sur la feuille). */
   matchCount: number;
 }
 
@@ -65,8 +66,9 @@ export function shortVenue(label: string): string {
 export function parseBookingMonth(value: string | undefined, timeZone: string, now: Date): { year: number; month: number } {
   const match = /^(\d{4})-(\d{2})$/.exec(value ?? "");
   if (match) {
-    const month = Number(match[2]);
-    if (month >= 1 && month <= 12) return { year: Number(match[1]), month };
+    const [year, month] = [Number(match[1]), Number(match[2])];
+    // Hors de ces années, l'API refuserait la date et la page tomberait en erreur.
+    if (year >= 2000 && year <= 2100 && month >= 1 && month <= 12) return { year, month };
   }
   const p = partsIn(now, timeZone);
   return { year: p.year, month: p.month };
@@ -170,5 +172,5 @@ export function buildBookingGrid(input: { matches: MatchListItemDto[]; teams: st
     day.startsWeek = !!previous && (previous.weekday === 0 || Number(day.key.slice(8)) - Number(previous.key.slice(8)) > 1);
   });
 
-  return { monthLabel: monthLabel(year, month), teams: [...teams].sort(compareTeams), days: ordered, mainVenue, matchCount: inMonth.length };
+  return { monthLabel: monthLabel(year, month), teams: [...teams].sort(compareTeams), days: ordered, mainVenue, matchCount: inMonth.filter((m) => m.status !== "cancelled" && m.status !== "postponed").length };
 }

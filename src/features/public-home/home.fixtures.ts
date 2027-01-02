@@ -1,3 +1,4 @@
+import type { Replies } from "@/features/team-life/use-replies";
 import type { MyCoachChecklistDto } from "@/lib/api/coachTasks";
 import type { MatchListItemDto } from "@/lib/api/matches";
 import type { PublicHomeDto } from "@/lib/api/publicHome";
@@ -57,6 +58,9 @@ export const training = (id: string, team: Team, startsAt = "2099-01-07T17:30:00
   attendance: null,
   ...over,
 });
+
+/** Une réponse déjà connue, sans rien envoyer. */
+export const repliesOf = (value: string | null): Replies => ({ valueOf: () => value, seen: () => false, busy: () => false, failed: () => false, respond: async () => true, markSeen: () => undefined });
 
 const PERSON = { licencieId: "l1", firstName: "Lina" };
 

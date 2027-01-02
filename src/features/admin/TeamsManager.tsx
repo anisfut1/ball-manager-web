@@ -1,93 +1,99 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { AlertTriangle, Archive, ChevronRight, Plus, Shirt } from "lucide-react";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Plus, Shirt } from "lucide-react";
 import { StatusBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { SectionHeader } from "@/components/ui/PageHeader";
+import { IconButton } from "@/components/ui/Button";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
+import { RowLine } from "@/components/ui/RowLine";
 import { EmptyState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
 import type { TeamDto } from "@/lib/api/clubs";
-import { Fold } from "./Fold";
+import { rememberInUrl } from "@/lib/ui/remember-in-url";
+import { useSaved } from "@/lib/ui/use-saved";
+import { useToast } from "@/lib/ui/use-toast";
 import { classificationLabel, sortTeams } from "./teams";
 import { TeamSheet } from "./TeamSheet";
 
-function TeamRow({ team, onOpen }: { team: TeamDto; onOpen: () => void }) {
-  const classification = classificationLabel(team);
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface sm:px-5">
-        <Shirt aria-hidden className="size-4 shrink-0 text-accent-text" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-medium text-foreground">{team.name}</span>
-          <span className="type-meta">{classification ?? "La FFBB ne peut pas la reconnaître sans catégorie"}</span>
-        </span>
-        {classification ? null : (
-          <StatusBadge tone="warning" size="sm" icon={<AlertTriangle />}>
-            À compléter
-          </StatusBadge>
-        )}
-        <StatusBadge tone={team.active ? "success" : "neutral"} size="sm">
-          {team.active ? "Active" : "Inactive"}
-        </StatusBadge>
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
-      </button>
-    </li>
-  );
-}
-
 /**
- * Équipes du club. Elles arrivent de la FFBB ; on peut aussi en créer avant
- * leur engagement : la synchro les retrouve ensuite par catégorie, sexe et
- * numéro, jamais par le nom (docs/TEAMS.md du back).
+ * Équipes du club. Elles arrivent de la FFBB ; on peut aussi en créer avant leur engagement : elle les retrouve ensuite par
+ * catégorie, sexe et numéro, jamais par le nom (docs/TEAMS.md du back). `open` : équipe demandée par l'adresse (`?equipe=`).
  */
-export function TeamsManager({ clubId, teams, deletableIds }: { clubId: string; teams: TeamDto[]; deletableIds: string[] }) {
+export function TeamsManager({ clubId, teams: readTeams, deletableIds, open = null }: { clubId: string; teams: TeamDto[]; deletableIds: string[]; open?: string | null }) {
   const router = useRouter();
-  const [editing, setEditing] = useState<TeamDto | "new" | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | "new" | null>(open);
+  const [toast, setToast] = useToast();
+  const [teams, setTeams] = useSaved(readTeams);
   const sorted = sortTeams(teams);
-  const active = sorted.filter((team) => team.active);
   const disabled = sorted.filter((team) => !team.active);
-  const rows = (list: TeamDto[]) => list.map((team) => <TeamRow key={team.id} team={team} onOpen={() => setEditing(team)} />);
+  const view = useSearchParams().get("vue") === "desactivees" && disabled.length > 0 ? "off" : "on";
+  const shown = view === "off" ? disabled : sorted.filter((team) => team.active);
+  const team = teams.find((t) => t.id === editing) ?? null;
 
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toast]);
+  function close() {
+    setEditing(null);
+    if (open) rememberInUrl({ equipe: null });
+  }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {toast ? <Toast message={toast} /> : null}
-      <SectionHeader
-        title={`Équipes (${teams.length})`}
-        description="Ouvrez une équipe pour la renommer, la reclasser ou la désactiver"
-        action={
-          <Button variant="primary" icon={<Plus />} onClick={() => setEditing("new")}>
-            Nouvelle équipe
-          </Button>
-        }
-      />
-      {active.length > 0 ? (
-        <ul className="surface-card divide-y divide-border overflow-hidden">{rows(active)}</ul>
+      <div className="flex items-center gap-2">
+        {disabled.length > 0 ? (
+          <ChoiceSegments
+            label="Équipes affichées"
+            value={view}
+            onChange={(next) => rememberInUrl({ vue: next === "off" ? "desactivees" : null })}
+            className="min-w-0 flex-1 md:max-w-[18rem]"
+            items={[
+              { value: "on", label: "Actives" },
+              { value: "off", label: "Désactivées" },
+            ]}
+          />
+        ) : (
+          <p className="min-w-0 flex-1 px-1 text-[15px] text-muted md:flex-none">
+            {shown.length} équipe{shown.length > 1 ? "s" : ""}
+          </p>
+        )}
+        <IconButton label="Ajouter une équipe" variant="primary" size="lg" onClick={() => setEditing("new")}>
+          <Plus />
+        </IconButton>
+      </div>
+      {shown.length > 0 ? (
+        <ul className="surface-card divide-y divide-border px-5 sm:px-6">
+          {shown.map((t) => {
+            const classification = classificationLabel(t);
+            return (
+              <RowLine
+                key={t.id}
+                title={t.name}
+                detail={classification ?? "La FFBB ne peut pas la reconnaître sans catégorie"}
+                aside={
+                  classification ? null : (
+                    <StatusBadge tone="warning" size="sm">
+                      À compléter
+                    </StatusBadge>
+                  )
+                }
+                onOpen={() => setEditing(t.id)}
+              />
+            );
+          })}
+        </ul>
       ) : (
-        <EmptyState icon={<Shirt />} title={disabled.length > 0 ? "Aucune équipe active" : "Aucune équipe enregistrée pour l'instant"} compact />
+        <EmptyState icon={<Shirt />} title={disabled.length > 0 ? "Aucune équipe active" : "Aucune équipe pour l'instant"} description="Elles arrivent seules de la FFBB, dès que le club est engagé." compact />
       )}
-      {disabled.length > 0 ? (
-        <Fold icon={<Archive className="text-subtle" />} title="Équipes désactivées" count={disabled.length}>
-          <ul className="divide-y divide-border">{rows(disabled)}</ul>
-        </Fold>
-      ) : null}
-      {editing ? (
+      {editing === "new" || team ? (
         <TeamSheet
-          key={editing === "new" ? "new" : editing.id}
+          key={editing}
           clubId={clubId}
-          team={editing === "new" ? null : editing}
-          deletable={editing !== "new" && deletableIds.includes(editing.id)}
-          onClose={() => setEditing(null)}
-          onSaved={(message) => {
-            setEditing(null);
+          team={editing === "new" ? null : team}
+          deletable={team !== null && deletableIds.includes(team.id)}
+          onClose={close}
+          onSaved={(message, saved) => {
+            close();
+            if (saved) setTeams(teams.map((t) => (t.id === saved.id ? saved : t)));
             setToast(message);
             router.refresh();
           }}

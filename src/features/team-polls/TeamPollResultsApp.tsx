@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Trash2, Vote } from "lucide-react";
+import { Bell, Lock, RotateCcw, Trash2, Users, Vote } from "lucide-react";
 import { publicTeamPolls, type PollResultsDto, type TeamPollSummaryDto } from "@/lib/api/polls";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { useConfirm } from "@/components/ui/Dialog";
 import { FormMessage } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
@@ -13,13 +14,17 @@ import { BackButton, PageHeader, SectionHeader } from "@/components/ui/PageHeade
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Toast } from "@/components/ui/Toast";
-import { expectedCount, formatDateTime, percent, plural, pollHeading } from "@/features/polls/format";
+import { POLL_ROW, PollBars, PollFold, PollRowText } from "@/features/polls/detail-blocks";
+import { formatDateTime, plural, pollHeading, untilLabel } from "@/features/polls/format";
 import { canReopen } from "@/features/polls/reopen";
 import { RemindButton } from "@/features/polls/RemindButton";
 import { ResultsVisibilitySwitch } from "@/features/polls/ResultsVisibilitySwitch";
-import { ReminderHistory } from "@/features/polls/ReminderHistory";
+import { ReminderEntries } from "@/features/polls/ReminderHistory";
 import { ReopenPollAction } from "@/features/polls/ReopenPollAction";
+import type { PollRemindDto } from "@/lib/api/polls";
+import { useToast } from "@/lib/ui/use-toast";
 import { ApiError } from "@/lib/api/errors";
+import { CountsRow } from "@/features/team-life/CountsRow";
 import { CoachGate } from "./CoachGate";
 import { teamPollError, teamRemindError } from "./errors";
 import { teamPollsHref } from "./model";
@@ -35,6 +40,8 @@ type State = { kind: "loading" } | { kind: "missing" } | { kind: "failed"; messa
 function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: string; pollId: string; timezone: string; justSent: boolean; tokens: string[] }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [version, setVersion] = useState(0);
+  // Le bouton des personnes cochées disparaît une fois la relance partie : la page garde le message.
+  const [toast, setToast] = useToast();
   const reload = useCallback(() => setVersion((n) => n + 1), []);
 
   useEffect(() => {
@@ -90,27 +97,30 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
   const { results, summary } = state;
   const { totals } = results;
   const { heading, sub } = summary ? pollHeading(summary) : { heading: results.title?.trim() || "Sondage d'équipe", sub: null };
-  const end = results.open ? `Jusqu'au ${formatDateTime(results.closesAt, timezone)}` : `Clos le ${formatDateTime(summary?.closedAt ?? results.closesAt, timezone)}`;
+  const until = untilLabel(results.closesAt, timezone);
+  const end = results.open ? `Ouvert ${until.charAt(0).toLowerCase()}${until.slice(1)}` : `Clos le ${formatDateTime(summary?.closedAt ?? results.closesAt, timezone)}`;
+  const sent = results.reminders.used;
+
+  const remindProps = {
+    client: { remind: (id: string, body: PollRemindDto) => publicTeamPolls.remind(clubSlug, tokens, id, body) },
+    pollId,
+    quota: results.reminders,
+    timezone,
+    onReminded: reload,
+    describeError: teamRemindError,
+  };
 
   return (
     <div className="flex flex-col gap-6">
+      {toast ? <Toast message={toast} /> : null}
       <PageHeader
         back={back}
         title={heading}
+        description={sub ?? undefined}
         meta={
           <>
-            {summary?.teams.map((t) => (
-              <StatusBadge key={t.id} tone="neutral">
-                {t.name}
-              </StatusBadge>
-            ))}
-            <StatusBadge tone={results.open ? "info" : "neutral"}>{results.open ? "Ouvert" : "Clos"}</StatusBadge>
-          </>
-        }
-        description={
-          <>
-            {sub ? <span className="block text-foreground">{sub}</span> : null}
-            <span className="block">{end}</span>
+            <StatusBadge tone={results.open ? "success" : "neutral"}>{results.open ? "Ouvert" : "Clos"}</StatusBadge>
+            {summary?.teams.length ? <span className="text-sm text-muted">{summary.teams.map((t) => t.name).join(", ")}</span> : null}
           </>
         }
       />
@@ -119,79 +129,78 @@ function Loaded({ clubSlug, pollId, timezone, justSent, tokens }: { clubSlug: st
           Envoyé à {plural(totals.targeted, "personne")}, dont {plural(totals.reachable, "joignable")}.
         </Notice>
       ) : null}
-      <Actions clubSlug={clubSlug} pollId={pollId} timezone={timezone} tokens={tokens} results={results} onChanged={reload} />
 
-      <dl aria-label="Réponses reçues" className="surface-card grid grid-cols-3 divide-x divide-border">
-        <Stat label="Réponses" value={`${totals.answered}/${expectedCount(totals.answered, totals.noResponse)}`} />
-        <Stat label="Sans réponse" value={String(totals.noResponse)} />
-        <Stat label="Non joignables" value={String(totals.unreachableNoResponse)} />
-      </dl>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section aria-label="Réponses reçues" className="surface-card flex flex-col gap-[18px] p-5">
+            <CountsRow
+              items={[
+                { value: totals.answered, label: totals.answered > 1 ? "réponses" : "réponse" },
+                { value: totals.noResponse, label: "sans réponse" },
+                { value: totals.unreachableNoResponse, label: "sans compte" },
+              ]}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-border pt-4">
+              <div className="text-reflow min-w-0 flex-1 basis-40">
+                <p className="text-base font-semibold tracking-[-0.02em] text-foreground">{end}</p>
+                {results.nextAutoReminderAt ? <p className="text-sm text-muted">Relance automatique le {formatDateTime(results.nextAutoReminderAt, timezone)}</p> : null}
+              </div>
+              {results.open && totals.noResponse > 0 ? (
+                <RemindButton {...remindProps} count={totals.noResponse} label="Relancer" reasonBelow />
+              ) : null}
+            </div>
+          </section>
 
-      {results.answerType !== "text" && results.options.length > 0 ? (
-        <section aria-labelledby="bars-title" className="surface-card flex flex-col gap-4 p-4 sm:p-6">
-          <SectionHeader id="bars-title" title="Résultats" description={results.answerType === "multiple" ? "Part des personnes qui ont répondu. Plusieurs choix possibles." : undefined} />
-          <ul className="flex flex-col gap-4">
-            {results.options.map((o) => {
-              const pct = percent(o.count, totals.answered);
-              return (
-                <li key={o.id} className="flex flex-col gap-1.5">
-                  <p className="flex justify-between gap-3 text-sm">
-                    <span className="text-reflow font-medium text-foreground">{o.label}</span>
-                    <span className="type-numeric shrink-0 text-muted">
-                      {o.count} · {pct} %
-                    </span>
-                  </p>
-                  <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-surface-muted">
-                    <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
+          <section aria-labelledby="bars-title" className="surface-card flex flex-col gap-4 p-5">
+            <SectionHeader id="bars-title" title="Résultats" description={results.answerType === "multiple" ? "Part des personnes qui ont répondu. Plusieurs choix possibles" : undefined} />
+            {results.answerType === "text" ? <p className="text-[15px] text-muted">Réponses libres : elles se lisent dans « Qui a répondu quoi ».</p> : <PollBars options={results.options} answered={totals.answered} />}
+            <div className="border-t border-border pt-2">
+              <ResultsVisibilitySwitch
+                value={results.resultsVisibility}
+                label="Montrer les résultats à ceux qui ont répondu"
+                save={(next) => publicTeamPolls.setResultsVisibility(clubSlug, tokens, pollId, next)}
+              />
+            </div>
+          </section>
+        </div>
 
-      <ResultsVisibilitySwitch
-        value={results.resultsVisibility}
-        label="Montrer les résultats aux joueurs"
-        failure="Le réglage n'a pas été enregistré. Réessaie dans un instant."
-        save={(next) => publicTeamPolls.setResultsVisibility(clubSlug, tokens, pollId, next)}
-      />
-      <TeamPollRecipients results={results} load={loadRecipients} timezone={timezone} />
-      <ReminderHistory reminders={results.reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="surface-card divide-y divide-border px-5">
+            <PollFold icon={<Users />} title="Qui a répondu quoi" detail={`${plural(totals.answered, "réponse")}, ${totals.noResponse} sans réponse`}>
+              <TeamPollRecipients results={results} load={loadRecipients} timezone={timezone} remind={results.open && results.canManage !== false ? (people, label) => <RemindButton {...remindProps} count={people.length} label={label} people={people} variant="secondary" announce={setToast} /> : undefined} />
+            </PollFold>
+            <PollFold icon={<Bell />} title="Relances" detail={sent ? `${sent} sur ${results.reminders.max} envoyée${sent > 1 ? "s" : ""}` : "Aucune pour l'instant"}>
+              <ReminderEntries reminders={results.reminders} nextAutoAt={results.nextAutoReminderAt} timezone={timezone} />
+            </PollFold>
+          </div>
+          <Actions clubSlug={clubSlug} heading={heading} pollId={pollId} timezone={timezone} tokens={tokens} results={results} onChanged={reload} />
+        </div>
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1 p-3 sm:p-4">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="type-numeric text-[28px] leading-none text-foreground">{value}</dd>
-    </div>
-  );
-}
-
-function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { clubSlug: string; pollId: string; timezone: string; tokens: string[]; results: PollResultsDto; onChanged: () => void }) {
+function Actions({ clubSlug, heading, pollId, timezone, tokens, results, onChanged }: { clubSlug: string; pollId: string; timezone: string; tokens: string[]; results: PollResultsDto; /** Titre du sondage, nommé dans les confirmations. */ heading: string; onChanged: () => void }) {
   const router = useRouter();
   const [confirm, confirmDialog] = useConfirm();
   const [busy, setBusy] = useState<"close" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reopened, setReopened] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
   const { totals } = results;
 
   useEffect(() => {
-    if (!reopened) return;
-    const timer = setTimeout(() => setReopened(false), 4000);
+    if (!done) return;
+    const timer = setTimeout(() => setDone(null), 4000);
     return () => clearTimeout(timer);
-  }, [reopened]);
+  }, [done]);
 
   async function close() {
-    if (!(await confirm({ title: "Clore ce sondage ?", description: "Plus personne ne pourra répondre. Les réponses reçues sont conservées.", confirmLabel: "Clore" }))) return;
+    if (!(await confirm({ title: `Clore « ${heading} » ?`, description: "Plus personne ne pourra répondre. Les réponses reçues sont gardées.", confirmLabel: "Clore le sondage" }))) return;
     setBusy("close");
     setError(null);
     try {
       await publicTeamPolls.close(clubSlug, tokens, pollId);
+      setDone("Sondage clos");
     } catch (e) {
       setError(teamPollError(e, "Le sondage n'a pas pu être clos."));
     } finally {
@@ -202,8 +211,8 @@ function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { c
   }
 
   async function remove() {
-    const description = `${totals.answered > 1 ? `Ses ${totals.answered} réponses` : totals.answered === 1 ? "Sa réponse" : "Le sondage"} et son historique de relances seront effacés. Cette action est irréversible.`;
-    if (!(await confirm({ title: "Supprimer ce sondage ?", description, confirmLabel: "Supprimer", destructive: true }))) return;
+    const description = `${totals.answered > 1 ? `Ses ${totals.answered} réponses` : totals.answered === 1 ? "Sa réponse" : "Le sondage"} et ses relances seront effacés, pour tout le monde. C'est définitif.`;
+    if (!(await confirm({ title: `Supprimer « ${heading} » ?`, description, confirmLabel: "Supprimer le sondage", destructive: true }))) return;
     setBusy("delete");
     setError(null);
     try {
@@ -217,45 +226,40 @@ function Actions({ clubSlug, pollId, timezone, tokens, results, onChanged }: { c
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-start gap-2">
-        {results.open && totals.noResponse > 0 ? (
-          <RemindButton
-            client={{ remind: (id, body) => publicTeamPolls.remind(clubSlug, tokens, id, body) }}
-            pollId={pollId}
-            quota={results.reminders}
-            timezone={timezone}
-            count={totals.noResponse}
-            label={totals.noResponse === 1 ? "Relancer la personne sans réponse" : `Relancer les ${totals.noResponse} sans réponse`}
-            onReminded={onChanged}
-            describeError={teamRemindError}
-          />
-        ) : null}
+      <div className="surface-card divide-y divide-border px-5 [&_button>svg]:size-[21px]">
         {results.open ? (
-          <Button variant="secondary" icon={<Lock />} loading={busy === "close"} disabled={busy !== null} onClick={close}>
-            Clore
-          </Button>
+          <button type="button" disabled={busy !== null} aria-busy={busy === "close"} onClick={() => void close()} className={cn(POLL_ROW, "text-foreground disabled:opacity-50")}>
+            <Lock aria-hidden />
+            <PollRowText title={busy === "close" ? "Clôture…" : "Clore le sondage"} detail="Plus personne ne pourra répondre" />
+          </button>
         ) : null}
         {canReopen(results) ? (
           <ReopenPollAction
             pollId={pollId}
             closesAt={results.closesAt}
             timezone={timezone}
-            informal
+            trigger={(show) => (
+              <button type="button" onClick={show} className={cn(POLL_ROW, "text-foreground")}>
+                <RotateCcw aria-hidden />
+                <PollRowText title="Rouvrir le sondage" detail="Pour recevoir d'autres réponses" />
+              </button>
+            )}
             describeError={(e) => teamPollError(e, "Le sondage n'a pas pu être rouvert.")}
             reopen={(id, closesAt) => publicTeamPolls.reopen(clubSlug, tokens, id, closesAt)}
             onReopened={() => {
-              setReopened(true);
+              setDone("Sondage rouvert");
               onChanged();
             }}
           />
         ) : null}
-        <Button variant="danger-ghost" icon={<Trash2 />} loading={busy === "delete"} disabled={busy !== null} onClick={remove}>
-          Supprimer
-        </Button>
+        <button type="button" disabled={busy !== null} aria-busy={busy === "delete"} onClick={() => void remove()} className={cn(POLL_ROW, "text-danger disabled:opacity-50")}>
+          <Trash2 aria-hidden />
+          <PollRowText title={busy === "delete" ? "Suppression…" : "Supprimer le sondage"} />
+        </button>
       </div>
       {error ? <FormMessage tone="danger">{error}</FormMessage> : null}
       {confirmDialog}
-      {reopened ? <Toast message="Sondage rouvert" /> : null}
+      {done ? <Toast message={done} /> : null}
     </div>
   );
 }

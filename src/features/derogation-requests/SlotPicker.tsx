@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CalendarPlus, Clock3 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
+import { useLatestRef } from "@/components/ui/useLatestRef";
 import { cn } from "@/components/ui/cn";
+import { displayName } from "@/lib/ui/display-name";
 import { ApiError } from "@/lib/api/client";
 import type { ClubVenueDto, DerogationAvailabilityDto } from "@/lib/api/derogationRequests";
 import { derogationClient, type DerogationSource } from "./client";
-import { formatTime, localDateKey, upcomingWeekendDays, zonedIso } from "./labels";
+import { formatDayLongCapitalized, formatTime, localDateKey, upcomingWeekendDays, zonedIso } from "./labels";
 import { AwaySlots, VenuePlanning, type SlotSelection } from "./VenuePlanning";
+import { useSay } from "@/lib/ui/tone";
 
 export const AWAY_NOTICE = "Match à l'extérieur, le créneau devra être confirmé avec le club adverse.";
 export const PENDING_WARNING = "Une autre demande en cours vise ce créneau.";
@@ -22,7 +24,7 @@ export const PENDING_WARNING = "Une autre demande en cours vise ce créneau.";
  * puces, puis « Autre date » (jour de semaine possible). Toutes les dates
  * sont des jours du calendrier du club (`timezone`).
  */
-export function DateChooser({ timezone, value, onChange }: { timezone: string; value: string | null; onChange: (date: string) => void }) {
+export function DateChooser({ timezone, value, onChange }: { timezone: string; value: string | null; /** `null` : « Autre date » ouverte, rien de choisi encore. */ onChange: (date: string | null) => void }) {
   const days = useMemo(() => upcomingWeekendDays(new Date(), timezone, 6), [timezone]);
   const isOther = value !== null && !days.some((d) => d.date === value);
   const [showOther, setShowOther] = useState(isOther);
@@ -31,13 +33,15 @@ export function DateChooser({ timezone, value, onChange }: { timezone: string; v
     return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
   }, [timezone]);
 
+  const tile = "flex h-[74px] w-[66px] shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] transition-colors duration-150 lg:w-full";
+  const other = showOther || isOther;
   return (
     <div className="flex flex-col gap-4">
-      <ul aria-label="Week-ends à venir" className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-6">
+      <ul aria-label="Week-ends à venir" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 lg:mx-0 lg:grid lg:grid-cols-7 lg:px-0">
         {days.map((d) => {
-          const active = value === d.date;
+          const active = value === d.date && !showOther;
           return (
-            <li key={d.date}>
+            <li key={d.date} className="shrink-0">
               <button
                 type="button"
                 aria-pressed={active}
@@ -46,29 +50,29 @@ export function DateChooser({ timezone, value, onChange }: { timezone: string; v
                   setShowOther(false);
                   onChange(d.date);
                 }}
-                className={cn(
-                  "flex h-[72px] w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border transition-[background-color,border-color,box-shadow] duration-150",
-                  active ? "border-accent bg-accent [&_span]:text-accent-ink" : "border-border bg-surface-raised shadow-1 hover:border-border-strong",
-                )}
+                className={cn(tile, active ? "bg-foreground text-surface-raised" : "bg-surface-raised text-foreground hover:bg-surface-hover")}
               >
-                <span className={cn("text-xs font-medium", active ? "text-accent-text" : "text-subtle")}>{d.weekday}</span>
-                <span className="type-numeric text-xl font-medium leading-none text-foreground">{d.day}</span>
-                <span className="text-xs font-medium text-muted">{d.month}</span>
+                <span className={cn("text-xs", active ? "text-white/80" : "text-muted")}>{d.weekday === "SAM" ? "Sam." : "Dim."}</span>
+                <span className="type-numeric text-[21px] font-semibold leading-tight tracking-[-0.03em]">{d.day}</span>
+                <span className={cn("text-xs", active ? "text-white/80" : "text-muted")}>{d.month.toLowerCase()}</span>
               </button>
             </li>
           );
         })}
+        <li className="shrink-0 lg:col-span-2">
+          <button type="button" aria-pressed={other} onClick={() => {
+              setShowOther(true);
+              if (!showOther && !isOther) onChange(null);
+            }} className={cn(tile, "w-[92px] text-[15px] font-semibold tracking-[-0.02em]", other ? "bg-foreground text-surface-raised" : "bg-surface-raised text-foreground hover:bg-surface-hover")}>
+            Autre date
+          </button>
+        </li>
       </ul>
-
-      {showOther || isOther ? (
+      {other ? (
         <Field label="Autre date" hint="Un jour de semaine reste possible : la plage horaire n'est alors pas imposée">
-          {(props) => <Input {...props} type="date" min={tomorrow} value={isOther ? (value ?? "") : ""} onChange={(e) => e.target.value && onChange(e.target.value)} className="max-w-xs" />}
+          {(props) => <Input {...props} type="date" min={tomorrow} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className="max-w-xs" />}
         </Field>
-      ) : (
-        <Button variant="ghost" size="sm" icon={<CalendarPlus />} onClick={() => setShowOther(true)} className="self-start">
-          Choisir une date en semaine / Autre date
-        </Button>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -96,6 +100,7 @@ export function SlotChooser({
   value: SlotSelection | null;
   onChange: (selection: SlotSelection | null) => void;
 }) {
+  const say = useSay();
   const [reload, setReload] = useState(0);
   // Résultat indexé par requête : un changement de date affiche le squelette sans setState synchrone dans l'effet.
   const requestKey = `${matchId}|${date}|${reload}`;
@@ -110,7 +115,7 @@ export function SlotChooser({
         if (!cancelled) setLoaded({ key: requestKey, availability: result, error: null });
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoaded({ key: requestKey, availability: null, error: err instanceof ApiError ? err.message : "Impossible de charger les disponibilités." });
+        if (!cancelled) setLoaded({ key: requestKey, availability: null, error: err instanceof ApiError ? err.message : "À réessayer dans un instant." });
       });
     return () => {
       cancelled = true;
@@ -124,7 +129,7 @@ export function SlotChooser({
   if (error) {
     return (
       <ErrorState
-        title="Disponibilités indisponibles"
+        title="Créneaux indisponibles"
         description={error}
         action={
           <Button variant="secondary" onClick={() => setReload((n) => n + 1)}>
@@ -152,22 +157,23 @@ export function SlotChooser({
 
   return (
     <div className="flex flex-col gap-4">
+      <h2 className="type-section px-1 text-foreground">{formatDayLongCapitalized(`${date}T12:00:00Z`, "UTC")}</h2>
       {home ? null : <Notice tone="info">{AWAY_NOTICE}</Notice>}
-      {home && noRule ? <Notice tone="neutral">Aucune plage horaire n&apos;est définie par le club pour ce jour : choisis l&apos;heure qui convient, les conflits restent vérifiés.</Notice> : null}
+      {home && noRule ? <Notice tone="neutral">{say("Aucune plage horaire n'est définie par le club pour ce jour : choisis l'heure qui convient, les conflits restent vérifiés.", "Aucune plage horaire n'est définie par le club pour ce jour : choisissez l'heure qui convient, les conflits restent vérifiés.")}</Notice> : null}
       {home && !noRule ? (
-        <p className="type-meta">
-          Plage du club ce jour-là : <span className="type-numeric font-medium text-foreground">{availability.rules.earliestStart}</span> → <span className="type-numeric font-medium text-foreground">{availability.rules.latestStart}</span> (début du match) · durée prise en compte : {availability.rules.durationMinutes / 60} h.
+        <p className="px-1 text-sm text-muted">
+          Le club fait débuter les matchs entre {availability.rules.earliestStart} et {availability.rules.latestStart} ce jour-là. On compte {availability.rules.durationMinutes / 60} h par match.
         </p>
       ) : null}
 
       {home ? (
         availability.venues.length === 0 ? (
-          <EmptyState compact title="Aucun gymnase actif" description="L'administrateur du club doit activer au moins un gymnase (Administration → Membres & gymnases)" />
+          <EmptyState compact title="Aucun gymnase actif" description="L'administrateur du club doit activer au moins un gymnase (Réglages, Gymnases)" />
         ) : (
           <VenuePlanning availability={availability} selected={value} onSelect={onChange} localTime={localTime} />
         )
       ) : availability.awayCandidateStartTimes.length === 0 ? (
-        <p className="type-meta">Aucune heure suggérée ce jour-là : choisis une heure précise ci-dessous.</p>
+        <p className="type-meta">{say("Aucune heure suggérée ce jour-là : choisis une heure précise ci-dessous.", "Aucune heure suggérée ce jour-là : choisissez une heure précise ci-dessous.")}</p>
       ) : (
         <AwaySlots slots={availability.awayCandidateStartTimes} selected={value} onSelect={onChange} localTime={localTime} />
       )}
@@ -175,13 +181,14 @@ export function SlotChooser({
       {value && value.warnings.length > 0 ? <Notice tone="warning">{PENDING_WARNING} Le coordinateur arbitrera.</Notice> : null}
 
       <CustomTime
-        key={date}
+        key={`${matchId}|${date}`}
         source={source}
         matchId={matchId}
         date={date}
         timezone={timezone}
         venues={home ? (availability.venues.length ? availability.venues.map((v) => v.venue) : venues) : []}
         home={home}
+        current={value?.startAt ?? null}
         onSelect={onChange}
       />
     </div>
@@ -195,6 +202,7 @@ function CustomTime({
   timezone,
   venues,
   home,
+  current,
   onSelect,
 }: {
   source: DerogationSource;
@@ -203,6 +211,8 @@ function CustomTime({
   timezone: string;
   venues: ClubVenueDto[];
   home: boolean;
+  /** Heure choisie dans la liste. */
+  current: string | null;
   onSelect: (selection: SlotSelection) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -210,10 +220,19 @@ function CustomTime({
   const [venueId, setVenueId] = useState(venues[0]?.id ?? "");
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState<{ tone: "danger" | "success"; text: string } | null>(null);
+  // Jour ou match changé pendant la vérification : cette réponse ne concerne plus ce qui est à l'écran.
+  const chosen = useLatestRef(current);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   if (!open) {
     return (
-      <Button variant="ghost" size="sm" icon={<Clock3 />} onClick={() => setOpen(true)} className="self-start">
+      <Button size="lg" onClick={() => setOpen(true)}>
         Choisir une autre heure
       </Button>
     );
@@ -223,9 +242,12 @@ function CustomTime({
     if (!time) return;
     setChecking(true);
     setMessage(null);
+    const before = chosen.current;
     try {
       const startAt = zonedIso(date, time, timezone);
       const result = await derogationClient(source).checkSlot(matchId, startAt, home ? venueId || null : null);
+      // Une autre heure choisie dans la liste pendant ce temps : c'est elle qui compte.
+      if (!alive.current || chosen.current !== before) return;
       if (!result.ok) {
         setMessage({ tone: "danger", text: result.message ?? "Créneau impossible." });
         return;
@@ -240,7 +262,7 @@ function CustomTime({
         localEnd: formatTime(result.endAt, timezone),
         warnings: result.warnings,
       });
-      setMessage({ tone: "success", text: `Créneau disponible : ${formatTime(result.startAt, timezone)} → ${formatTime(result.endAt, timezone)}${venue && home ? `, ${venue.name}` : ""}.` });
+      setMessage({ tone: "success", text: `Créneau disponible : ${formatTime(result.startAt, timezone)} à ${formatTime(result.endAt, timezone)}${venue && home ? `, ${displayName(venue.name)}` : ""}` });
     } catch (err) {
       setMessage({ tone: "danger", text: err instanceof ApiError ? err.message : "Vérification impossible pour le moment." });
     } finally {
@@ -249,8 +271,8 @@ function CustomTime({
   }
 
   return (
-    <div className="surface-panel flex flex-col gap-3 p-4">
-      <p className="type-card text-foreground">Choisir une autre heure</p>
+    <div className="surface-card flex flex-col gap-3 p-5">
+      <p className="text-[17px] font-semibold tracking-[-0.025em] text-foreground">Choisir une autre heure</p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <Field label="Heure de début" className="sm:w-40">
           {(props) => <Input {...props} type="time" step={300} value={time} onChange={(e) => setTime(e.target.value)} />}
@@ -261,7 +283,7 @@ function CustomTime({
               <Select {...props} value={venueId} onChange={(e) => setVenueId(e.target.value)}>
                 {venues.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.name}
+                    {displayName(v.name)}
                   </option>
                 ))}
               </Select>

@@ -1,25 +1,34 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
-import type { PollAudiencePreviewDto, PollAudienceDto, PollCategoryDto, PollGroupDto, PollDto, CreatePollDto } from "@/lib/api/polls";
-import { Button, IconButton } from "@/components/ui/Button";
-import { ConfirmDialog } from "@/components/ui/Dialog";
-import { Checkbox, Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
-import { Notice } from "@/components/ui/Notice";
-import { Switch } from "@/components/ui/Switch";
-import { SectionHeader } from "@/components/ui/PageHeader";
+import { ArrowLeft, Plus, X } from "lucide-react";
+import type { CreatePollDto, PollAudienceDto, PollAudiencePreviewDto, PollCategoryDto, PollDto, PollGroupDto } from "@/lib/api/polls";
+import { Button } from "@/components/ui/Button";
+import { ChoiceSegments } from "@/components/ui/ChoiceSegments";
 import { cn } from "@/components/ui/cn";
+import { useConfirm } from "@/components/ui/Dialog";
+import { Field, FormMessage, Input, Textarea } from "@/components/ui/Field";
+import { Notice } from "@/components/ui/Notice";
+import { BackButton } from "@/components/ui/PageHeader";
+import { StepFoot } from "@/components/ui/Steps";
+import { Switch } from "@/components/ui/Switch";
 import { zonedIso } from "@/features/derogation-requests/labels";
+import { TeamTiles } from "@/features/licencies/TeamTiles";
+import { CountsRow } from "@/features/team-life/CountsRow";
+import { dateKeyOf, timeOf } from "@/features/team-life/labels";
+import { TeamGrid } from "@/features/teams/TeamGrid";
+import { useClubTimeHint } from "@/lib/ui/club-time";
+import { useLeaveGuard } from "@/lib/ui/use-leave-guard";
+import { useSteps } from "@/lib/ui/use-steps";
 import { autoReminderText } from "./auto-reminder";
-import { ChoiceSegments } from "./ChoiceSegments";
-import { audienceOf, audienceSummary, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
+import { audienceOf, audienceSummary, emptyForm, formFromPoll, MAX_DETAILS, MAX_OPTIONS, MAX_QUESTION, MAX_TITLE, MIN_OPTIONS, QUESTION_FIELDS, toFieldError, toPollBody, validate, type FieldErrors, type PollFormState } from "./form";
 import { formatDateTime, plural } from "./format";
 import { PhonePreview } from "./PhonePreview";
-import { ChoiceChip, PickerDisclosure, TextAction } from "./PickerDisclosure";
+import { ChoiceChip, TextAction } from "./ChoiceChip";
+import { closesAtFromPreset, REOPEN_PRESETS } from "./reopen";
 
-/** Équipe proposée : celles de `GET /polls/teams` (actives, avec au moins un licencié actif), `reachable` = joignables dans l'app. */
+/** Équipe proposée : celles de `GET /polls/teams` (actives, avec au moins une personne active), `reachable` = ont un compte. */
 export interface TeamChoice {
   id: string;
   name: string;
@@ -34,40 +43,67 @@ export interface PollFormClient {
 }
 
 const PREVIEW_DEBOUNCE_MS = 300;
+const NO_CATEGORY = "_none";
+/** Le compteur n'apparaît qu'à l'approche de la limite. */
+const counter = (value: string, max: number): string | undefined => (value.length > max * 0.8 ? `${value.length} sur ${max}` : undefined);
+const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
+/**
+ * Nouveau sondage du club, ou brouillon repris (plan 38). Téléphone : écrire, « Pour qui ? », puis l'aperçu d'où part
+ * l'envoi. Ordinateur : côte à côte. Rien ne part sans dire à combien de personnes.
+ */
 export function PollForm({ client, clubSlug, timezone, categories, groups, teams, initial }: { client: PollFormClient; clubSlug: string; timezone: string; categories: PollCategoryDto[]; groups: PollGroupDto[]; teams: TeamChoice[]; initial?: PollDto }) {
   const router = useRouter();
-  const [form, setForm] = useState<PollFormState>(() => (initial ? formFromPoll(initial, timezone) : emptyForm(new Date(), timezone)));
+  const [start] = useState<PollFormState>(() => (initial ? formFromPoll(initial, timezone) : emptyForm(new Date(), timezone)));
+  const [form, setForm] = useState(start);
   const [pollId, setPollId] = useState<string | null>(initial?.id ?? null);
-  const [submitted, setSubmitted] = useState(false);
+  /** Champs dont on montre les erreurs : ceux de l'étape qu'on a voulu quitter, ou tous. */
+  const [checked, setChecked] = useState<"none" | "question" | "all">("none");
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
   // Chiffres rattachés à l'audience qu'ils décrivent : périmés dès qu'elle change.
-  const [previewed, setPreviewed] = useState<{ key: string; value: PollAudiencePreviewDto } | null>(null);
+  const [previewed, setPreviewed] = useState<{ key: string; value: PollAudiencePreviewDto | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState<"save" | "send" | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [done, setDone] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
+  const formRef = useRef<HTMLFormElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
 
-  const errors: FieldErrors = { ...(submitted ? validate(form) : {}), ...serverErrors };
+  const now = new Date();
+  const closesAt = form.closeDate && form.closeTime ? zonedIso(form.closeDate, form.closeTime, timezone) : null;
+  const local = validate(form);
+  if (closesAt && Date.parse(closesAt) <= now.getTime()) local.closesAt = "La date de fin doit être à venir.";
+  const questionValid = QUESTION_FIELDS.every((field) => !local[field]);
+  const valid = Object.keys(local).length === 0;
+  const errors: FieldErrors = { ...(checked === "all" ? local : checked === "question" ? Object.fromEntries(QUESTION_FIELDS.flatMap((f) => (local[f] ? [[f, local[f]]] : []))) : {}), ...serverErrors };
+  const { step, go, back, rewind } = useSteps(3, busy ? 3 : !questionValid ? 1 : valid ? 3 : 2, title);
+
   const audience = useMemo(() => audienceOf(form), [form]);
   const audienceKey = JSON.stringify(audience);
+  const previewKey = `${audienceKey}#${attempt}`;
+  const current = previewed?.key === previewKey ? previewed : null;
+  const preview = current?.value ?? null;
+
+  useLeaveGuard(!done && form !== start, () => confirm({ title: "Quitter sans enregistrer ?", description: "Ce sondage n'est pas gardé. Vous pouvez aussi le garder en brouillon.", confirmLabel: "Quitter", cancelLabel: "Continuer à écrire" }));
 
   function change(patch: Partial<PollFormState>) {
-    setForm((current) => ({ ...current, ...patch }));
+    setForm((previous) => ({ ...previous, ...patch }));
     setServerErrors({});
   }
 
   // Chiffres de l'audience : rappelés à chaque changement, après 300 ms sans frappe.
   useEffect(() => {
-    const target = audienceKey ? (JSON.parse(audienceKey) as PollAudienceDto | null) : null;
+    const target = JSON.parse(audienceKey) as PollAudienceDto | null;
     if (!target) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       client.audiencePreview(target).then(
-        (result) => {
-          if (!cancelled) setPreviewed({ key: audienceKey, value: result });
-        },
+        (value) => !cancelled && setPreviewed({ key: previewKey, value }),
         (error: unknown) => {
           if (cancelled) return;
-          setServerErrors((current) => ({ ...current, ...toFieldError(error) }));
+          setPreviewed({ key: previewKey, value: null });
+          const known = toFieldError(error).audience;
+          if (known) setServerErrors((previous) => ({ ...previous, audience: known }));
         },
       );
     }, PREVIEW_DEBOUNCE_MS);
@@ -75,239 +111,279 @@ export function PollForm({ client, clubSlug, timezone, categories, groups, teams
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [audienceKey, client]);
+  }, [audienceKey, previewKey, client]);
 
-  async function persist(): Promise<PollDto | null> {
-    setSubmitted(true);
-    if (Object.keys(validate(form)).length > 0) return null;
+  /** Le premier champ en erreur reçoit le focus, une fois marqué `aria-invalid`. */
+  function check(scope: "question" | "all"): boolean {
+    setChecked((previous) => (previous === "all" ? previous : scope));
+    if (scope === "question" ? questionValid : valid) return true;
+    requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"] button')?.focus());
+    return false;
+  }
+
+  async function finish(action: "save" | "send") {
+    if (busy || !check("all")) return;
+    setBusy(action);
+    setServerErrors({});
     try {
       const body = toPollBody(form, timezone);
       const saved = pollId ? await client.update(pollId, body) : await client.create(body);
+      // Enregistré : un nouvel essai le modifie, il ne le recrée pas.
       setPollId(saved.id);
-      return saved;
+      if (action === "send") await client.send(saved.id);
+      setDone(true);
+      await rewind();
+      // `replace` : le retour arrière ne ramène jamais au formulaire d'un sondage déjà envoyé.
+      router.replace(`/c/${clubSlug}/sondages/${saved.id}${action === "send" ? "?envoye=1" : ""}`);
+      // Pages gardées 30 s : sans relecture, l'ancien brouillon reviendrait.
+      router.refresh();
     } catch (error) {
       setServerErrors(toFieldError(error));
-      return null;
+      setBusy(null);
     }
   }
 
-  async function saveDraft() {
-    setBusy("save");
-    const saved = await persist();
-    setBusy(null);
-    if (saved) router.push(`/c/${clubSlug}/sondages/${saved.id}`);
-  }
-
-  function askToSend() {
-    setSubmitted(true);
-    if (Object.keys(validate(form)).length > 0) return;
-    setConfirming(true);
-  }
-
-  async function send() {
-    setConfirming(false);
-    setBusy("send");
-    const saved = await persist();
-    if (saved) {
-      try {
-        await client.send(saved.id);
-        router.push(`/c/${clubSlug}/sondages/${saved.id}`);
-        return;
-      } catch (error) {
-        setServerErrors(toFieldError(error));
-      }
-    }
-    setBusy(null);
-  }
-
-  const preview = previewed && previewed.key === audienceKey ? previewed.value : null;
-  const reachable = preview?.reachable ?? null;
-  const closesAt = form.closeDate && form.closeTime ? zonedIso(form.closeDate, form.closeTime, timezone) : null;
+  /** Refus de l'API sur un champ d'une autre étape : sur téléphone, ce champ est caché, la raison s'écrit donc aussi près du bouton. */
+  const refused = (shown: readonly (keyof FieldErrors)[]) => Object.entries(serverErrors).find(([field, text]) => text && field !== "action" && !shown.includes(field as keyof FieldErrors))?.[1];
+  const wideFailure = errors.action ?? ((checked === "all" && !valid) || refused([]) ? "Corrigez les champs en rouge." : undefined);
+  /** Téléphone : dans la barre des boutons, qui recouvrirait un message placé au-dessus d'elle. */
+  const phoneFailure = (text: string | undefined) =>
+    text ? (
+      <div className="px-2 pb-1 lg:hidden">
+        <FormMessage tone="danger">{text}</FormMessage>
+      </div>
+    ) : null;
+  const clubTime = useClubTimeHint(timezone);
   const closesLabel = closesAt ? formatDateTime(closesAt, timezone) : null;
-  const reminder = autoReminderText(closesAt, new Date(), timezone);
-  const summary = audienceSummary(form, categories, groups, teams);
-  const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+  const reminder = autoReminderText(closesAt, now, timezone);
+  const summary = form.audienceType === "all" ? "tout le club" : audienceSummary(form, categories, groups, teams).label;
+  const heading = initial ? "Modifier le brouillon" : "Nouveau sondage";
+  const onlyPhone = (shown: number) => (step === shown ? undefined : "max-lg:hidden");
+  const draftButton = (
+    <Button size="lg" loading={busy === "save"} disabled={busy !== null} onClick={() => void finish("save")}>
+      Garder en brouillon
+    </Button>
+  );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-      <form
-        noValidate
-        onSubmit={(event) => event.preventDefault()}
-        className="surface-card flex flex-col divide-y divide-border"
-        aria-label={initial ? "Modifier le sondage" : "Nouveau sondage"}
-      >
-        <section className="flex flex-col gap-4 p-4 sm:p-6">
-          <SectionHeader title="Question" />
-          <Field label="Titre" required error={errors.title} hint={`${form.title.length}/${MAX_TITLE} · Court, visible sur la carte du sondage (ex. Tournoi de Noël).`}>
-            {(props) => <Input {...props} value={form.title} onChange={(e) => change({ title: e.target.value })} />}
-          </Field>
-          <Field label="Intitulé" required error={errors.question} hint={`${form.question.length} / ${MAX_QUESTION}`}>
-            {(props) => <Input {...props} value={form.question} maxLength={MAX_QUESTION + 50} onChange={(e) => change({ question: e.target.value })} />}
-          </Field>
-          <Field label="Précisions" optional error={errors.details} hint={`${form.details.length} / ${MAX_DETAILS}`}>
-            {(props) => <Textarea {...props} value={form.details} onChange={(e) => change({ details: e.target.value })} />}
-          </Field>
-        </section>
-
-        <section className="flex flex-col gap-4 p-4 sm:p-6">
-          <SectionHeader title="Réponses" />
-          <ChoiceSegments
-            label="Type de réponse"
-            value={form.answerType}
-            onChange={(answerType) => change({ answerType })}
-            items={[
-              { value: "single", label: "Choix unique" },
-              { value: "multiple", label: "Choix multiple" },
-              { value: "text", label: "Texte libre" },
-            ]}
-          />
-          {form.answerType === "text" ? (
-            <p className="type-meta">Chaque licencié répond par un court texte. Aucun choix à prévoir.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <ul className="flex flex-col gap-2">
-                {form.options.map((option, index) => (
-                  <li key={index} className="flex items-center gap-2">
-                    <Input aria-label={`Choix ${index + 1}`} aria-invalid={errors.options ? true : undefined} value={option} onChange={(e) => change({ options: form.options.map((o, i) => (i === index ? e.target.value : o)) })} />
-                    {form.options.length > 2 ? (
-                      <IconButton label={`Retirer le choix ${index + 1}`} onClick={() => change({ options: form.options.filter((_, i) => i !== index) })}>
-                        <X strokeWidth={1.5} />
-                      </IconButton>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-              {errors.options ? (
-                <p role="alert" className="text-[13px] font-medium text-danger">
-                  {errors.options}
-                </p>
-              ) : null}
-              <Button variant="ghost" size="sm" className="self-start" icon={<Plus />} disabled={form.options.length >= MAX_OPTIONS} onClick={() => change({ options: [...form.options, ""] })}>
-                Ajouter un choix
-              </Button>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        {step > 1 ? (
+          <button type="button" onClick={back} className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1.5 px-2 text-[15px] font-medium text-muted hover:text-foreground lg:hidden">
+            <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+            {step === 2 ? "Le sondage" : "Pour qui ?"}
+          </button>
+        ) : null}
+        <BackButton href={initial ? `/c/${clubSlug}/sondages/${initial.id}` : `/c/${clubSlug}/sondages`} label={initial ? "Brouillon" : "Sondages"} className={step > 1 ? "max-lg:hidden" : undefined} />
+        <h1 ref={title} tabIndex={-1} className="type-title scroll-mt-24 text-foreground outline-none">
+          <span className={step > 1 ? "max-lg:hidden" : undefined}>{heading}</span>
+          {step > 1 ? <span className="lg:hidden">{step === 2 ? "Pour qui ?" : "Tout est bon ?"}</span> : null}
+        </h1>
+      </div>
+      <fieldset disabled={busy !== null} className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <form
+          ref={formRef}
+          noValidate
+          aria-label={heading}
+          className={cn("flex min-w-0 flex-col gap-4", step === 3 && "max-lg:hidden")}
+          onSubmit={(event) => {
+            event.preventDefault();
+            // Ordinateur : l'aperçu est déjà à côté, Entrée ne fait que vérifier.
+            if (window.matchMedia("(min-width: 1024px)").matches) check("all");
+            else if (check(step === 1 ? "question" : "all")) go(step + 1);
+          }}
+        >
+          <div className={cn("flex flex-col gap-4", onlyPhone(1))}>
+            <div className="surface-card flex flex-col gap-5 p-5">
+              <Field label="Titre" required error={errors.title} hint={counter(form.title, MAX_TITLE) ?? "Court, comme « Tournoi de Noël »"}>
+                {(props) => <Input {...props} variant="soft" value={form.title} onChange={(e) => change({ title: e.target.value })} />}
+              </Field>
+              <Field label="Question" required error={errors.question} hint={counter(form.question, MAX_QUESTION)}>
+                {(props) => <Input {...props} variant="soft" value={form.question} onChange={(e) => change({ question: e.target.value })} />}
+              </Field>
+              <Field label="Précisions" optional error={errors.details} hint={counter(form.details, MAX_DETAILS)}>
+                {(props) => <Textarea {...props} variant="soft" value={form.details} onChange={(e) => change({ details: e.target.value })} />}
+              </Field>
             </div>
-          )}
-        </section>
 
-        <section className="flex flex-col gap-4 p-4 sm:p-6">
-          <SectionHeader title="Destinataires" />
-          <ChoiceSegments
-            label="Destinataires"
-            value={form.audienceType}
-            onChange={(audienceType) => change({ audienceType })}
-            items={[
-              { value: "all", label: "Tous les licenciés" },
-              { value: "categories", label: "Par catégorie" },
-              { value: "teams", label: "Certaines équipes" },
-            ]}
-          />
-          {form.convertedFromStaff ? <Notice tone="info">Ce brouillon visait l&apos;ancien groupe Staff : il est converti en Staff + Coachs.</Notice> : null}
-          {form.audienceType === "categories" ? (
-            <PickerDisclosure title="Catégories visées" count={summary.count} summary={summary.label}>
-              <div role="group" aria-label="Encadrement" className="flex flex-col gap-2">
-                <p className="type-meta">Encadrement</p>
-                <div className="flex flex-wrap gap-2">
-                  {groups.map((g) => (
-                    <ChoiceChip key={g.group} on={form.groups.includes(g.group)} label={g.label} count={g.count} onClick={() => change({ groups: toggle(form.groups, g.group) })} />
-                  ))}
+            <section aria-labelledby="poll-answers" className="surface-card flex flex-col gap-4 p-5">
+              <h2 id="poll-answers" className="type-section text-foreground">
+                Réponse
+              </h2>
+              <ChoiceSegments
+                label="Type de réponse"
+                value={form.answerType}
+                onChange={(answerType) => change({ answerType })}
+                items={[
+                  { value: "single", label: "Un choix" },
+                  { value: "multiple", label: "Plusieurs" },
+                  { value: "text", label: "Texte libre" },
+                ]}
+              />
+              {form.answerType === "text" ? (
+                <p className="text-sm text-muted">Chacun répond par un court texte. Aucun choix à prévoir.</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <ul className="flex flex-col gap-2">
+                    {form.options.map((option, index) => (
+                      <li key={index} className="relative">
+                        <Input
+                          variant="soft"
+                          className={form.options.length > MIN_OPTIONS ? "pr-14" : undefined}
+                          aria-label={`Choix ${index + 1}`}
+                          placeholder={`Choix ${index + 1}`}
+                          aria-invalid={errors.options ? true : undefined}
+                          value={option}
+                          onChange={(e) => change({ options: form.options.map((o, i) => (i === index ? e.target.value : o)) })}
+                        />
+                        {form.options.length > MIN_OPTIONS ? (
+                          <button type="button" aria-label={`Retirer le choix ${index + 1}`} onClick={() => change({ options: form.options.filter((_, i) => i !== index) })} className="absolute right-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-foreground">
+                            <X aria-hidden className="size-[18px]" />
+                          </button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <FieldError message={errors.options} />
+                  <Button variant="ghost" className="-ml-2 self-start" icon={<Plus />} disabled={form.options.length >= MAX_OPTIONS} onClick={() => change({ options: [...form.options, ""] })}>
+                    Ajouter un choix
+                  </Button>
                 </div>
-                <p className="type-meta">Staff : admins et coordinateurs. Coachs : licenciés qui coachent au moins une équipe.</p>
-              </div>
-              <div role="group" aria-label="Catégories d'âge" className="flex flex-col gap-2">
-                <p className="type-meta">Catégories d&apos;âge</p>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((c) => (
-                    <ChoiceChip key={String(c.category)} on={form.categories.includes(c.category)} label={c.label} count={c.count} onClick={() => change({ categories: toggle(form.categories, c.category) })} />
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <TextAction onClick={() => change({ categories: categories.map((c) => c.category), groups: groups.map((g) => g.group) })}>Tout sélectionner</TextAction>
-                <TextAction onClick={() => change({ categories: [], groups: [] })}>Effacer</TextAction>
-              </div>
-            </PickerDisclosure>
-          ) : null}
-          {form.audienceType === "teams" ? (
-            <PickerDisclosure title="Équipes visées" count={summary.count} summary={summary.label}>
-              <div role="group" aria-label="Équipes" className="grid gap-x-4 sm:grid-cols-2">
-                {teams.length === 0 ? <p className="type-meta sm:col-span-2">Aucune équipe n&apos;a de licencié actif pour l&apos;instant.</p> : null}
-                {teams.map((team) => (
-                  <Checkbox
-                    key={team.id}
-                    label={
-                      <>
-                        {team.name}
-                        {team.reachable !== undefined ? <span className="ml-2 text-xs font-normal text-muted">{plural(team.reachable, "joignable")}</span> : null}
-                      </>
-                    }
-                    checked={form.teamIds.includes(team.id)} onChange={() => change({ teamIds: toggle(form.teamIds, team.id) })} />
+              )}
+            </section>
+
+            <section aria-labelledby="poll-end" className="surface-card flex flex-col gap-4 p-5">
+              <h2 id="poll-end" className="type-section text-foreground">
+                Fin du sondage
+              </h2>
+              <div role="group" aria-label="Raccourcis" className="flex flex-wrap gap-2 [&>button]:h-11 [&>button]:px-4 [&>button]:text-[15px]">
+                {REOPEN_PRESETS.map((preset) => (
+                  <ChoiceChip
+                    key={preset.id}
+                    on={false}
+                    label={preset.label}
+                    onClick={() => {
+                      const iso = closesAtFromPreset(preset.id, new Date());
+                      change({ closeDate: dateKeyOf(iso, timezone), closeTime: timeOf(iso, timezone) });
+                    }}
+                  />
                 ))}
               </div>
-            </PickerDisclosure>
-          ) : null}
-          {form.audienceType === "teams" ? <p className="type-meta">Les joueurs, leurs parents et tous les coachs de ces équipes reçoivent le sondage.</p> : null}
-          {errors.audience ? (
-            <p role="alert" className="text-[13px] font-medium text-danger">
-              {errors.audience}
-            </p>
-          ) : null}
-          <dl aria-label="Effectifs de l'audience" className="grid grid-cols-3 divide-x divide-border rounded-[var(--radius-md)] border border-border">
-            <Count label="Licenciés ciblés" value={preview?.targeted ?? null} />
-            <Count label="Joignables dans l'app" value={preview?.reachable ?? null} />
-            <Count label="Sans compte rattaché" value={preview?.unreachable ?? null} warning />
-          </dl>
-          {form.audienceType === "categories" ? <p className="type-meta">Une personne présente dans plusieurs choix (un coach qui joue en U18, par exemple) ne reçoit le sondage qu&apos;une fois.</p> : null}
-          <Notice tone="info">Un licencié mineur reçoit le sondage via les comptes de ses parents. Les licenciés sans compte apparaîtront dans « Non joignables ».</Notice>
-        </section>
-
-        <section className="flex flex-col gap-4 p-4 sm:p-6">
-          <SectionHeader title="Clôture et relances" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Date de fin" required error={errors.closesAt} hint={`Heure de ${timezone}`}>
-              {(props) => <Input {...props} type="date" value={form.closeDate} onChange={(e) => change({ closeDate: e.target.value })} />}
-            </Field>
-            <Field label="Heure de fin" required>
-              {(props) => <Input {...props} type="time" value={form.closeTime} onChange={(e) => change({ closeTime: e.target.value })} />}
-            </Field>
+              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
+                <Field label="Date de fin" required error={errors.closesAt} hint={clubTime}>
+                  {(props) => <Input {...props} variant="soft" type="date" value={form.closeDate} onChange={(e) => change({ closeDate: e.target.value })} />}
+                </Field>
+                <Field label="Heure de fin" required>
+                  {(props) => <Input {...props} variant="soft" type="time" value={form.closeTime} onChange={(e) => change({ closeTime: e.target.value })} />}
+                </Field>
+              </div>
+              <Switch label="Relance automatique" description={reminder.text} disabled={reminder.tooShort} checked={form.autoRemind && !reminder.tooShort} onChange={(autoRemind) => change({ autoRemind })} />
+              <Switch label="Montrer les résultats à ceux qui ont répondu" description="Les totaux seulement, jamais les noms. Désactivé : seuls les administrateurs et les coordinateurs les voient." checked={form.resultsVisibility === "respondents"} onChange={(on) => change({ resultsVisibility: on ? "respondents" : "staff" })} />
+            </section>
           </div>
-          <Switch label="Relance automatique" description={reminder.text} disabled={reminder.tooShort} checked={form.autoRemind && !reminder.tooShort} onChange={(autoRemind) => change({ autoRemind })} />
-          <Switch label="Montrer les résultats aux répondants" description="Les totaux seulement, jamais les noms. Désactivé : seuls les responsables du club les voient." checked={form.resultsVisibility === "respondents"} onChange={(on) => change({ resultsVisibility: on ? "respondents" : "staff" })} />
-        </section>
 
-        <footer className="flex flex-col gap-3 p-4 sm:p-6">
-          {errors.action ? <FormMessage tone="danger">{errors.action}</FormMessage> : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="secondary" loading={busy === "save"} disabled={busy !== null} onClick={saveDraft}>
-              Enregistrer le brouillon
+          <section aria-labelledby="poll-audience" className={cn("surface-card flex flex-col gap-5 p-5", onlyPhone(2))}>
+            <h2 id="poll-audience" className="type-section text-foreground max-lg:sr-only">
+              Pour qui ?
+            </h2>
+            <ChoiceSegments
+              label="Destinataires"
+              value={form.audienceType}
+              onChange={(audienceType) => change({ audienceType })}
+              items={[
+                { value: "all", label: "Tout le club" },
+                { value: "categories", label: "Catégories" },
+                { value: "teams", label: "Équipes" },
+              ]}
+            />
+            {form.convertedFromStaff ? <Notice tone="info">Ce brouillon visait l&apos;ancien groupe Staff : il est converti en Staff et Coachs.</Notice> : null}
+            <div data-invalid={errors.audience ? true : undefined} className="flex flex-col gap-5 empty:hidden">
+              {form.audienceType === "categories" ? (
+                <>
+                  <TeamTiles legend="Encadrement" description="Staff : administrateurs et coordinateurs. Coachs : ceux qui ont au moins une équipe." teams={groups.map((g) => ({ id: g.group, label: g.label, hint: String(g.count) }))} selected={form.groups} onToggle={(id) => change({ groups: toggle(form.groups, groups.find((g) => g.group === id)!.group) })} />
+                  <TeamTiles legend="Catégories" teams={categories.map((c) => ({ id: c.category ?? NO_CATEGORY, label: c.label, hint: String(c.count) }))} selected={form.categories.map((c) => c ?? NO_CATEGORY)} onToggle={(id) => change({ categories: toggle(form.categories, id === NO_CATEGORY ? null : id) })} />
+                  <div className="flex gap-5">
+                    <TextAction onClick={() => change({ categories: categories.map((c) => c.category), groups: groups.map((g) => g.group) })}>Tout choisir</TextAction>
+                    <TextAction onClick={() => change({ categories: [], groups: [] })}>Effacer</TextAction>
+                  </div>
+                </>
+              ) : null}
+              {form.audienceType === "teams" ? (
+                teams.length ? (
+                  <TeamGrid teams={teams.map((t) => ({ id: t.id, label: t.name, hint: t.reachable === undefined ? undefined : plural(t.reachable, "joignable") }))} selected={form.teamIds} onToggle={(id) => change({ teamIds: toggle(form.teamIds, id) })} />
+                ) : (
+                  <p className="text-[15px] text-muted">Aucune équipe n&apos;a de joueur pour l&apos;instant.</p>
+                )
+              ) : null}
+            </div>
+            <FieldError message={errors.audience} />
+            {audience ? (
+              <div className="flex flex-col gap-3 border-t border-border pt-5">
+                <section aria-label="Combien de personnes">
+                  <CountsRow
+                    items={[
+                      { value: preview?.targeted ?? null, label: "personnes" },
+                      { value: preview?.reachable ?? null, label: "joignables" },
+                      { value: preview?.unreachable ?? null, label: "sans compte" },
+                    ]}
+                  />
+                </section>
+                {current && !preview && !errors.audience ? <CountFailed onRetry={() => setAttempt((n) => n + 1)} /> : null}
+                <p className="text-reflow text-sm text-muted">Les parents reçoivent pour leurs enfants{form.audienceType === "teams" ? ", et les coachs de ces équipes aussi" : ""}. Chacun ne le reçoit qu&apos;une fois.</p>
+              </div>
+            ) : null}
+          </section>
+
+          <StepFoot>
+            {step === 2 ? phoneFailure(errors.action ?? refused(["audience"])) : null}
+            <Button type="submit" variant="primary" size="lg">
+              {step === 1 ? "Continuer" : "Voir l'aperçu"}
             </Button>
-            <Button variant="primary" loading={busy === "send"} disabled={busy !== null} onClick={askToSend}>
-              {reachable === null ? "Envoyer" : `Envoyer pour ${plural(reachable, "licencié")}`}
+            {step === 2 ? draftButton : null}
+          </StepFoot>
+        </form>
+
+        <div className={cn("flex min-w-0 flex-col gap-4 lg:sticky lg:top-24", step !== 3 && "max-lg:hidden")}>
+          <PhonePreview title={form.title} question={form.question} answerType={form.answerType} options={form.options} closesLabel={closesLabel} />
+          <div className="empty:hidden max-lg:hidden">{wideFailure ? <FormMessage tone="danger">{wideFailure}</FormMessage> : null}</div>
+          <StepFoot always>
+            <div className="text-reflow px-1 text-sm text-muted">
+              {summary ? <p className="font-medium text-foreground">Pour {summary}</p> : null}
+              {preview ? (
+                `${plural(preview.reachable, "personne")} ${preview.reachable > 1 ? "recevront" : "recevra"} une notification. Vous ne pourrez plus modifier le sondage.`
+              ) : current ? (
+                <CountFailed onRetry={() => setAttempt((n) => n + 1)} />
+              ) : audience ? (
+                "On compte les personnes concernées…"
+              ) : (
+                "Choisissez à qui l'envoyer."
+              )}
+            </div>
+            {step === 3 ? phoneFailure(errors.action ?? refused([])) : null}
+            <Button variant="primary" size="lg" loading={busy === "send"} disabled={busy !== null || (valid && !preview)} onClick={() => void finish("send")}>
+              {busy === "send" ? "Envoi…" : "Envoyer le sondage"}
             </Button>
-          </div>
-        </footer>
-      </form>
-
-      <aside className="lg:sticky lg:top-6">
-        <PhonePreview title={form.title} question={form.question} answerType={form.answerType} options={form.options} closesLabel={closesLabel} />
-      </aside>
-
-      <ConfirmDialog
-        open={confirming}
-        title="Envoyer ce sondage ?"
-        description={`${reachable === null ? "Les licenciés joignables" : `${plural(reachable, "licencié joignable", "licenciés joignables")}`} recevront une notification. Il ne pourra plus être modifié.`}
-        confirmLabel="Envoyer"
-        onConfirm={send}
-        onCancel={() => setConfirming(false)}
-      />
+            {draftButton}
+          </StepFoot>
+        </div>
+      </fieldset>
+      {confirmDialog}
     </div>
   );
 }
 
-function Count({ label, value, warning }: { label: string; value: number | null; warning?: boolean }) {
+function CountFailed({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="flex flex-col gap-1 p-3 sm:p-4">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className={cn("type-numeric text-[28px] leading-none", warning ? "text-warning" : "text-foreground")}>{value ?? "—"}</dd>
-    </div>
+    <p role="alert" className="text-sm text-danger">
+      Le nombre de personnes n&apos;a pas pu être lu. <TextAction onClick={onRetry}>Réessayer</TextAction>
+    </p>
   );
+}
+
+function FieldError({ message }: { message: string | undefined }) {
+  return message ? (
+    <p role="alert" className="text-[13px] font-medium text-danger">
+      {message}
+    </p>
+  ) : null;
 }

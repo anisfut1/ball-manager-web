@@ -1,45 +1,48 @@
-# Ball Manager — Design System (MASTER)
+# Ball Manager : l'apparence (MASTER)
 
-> **Refonte v3 (2026-12-03), « le tableau d'affichage ».** Ce qui suit est remplacé sur ces points :
-> neutres froids (`#f3f4f7`, encre `#0b1220`), blocs nuit (`--night*`, classes `.board` et `.night-scope`)
-> pour la barre latérale, le prochain match et le score ; une seule famille, Archivo variable
-> (chiffres en largeur 78 %, noms d'équipe du tableau en capitales étroites `.team-caps`) ;
-> mouvement à ressort (`--ease-spring`, 650 ms) pour les entrées, pressions, onglets et le compte à rebours ;
-> squelettes avec reflet, en-têtes floutés. Les valeurs font foi dans `src/app/globals.css`.
+> **Direction du 31/12/2026 (plan [38](../../design-plans/38-refonte-app-et-site.md)).** Remplace « la feuille de match » et « le
+> tableau d'affichage » : plus de bloc bleu nuit, plus de bordure de carte, plus d'orange sur les boutons.
+>
+> - **Ici : l'apparence** (couleurs, texte, formes, logo). Les valeurs font foi dans `src/app/globals.css`.
+> - **Les comportements** (modèle de page, filtre, confirmation, messages, mots, dates, états) : [`REGLES_UI.md`](../REGLES_UI.md), pour le site **et** l'application.
+> - **Pourquoi ces choix, et le détail de chaque écran** (essais refusés, podium, mesures) : [`CHOIX.md`](../CHOIX.md), base commune avec l'application.
+> - L'application : `docs/DIRECTION_ARTISTIQUE.md` de `ball-manager-app`, mêmes choix.
+>
+> Refonte en cours sur la branche `claude/refonte-da`, mise en ligne en une fois. Un écran pas encore repris porte les nouvelles couleurs, pas encore la nouvelle disposition.
 
+## 1. L'idée
 
-> Source de vérité visuelle de ball-manager-web (et de ball-manager-app, `src/design/*`).
-> Tokens : `src/app/globals.css`. Primitives : `src/components/ui/*`. Shell : `src/components/shell/*`.
-> Méthode : [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (@heydamir), CC BY 4.0.
-> Refonte du 2026-12-01 : remplace l'ancien système « sport-tech éditorial » (serif + glow + cartes 4D).
-
-## 1. Direction : « la feuille de match »
-
-- **Produit.** Ball Manager fait tourner un club de basket amateur : matchs synchronisés avec la FFBB,
-  tables de marque, convocations, présences, dérogations, pour les dirigeants, les coachs et les familles.
-- **Caractère.** Direct, exact, de bord de terrain.
-- **Univers.** Le gymnase du samedi et sa paperasse : feuille de marque e-Marque, tableau d'affichage,
-  convocation punaisée. Papier blanc, encre, cases, chiffres très lisibles.
-- **Moments.** Seuls deux endroits reçoivent la richesse : le **score** (tableau d'affichage encre,
-  chiffres condensés : `features/matches/detail/Scoreboard.tsx`) et la **feuille de table** (postes et cases).
-- **Signature.** La **case de feuille de marque** (`.sheet-box`, `OutcomeBox`) : V/D d'un résultat,
-  présence, tâche cochée, poste pourvu. Nulle part ailleurs.
+- **Produit.** Ball Manager fait tourner un club de basket amateur : matchs synchronisés avec la FFBB, tables de marque, convocations, présences, dérogations, pour les dirigeants, les coachs et les familles.
+- **Caractère.** Sobre, clair, soigné. Beaucoup de blanc, une idée par bloc. On doit trouver sa réponse en un regard, au bord du terrain.
+- **À éviter.** Tout ce qui ressemble à une page fabriquée par une IA : décor, icônes partout, dégradés, slogans.
 
 ## 2. Règles
 
-| Sujet | Règle |
-|---|---|
-| Neutres | Fond `#F5F5F3`, carte `#FFFFFF`, relief `#EEEEEB`, filet = encre à 8 % (14 % pour les champs) |
-| Texte | Principal `#18181A`, secondaire `#56564F`, discret `#6E6E67`. Trois rôles, pas plus |
-| Accent | Couleur du club (`club.accentColor`). Repli : orange ballon `#B8460F`. Seulement sur l'action principale, la sélection, un chiffre clé |
-| Sémantique | Succès `#16794A`, alerte `#9A5A0A`, danger `#C2331F`, info `#2C5F93`. Toujours avec un libellé |
-| Type | IBM Plex Sans 400/500 (600 rare). IBM Plex Sans Condensed pour scores, heures, rangs (`type-numeric`). Pas de serif, pas de capitales espacées, pas de lettrage négatif sous 16 px |
-| Tailles | 12, 13, 14, 15 (corps), 18, 24, 32. Score 48 à 72 |
-| Rayons | 6 (badge, case), 8 (bouton, champ), 12 (carte), 16 (feuille, panneau) |
-| Profondeur | Surface + filet. Ombre `0 1px 2px` 5 % sur les cartes, `0 8px 24px` 8 % sur ce qui flotte. Aucun glow, aucun dégradé de teinte, aucun flou |
-| Icônes | lucide, 16 px (nav, listes) ou 18 px (boutons), trait 1,5, couleur du texte. Jamais de médaillon |
-| Mouvement | `cubic-bezier(0.22, 1, 0.36, 1)`, 120/160/320 ms. Rien ne boucle. Entrée = fondu + 8 px, une fois |
-| Copy | Le titre nomme le contexte (date, page), pas de salutation. Pas de `!`, pas de tiret cadratin, pas de point final sur titres, boutons, libellés. Tutoiement côté licenciés, vouvoiement côté club |
+| Sujet | Règle | Où |
+|---|---|---|
+| Fond | Blanc cassé `#F5F5F7` | `--background` |
+| Carte | Blanche, **sans bordure ni ombre**, coins 26. Un moment fort (prochain match, score, bilan) : coins 32 | `.surface-card`, `.board` |
+| Texte | Principal `#1D1D1F`, secondaire `#5F5F64`, discret `#6E6E73`. Trois tons, pas plus | `--foreground`, `--muted-foreground`, `--subtle-foreground` |
+| Action principale | **Noire**, une seule par bloc. Les autres grises. Rouge si c'est définitif | `Button` |
+| Couleur du club | Rare : blason, pastille de nombre, « on attend ta réponse », lueur derrière **un** bloc par page (une carte, ou le score d'une fiche de match). Jamais un bouton, un onglet ou un interrupteur. Assombrie si besoin pour 4,5:1 | `src/lib/ui/accent.ts`, `.club-glow` |
+| États | Un point et un mot, sans étiquette. Vert `#1D7A4B`, ambre `#8F5608`, rouge `#C2331F` | `StatusBadge` |
+| Victoire, défaite | Pastille noire, pastille grise. Le mot « Victoire » reste vert. Le score perdant est en gris discret | `.sheet-box`, `MatchScore` |
+| Texte (police) | Inter, une seule famille. 600 pour les titres, lettres serrées ; chiffres de même largeur. Jamais de capitales | `.type-*` |
+| Formes | Boutons, filtres, barres : tout ronds. Champ 18, menu 22, panneau 32 | `--radius-*` |
+| Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, sélecteur de pages sœurs, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
+| Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière. Version basse en tête de la page Tables | `podium.module.css` |
+| Poste de table | Visage de 50, prénom et poste dessous, quatre de front. Le sien : rond noir. Libre : pointillé et « + » | `PostTile` |
+| Affiche du prochain match | Posée sur la photo, sans cadre : le bas de l'image s'assombrit, le ballon reste toujours visible. Deux logos de 56 sur blanc, « vs » | `NextMatchCard` |
+| Chiffres d'une séance ou d'un match | Côte à côte, 34, un filet entre eux ; zéro en gris ; le mot dessous. Jamais une carte par chiffre | `CountsRow` |
+| Présence dans un tableau | Rond : ✓ sur noir, R ambre, A rouge, ? en creux. La lettre suffit sans la couleur | `AttendanceHistory` |
+| Étapes d'une tâche | Rond de 28 : numéro sur gris, ✓ sur noir quand c'est fait. Dans un parcours, trois traits en haut de l'écran | `MatchTeamLifePanel`, `StepBars`, `StepFoot` |
+| Choisir dans une liste | Rond de 26 à droite : ✓ sur noir, ou filet gris | `Mark` |
+| Choisir plusieurs équipes | Tuiles de 54 de haut, noires quand elles sont choisies, un mot dessous si besoin (« principale », « aussi ») | `TeamTiles`, `TeamGrid` |
+| Lire puis changer | Une fiche ou un réglage se lit ; chaque ligne ouvre son panneau, avec un seul « Enregistrer » | `RowLine`, `FormSheet` |
+| Avancement | Barre noire sur gris de 6 de haut, la phrase dessous ; un seul concerné : un état | `CoachTasksManager` |
+| Champ | Filet gris sur fond blanc ; sur une carte blanche seule (connexion, compte) : fond gris, sans filet, 54 de haut. Le nom au-dessus, « (facultatif) » si besoin, jamais d'astérisque | `Input variant="soft"` |
+| Icônes | lucide, trait 1,8, couleur du texte. Une icône seulement si elle aide à trouver | |
+| Mouvement | Discret, moins de 0,35 s. Rien ne se soulève au survol. Rien ne boucle, sauf une attente : le gris de chargement, le logo au reflet après 0,5 seconde (`SlowLogo`) et l'anneau des boutons (`Ring`) | `globals.css` |
 
 ## 3. Le logo BM et la page d'accueil publique
 
@@ -49,7 +52,7 @@ Décidé le 31/12/2026 (plans [32](../../design-plans/32-page-d-accueil-publique
 seulement (l'accent de l'interface reste `#B8460F`). Lettres `#1D1D1F` sur clair, blanches sur `#111111`. Jamais recoloré aux
 couleurs d'un club, ni incliné, ni ombré.
 
-**La page d'accueil** (`src/features/landing/`) a son style à elle, qui n'en sort pas :
+**La page d'accueil** (`src/features/landing/`) a donné le ton à tout le site. Ce qui lui reste propre :
 
 | Sujet | Règle |
 |---|---|
@@ -57,13 +60,15 @@ couleurs d'un club, ni incliné, ni ombré.
 | Couleurs | Fond `#FBFBFD` vers `#F5F5F7`, texte `#1D1D1F`, secondaire `#6E6E73`. L'orange : le logo, une lueur derrière le club, et l'exemple d'écran de l'app dans le téléphone |
 | Texte | Inter, 600 pour les titres, lettres serrées. Titres en minuscules, terminés par un point. Vouvoiement |
 | Verre | Barre, capsule du club, légende de la photo. Clair sur fond clair ; sombre (`rgb(18 15 13 / .58)`) sur photo, pour un texte à 4,5:1 au moins. Opaque si l'appareil réduit la transparence |
-| Photo | Une seule, un vrai terrain. Le ballon porte le BM à l'encre noire des coutures, grain du cuir visible : jamais un autocollant |
+| Photo | Un vrai terrain. Reprise ailleurs pour un seul usage : le prochain match, sur l'accueil d'une personne. Le ballon porte le BM à l'encre noire des coutures, grain du cuir visible : jamais un autocollant |
 | Mouvement | Le logo, une fois par visite, rejoué si on le touche. Rien d'autre ne bouge |
 | Écarté | Trop d'orange, grands aplats noirs, titres en capitales, trois colonnes d'arguments, scores et résultats |
 
 ## 4. À ne pas réintroduire
 
-Hors page d'accueil publique (§3) :
+La liste des essais refusés, avec leur raison, est dans [`CHOIX.md`](../CHOIX.md) §1 et §2. En bref : Bloc bleu nuit, bouton de la couleur du club, bordure autour des cartes, étiquette colorée pour un état, carte qui se soulève au survol,
+capitales, médaillon d'icône, dégradé de couleur, une deuxième police, une rangée de filtres à faire glisser.
 
-Glow, halos, orbes, bulles « verre », motif de terrain, dégradés de couleur, `backdrop-blur`,
-sur-titres en capitales, médaillons d'icône, cartes qui se soulèvent au survol, shimmer, cobalt `#2F5BFF`.
+## Images de partage et page hors ligne (plan 40)
+
+Fond `#fbfbfd` vers `#ececf0`, encre `#1c1c1e`, gris `#63636a`, Inter 500 et 600. Blason dans un rond blanc de 168 px (220 sur le club et l'équipe), filet `#ececf0`. **Pas d'ombre floue** : elle quadruple le temps de dessin. Score de 128 px, 104 dès qu'un côté a trois chiffres. La page hors ligne reprend ces couleurs, sans dépendre d'une police téléchargée.

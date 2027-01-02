@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { loadCupGroups, loadPublicClub, loadResultGroups } from "@/lib/api/publicPages";
 import { metadataWithoutData, searchRobots, shareMetadata } from "@/features/share/share-metadata";
 import { groupTeamName, recordText } from "@/features/share/share-text";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { PublicMatchTabs } from "@/components/public/PublicMatchTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { PublicMatchHeader } from "@/components/public/PublicMatchHeader";
 import { ResultsView } from "@/features/results/ResultsView";
 
 interface PageInput {
@@ -49,8 +49,7 @@ export default async function PublicResultsPage({ params, searchParams }: PageIn
 
   return (
     <PageContainer width="wide">
-      <PageHeader title="Résultats" description="Scores de la saison, coupes et classements FFBB" />
-      <PublicMatchTabs clubSlug={clubSlug} active="resultats" />
+      <PublicMatchHeader clubSlug={clubSlug} active="resultats" description="Scores de la saison, coupes et classements FFBB" />
       <ResultsView
         groups={groups}
         cups={cups}

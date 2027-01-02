@@ -28,14 +28,14 @@ afterEach(cleanup);
 
 it("onglet d'un enfant ouvert : le coach retrouve quand même son bloc sur la fiche du match", async () => {
   tokens.coach = "as:coach";
-  render(<PublicMatchTeamLifeBlock clubSlug="demo" matchId="m1" timezone="Europe/Paris" />);
+  render(<PublicMatchTeamLifeBlock clubSlug="demo" matchId="m1" timezone="Europe/Paris" matchHref="/m" />);
   expect(await screen.findByText("Bloc du coach")).toBeTruthy();
   expect(tokens.asked).toEqual(["as:enfant", "as:coach"]);
 });
 
 it("personne n'est coach de ce match : rien, et chacun n'est essayé qu'une fois", async () => {
   tokens.coach = "personne";
-  const { container } = render(<PublicMatchTeamLifeBlock clubSlug="demo" matchId="m1" timezone="Europe/Paris" />);
+  const { container } = render(<PublicMatchTeamLifeBlock clubSlug="demo" matchId="m1" timezone="Europe/Paris" matchHref="/m" />);
   await waitFor(() => expect(tokens.asked).toHaveLength(2));
   expect(container.textContent).toBe("");
 });

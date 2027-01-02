@@ -2,9 +2,11 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MatchTeamLifeDto } from "@/lib/api/teamLife";
-import { ConvocationSheet } from "./ConvocationSheet";
+import { ConvocationEditor } from "./ConvocationEditor";
 import { HomeMatchConflicts, TeamMatchConflicts } from "./MatchConflicts";
 import { openConflicts, type MatchConflict, type PersonMatchConflict } from "./match-conflicts";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 afterEach(cleanup);
 const TZ = "Europe/Paris";
@@ -24,8 +26,8 @@ describe("accueil", () => {
   it("les deux matchs avec leur lien ; conseil au joueur, prénom si l'appareil suit plusieurs personnes", () => {
     const { rerender } = render(<HomeMatchConflicts conflicts={[home()]} timezone={TZ} base="/public/demo" named={false} />);
     expect(text()).toContain("Deux matchs en même temps, samedi 2 janv.");
-    expect(screen.getByRole("link", { name: "15:00 · U15 (F) contre Lunel" }).getAttribute("href")).toBe("/public/demo/matchs/m1");
-    expect(screen.getByRole("link", { name: "16:00 · U18 (F) à Agde" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "15:00, U15 (F) contre Lunel" }).getAttribute("href")).toBe("/public/demo/matchs/m1");
+    expect(screen.getByRole("link", { name: "16:00, U18 (F) à Agde" })).toBeTruthy();
     expect(text()).toContain("Préviens tes coachs");
     rerender(<HomeMatchConflicts conflicts={[home()]} timezone={TZ} base="/public/demo" named />);
     expect(text()).toContain("Lina : deux matchs en même temps");
@@ -72,8 +74,8 @@ describe("écran du coach", () => {
       conflicts: [team({ other: { ...team().other, convoked: true } })],
       convocation: null,
     } as unknown as MatchTeamLifeDto;
-    const client = { saveDraft: vi.fn().mockResolvedValue(data) } as unknown as Parameters<typeof ConvocationSheet>[0]["client"];
-    render(<ConvocationSheet client={client} data={data} timezone={TZ} onClose={() => {}} onSent={() => {}} />);
+    const client = { saveDraft: vi.fn().mockResolvedValue({ ...data, convocation: { draft: { licencieIds: [], meetingAt: null, meetingPoint: null, meetingVenueId: null, coachMessage: null } } }), preview: vi.fn().mockResolvedValue({ recipientsCount: 0, samples: [], unavailableSelected: [], blockers: [] }) } as unknown as Parameters<typeof ConvocationEditor>[0]["client"];
+    render(<ConvocationEditor client={client} data={data} timezone={TZ} matchHref="/m" />);
     await waitFor(() => expect(screen.getByText("Convoqué·e en U18 (F) à 16:00")).toBeTruthy());
     expect(screen.getByRole<HTMLInputElement>("checkbox").disabled).toBe(false);
   });

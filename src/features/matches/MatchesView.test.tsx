@@ -9,7 +9,8 @@ import { parseMatchFilters } from "./match-filters";
 const identity = vi.hoisted(() => ({ value: null as { token: string } | null, home: vi.fn() }));
 vi.mock("@/features/public/PublicIdentityProvider", () => ({ usePublicIdentity: () => ({ identity: identity.value }) }));
 vi.mock("@/lib/api/publicHome", () => ({ getPublicHome: identity.home }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const nav = vi.hoisted(() => ({ push: vi.fn(), wide: true }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: nav.push }) }));
 
 /** Vendredi 25 décembre 2026 : la journée en cours est le week-end du 26 et 27. */
 const NOW = new Date("2026-12-25T10:00:00.000Z");
@@ -46,6 +47,7 @@ const ALL = [
 ];
 const BASE = "/public/demo/matchs";
 const show = (query: Record<string, string> = {}, over: Partial<Parameters<typeof MatchesView>[0]> = {}) => render(<MatchesView all={ALL} teams={TEAMS} filters={parseMatchFilters(query)} basePath={BASE} club={{ name: "Club Démo", logoUrl: null }} {...over} />);
+const openFilter = (label: string) => fireEvent.click(screen.getByRole("button", { name: `Filtrer : ${label}` }));
 const text = () => (document.body.textContent ?? "").replace(/\s+/g, " ");
 const row = (id: string) => document.querySelector<HTMLAnchorElement>(`a[href="${BASE}/${id}"]`)!;
 const hrefs = (name: string | RegExp) => screen.getAllByRole("link", { name }).map((l) => l.getAttribute("href"));
@@ -53,6 +55,9 @@ const hrefs = (name: string | RegExp) => screen.getAllByRole("link", { name }).m
 beforeEach(() => {
   // jsdom ne connaît pas le défilement jusqu'à la journée choisie.
   Element.prototype.scrollIntoView = vi.fn();
+  nav.push.mockReset();
+  nav.wide = true;
+  vi.stubGlobal("matchMedia", () => ({ matches: nav.wide }));
   identity.value = null;
   identity.home.mockReset();
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
@@ -60,33 +65,60 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 /** Relevé de la page Matchs (design-plans/23-matchs.md), passé d'abord sur l'écran d'avant. */
 describe("Matchs : rien ne disparaît", () => {
-  it("filtres Journée, À venir, Passés ; lieu ; équipe avec recherche", () => {
+  it("Journée, À venir, Passés ; un seul bouton de filtre avec le lieu et toutes les équipes", () => {
     show();
     expect(hrefs("À venir")[0]).toBe(`${BASE}?when=upcoming`);
     expect(hrefs("Passés")[0]).toBe(`${BASE}?when=past`);
-    fireEvent.click(screen.getByRole("button", { name: /^Lieu/ }));
-    expect(screen.getByRole("menuitemradio", { name: "Domicile" }).getAttribute("href")).toBe(`${BASE}?side=home`);
-    fireEvent.click(screen.getByRole("button", { name: /^Équipe/ }));
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "u15" } });
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["U15 M"]);
-    expect(screen.getByRole("option", { name: "U15 M" }).getAttribute("href")).toBe(`${BASE}?team=t15`);
+    openFilter("Toutes les équipes");
+    expect(within(screen.getByRole("radiogroup", { name: "Lieu" })).getAllByRole("radio").map((b) => b.textContent)).toEqual(["Tous", "Domicile", "Extérieur"]);
+    expect(within(screen.getByRole("group", { name: "Jeunes" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["U13 F2 matchs", "U15 M2 matchs"]);
   });
 
-  it("téléphone : bouton Filtres avec le nombre de filtres actifs ; réinitialiser", () => {
-    show({ team: "t13", side: "home" });
-    expect(screen.getByRole("button", { name: "Filtres (2 actifs)" })).toBeTruthy();
-    expect(hrefs("Réinitialiser")).toContain(BASE);
+  it("rien ne change avant « Voir », qui annonce le nombre de matchs", () => {
+    show();
+    openFilter("Toutes les équipes");
+    expect(screen.getByRole("button", { name: "Voir 4 matchs" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^U13 F/ }));
+    expect(screen.getByRole("button", { name: "Voir 2 matchs" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^U15 M/ }));
+    fireEvent.click(screen.getByRole("radio", { name: "Domicile" }));
+    expect(nav.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Voir 3 matchs" }));
+    expect(nav.push).toHaveBeenCalledWith(`${BASE}?side=home&team=t13,t15`, { scroll: false });
+  });
+
+  it("ordinateur : panneau sous le bouton, Échap ferme et rend le focus ; téléphone : panneau du bas", () => {
+    show();
+    openFilter("Toutes les équipes");
+    const trigger = screen.getByRole("button", { name: "Filtrer : Toutes les équipes" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    nav.wide = false;
+    openFilter("Toutes les équipes");
+    expect(screen.getByRole("dialog", { name: "Filtrer" }).getAttribute("aria-modal")).toBe("true");
+  });
+
+  it("le choix reste écrit sur le bouton, une croix enlève tout et garde la période", () => {
+    show({ team: "t13,t15", side: "home", when: "past" });
+    expect(screen.getByRole("button", { name: "Filtrer : U13 F et U15 M, domicile" })).toBeTruthy();
+    expect(hrefs("Enlever les filtres")).toEqual([`${BASE}?when=past`]);
+    cleanup();
+    show();
+    expect(screen.queryByRole("link", { name: "Enlever les filtres" })).toBeNull();
   });
 
   it("journée : précédente et suivante sautent les journées vides, liste de la saison avec les nombres", () => {
     show();
     expect(hrefs("Journée précédente")).toEqual([`${BASE}?weekend=2026-12-12`]);
     expect(hrefs("Journée suivante")).toEqual([`${BASE}?weekend=2027-01-09`]);
-    fireEvent.click(screen.getByRole("button", { name: /4 matchs · cette semaine/ }));
+    fireEvent.click(screen.getByRole("button", { name: /4 matchs, cette semaine/ }));
     const list = screen.getByRole("listbox", { name: "Journées de la saison" });
     expect(within(list).getAllByRole("option")).toHaveLength(3);
     expect(list.textContent).toContain("Cette semaine");
@@ -103,14 +135,14 @@ describe("Matchs : rien ne disparaît", () => {
     const clavel = screen.getByRole("region", { name: "Gymnase Maurice Clavel" });
     expect((clavel.textContent ?? "").replace(/\s+/g, " ")).toMatch(/2 matchs.*Samedi 26 décembre.*14:00.*U13 F.*Agde.*Dimanche 27 décembre.*11:00.*U15 M.*Lunel/);
     expect(screen.getByRole("region", { name: /Complexe sportif du Lido/i }).textContent).toContain("1 match");
-    expect(text()).toContain("À domicile 3");
+    expect(clavel.textContent).toContain("Domicile, 2 matchs");
   });
 
-  it("à l'extérieur : « Sur la route », « à … » et la salle de chaque match", () => {
+  it("à l'extérieur : « à … » et la salle de chaque match", () => {
     show();
-    const road = screen.getByRole("region", { name: "Sur la route" });
+    const road = screen.getByRole("region", { name: "À l'extérieur" });
     for (const part of ["16:00", "U15 M", "à Ganges", "Halle de Ganges"]) expect(road.textContent).toContain(part);
-    expect(text()).toContain("À l'extérieur 1");
+    expect(road.textContent).toContain("1 match");
   });
 
   it("chaque ligne ouvre le match, avec un nom complet pour les lecteurs d'écran", () => {
@@ -118,27 +150,35 @@ describe("Matchs : rien ne disparaît", () => {
     expect(row("a").getAttribute("aria-label")).toContain("U13 F contre Agde à 14:00");
   });
 
-  it("matchs passés : les plus récents d'abord, score du club d'abord, V, D ou N, nombre", () => {
+  it("matchs passés : les plus récents d'abord, le club qui reçoit à gauche, V, D ou N, nombre", () => {
     show({ when: "past" });
-    expect(text()).toContain("2 matchs · passés");
-    expect(text()).toContain("Week-end du 12 au 13 décembre");
-    expect(text()).toContain("2 matchs · 1 à domicile");
-    expect(row("p").textContent).toContain("41–35");
+    expect(text()).toContain("2 matchs, passés");
+    expect(text()).toContain("12 et 13 décembre");
+    expect(text()).toContain("2 matchs, 1 à domicile");
+    expect(row("p").textContent).toContain("41 à 35");
     expect(row("p").textContent).toContain("Victoire");
-    expect(row("q").textContent).toContain("52–60");
+    expect(row("q").textContent).toContain("60 à 52");
     expect(row("q").textContent).toContain("Défaite");
+  });
+
+  it("un seul match : son nombre n'est écrit qu'une fois", () => {
+    show({ when: "upcoming" }, { all: ALL.filter((m) => m.id === "n") });
+    expect(text().match(/1 match(?![ ,])/g)).toHaveLength(1);
   });
 
   it("à venir : un titre par week-end", () => {
     show({ when: "upcoming" });
-    expect(text()).toContain("5 matchs · à venir");
-    expect(text()).toMatch(/Week-end du 26 au 27 décembre.*Week-end du 9 au 10 janvier/);
+    expect(text()).toContain("5 matchs, à venir");
+    expect(text()).toMatch(/26 et 27 décembre.*9 et 10 janvier/);
   });
 
-  it("filtre par équipe et par lieu", () => {
+  it("filtre par équipe, par plusieurs équipes et par lieu", () => {
     show({ team: "t13" });
     expect(row("a")).toBeTruthy();
     expect(row("b")).toBeNull();
+    cleanup();
+    show({ team: "t13,t15" });
+    expect(row("a") && row("b")).toBeTruthy();
     cleanup();
     show({ side: "away" });
     expect(row("d")).toBeTruthy();
@@ -151,10 +191,10 @@ describe("Matchs : rien ne disparaît", () => {
     expect(hrefs("Voir la journée suivante")).toEqual([BASE]);
   });
 
-  it("aucun match ne correspond : réinitialiser", () => {
+  it("aucun match ne correspond : tout afficher, sans changer de vue", () => {
     show({ when: "past", side: "away", team: "t13" });
     expect(text()).toContain("Aucun match ne correspond");
-    expect(hrefs("Réinitialiser les filtres")).toEqual([BASE]);
+    expect(hrefs("Tout afficher")).toEqual([`${BASE}?when=past`]);
   });
 });
 
@@ -180,7 +220,7 @@ describe("Matchs : reports, références, équipes (plan 23)", () => {
 
   it("numéro, journée et compétition ; dérogation pour les administrateurs seulement", () => {
     show({}, { all: off });
-    expect(row("ok").textContent).toContain("n° 1502 · J9 · Départementale");
+    expect(row("ok").textContent).toContain("n° 1502, J9, Départementale");
     expect(text()).not.toContain("Dérog");
     cleanup();
     show({}, { all: off, club: { name: "Club Démo", logoUrl: null, showDerogation: true } });
@@ -193,22 +233,19 @@ describe("Matchs : reports, références, équipes (plan 23)", () => {
     show({ team: "sm" }, { teams, all });
     expect(row("s")).toBeTruthy();
     expect(row("g")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Équipe/ }));
+    openFilter("SM (M)");
     // Une équipe inactive n'est proposée que si elle a joué cette saison.
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Toutes les équipes", "SM (M)", "U13 (F)", "U13 (M)", "U20 (M)"]);
+    expect(["Jeunes", "Seniors et loisir"].flatMap((name) => within(screen.getByRole("group", { name })).getAllByRole("button").map((b) => b.firstChild!.textContent))).toEqual(["U13 (F)", "U13 (M)", "U20 (M)", "SM (M)"]);
   });
 
-  it("« Mes équipes » : celles de la personne reconnue, second appui pour enlever", async () => {
+  it("« Mes équipes » : celles de la personne reconnue, en tête du panneau", async () => {
     identity.value = { token: "as:l1" };
     identity.home.mockResolvedValue({ teams: [{ id: "t13", name: "U13 F", relation: "COACH" }, { id: "autre", name: "Ancienne", relation: "COACH" }] });
-    show({ side: "home" }, { publicClubSlug: "demo" });
-    const nav = await screen.findByRole("navigation", { name: "Mes équipes" });
-    expect(within(nav).getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([["U13 F", `${BASE}?side=home&team=t13`]]);
-    cleanup();
-    show({ team: "t13" }, { publicClubSlug: "demo" });
-    const link = within(await screen.findByRole("navigation", { name: "Mes équipes" })).getByRole("link");
-    expect(link.getAttribute("aria-current")).toBe("true");
-    expect(link.getAttribute("href")).toBe(BASE);
+    show({}, { publicClubSlug: "demo" });
+    openFilter("Toutes les équipes");
+    const mine = await screen.findByRole("group", { name: "Mes équipes" });
+    expect(within(mine).getAllByRole("button").map((b) => b.firstChild!.textContent)).toEqual(["U13 F"]);
+    expect(within(screen.getByRole("group", { name: "Jeunes" })).getAllByRole("button").map((b) => b.firstChild!.textContent)).toEqual(["U15 M"]);
   });
 
   it("visiteur, ou espace club : pas de « Mes équipes », aucun appel", () => {
@@ -216,7 +253,8 @@ describe("Matchs : reports, références, équipes (plan 23)", () => {
     cleanup();
     identity.value = { token: "as:l1" };
     show();
-    expect(screen.queryByRole("navigation", { name: "Mes équipes" })).toBeNull();
+    openFilter("Toutes les équipes");
+    expect(screen.queryByRole("group", { name: "Mes équipes" })).toBeNull();
     expect(identity.home).not.toHaveBeenCalled();
   });
 });

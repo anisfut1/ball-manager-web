@@ -35,12 +35,21 @@ export function displayName(raw: string | null | undefined): string {
   if (!raw) return "";
   const value = raw.trim().replace(/\s+/g, " ");
   if (hasLower(value)) return value;
-  // « IE - NOM » : préfixe d'entente conservé en tête, séparé par un point médian
+  // « IE - NOM » : préfixe d'entente conservé en tête
   const prefix = value.match(/^(IE|EN|CTC)\s*-\s*/);
   const body = prefix ? value.slice(prefix[0].length) : value;
   // « NOM - 1 » : numéro d'équipe sans tiret
   const named = body.replace(/\s+-\s+(\d+)$/, " $1");
   const words = named.split(" ").map((w, i) => titleWord(w, i));
   const out = words.join(" ");
-  return prefix ? `${prefix[1]} · ${out}` : out;
+  return prefix ? `${prefix[1]} ${out}` : out;
 }
+
+/** « GYMNASE X — 22 rue Y » : le nom seul, l'adresse est sur la fiche du match. */
+export const venueName = (raw: string | null | undefined): string => displayName(raw?.split(/\s[—–]\s|,\s*(?=\d)/)[0]);
+
+/** « Seniors M 2 (M) » → « Seniors M 2 » : le genre n'est pas dit deux fois. « U13 (F) » ne change pas. */
+export const shortTeam = (name: string): string => name.replace(/^(.*\b([FM])\b.*) \(\2\)$/, "$1");
+
+/** L'adresse écrite à la suite du nom de la salle, s'il y en a une. */
+export const venueStreet = (raw: string | null | undefined): string | null => raw?.split(/\s[—–]\s|,\s*(?=\d)/).slice(1).join(", ").trim() || null;

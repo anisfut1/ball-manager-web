@@ -14,6 +14,7 @@ Lire `docs/SUIVI.md` avant de commencer : état des chantiers, décisions à res
 
 **La documentation fait partie de chaque chantier, sans attendre qu'on la demande.** Dans la même PR, mettre à jour ou créer :
 - la partie technique : `ARCHITECTURE.md`, `docs/FONCTIONNALITES.md`, ou le document du sujet ;
+- **avant toute maquette ou tout changement d'écran, lire `design-system/REGLES_UI.md`** , puis `design-system/CHOIX.md` (ce que le club a retenu, ce qu'il a refusé, chaque écran et ses mesures : base commune avec l'application) ; cocher la liste des règles dans la PR : une même action se fait, se dit et se montre de la même façon partout ;
 - la direction artistique, dès qu'un écran, une couleur, un texte ou un mouvement change : `design-system/scsb/MASTER.md` ;
 - le suivi : `docs/SUIVI.md` (état, décisions, reste à faire) et le statut du plan.
 

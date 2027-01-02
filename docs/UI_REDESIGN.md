@@ -28,32 +28,32 @@ Légende : **R** = redesign effectué · **M** = largeurs réellement vérifiée
 |---|---|---|---|---|
 | layout club | `c/[clubSlug]/layout.tsx` | AppShell, Sidebar, MobileNav, WorkspaceSwitcher | [x] | 390 · 768 · 1440 |
 | chargement club | `c/[clubSlug]/loading.tsx` *(nouveau)* | `Skeleton` | [x] | — (transitoire) |
-| Accueil | `c/[clubSlug]/dashboard/page.tsx` | KPI réels (week-end, à venir, anomalies, dérogations), prochains matchs, derniers résultats | [x] | 390 · 768 · 1440 |
+| Accueil | `c/[clubSlug]/dashboard/page.tsx` | Prochain match, « À traiter », la semaine, demandes de dérogation, derniers résultats (plan 38) | [x] | 390 · 768 · 1440 |
 | Matchs | `c/[clubSlug]/matchs/page.tsx` | FilterBar, MatchCard, `HomeMatchesAgenda` | [x] | 390 · 768 · 1440 |
 | Détail match | `c/[clubSlug]/matchs/[id]/page.tsx` | Scoreboard, Tabs, `DerogationCard`, `CreateDerogationAction`, `RespondToDerogationAction` | [x] | 390 · 768 · 1440 |
-| Joueurs | `c/[clubSlug]/joueurs/page.tsx` | `RosterBoard`, `ImportLicenciesPanel` | [x] | 390 · 1440 |
+| Joueurs | `c/[clubSlug]/joueurs/page.tsx` | `RosterBoard`, `LicenceImportPanel`, `AccessRow` | [x] | 390 · 1440 |
 | Fiche joueur | `c/[clubSlug]/joueurs/[licencieId]/page.tsx` | `LicencieProfileEditForm` | [x] | 390 · 1440 |
-| Tables de marque | `c/[clubSlug]/tables/page.tsx` | `DaySummary`, `TablesBoard`, `TableMatchCard`, `TableAssignmentSlot`, `TableSuggestionsSheet` | [x] | 390 · 768 · 1440 |
-| Accès publics tables | `c/[clubSlug]/tables/public-access/page.tsx` | `PublicLinkBanner`, `PublicAccessList` | [x] | 390 · 1440 |
+| Tables de marque | `c/[clubSlug]/tables/page.tsx` | `PodiumCard`, `TablesBoard`, `TablesWeeks`, `PostTile`, `TableSuggestionsSheet` | [x] | 390 · 768 · 1440 |
+| Accès | `c/[clubSlug]/joueurs/acces/page.tsx` | `AccessBoard`, `ToInvite`, `WithAccount`, `SignupLink` | [x] | 390 · 1440 |
 
 ### Administration club — `/c/[clubSlug]/admin/*`
 
-La navigation admin tient en 3 entrées (2026-12-24) : **Suivi** (onglets Anomalies, Dérogations FBI,
-Synchronisation, Feuilles à récupérer, Stats), **Tâches coachs** (sans onglet) et **Réglages** (onglets Club, Équipes, Gymnases,
-Intégrations). Les pages à onglets gardent leur adresse ; leur titre de section, leurs onglets et leur
+La navigation admin tient en 3 entrées (2026-12-24) : **Suivi** (pages Anomalies, Dérogations FBI,
+Feuilles), **Tâches coachs** (sans onglet) et **Réglages** (onglets Club, Équipes, Gymnases,
+Connexions). Les pages à onglets gardent leur adresse ; leur titre de section, leurs onglets et leur
 introduction sont rendus par `features/admin/AdminSection`. Onglets et entrées de menu ont une seule source :
 `features/admin/admin-sections.ts`.
 
 | Route | Fichiers | Composants | R | M |
 |---|---|---|---|---|
 | layout admin | `admin/layout.tsx` | garde d'accès uniquement (nav déplacée dans la sidebar) | [x] | 390 · 768 · 1440 |
-| Intégrations | `admin/integrations/page.tsx` | IntegrationCard FFBB/FBI/e-Marque, `TriggerFfbbSyncButton` | [x] | 390 · 1440 |
-| FBI | `admin/integrations/fbi/page.tsx` | `FbiCredentialsForm`, `TestFbiConnectionButton`, `ProcessFbiJobsButton`, `ParseFbiDocumentsButton`, `ReconcileFbiScheduleButton`, `CheckAllDerogationsButton` | [x] | 390 · 1440 |
-| Synchronisation | `admin/sync/page.tsx` | monitoring par source, statuts e-Marque | [x] | 390 · 1440 |
+| Connexions | `admin/integrations/page.tsx` | `ConnectionsBoard`, `UpdateFfbbButton` (plan 38) | [x] | 390 · 1280 |
+| FBI | `admin/integrations/fbi/page.tsx` | `FbiActions`, `FbiCredentials` (plan 38) | [x] | 390 · 1280 |
+| Synchronisation | `admin/sync/page.tsx` | renvoie vers Connexions | [x] | |
 | Anomalies | `admin/issues/page.tsx` | `ResolveIssueButton` | [x] | 390 · 1440 |
 | Dérogations | `admin/derogations/page.tsx` | `DerogationsList`, `RespondToDerogationAction` | [x] | 768 · 1440 |
 | Équipes | `admin/teams/page.tsx` | `TeamsManager` | [x] | 390 · 1440 |
-| Paramètres | `admin/settings/page.tsx` | `ClubSettingsForm` | [x] | 390 · 1440 |
+| Club | `admin/settings/page.tsx` | `ClubBoard` et ses trois panneaux (plan 38) | [x] | 390 · 1280 |
 
 ### Plateforme — `/platform/*`
 

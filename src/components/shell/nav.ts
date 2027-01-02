@@ -65,7 +65,7 @@ function clubSectionItem(slug: string, section: ClubSectionKey, icon: NavIcon, r
   return { href: first!.href, label: title, icon, prefix: true, alsoActive: others.map((t) => t.href) };
 }
 
-export function buildClubNav(slug: string, roles: readonly ClubRole[], badges: { suivi?: ReactNode } = {}): NavSection[] {
+export function buildClubNav(slug: string, roles: readonly ClubRole[], badges: { suivi?: ReactNode; settings?: ReactNode } = {}): NavSection[] {
   const base = `/c/${slug}`;
   const main: NavItem[] = [
     { href: `${base}/dashboard`, label: "Accueil", icon: "home" },
@@ -93,7 +93,7 @@ export function buildClubNav(slug: string, roles: readonly ClubRole[], badges: {
         adminSectionItem(base, "suivi", "issues", badges.suivi),
         // Checklist hebdomadaire des coachs (demande du club, 2026-11-30).
         { href: `${base}/admin/taches-coachs`, label: "Tâches coachs", icon: "tasks" },
-        adminSectionItem(base, "reglages", "settings"),
+        adminSectionItem(base, "reglages", "settings", badges.settings),
       ],
     });
   }

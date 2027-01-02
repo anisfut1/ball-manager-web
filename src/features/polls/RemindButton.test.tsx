@@ -43,18 +43,18 @@ describe("fenêtre de relance", () => {
   it("annonce le nombre de personnes, la relance X sur 3 et la mention de l'historique", () => {
     setup();
     open();
-    const dialog = screen.getByRole("dialog", { name: "Relancer les sans réponse" });
-    expect(dialog.textContent).toContain("13 personnes seront relancées");
-    expect(dialog.textContent).toContain("Relance 2 sur 3. Le message s'affiche en haut du sondage, pour les personnes relancées. La notification ne le montre pas.");
+    const dialog = screen.getByRole("dialog", { name: "Relancer 13 personnes" });
+    expect(dialog.textContent).toContain("Elles n'ont pas encore répondu au sondage");
+    expect(dialog.textContent).toContain("Le message se lit en haut du sondage, pas dans la notification. Relance 2 sur 3.");
   });
 
   it("envoie catégories et message, affiche le toast et rafraîchit", async () => {
     const client = setup();
     open();
     fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: "  On compte sur vous  " } });
-    fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     await waitFor(() => expect(client.remind).toHaveBeenCalledWith("p1", { categories: ["U11"], message: "On compte sur vous" }));
-    expect(await screen.findByText("13 licenciés relancés")).toBeTruthy();
+    expect(await screen.findByText("13 personnes relancées")).toBeTruthy();
     expect(refresh).toHaveBeenCalled();
   });
 
@@ -62,22 +62,21 @@ describe("fenêtre de relance", () => {
     const client = setup();
     open();
     fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: "x".repeat(301) } });
-    expect(screen.getByText("300 caractères au plus.")).toBeTruthy();
-    const submit = screen.getByRole("button", { name: "Relancer" }) as HTMLButtonElement;
+    expect(screen.getByText("300 caractères au plus")).toBeTruthy();
+    const submit = screen.getByRole("button", { name: "Envoyer la relance" }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     fireEvent.click(submit);
     expect(client.remind).not.toHaveBeenCalled();
   });
 
-  it("409 REMIND_TOO_SOON : la date de error.details s'affiche à côté du bouton, qui se désactive", async () => {
+  it("409 REMIND_TOO_SOON : la date de error.details s'affiche dans le panneau, puis le bouton la donne", async () => {
     const remind = vi.fn().mockRejectedValue(new ApiError(409, "REMIND_TOO_SOON", "trop tôt", { nextAllowedAt: "2026-12-14T07:02:00.000Z" }));
     setup({ client: { remind } });
     open();
-    fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     const message = await screen.findByText(/Prochaine relance possible le 14 déc\., 08:02/);
     expect(within(screen.getByRole("dialog")).getByText(message.textContent!)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-    expect(screen.getByText(/Prochaine relance possible le 14 déc\., 08:02/)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Fermer" })[0]!);
     expect((screen.getByRole("button", { name: "Prochaine relance le 14 déc., 08:02" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -89,7 +88,7 @@ describe("fenêtre de relance", () => {
   ])("409 %s traduit en phrase", async (code, pattern) => {
     setup({ client: { remind: vi.fn().mockRejectedValue(new ApiError(409, code, "x")) } });
     open();
-    fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer la relance" }));
     expect(await screen.findByText(pattern)).toBeTruthy();
   });
 });

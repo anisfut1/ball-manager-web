@@ -71,9 +71,9 @@ describe("Administration — 3 entrées", () => {
     }
   });
 
-  it("pose le compteur sur Suivi seulement, et pour le club_admin seulement", () => {
-    const withBadge = (roles: Parameters<typeof buildClubNav>[1]) => buildClubNav("demo", roles, { suivi: "5" }).flatMap((s) => s.items).filter((i) => i.badge).map((i) => [i.label, i.badge]);
-    expect(withBadge(["club_admin"])).toEqual([["Suivi", "5"]]);
+  it("pose un compteur sur Suivi et sur Réglages, et pour le club_admin seulement", () => {
+    const withBadge = (roles: Parameters<typeof buildClubNav>[1]) => buildClubNav("demo", roles, { suivi: "5", settings: "1" }).flatMap((s) => s.items).filter((i) => i.badge).map((i) => [i.label, i.badge]);
+    expect(withBadge(["club_admin"])).toEqual([["Suivi", "5"], ["Réglages", "1"]]);
     expect(withBadge(["coach", "correspondant_club", "responsable_tables"])).toEqual([]);
   });
 
@@ -81,7 +81,7 @@ describe("Administration — 3 entrées", () => {
     expect(sections.flatMap((s) => s.items).filter((i) => i.label === "Équipes")).toHaveLength(1);
   });
 
-  it.each(["admin/issues", "admin/derogations", "admin/sync", "admin/feuilles", "admin/stats"])("Suivi est actif sur %s", (path) => {
+  it.each(["admin/issues", "admin/derogations", "admin/feuilles"])("Suivi est actif sur %s", (path) => {
     expect(isActive(`/c/demo/${path}`, entry("Suivi"))).toBe(true);
   });
 

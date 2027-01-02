@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api/client";
+import { ApiError, mayHaveSucceeded } from "@/lib/api/errors";
 import type { CreatePollDto, PollAnswerType, PollAudienceDto, PollAudienceGroup, PollAudienceType, PollCategoryDto, PollDto, PollGroupDto, PollResultsVisibility } from "@/lib/api/polls";
 import { dateKeyOf, timeOf } from "@/features/team-life/labels";
 import { zonedIso } from "@/features/derogation-requests/labels";
@@ -33,6 +33,9 @@ export interface PollFormState {
 
 export type FieldName = "title" | "question" | "details" | "options" | "audience" | "closesAt" | "action";
 export type FieldErrors = Partial<Record<FieldName, string>>;
+
+/** Première étape sur téléphone : tout sauf les destinataires. */
+export const QUESTION_FIELDS: readonly FieldName[] = ["title", "question", "details", "options", "closesAt"];
 
 /** Date de fin proposée par défaut : dans 7 jours, 20:00 (heure du club). */
 export function defaultCloseDate(now: Date, timezone: string): { closeDate: string; closeTime: string } {
@@ -77,9 +80,9 @@ export function audienceOf(form: Pick<PollFormState, "audienceType" | "categorie
 export function optionsError(answerType: PollAnswerType, options: readonly string[]): string | null {
   if (answerType === "text") return null;
   const labels = options.map((o) => o.trim());
-  if (labels.some((l) => l === "")) return "Chaque choix doit avoir un libellé.";
-  if (new Set(labels.map((l) => l.toLocaleLowerCase("fr"))).size !== labels.length) return "Deux choix ne peuvent pas avoir le même libellé.";
-  if (labels.length < MIN_OPTIONS) return `Prévoyez au moins ${MIN_OPTIONS} choix.`;
+  if (labels.some((l) => l === "")) return "Un choix est vide.";
+  if (new Set(labels.map((l) => l.toLocaleLowerCase("fr"))).size !== labels.length) return "Deux choix sont identiques.";
+  if (labels.length < MIN_OPTIONS) return `Il faut au moins ${MIN_OPTIONS} choix.`;
   if (labels.length > MAX_OPTIONS) return `${MAX_OPTIONS} choix au plus.`;
   return null;
 }
@@ -87,15 +90,15 @@ export function optionsError(answerType: PollAnswerType, options: readonly strin
 export function validate(form: PollFormState): FieldErrors {
   const errors: FieldErrors = {};
   const title = form.title.trim();
-  if (!title) errors.title = "Donne un titre au sondage.";
+  if (!title) errors.title = "Donnez un titre au sondage.";
   else if (title.length > MAX_TITLE) errors.title = `Le titre fait ${MAX_TITLE} caractères au plus.`;
   const question = form.question.trim();
-  if (!question) errors.question = "Saisissez la question.";
+  if (!question) errors.question = "Écrivez la question.";
   else if (question.length > MAX_QUESTION) errors.question = `${MAX_QUESTION} caractères au plus.`;
   if (form.details.length > MAX_DETAILS) errors.details = `${MAX_DETAILS} caractères au plus.`;
   const options = optionsError(form.answerType, form.options);
   if (options) errors.options = options;
-  if (!audienceOf(form)) errors.audience = form.audienceType === "teams" ? "Choisissez au moins une équipe." : "Choisis au moins une catégorie ou un groupe.";
+  if (!audienceOf(form)) errors.audience = form.audienceType === "teams" ? "Choisissez au moins une équipe." : "Choisissez au moins une catégorie ou un groupe.";
   if (!form.closeDate || !form.closeTime) errors.closesAt = "Indiquez la date et l'heure de fin.";
   return errors;
 }
@@ -118,15 +121,15 @@ export function toPollBody(form: PollFormState, timezone: string): CreatePollDto
 }
 
 const MESSAGES: Record<string, { field: FieldName; text: string }> = {
-  POLL_TITLE_REQUIRED: { field: "title", text: "Donne un titre au sondage." },
-  CLOSES_AT_PAST: { field: "closesAt", text: "La date de clôture doit être dans le futur." },
-  POLL_CLOSES_AT_PAST: { field: "closesAt", text: "La date de clôture est passée. Choisissez une date à venir." },
-  POLL_OPTIONS_INVALID: { field: "options", text: "Les choix ne sont pas valides : 2 à 20 libellés, sans doublon, aucun pour un texte libre." },
-  UNKNOWN_CATEGORY: { field: "audience", text: "Une des catégories choisies n'existe plus. Actualisez la page." },
-  AUDIENCE_EMPTY: { field: "audience", text: "Cette sélection ne contient aucun licencié." },
+  POLL_TITLE_REQUIRED: { field: "title", text: "Donnez un titre au sondage." },
+  CLOSES_AT_PAST: { field: "closesAt", text: "La date de fin doit être à venir." },
+  POLL_CLOSES_AT_PAST: { field: "closesAt", text: "La date de fin est passée : choisissez-en une autre." },
+  POLL_OPTIONS_INVALID: { field: "options", text: "Les choix ne sont pas valides : de 2 à 20, tous différents." },
+  UNKNOWN_CATEGORY: { field: "audience", text: "Une des catégories choisies n'existe plus. Rechargez la page." },
+  AUDIENCE_EMPTY: { field: "audience", text: "Cette sélection ne contient personne." },
   AUDIENCE_INVALID: { field: "audience", text: "Cette sélection de destinataires n'est pas valide." },
-  UNKNOWN_TEAM: { field: "audience", text: "Une des équipes choisies n'existe plus. Actualisez la page." },
-  POLL_EMPTY_AUDIENCE: { field: "action", text: "Personne ne peut voir ce sondage dans l'app : aucun licencié joignable. Changez les destinataires." },
+  UNKNOWN_TEAM: { field: "audience", text: "Une des équipes choisies n'existe plus. Rechargez la page." },
+  POLL_EMPTY_AUDIENCE: { field: "action", text: "Personne ne peut voir ce sondage : aucune personne choisie n'a de compte. Changez les destinataires." },
   POLL_ALREADY_SENT: { field: "action", text: "Ce sondage est déjà envoyé : il ne peut plus être modifié." },
 };
 
@@ -136,7 +139,7 @@ export function toFieldError(error: unknown): FieldErrors {
     const known = MESSAGES[error.code];
     if (known) return { [known.field]: known.text };
   }
-  return { action: "L'opération a échoué. Réessayez dans un instant." };
+  return { action: mayHaveSucceeded(error) ? "Pas de réponse. C'est peut-être déjà enregistré : vérifiez dans Sondages avant de recommencer." : "Le sondage n'a pas pu être enregistré. Réessayez dans un instant." };
 }
 
 /** Résumé de la sélection d'audience : nombre de choix et libellé (groupes d'abord, puis catégories dans l'ordre de l'API). */

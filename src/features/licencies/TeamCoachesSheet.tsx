@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Save, Search, UserPlus, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { useConfirm } from "@/components/ui/Dialog";
+import { LEAVE_QUESTION } from "@/lib/ui/leave-question";
 import { Sheet } from "@/components/ui/Sheet";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
@@ -23,7 +25,12 @@ const fullName = (l: LicencieDto) => `${l.firstName} ${l.lastName}`;
  */
 export function TeamCoachesSheet({ clubId, team, people, teams, onClose, onSaved }: { clubId: string; team: { id: string; title: string }; people: LicencieDto[]; teams: TeamDto[]; onClose: () => void; onSaved: (licencieId: string, roles: PublicRoles) => void }) {
   const coachesNow = (l: LicencieDto) => l.active && l.publicCoach && l.coachedTeamIds.includes(team.id);
-  const [chosen, setChosen] = useState<string[]>(() => people.filter(coachesNow).map((l) => l.id));
+  // Les gestes, pas une photo de la liste : un coach ajouté ailleurs pendant ce temps n'est jamais retiré.
+  const [added, setAdded] = useState<string[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const chosen = [...people.filter((l) => coachesNow(l) && !removed.includes(l.id)).map((l) => l.id), ...added.filter((id) => !people.some((l) => l.id === id && coachesNow(l)))];
+  const [confirming, setConfirming] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,76 +58,92 @@ export function TeamCoachesSheet({ clubId, team, people, teams, onClose, onSaved
     onClose();
   }
 
+  async function leave() {
+    if (saving || confirming) return;
+    if (changed.length > 0) {
+      setConfirming(true);
+      const ok = await confirm(LEAVE_QUESTION);
+      setConfirming(false);
+      if (!ok) return;
+    }
+    onClose();
+  }
+
   return (
-    <Sheet
-      open
-      onClose={() => (saving ? undefined : onClose())}
-      title={`Coachs : ${team.title}`}
-      description="Une équipe peut avoir plusieurs coachs. Ils ont tous les mêmes droits et reçoivent les mêmes messages."
-      footer={
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
-            Annuler
-          </Button>
-          <Button variant="primary" icon={<Save />} loading={saving} disabled={changed.length === 0} onClick={() => void save()}>
-            Enregistrer
-          </Button>
-        </div>
-      }
-    >
-      <div className="flex flex-col gap-5">
-        {error ? (
-          <Notice tone="danger" live>
-            {error}
-          </Notice>
-        ) : null}
-        <section aria-label="Coachs de l'équipe" className="flex flex-col gap-2">
-          {coaches.length === 0 ? <p className="type-meta">Aucun coach pour l&apos;instant.</p> : null}
-          <ul className="flex flex-col divide-y divide-border">
-            {coaches.map((l) => (
-              <PersonLine key={l.id} person={l} others={coachedTeamNames(l, teams.filter((t) => t.id !== team.id))}>
-                <IconButton label={`Retirer ${fullName(l)}`} disabled={saving} onClick={() => setChosen(chosen.filter((id) => id !== l.id))}>
-                  <X strokeWidth={1.5} />
-                </IconButton>
-              </PersonLine>
-            ))}
-          </ul>
-          {losing.length ? (
-            <Notice tone="warning" live>
-              {losing.map(fullName).join(", ")} {losing.length > 1 ? "n'auront plus aucune équipe : leur rôle de coach sera retiré." : "n'aura plus aucune équipe : son rôle de coach sera retiré."}
+    <>
+      <Sheet
+        open
+        onClose={() => void leave()}
+        title={`Coachs : ${team.title}`}
+        description="Une équipe peut avoir plusieurs coachs. Ils ont tous les mêmes droits et reçoivent les mêmes messages."
+        footer={
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" size="lg" loading={saving} disabled={changed.length === 0} onClick={() => void save()}>
+              Enregistrer
+            </Button>
+            <Button size="lg" onClick={() => void leave()} disabled={saving}>
+              Annuler
+            </Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-5">
+          {error ? (
+            <Notice tone="danger" live>
+              {error}
             </Notice>
           ) : null}
-        </section>
-        <section aria-label="Ajouter un coach" className="flex flex-col gap-2">
-          <label className="relative block">
-            <span className="sr-only">Chercher une personne à ajouter</span>
-            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ajouter un coach : chercher un nom" className="pl-10" />
-          </label>
-          <ul className="flex flex-col divide-y divide-border">
-            {matches.slice(0, MAX_SUGGESTIONS).map((l) => (
-              <PersonLine key={l.id} person={l} others={l.publicCoach ? coachedTeamNames(l, teams.filter((t) => t.id !== team.id)) : []}>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<UserPlus />}
-                  disabled={saving}
-                  aria-label={`Ajouter ${fullName(l)}`}
-                  onClick={() => {
-                    setChosen([...chosen, l.id]);
-                    setQuery("");
-                  }}
-                >
-                  Ajouter
-                </Button>
-              </PersonLine>
-            ))}
-          </ul>
-          {matches.length > MAX_SUGGESTIONS ? <p className="type-meta">{matches.length - MAX_SUGGESTIONS} autres : précisez le nom.</p> : null}
-          {query.trim() && matches.length === 0 ? <p className="type-meta">Personne à ajouter avec ce nom. Une personne non licenciée s&apos;ajoute avec « Ajouter une personne ».</p> : null}
-        </section>
-      </div>
-    </Sheet>
+          <section aria-label="Coachs de l'équipe" className="flex flex-col gap-2">
+            {coaches.length === 0 ? <p className="type-meta">Aucun coach pour l&apos;instant.</p> : null}
+            <ul className="flex flex-col divide-y divide-border">
+              {coaches.map((l) => (
+                <PersonLine key={l.id} person={l} others={coachedTeamNames(l, teams.filter((t) => t.id !== team.id))}>
+                  <IconButton label={`Retirer ${fullName(l)}`} disabled={saving} onClick={() => {
+                      setAdded(added.filter((id) => id !== l.id));
+                      if (coachesNow(l)) setRemoved([...removed, l.id]);
+                    }}>
+                    <X strokeWidth={1.5} />
+                  </IconButton>
+                </PersonLine>
+              ))}
+            </ul>
+            {losing.length ? (
+              <Notice tone="warning" live>
+                {losing.map(fullName).join(", ")} {losing.length > 1 ? "n'auront plus aucune équipe : leur rôle de coach sera retiré." : "n'aura plus aucune équipe : son rôle de coach sera retiré."}
+              </Notice>
+            ) : null}
+          </section>
+          <section aria-label="Ajouter un coach" className="flex flex-col gap-2">
+            <label className="relative block">
+              <span className="sr-only">Chercher une personne à ajouter</span>
+              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ajouter un coach : chercher un nom" className="pl-10" />
+            </label>
+            <ul className="flex flex-col divide-y divide-border">
+              {matches.slice(0, MAX_SUGGESTIONS).map((l) => (
+                <PersonLine key={l.id} person={l} others={l.publicCoach ? coachedTeamNames(l, teams.filter((t) => t.id !== team.id)) : []}>
+                  <Button
+                    variant="secondary"
+                                      disabled={saving}
+                    aria-label={`Ajouter ${fullName(l)}`}
+                    onClick={() => {
+                      setRemoved(removed.filter((id) => id !== l.id));
+                      if (!coachesNow(l)) setAdded([...added, l.id]);
+                      setQuery("");
+                    }}
+                  >
+                    Ajouter
+                  </Button>
+                </PersonLine>
+              ))}
+            </ul>
+            {matches.length > MAX_SUGGESTIONS ? <p className="type-meta">{matches.length - MAX_SUGGESTIONS} autres : précisez le nom.</p> : null}
+            {query.trim() && matches.length === 0 ? <p className="type-meta">Personne à ajouter avec ce nom. Une personne non licenciée s&apos;ajoute avec « Ajouter une personne ».</p> : null}
+          </section>
+        </div>
+      </Sheet>
+      {confirmDialog}
+    </>
   );
 }
 

@@ -57,12 +57,12 @@ describe("buildResultGroups", () => {
       NOW,
     );
     expect(groups.map((g) => [g.label, g.results.length, g.standings.length])).toEqual([
-      ["SC Sète · U9", 0, 1],
+      ["SC Sète, U9", 0, 1],
       ["U15 M", 0, 1],
     ]);
   });
 
   it("produit une clé d'URL stable sans accents", () => {
-    expect(groupKey("SC Sète · U9")).toBe("sc-sete-u9");
+    expect(groupKey("SC Sète, U9")).toBe("sc-sete-u9");
   });
 });

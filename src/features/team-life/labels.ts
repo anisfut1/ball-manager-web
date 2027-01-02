@@ -1,4 +1,6 @@
 import type { TrainingResponseValue, TrainingSeriesDto } from "@/lib/api/teamLife";
+import { addDaysToDateString, todayInTimezone } from "@/lib/timezone";
+import { against } from "@/lib/ui/against";
 
 /** Libellés et dates de la Vie d'équipe (fuseau du club, jamais celui de l'appareil). */
 
@@ -36,10 +38,10 @@ export function dayOf(iso: string, timezone: string): string {
 
 /** « mardi » (aujourd'hui / demain quand c'est le cas). */
 export function relativeDay(iso: string, timezone: string, now: Date = new Date()): string {
-  const key = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-  const target = key(new Date(iso));
-  if (target === key(now)) return "aujourd'hui";
-  if (target === key(new Date(now.getTime() + 86_400_000))) return "demain";
+  const target = todayInTimezone(timezone, new Date(iso));
+  const today = todayInTimezone(timezone, now);
+  if (target === today) return "aujourd'hui";
+  if (target === addDaysToDateString(today, 1)) return "demain";
   return fmt(iso, timezone, { weekday: "long", day: "numeric", month: "short" });
 }
 
@@ -77,7 +79,14 @@ export function countsSummary(counts: { present: number; absent: number; uncerta
     counts.uncertain ? `${counts.uncertain} incertain${counts.uncertain > 1 ? "s" : ""}` : null,
     counts.noResponse ? `${counts.noResponse} sans réponse` : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Aucun joueur dans l'effectif";
+  return parts.length ? parts.join(", ") : "Aucun joueur dans l'effectif";
+}
+
+export const upperFirst = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+/** « Mardi 5 janvier ». */
+export function longDay(iso: string, timezone: string): string {
+  return upperFirst(new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, weekday: "long", day: "numeric", month: "long" }));
 }
 
 /** « U15 (F) » — même règle que ball-manager-back (`formatTeamNameWithGender`). */
@@ -87,16 +96,16 @@ export function teamDisplayName(team: { name: string; sexe: "M" | "F" | null }):
   return `${team.name} (${team.sexe})`;
 }
 
-/** « U15 (F) contre Agde » (adversaire inconnu : l'équipe seule). */
-export function matchTitle(match: { team: { name: string }; opponent: string | null }): string {
-  return match.opponent ? `${match.team.name} contre ${match.opponent}` : match.team.name;
+/** « U15 (F) contre Agde », « U15 (F) à Agde » en déplacement (adversaire inconnu : l'équipe seule). */
+export function matchTitle(match: { team: { name: string }; opponent: string | null; isHome?: boolean | null }): string {
+  return match.opponent ? `${match.team.name} ${against(match.isHome, match.opponent)}` : match.team.name;
 }
 
 /** « Sam. 10 oct. · 18:00 » ; date inconnue : « Date à confirmer ». */
 export function shortDateTime(iso: string | null, timezone: string): string {
   if (!iso) return "Date à confirmer";
   const day = new Date(iso).toLocaleDateString("fr-FR", { timeZone: timezone, weekday: "short", day: "numeric", month: "short" });
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${timeOf(iso, timezone)}`;
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${timeOf(iso, timezone)}`;
 }
 
 /** « 11 disponibles · 1 indisponible · 2 sans réponse » (zéros omis). */
@@ -107,7 +116,7 @@ export function availabilitySummary(c: { available: number; unavailable: number;
     c.uncertain ? `${c.uncertain} incertain${c.uncertain > 1 ? "s" : ""}` : null,
     c.noResponse ? `${c.noResponse} sans réponse` : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Aucun joueur dans l'effectif";
+  return parts.length ? parts.join(", ") : "Aucun joueur dans l'effectif";
 }
 
 /** « 10 convoqués · 7 confirmés · 1 refus · 2 en attente ». */
@@ -119,5 +128,5 @@ export function convocationSummary(c: { convoked: number; confirmed: number; dec
     c.pending ? `${c.pending} en attente` : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }

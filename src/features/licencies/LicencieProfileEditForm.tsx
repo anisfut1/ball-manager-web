@@ -1,81 +1,77 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/browserClient";
 import { ApiError } from "@/lib/api/client";
+import { changedFields } from "@/lib/changed-fields";
 import type { LicencieDto } from "@/lib/api/licencies";
-import type { TeamDto } from "@/lib/api/clubs";
-import { Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Checkbox, Field, FormMessage, Input, Select } from "@/components/ui/Field";
+import { Checkbox, Field, FormMessage, Input } from "@/components/ui/Field";
 import { PhotoUploader } from "./PhotoUploader";
 
-type Status = { kind: "success" | "error"; text: string } | null;
-
 /**
- * Formulaire d'édition de la fiche joueur (demande du club : "agrémenter
- * soit en admin avec photo, infos persos etc, ou bien le joueur direct
- * s'il a un compte associé à son profil"). Deux jeux de champs distincts,
- * décidés CÔTÉ SERVEUR (voir `[licencieId]/page.tsx`) — jamais recalculés
- * ici : le serveur (ball-manager-back) rejette de toute façon (400) tout
- * champ hors de la population autorisée pour l'appelant, voir
- * docs/LICENCIES.md côté ball-manager-back. `mode="admin"` expose
- * l'identité complète, `mode="self"` UNIQUEMENT le contact/la photo.
+ * Coordonnées d'une personne (demande du club). Deux jeux de champs, décidés CÔTÉ SERVEUR : `admin` a l'identité complète,
+ * `self` seulement le contact et la photo ; l'API rejette de toute façon (400) un champ interdit. L'équipe n'est pas ici :
+ * « Équipes et rôles » est seul à la changer, sinon un vieux formulaire remettrait l'ancienne.
  */
 export function LicencieProfileEditForm({
   clubId,
   licencie,
   mode,
-  teams,
+  onDirty,
+  onSaved,
+  onCancel,
 }: {
   clubId: string;
   licencie: LicencieDto;
   mode: "admin" | "self";
-  teams: TeamDto[];
+  /** Une saisie attend d'être enregistrée. */
+  onDirty: (dirty: boolean) => void;
+  onSaved: () => void;
+  onCancel: () => void;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [status, setStatus] = useState<Status>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const [firstName, setFirstName] = useState(licencie.firstName);
   const [lastName, setLastName] = useState(licencie.lastName);
   const [licenseNumber, setLicenseNumber] = useState(licencie.licenseNumber ?? "");
   const [birthDate, setBirthDate] = useState(licencie.birthDate ?? "");
   const [active, setActive] = useState(licencie.active);
-  // L'équipe se change aussi dans « Équipes et rôles », sur la même page : sans choix fait ici, on suit la fiche et on ne l'envoie pas.
-  const [chosenTeam, setChosenTeam] = useState<string | null>(null);
-  const teamId = chosenTeam ?? licencie.teamId ?? "";
   const [photoUrl, setPhotoUrl] = useState(licencie.photoUrl ?? "");
   const [email, setEmail] = useState(licencie.email ?? "");
   const [phone, setPhone] = useState(licencie.phone ?? "");
 
+  // Jamais `photoUrl` : l'URL reçue est signée et temporaire ; la photo ne change que par `PhotoUploader` (POST/DELETE …/photo).
+  const fields = (f: { firstName: string; lastName: string; licenseNumber: string; birthDate: string; active: boolean; email: string; phone: string }) => ({
+    email: f.email.trim() || null,
+    phone: f.phone.trim() || null,
+    ...(mode === "admin" ? { firstName: f.firstName, lastName: f.lastName, licenseNumber: f.licenseNumber.trim() || null, birthDate: f.birthDate || null, active: f.active } : {}),
+  });
+  const [start] = useState(() => fields({ firstName, lastName, licenseNumber, birthDate, active, email, phone }));
+  const changes = changedFields(start, fields({ firstName, lastName, licenseNumber, birthDate, active, email, phone }));
+  const dirty = Object.keys(changes).length > 0;
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
+
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!dirty) return;
     setStatus(null);
 
     startTransition(async () => {
       try {
-        // Jamais `photoUrl` : l'URL reçue est signée et temporaire ; la photo ne change que par `PhotoUploader` (POST/DELETE …/photo).
-        const contactFields = { email: email.trim() || null, phone: phone.trim() || null };
-        const body =
-          mode === "admin"
-            ? { ...contactFields, firstName, lastName, licenseNumber: licenseNumber.trim() || null, birthDate: birthDate || null, active, ...(chosenTeam === null ? {} : { teamId: chosenTeam || null }) }
-            : contactFields;
-
-        await browserApi.licencies.updateProfile(clubId, licencie.id, body);
-        setStatus({ kind: "success", text: "Profil mis à jour." });
-        startTransition(() => {
-          router.refresh();
-          setChosenTeam(null);
-        });
+        await browserApi.licencies.updateProfile(clubId, licencie.id, changes);
+        router.refresh();
+        onSaved();
       } catch (error) {
-        setStatus({ kind: "error", text: error instanceof ApiError ? error.message : "Mise à jour impossible." });
+        setStatus(error instanceof ApiError ? error.message : "Mise à jour impossible. Votre saisie est gardée.");
       }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} className="flex min-h-full flex-col gap-5">
       {mode === "admin" ? (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -90,18 +86,6 @@ export function LicencieProfileEditForm({
             </Field>
             <Field label="Date de naissance" optional>
               {(props) => <Input {...props} type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />}
-            </Field>
-            <Field label="Équipe principale">
-              {(props) => (
-                <Select {...props} value={teamId} onChange={(e) => setChosenTeam(e.target.value)}>
-                  <option value="">Sans équipe</option>
-                  {teams.map((team) => (
-                    <option key={team.id} value={team.id}>
-                      {team.name}
-                    </option>
-                  ))}
-                </Select>
-              )}
             </Field>
             <div className="flex items-end">
               <Checkbox label="Licencié·e actif·ve" checked={active} onChange={(e) => setActive(e.target.checked)} />
@@ -124,11 +108,15 @@ export function LicencieProfileEditForm({
         </Field>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" loading={isPending} icon={<Save />}>
+      {status ? <FormMessage tone="danger">{status}</FormMessage> : null}
+      {/* Toujours sous le pouce, même au milieu d'un long formulaire. */}
+      <div className="sticky -bottom-4 mt-auto flex flex-col gap-2 bg-surface pb-4 pt-3">
+        <Button type="submit" variant="primary" size="lg" loading={isPending} disabled={!dirty}>
           {isPending ? "Enregistrement…" : "Enregistrer"}
         </Button>
-        {status ? <FormMessage tone={status.kind === "success" ? "success" : "danger"}>{status.text}</FormMessage> : null}
+        <Button size="lg" disabled={isPending} onClick={onCancel}>
+          Annuler
+        </Button>
       </div>
     </form>
   );

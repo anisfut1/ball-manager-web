@@ -36,8 +36,8 @@ Supabase Auth et l'écriture directe restante en catégorie D).
 | `src/lib/tenancy/club-context.ts` (requêtes `clubs`/`club_memberships`/`membership_roles`) | `GET /v1/clubs` via `src/lib/api/server.ts` |
 | `/c/[clubSlug]/matchs` (`SELECT matches/teams`) | `GET /v1/clubs/:clubId/matches` + `GET /v1/clubs/:clubId/teams` |
 | `/c/[clubSlug]/matchs/[id]` (`SELECT matches/match_participants/...`, URLs signées via client admin) | `GET /v1/clubs/:clubId/matches/:matchId` + `.../documents` (URL déjà signée côté backend) |
-| `/c/[clubSlug]/admin/integrations` + `/integrations/fbi` (Server Actions + client admin) | `GET/POST /v1/clubs/:clubId/integrations[/fbi[/test]]` via des Client Components (`src/features/admin/{FbiCredentialsForm,TestFbiConnectionButton,TriggerFfbbSyncButton}.tsx`) |
-| `/c/[clubSlug]/admin/sync` (`SELECT sync_runs/matches/emarque_imports`) | `GET /v1/clubs/:clubId/sync-runs` + `GET /v1/clubs/:clubId/matches` |
+| `/c/[clubSlug]/admin/integrations` + `/integrations/fbi` (Server Actions + client admin) | `GET/POST /v1/clubs/:clubId/integrations[/fbi[/test]]` via des Client Components (`src/features/admin/{FbiCredentials,FbiActions,ConnectionsBoard}.tsx`) |
+| `/c/[clubSlug]/admin/sync` (`SELECT sync_runs/matches/emarque_imports`) | réuni dans `/admin/integrations` (« Connexions ») : `integrations/sync-runs`, `services-status`, `emarque-tracking` |
 | `/c/[clubSlug]/admin/issues` (`SELECT`/`UPDATE matches` via client admin) | `GET/POST /v1/clubs/:clubId/issues[/:matchId/resolve]` via `src/features/admin/ResolveIssueButton.tsx` |
 | `/platform/clubs` (`SELECT clubs`/`fbi_integration_status`, calcul local des capabilities) | `GET/POST /v1/platform/clubs` via `src/lib/auth/platform.ts` + `src/features/platform/CreateClubForm.tsx` |
 | `src/lib/auth/platform.ts` (`SELECT platform_admins`) | Statut déduit d'un 403 sur `/v1/platform/clubs` (même RPC `is_platform_admin()` que la RLS, côté backend) |
@@ -86,13 +86,7 @@ implémentation de la logique métier côté Next.js (§9 de la demande).
 Rien n'a été supprimé avant d'avoir un remplacement fonctionnel (§1 de la
 demande). Un seul point restant :
 
-- **`src/features/admin/ClubSettingsForm.tsx` + `src/server/actions/club-settings.ts`**
-  — écrit encore directement sur `clubs` (nom, nom court, fuseau horaire)
-  via un client Supabase lié à la session (RLS, **pas** service role).
-  Aucun secret ni privilège élevé n'est utilisé ; c'est une dérogation
-  d'architecture documentée, pas une faille de sécurité. Bloqué par
-  l'absence d'une route `PATCH /v1/clubs/:clubId` côté ball-manager-back
-  (voir gap ci-dessous).
+- **Réglages du club** : fait. `PATCH /v1/clubs/:clubId` depuis le navigateur (`ClubNameSheet`, `ClubLookSheet`) ; l'action serveur `club-settings` a disparu au lot 3 du plan 38.
 
 ## BACKEND_API_GAP — manques identifiés côté ball-manager-back
 
@@ -101,8 +95,7 @@ sont soit retirées de l'UI avec une note explicite, soit simplifiées, en
 attendant que ball-manager-back expose la route nécessaire (§56 de la
 demande).
 
-1. **`PATCH /v1/clubs/:clubId`** — absent. Bloque le retrait complet de
-   l'écriture directe `clubs` (voir catégorie D ci-dessus).
+1. **`PATCH /v1/clubs/:clubId`** : fait, utilisé par les réglages du club.
 2. **`ClubDto` n'expose pas `ffbbClubId`** (disponible seulement sur
    `PlatformClubDto`, réservé platform_admin) — le code FFBB du club n'est
    plus affiché sur `/admin/integrations` ni `/admin/settings`.
@@ -124,13 +117,9 @@ demande).
    les matchs du club sont récupérés en un appel, filtrés côté frontend
    (`/c/[clubSlug]/matchs`). Acceptable au volume actuel, à corriger si un
    club atteint un volume significatif.
-8. **`GET /v1/clubs/:clubId/integrations` n'expose pas le `username` FBI
-   déjà configuré** — `FbiCredentialsForm` ne pré-remplit plus
-   l'identifiant.
+8. **Identifiant FBI** : fait, `GET /v1/clubs/:clubId/integrations` le donne et le panneau le reprend. Le mot de passe n'est jamais renvoyé.
 
 ## Duplication restante
 
-**Nulle côté logique backend.** Le seul reliquat est l'écriture directe
-`clubs` du point D ci-dessus (RLS, sans secret) — tout le reste (FFBB, FBI,
-e-Marque, jobs, chiffrement, parsing) n'existe plus qu'une fois, dans
-ball-manager-back.
+**Nulle.** FFBB, FBI, e-Marque, jobs, chiffrement, lecture des feuilles et réglages du club
+n'existent plus qu'une fois, dans ball-manager-back.

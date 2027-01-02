@@ -2,23 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { TabIndicator } from "@/components/motion/TabIndicator";
 import { cn } from "./cn";
 
 export interface TabItem {
   href: string;
   label: string;
-  icon?: ReactNode;
   active: boolean;
   /** Nombre, ou compteur rendu côté serveur (peut ne rien afficher). */
   count?: ReactNode;
 }
 
 /**
- * Onglets de navigation (URL = état, donc partageable et compatible
- * retour arrière). Onglet actif : texte principal souligné, `aria-current="page"`.
+ * Pages sœurs d'une section : un sélecteur en verre (plan 38, proposition B), le même partout. Chaque choix est une
+ * page (URL = état, partageable, retour arrière). À ne pas confondre avec `SegmentedControl`, gris, qui change la vue
+ * d'une même page.
  */
-export function TabsNav({ items, label, className }: { items: TabItem[]; label: string; className?: string }) {
+export function TabsNav({ items, label, className, view = false }: { items: TabItem[]; label: string; className?: string; /** Choix d'une même page, trop nombreux pour `SegmentedControl` : gris, comme lui. */ view?: boolean }) {
   const ref = useRef<HTMLUListElement>(null);
   const activeHref = items.find((item) => item.active)?.href;
 
@@ -41,28 +40,24 @@ export function TabsNav({ items, label, className }: { items: TabItem[]; label: 
   }, [activeHref]);
 
   return (
-    <nav aria-label={label} className={cn("-mx-4 border-b border-border px-4 sm:mx-0 sm:px-0", className)}>
-      <ul ref={ref} className="scrollbar-none relative flex gap-1 overflow-x-auto">
+    <nav aria-label={label} className={cn("min-w-0 max-w-full", className)}>
+      <ul ref={ref} className={cn("scrollbar-none flex w-full overflow-x-auto rounded-full sm:w-fit sm:max-w-full", view ? "bg-surface-sunken p-[3px]" : "surface-glass surface-floating p-[5px]")}>
         {items.map((item) => (
-          <li key={item.href} className="shrink-0">
+          <li key={item.href} className="flex-1 shrink-0 sm:flex-none">
             <Link
               href={item.href}
               scroll={false}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "group relative flex h-11 items-center gap-2 px-3 text-sm transition-colors duration-[var(--duration-base)] [&_svg]:size-4",
-                item.active ? "font-medium text-foreground" : "text-muted hover:text-foreground",
+                "flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[15px] transition-colors duration-[var(--duration-base)] sm:px-5",
+                item.active ? cn("font-semibold text-foreground", view ? "bg-surface-raised shadow-2" : "bg-black/[0.07]") : "font-medium text-muted hover:text-foreground",
               )}
             >
-              {item.icon ? <span aria-hidden className={cn("inline-flex", item.active ? "text-foreground" : "text-subtle group-hover:text-muted")}>{item.icon}</span> : null}
               {item.label}
-              {item.count !== undefined ? (
-                <span className="type-numeric text-[13px] leading-5 text-muted empty:hidden">{item.count}</span>
-              ) : null}
+              {item.count !== undefined ? <span className="type-numeric text-[13px] leading-5 text-muted empty:hidden">{item.count}</span> : null}
             </Link>
           </li>
         ))}
-        <TabIndicator containerRef={ref} className="bottom-0 bg-accent" />
       </ul>
     </nav>
   );

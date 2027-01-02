@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { audienceLabel, pollHeading } from "./format";
+import { audienceLabel, pollHeading, untilLabel } from "./format";
+
+describe("fin d'un sondage, à l'heure du club", () => {
+  const now = new Date("2027-01-06T09:00:00Z"); // mercredi
+  it.each([
+    ["2027-01-06T18:00:00Z", "Jusqu'à 19:00"],
+    ["2027-01-06T23:30:00Z", "Jusqu'à demain, 00:30"],
+    ["2027-01-10T18:00:00Z", "Jusqu'à dimanche, 19:00"],
+    ["2027-01-13T18:00:00Z", "Jusqu'au 13 janv., 19:00"],
+  ])("%s → %s", (iso, label) => expect(untilLabel(iso, "Europe/Paris", now)).toBe(label));
+});
 
 describe("pollHeading", () => {
   it("avec titre : titre, puis la question en secondaire", () => {
@@ -17,11 +27,12 @@ describe("pollHeading", () => {
 
 describe("audienceLabel", () => {
   it("groupes (Staff, Coachs) avant les catégories", () => {
-    expect(audienceLabel({ type: "categories", categories: ["U11", null], groups: ["coaches", "staff"] })).toBe("catégories et groupes (Staff, Coachs, U11, Sans catégorie)");
-    expect(audienceLabel({ type: "categories", categories: ["U11"], groups: [] })).toBe("catégories et groupes (U11)");
+    expect(audienceLabel({ type: "categories", categories: ["U11", null], groups: ["coaches", "staff"] })).toBe("Staff, Coachs, U11, Sans catégorie");
+    expect(audienceLabel({ type: "categories", categories: ["U11"], groups: [] })).toBe("U11");
   });
-  it("ancien « staff » signalé, autres types inchangés", () => {
+  it("ancien « staff » signalé, tout le club, équipes par leur nom", () => {
     expect(audienceLabel({ type: "staff", categories: [], groups: [] })).toBe("Staff (ancienne définition, coachs compris)");
-    expect(audienceLabel({ type: "all", categories: [], groups: [] })).toBe("tous les licenciés");
+    expect(audienceLabel({ type: "all", categories: [], groups: [] })).toBe("Tout le club");
+    expect(audienceLabel({ type: "teams", categories: [] }, ["U13 F", "U15 M"])).toBe("U13 F, U15 M");
   });
 });

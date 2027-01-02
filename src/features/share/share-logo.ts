@@ -42,7 +42,7 @@ export function logoSource(logoUrl: string): string | null {
   return url.origin === new URL(publicEnv.NEXT_PUBLIC_SUPABASE_URL).origin ? url.href : null;
 }
 
-/** Logo prêt à dessiner (data URL), ou `null` : voir `Tile` (share-image.tsx) pour ce qui prend sa place. */
+/** Logo prêt à dessiner (data URL), ou `null` : voir `Crest` (share-image.tsx) pour ce qui prend sa place. */
 export async function loadShareLogo(logoUrl: string | null): Promise<string | null> {
   if (!logoUrl) return null;
   const data = /^data:image\/(?:png|jpeg);base64,(.+)$/.exec(logoUrl)?.[1];

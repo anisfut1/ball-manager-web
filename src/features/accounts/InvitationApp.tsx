@@ -2,11 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { Link2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { ClubLogo } from "@/components/ui/Logo";
 import { usePublicIdentity } from "@/features/public/PublicIdentityProvider";
 import { AccountUnreachable } from "./AccountUnreachable";
 import { AccountAuthForm } from "./AccountAuthForm";
@@ -33,7 +32,7 @@ function readHashCode(): string {
  * Le code reste dans le fragment de l'URL : jamais envoyé au serveur web.
  */
 export function InvitationApp({ clubSlug }: { clubSlug: string }) {
-  const { account, refresh, accountUnreachable } = usePublicIdentity();
+  const { account, club, refresh, accountUnreachable } = usePublicIdentity();
   const router = useRouter();
   // Code lu dans le fragment côté navigateur seulement (`null` au rendu serveur, `""` s'il est invalide).
   const code = useSyncExternalStore(subscribeHash, readHashCode, () => null);
@@ -63,18 +62,22 @@ export function InvitationApp({ clubSlug }: { clubSlug: string }) {
 
   if (code === "") {
     return (
-      <div className="mx-auto w-full max-w-md py-6">
+      <div className="mx-auto w-full max-w-md px-4 py-6">
         <Notice tone="warning" title="Invitation introuvable">
-          Ce lien est incomplet. Demande à la personne qui t&apos;a invité de te le renvoyer.
+          Ce lien est incomplet. Demande à ton proche de te le renvoyer
         </Notice>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-6">
-      <PageHeader title="Tu es invité" description="Un proche t'invite à suivre un licencié du club avec ton propre compte" />
-      <Card className="flex flex-col gap-4 p-5 sm:p-7">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-6">
+      <header className="flex flex-col items-center text-center">
+        <ClubLogo name={club.name} src={club.logoUrl} size="xl" />
+        <h1 className="type-title mt-5 text-foreground">Un proche t&apos;invite</h1>
+        <p className="mt-2 max-w-[34ch] text-[17px] leading-snug text-muted">Suis un licencié de {club.name} avec ton propre compte</p>
+      </header>
+      <Card className="flex flex-col gap-4 rounded-[var(--radius-xl)]">
         {account ? (
           <>
             <p className="text-[15px] leading-relaxed text-muted">
@@ -85,13 +88,13 @@ export function InvitationApp({ clubSlug }: { clubSlug: string }) {
                 {error}
               </Notice>
             ) : null}
-            <Button variant="primary" size="lg" loading={busy} icon={<Link2 />} onClick={() => void accept()} disabled={!code}>
+            <Button variant="primary" size="lg" loading={busy} onClick={() => void accept()} disabled={!code}>
               Accepter l&apos;invitation
             </Button>
           </>
         ) : account === null ? (
           <>
-            {accountUnreachable ? <AccountUnreachable onRetry={refresh} /> : <AccountAuthForm clubSlug={clubSlug} intro="Crée ton compte (ou connecte-toi) pour accepter l'invitation." onAuthenticated={accept} />}
+            {accountUnreachable ? <AccountUnreachable onRetry={refresh} /> : <AccountAuthForm clubSlug={clubSlug} intro="L'invitation est acceptée dès que tu es connecté·e" onAuthenticated={accept} />}
             {error ? (
               <Notice tone="danger" live>
                 {error}

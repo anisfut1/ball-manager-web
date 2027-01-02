@@ -43,6 +43,7 @@ export type ConvocationResponseValue = NonNullable<components["schemas"]["Convoc
 export type TeamLifeMatchDto = components["schemas"]["TeamLifeMatchDto"];
 export type MatchTeamLifeDto = components["schemas"]["MatchTeamLifeDto"];
 export type PutConvocationDraftDto = components["schemas"]["PutConvocationDraftDto"];
+export type ConvocationDraftDto = components["schemas"]["ConvocationDraftDto"];
 export type ConvocationPreviewDto = components["schemas"]["ConvocationPreviewDto"];
 /**
  * Lot 4 : page Équipe. `nextTraining` est une référence nullable : le

@@ -72,6 +72,13 @@ describe("planning « Réservation salle »", () => {
     expect(grid.matchCount).toBe(1);
   });
 
+  it("annulé ou reporté : barré sur la feuille, mais pas compté, il n'a pas besoin de salle", () => {
+    const at = { matchDatetime: "2026-11-21T12:00:00.000Z" };
+    const grid = buildBookingGrid({ matches: [match({ teamName: "U13", ...at }), match({ teamName: "U15", status: "cancelled", ...at }), match({ teamName: "U18", status: "postponed", ...at })], teams: [], year: 2026, month: 11, timeZone: "Europe/Paris", homeOnly: true });
+    expect(grid.teams).toEqual(["U13", "U15", "U18"]);
+    expect(grid.matchCount).toBe(1);
+  });
+
   it("un match en semaine ajoute sa ligne", () => {
     const grid = buildBookingGrid({ matches: [match({ matchDatetime: "2026-11-11T18:30:00.000Z" })], teams: [], year: 2026, month: 11, timeZone: "Europe/Paris", homeOnly: true });
     expect(grid.days.find((d) => d.label === "Mercredi 11")?.cells["U11-2"][0].time).toBe("19h30");
@@ -86,6 +93,7 @@ describe("planning « Réservation salle »", () => {
     expect(compareTeams("U9", "U11")).toBeLessThan(0);
     expect(compareTeams("Séniors 2", "U18")).toBeGreaterThan(0);
     expect(parseBookingMonth("2026-13", "Europe/Paris", new Date("2026-10-20T10:00:00Z"))).toEqual({ year: 2026, month: 10 });
+    expect(parseBookingMonth("9999-12", "Europe/Paris", new Date("2026-10-20T10:00:00Z"))).toEqual({ year: 2026, month: 10 });
     expect(parseBookingMonth("2027-02", "Europe/Paris", new Date())).toEqual({ year: 2027, month: 2 });
     expect(shiftMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
     expect(shiftMonth(2027, 1, -1)).toEqual({ year: 2026, month: 12 });

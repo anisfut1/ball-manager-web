@@ -1,74 +1,50 @@
-import { BellOff, Building2, Globe, KeyRound, Palette, PlugZap, UserCog, Users } from "lucide-react";
+import type { Metadata } from "next";
 import { requireClubAdminContext } from "@/lib/tenancy/club-context";
-import { Card } from "@/components/ui/Card";
+import { api } from "@/lib/api/server";
+import { part } from "@/lib/api/part";
+import type { LicencieDto } from "@/lib/api/licencies";
+import { todayInTimezone } from "@/lib/timezone";
 import { PageContainer } from "@/components/ui/PageHeader";
 import { AdminSection } from "@/features/admin/AdminSection";
-import { ClubSettingsForm } from "@/features/admin/ClubSettingsForm";
-import { ClubAppearanceForm } from "@/features/admin/ClubAppearanceForm";
-import { QuickLink } from "@/features/dashboard/QuickLink";
-import { ReminderPausePanel } from "@/features/admin/ReminderPausePanel";
-import type { ReactNode } from "react";
+import { ClubBoard, type ClubPanel } from "@/features/admin/ClubBoard";
+import { settingsTabCounts } from "@/features/admin/suivi-tab-counts";
 
-function SettingsSection({ icon, title, description, children }: { icon: ReactNode; title: string; description: string; children: ReactNode }) {
-  return (
-    <section className="grid grid-cols-1 gap-4 border-t border-border pt-8 first:border-t-0 first:pt-0 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="type-section flex items-center gap-2 text-foreground">
-          <span aria-hidden className="inline-flex text-accent-text [&_svg]:size-4">
-            {icon}
-          </span>
-          {title}
-        </h2>
-        <p className="type-meta">{description}</p>
-      </div>
-      {children}
-    </section>
-  );
+export const metadata: Metadata = { title: "Réglages du club" };
+
+const PANELS: readonly string[] = ["nom", "logo", "pause"] satisfies ClubPanel[];
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+
+/** « 3 administrateurs, 1 coordinateur, 11 coachs » : seulement ceux qui existent. */
+function rolesText(people: readonly LicencieDto[]): string {
+  const active = people.filter((person) => person.active);
+  const counts: [number, string][] = [
+    [active.filter((p) => p.publicAdmin).length, "administrateur"],
+    [active.filter((p) => p.publicCoordinator).length, "coordinateur"],
+    [active.filter((p) => p.publicCoach).length, "coach"],
+  ];
+  return counts.filter(([n]) => n > 0).map(([n, word]) => plural(n, word)).join(", ") || "Aucun rôle donné";
 }
 
-/**
- * Réglages du club (§42 du brief SaaS) : uniquement le branding léger
- * (nom, nom court, fuseau horaire) — écriture inchangée via
- * `updateClubSettingsAction` (voir docs/MIGRATION_TO_API.md, catégorie D).
- * L'apparence (logo, couleur d'accent) passe par PATCH /v1/clubs/:clubId
- * (`ClubAppearanceForm`, retour du club 2026-10-01).
- */
-export default async function ClubSettingsPage({ params }: { params: Promise<{ clubSlug: string }> }) {
-  const { clubSlug } = await params;
+/** Réglages du club : nom, logo, couleur, pause des rappels, et où se règlent les personnes (`PATCH /v1/clubs/:clubId`). */
+export default async function ClubSettingsPage({ params, searchParams }: { params: Promise<{ clubSlug: string }>; searchParams: Promise<{ ouvrir?: string | string[] }> }) {
+  const [{ clubSlug }, { ouvrir }] = await Promise.all([params, searchParams]);
   const club = await requireClubAdminContext(clubSlug);
+  const [pause, people, access] = await Promise.all([part(api.reminderPause.get(club.id).then((value) => ({ value }))), part(api.licencies.list(club.id)), part(api.tables.listPublicAccess(club.id))]);
+  const connected = access?.entries.filter((entry) => entry.accounts.length > 0).length ?? 0;
 
   return (
-    <PageContainer width="default">
-      <AdminSection clubSlug={clubSlug} section="reglages" active="settings" description="Identité, apparence et rappels de l'espace club" />
-
-      <div className="flex flex-col gap-8">
-        <SettingsSection icon={<Building2 />} title="Identité du club" description="Nom affiché partout dans l'application et fuseau horaire de référence">
-          <Card>
-            <ClubSettingsForm clubSlug={clubSlug} name={club.name} shortName={club.shortName} timezone={club.timezone} />
-          </Card>
-        </SettingsSection>
-
-        <SettingsSection icon={<Palette />} title="Apparence" description="Logo affiché en haut à gauche et sur les cartes de match, et couleur d'accent de l'interface">
-          <Card>
-            <ClubAppearanceForm clubId={club.id} clubName={club.name} logoUrl={club.logoUrl} accentColor={club.accentColor} />
-          </Card>
-        </SettingsSection>
-
-        <SettingsSection icon={<BellOff />} title="Pause des rappels" description="Pendant les vacances, suspend les rappels automatiques envoyés sur les téléphones">
-          <Card>
-            <ReminderPausePanel clubId={club.id} timezone={club.timezone} />
-          </Card>
-        </SettingsSection>
-
-        <SettingsSection icon={<UserCog />} title="Membres et accès" description="Rôles, comptes, connexion FBI et espace public">
-          <Card padded={false} className="divide-y divide-border overflow-hidden">
-            <QuickLink href={`/c/${clubSlug}/joueurs`} icon={<Users />} title="Rôles des membres" description="Coach, coordinateur ou admin de l'espace public, depuis la liste des joueurs" />
-            <QuickLink href={`/c/${clubSlug}/tables/public-access`} icon={<KeyRound />} title="Accès publics" description="Qui a un compte, qui inviter, et demandes à valider" />
-            <QuickLink href={`/c/${clubSlug}/admin/integrations/fbi`} icon={<PlugZap />} title="Connexion FBI" description="Identifiant, mot de passe et test de connexion" />
-            <QuickLink href={`/public/${clubSlug}/matchs`} icon={<Globe />} title="Espace public" description="Ce que voient les licenciés et les visiteurs" />
-          </Card>
-        </SettingsSection>
-      </div>
+    <PageContainer className="gap-6">
+      <AdminSection clubSlug={clubSlug} section="reglages" active="settings" counts={settingsTabCounts(club.id)} description="Ce qui identifie le club, et ses rappels" />
+      <ClubBoard
+        clubId={club.id}
+        clubSlug={clubSlug}
+        club={{ name: club.name, shortName: club.shortName, timezone: club.timezone, logoUrl: club.logoUrl, accentColor: club.accentColor }}
+        pause={pause}
+        today={todayInTimezone(club.timezone)}
+        roles={people?.length ? rolesText(people) : null}
+        access={access?.entries.length ? `${plural(connected, "personne")} sur ${access.entries.length} ${connected > 1 ? "ont leur" : "a son"} espace` : null}
+        open={typeof ouvrir === "string" && PANELS.includes(ouvrir) ? (ouvrir as ClubPanel) : null}
+      />
     </PageContainer>
   );
 }

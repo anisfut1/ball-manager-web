@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildClubNav } from "./nav";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/c/demo/admin/sync" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/c/demo/admin/derogations" }));
 vi.mock("./UserMenu", () => ({ UserMenu: () => null }));
 vi.mock("./WorkspaceSwitcher", () => ({ WorkspaceSwitcher: () => null }));
 

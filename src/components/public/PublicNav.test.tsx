@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PublicIdentity, PublicIdentityState } from "@/features/public/PublicIdentityProvider";
-import { PublicMatchTabs } from "./PublicMatchTabs";
+import { PublicMatchHeader } from "./PublicMatchHeader";
 import { PublicBottomNav, PublicTopTabs } from "./PublicNav";
 
 const page = vi.hoisted(() => ({ path: "/public/demo/matchs", identity: undefined as PublicIdentityState }));
@@ -30,8 +30,8 @@ const names = (links: HTMLElement[]) => links.map((l) => l.textContent);
 
 function tabs(identity: PublicIdentityState) {
   page.identity = identity;
-  render(<PublicMatchTabs clubSlug="demo" active="matchs" />);
-  return screen.getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")]);
+  render(<PublicMatchHeader clubSlug="demo" active="matchs" description="" />);
+  return within(screen.getByRole("navigation", { name: "Pages de Matchs" })).getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")]);
 }
 
 describe("menu de l'espace public (plan 27)", () => {
@@ -52,6 +52,10 @@ describe("menu de l'espace public (plan 27)", () => {
 
   it.each(["matchs/m1", "resultats", "derogations/nouvelle"])("%s allume Matchs", (path) => {
     expect(names(menu(COACH, { path }).filter((l) => l.getAttribute("aria-current") === "page"))).toEqual(["Matchs"]);
+  });
+
+  it.each(["entrainements", "sondages/nouveau"])("%s allume Équipe", (path) => {
+    expect(names(menu(COACH, { path }).filter((l) => l.getAttribute("aria-current") === "page"))).toEqual(["Équipe"]);
   });
 
   it("ordinateur : même menu", () => {

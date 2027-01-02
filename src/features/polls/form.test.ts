@@ -10,8 +10,8 @@ describe("options", () => {
   it("2 à 20 choix, libellés non vides et uniques", () => {
     expect(optionsError("single", ["A", "B"])).toBeNull();
     expect(optionsError("single", ["A"])).toMatch(/au moins 2/);
-    expect(optionsError("single", ["A", " "])).toMatch(/libellé/);
-    expect(optionsError("multiple", ["Oui", " oui "])).toMatch(/même libellé/);
+    expect(optionsError("single", ["A", " "])).toMatch(/vide/);
+    expect(optionsError("multiple", ["Oui", " oui "])).toMatch(/identiques/);
     expect(optionsError("single", Array.from({ length: 21 }, (_, i) => `Choix ${i}`))).toMatch(/20 choix au plus/);
     expect(optionsError("single", Array.from({ length: 20 }, (_, i) => `Choix ${i}`))).toBeNull();
   });
@@ -72,7 +72,7 @@ describe("groupes Staff et Coachs", () => {
 
   it("« Par catégorie » sans catégorie ni groupe est refusée ; Coachs seul est accepté", () => {
     const empty = { ...base(), audienceType: "categories" as const };
-    expect(validate(empty).audience).toBe("Choisis au moins une catégorie ou un groupe.");
+    expect(validate(empty).audience).toBe("Choisissez au moins une catégorie ou un groupe.");
     expect(validate({ ...empty, groups: ["coaches"] }).audience).toBeUndefined();
     expect(toPollBody({ ...empty, groups: ["coaches"] }, TZ).audience).toEqual({ type: "categories", categories: [], groups: ["coaches"] });
   });

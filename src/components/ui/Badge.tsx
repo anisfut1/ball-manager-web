@@ -3,19 +3,17 @@ import { cn } from "./cn";
 
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "neutral" | "accent";
 
-const tones: Record<BadgeTone, { box: string; dot: string }> = {
-  success: { box: "bg-success-soft text-success border-[color-mix(in_oklab,var(--success)_20%,transparent)]", dot: "bg-success" },
-  warning: { box: "bg-warning-soft text-warning border-[color-mix(in_oklab,var(--warning)_22%,transparent)]", dot: "bg-warning" },
-  danger: { box: "bg-danger-soft text-danger border-[color-mix(in_oklab,var(--danger)_20%,transparent)]", dot: "bg-danger" },
-  info: { box: "bg-info-soft text-info border-[color-mix(in_oklab,var(--info)_20%,transparent)]", dot: "bg-info" },
-  neutral: { box: "bg-surface-muted text-muted border-border", dot: "bg-subtle" },
-  accent: { box: "bg-surface-raised text-foreground border-border-strong", dot: "bg-accent" },
+/** Une couleur, un sens, partout (REGLES_UI.md §9). `accent` : on attend la réponse de cette personne. */
+const tones: Record<BadgeTone, string> = {
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
+  neutral: "text-muted",
+  accent: "text-accent-text",
 };
 
-/**
- * Badge de statut : la couleur n'est jamais seule porteuse de sens — un
- * libellé est toujours présent, et un point ou une icône le renforce.
- */
+/** État : un point (ou une icône) et un mot, sans étiquette. La couleur n'est jamais seule à porter le sens. */
 export function StatusBadge({
   tone = "neutral",
   icon,
@@ -31,18 +29,10 @@ export function StatusBadge({
   size?: "sm" | "md";
   className?: string;
 }) {
-  const t = tones[tone];
   return (
-    <span
-      className={cn(
-        "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border font-medium leading-none [&_svg]:size-3.5 [&_svg]:shrink-0",
-        size === "sm" ? "h-6 px-2 text-xs" : "h-6 px-2.5 text-xs",
-        t.box,
-        className,
-      )}
-    >
-      {icon ? <span aria-hidden className="inline-flex">{icon}</span> : dot ? <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", t.dot)} /> : null}
-      <span className="truncate">{children}</span>
+    <span className={cn("inline-flex min-h-6 max-w-full shrink-0 items-center gap-1.5 font-medium leading-none [&_svg]:size-3.5 [&_svg]:shrink-0", size === "sm" ? "text-[13px]" : "text-sm", tones[tone], className)}>
+      {icon ? <span aria-hidden className="inline-flex">{icon}</span> : dot ? <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-current" /> : null}
+      <span className="truncate leading-tight">{children}</span>
     </span>
   );
 }

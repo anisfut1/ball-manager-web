@@ -1,11 +1,12 @@
 import { CalendarRange, Globe } from "lucide-react";
 import { requireClubContext } from "@/lib/tenancy/club-context";
-import { isClubAdmin } from "@/lib/permissions/roles";
+import { hasAnyRole, isClubAdmin, VENUE_BOOKING_ROLES } from "@/lib/permissions/roles";
 import { getShellIdentity } from "@/components/shell/session";
 import { api } from "@/lib/api/server";
 import { currentSeasonStart } from "@/lib/season";
-import { PageContainer, PageHeader } from "@/components/ui/PageHeader";
-import { ClubSectionTabs } from "@/components/shell/ClubSectionTabs";
+import { PageContainer } from "@/components/ui/PageHeader";
+import { ListHeader } from "@/components/ui/ListHeader";
+import { sectionTabs } from "@/components/shell/club-sections";
 import { ButtonLink } from "@/components/ui/Button";
 import { MatchesView } from "@/features/matches/MatchesView";
 import { parseMatchFilters } from "@/features/matches/match-filters";
@@ -47,15 +48,15 @@ export default async function MatchsPage({
 
   return (
     <PageContainer width="wide">
-      <PageHeader
-        eyebrow="Saison en cours"
+      <ListHeader
         title="Matchs"
-        description="Calendrier, résultats et compositions, synchronisés depuis la FFBB et FBI"
+        tabs={sectionTabs(clubSlug, "matchs", "matchs", club.roles)}
+        description="Calendrier, résultats et compositions, à jour avec la FFBB et FBI"
         actions={
           <>
-            {isAdmin ? (
-              <ButtonLink href={`/c/${clubSlug}/matchs/reservation-salle`} variant="primary" icon={<CalendarRange />}>
-                Réservation salle
+            {hasAnyRole(club.roles, VENUE_BOOKING_ROLES) ? (
+              <ButtonLink href={`/c/${clubSlug}/matchs/reservation-salle`} variant="secondary" icon={<CalendarRange />}>
+                Réservation de salle
               </ButtonLink>
             ) : null}
             <ButtonLink href={`/public/${clubSlug}/matchs`} variant="secondary" icon={<Globe />}>
@@ -64,7 +65,6 @@ export default async function MatchsPage({
           </>
         }
       />
-      <ClubSectionTabs clubSlug={clubSlug} section="matchs" active="matchs" roles={club.roles} />
       <MatchesView all={matches} teams={teams} filters={filters} basePath={`/c/${clubSlug}/matchs`} club={{ name: club.shortName ?? club.name, logoUrl: club.logoUrl, showDerogation: isAdmin }} />
     </PageContainer>
   );

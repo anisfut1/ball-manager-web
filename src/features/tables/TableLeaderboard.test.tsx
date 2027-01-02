@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TableLeaderboard } from "./TableLeaderboard";
+import { leaderboardSummary, TableLeaderboard } from "./TableLeaderboard";
 import type { TableLeaderboardDto } from "@/lib/api/publicTables";
 
 afterEach(cleanup);
@@ -47,5 +47,42 @@ describe("TableLeaderboard — clés React", () => {
     const keyWarnings = spy.mock.calls.filter((c) => String(c[0]).includes("same key") || String(c.join(" ")).includes("unique \"key\""));
     spy.mockRestore();
     expect(keyWarnings).toHaveLength(0);
+  });
+});
+
+describe("TableLeaderboard — podium", () => {
+  it("ordre du classement dans la page ; place, nom entier et nombre lus à voix haute", () => {
+    render(<TableLeaderboard leaderboard={leaderboard(FIVE)} />);
+    const spots = within(screen.getByRole("region", { name: "Podium" })).getAllByRole("listitem");
+    expect(spots.map((s) => s.querySelector(".sr-only")?.textContent)).toEqual(["1re place, Lina M., ", "2e place, Hugo B., ", "3e place, Sam D., "]);
+    expect(spots[0]!.textContent).toContain("9 tables");
+  });
+
+  it("nom court à l'écran, nom entier au survol", () => {
+    render(<TableLeaderboard leaderboard={leaderboard([entry(1, "a", "Camille", "Exemple")])} />);
+    expect(screen.getByText("Camille E.")).toBeTruthy();
+    expect(screen.getByTitle("Camille Exemple")).toBeTruthy();
+  });
+
+  it("ex æquo : même rang, donc même marche", () => {
+    const { container } = render(<TableLeaderboard leaderboard={leaderboard([entry(1, "a", "Lina", "M."), entry(1, "b", "Hugo", "B."), entry(3, "c", "Sam", "D.")])} />);
+    expect([...container.querySelectorAll("[data-rank]")].map((e) => e.getAttribute("data-rank"))).toEqual(["1", "1", "3"]);
+  });
+
+  it("trois personnes ou moins : pas de liste vide à côté", () => {
+    render(<TableLeaderboard leaderboard={leaderboard(FIVE.slice(0, 2))} />);
+    expect(screen.queryByRole("list", { name: "Suite du classement" })).toBeNull();
+  });
+
+  it("la suite dit les rôles tenus et ce qui est prévu", () => {
+    const lina = { ...entry(4, "d", "Inès", "R."), upcoming: 1, byRole: [{ role: "SCORER", count: 3 }, { role: "TIMEKEEPER", count: 1 }] } as unknown as ReturnType<typeof entry>;
+    render(<TableLeaderboard leaderboard={leaderboard([...FIVE.slice(0, 3), lina])} />);
+    expect(screen.getByText("Marqueur 3 fois, chronométreur 1 fois, 1 à venir")).toBeTruthy();
+  });
+
+  it("résumé sous le titre", () => {
+    expect(leaderboardSummary({ totalDone: 38 })).toBe("38 tables tenues cette saison. Merci à toutes et tous");
+    expect(leaderboardSummary({ totalDone: 1 })).toBe("1 table tenue cette saison. Merci à toutes et tous");
+    expect(leaderboardSummary({ totalDone: 0 })).toBeUndefined();
   });
 });

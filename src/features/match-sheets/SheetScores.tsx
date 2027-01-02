@@ -14,7 +14,7 @@ function unreadScores(score: SheetScoreDto, home: string, away: string): string[
 }
 
 /** Scores inscrits sur la feuille e-Marque (US-05), distincts du score FFBB affiché en haut de la fiche. */
-export function SheetScores({ score, home, away }: { score: SheetScoreDto; home: string; away: string }) {
+export function SheetScores({ score, home, away, canDownload = false }: { score: SheetScoreDto; home: string; away: string; canDownload?: boolean }) {
   const unread = unreadScores(score, home, away);
   return (
     <section aria-label="Scores de la feuille" className="mt-6 flex flex-col gap-3">
@@ -44,7 +44,7 @@ export function SheetScores({ score, home, away }: { score: SheetScoreDto; home:
       </Table>
       {unread.length > 0 ? (
         <Notice tone="warning" title="Certains scores n'ont pas pu être lus">
-          {unread.join(", ")}. Téléchargez la feuille pour les vérifier.
+          {unread.join(", ")}.{canDownload ? " Téléchargez la feuille pour les vérifier." : ""}
         </Notice>
       ) : null}
     </section>

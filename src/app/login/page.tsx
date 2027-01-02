@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PLATFORM_NAME } from "@/config/site";
 import { StoreBadges } from "@/components/brand/StoreBadges";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { SheetPreview } from "@/components/brand/SheetPreview";
+import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { safeRedirectPath } from "@/lib/auth/redirect";
@@ -25,41 +24,38 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <main id="main" className="grid min-h-dvh flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <section className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
-        <div className="flex items-center gap-2.5">
-          <BrandMark />
-          <span className="text-sm font-medium text-foreground">{PLATFORM_NAME}</span>
-        </div>
+    <main id="main" className="flex min-h-dvh flex-1 flex-col px-4 py-7 sm:px-10">
+      <div className="flex items-center gap-2.5">
+        <BrandMark />
+        <span className="text-[15px] font-semibold text-foreground">{PLATFORM_NAME}</span>
+      </div>
 
-        <div className="enter mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h1 className="type-display text-foreground">Connexion</h1>
-          <p className="mt-2 text-[15px] text-muted">Le même compte pour l&apos;espace club et l&apos;espace licencié</p>
-          {closed ? (
-            <Notice tone="info" className="mt-6">
-              Votre session est fermée. Reconnectez-vous pour continuer.
-            </Notice>
-          ) : null}
-          <div className="mt-8">
-            <LoginForm redirectTo={redirectTo === "/" ? undefined : redirectTo} />
+      <div className="enter mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center py-10">
+        <header className="text-center">
+          <h1 className="type-title text-foreground">Connexion</h1>
+          <p className="mx-auto mt-2 max-w-[32ch] text-[17px] leading-snug text-muted">Le même compte pour l&apos;espace club et l&apos;espace licencié</p>
+        </header>
+        {closed ? (
+          <Notice tone="info" className="mt-6">
+            Votre session est fermée. Reconnectez-vous pour continuer.
+          </Notice>
+        ) : null}
+        <div className="mt-7 rounded-[var(--radius-xl)] bg-surface-raised p-5 sm:p-7">
+          <LoginForm redirectTo={redirectTo === "/" ? undefined : redirectTo} />
+        </div>
+        <div className="surface-card mt-3 flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
+          <div className="min-w-0 flex-1 basis-56">
+            <h2 className="type-card text-foreground">Pas encore de compte ?</h2>
+            <p className="mt-0.5 text-sm leading-snug text-muted">Licencié ou parent : créez-le depuis la page de votre club. Dirigeant : demandez à l&apos;administrateur de votre club.</p>
           </div>
+          <ButtonLink href="/#clubs">Trouver mon club</ButtonLink>
         </div>
+      </div>
 
-        <div className="mb-6 flex flex-col gap-3">
-          <p className="text-[13px] font-medium text-foreground">L&apos;application Ball Manager</p>
-          <StoreBadges />
-        </div>
-        <p className="text-[13px] text-muted">Pas encore de compte ? Licencié ou parent : créez-le depuis la{" "}
-          <Link href="/#clubs" className="text-foreground underline underline-offset-4">
-            page de votre club
-          </Link>
-          . Dirigeant : demandez à l&apos;administrateur de votre club</p>
-      </section>
-
-      <aside aria-hidden className="relative hidden flex-col justify-center gap-8 border-l border-border bg-surface-muted px-16 lg:flex">
-        <SheetPreview />
-        <p className="max-w-lg text-[15px] text-muted">Calendrier FFBB, feuilles e-Marque et tables de marque, pour tout le club</p>
-      </aside>
+      <div className="flex flex-col items-center gap-3">
+        <p className="text-sm text-muted">L&apos;application Ball Manager</p>
+        <StoreBadges />
+      </div>
     </main>
   );
 }

@@ -18,7 +18,7 @@ describe("image de partage", () => {
 
   it("équipe avec son bilan, match à venir, joué et reporté", async () => {
     const side = (name: string, isClub: boolean) => ({ name, isClub, logoUrl: null });
-    const match = { home: side("Club Démo", true), away: side("Mauguio", false), context: "U13 (F)", score: null, center: "14:00", day: "Samedi 9 janvier", venue: "Gymnase Clavel", title: "", description: "" };
+    const match = { home: side("Club Démo", true), away: side("Mauguio", false), context: "U13 (F)", score: null, center: "14:00", day: "Samedi 9 janvier", venue: "Gymnase Clavel", place: "À domicile", title: "", description: "" };
     expect(await isPng(await teamImage(club, { name: "U13 (F)", record: [{ count: 8, word: "victoires" }, { count: 0, word: "défaite" }], form: ["win", "loss", "draw"] }))).toBe(true);
     expect(await isPng(await teamImage(club, { name: "U9", record: [], form: [] }))).toBe(true);
     for (const over of [{}, { score: { home: 98, away: 102 }, venue: null }, { score: { home: 0, away: 0 } }, { center: "Reporté" }]) expect(await isPng(await matchImage(club, { ...match, ...over }))).toBe(true);
@@ -34,7 +34,7 @@ describe("image de partage", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     const name = "Villeneuvelesmaguelonnaises 🏀 Баскет ★ Association sportive de Montpellier Métropole";
     const side = (isClub: boolean) => ({ name, isClub, logoUrl: null });
-    const match = { home: side(true), away: side(false), context: name, score: null, center: "14:00", day: "Samedi 9 janvier", venue: name, title: "", description: "" };
+    const match = { home: side(true), away: side(false), context: name, score: null, center: "14:00", day: "Samedi 9 janvier", venue: name, place: null, title: "", description: "" };
     for (const response of [await clubImage({ ...club, name }), await teamImage({ ...club, name }, { name, record: [], form: [] }), await matchImage(club, match)]) expect(await isPng(response)).toBe(true);
     expect(fetchMock.mock.calls.filter(([url]) => /^https?:/.test(String(url)))).toEqual([]);
   });

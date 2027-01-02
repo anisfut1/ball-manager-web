@@ -141,7 +141,7 @@ src/
     platform/             Réservé platform_admin : liste + création de clubs (via ball-manager-back)
     c/[clubSlug]/          Tout l'espace d'UN club
       dashboard/
-      matchs/               Liste filtrée + détail (onglets) — lecture seule, via ball-manager-back
+      matchs/               Liste filtrée + détail (trois vues) — lecture seule, via ball-manager-back
       admin/                Espace club_admin DE CE CLUB : intégrations, sync, anomalies, réglages
     layout.tsx             Layout racine
     error.tsx, not-found.tsx

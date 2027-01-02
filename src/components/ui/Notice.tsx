@@ -5,11 +5,11 @@ import { cn } from "./cn";
 type NoticeTone = "info" | "success" | "warning" | "danger" | "neutral";
 
 const tones: Record<NoticeTone, { box: string; icon: ReactNode; iconColor: string }> = {
-  info: { box: "bg-info-soft border-[color-mix(in_oklab,var(--info)_20%,transparent)]", icon: <Info />, iconColor: "text-info" },
-  success: { box: "bg-success-soft border-[color-mix(in_oklab,var(--success)_20%,transparent)]", icon: <CheckCircle2 />, iconColor: "text-success" },
-  warning: { box: "bg-warning-soft border-[color-mix(in_oklab,var(--warning)_24%,transparent)]", icon: <AlertTriangle />, iconColor: "text-warning" },
-  danger: { box: "bg-danger-soft border-[color-mix(in_oklab,var(--danger)_20%,transparent)]", icon: <OctagonAlert />, iconColor: "text-danger" },
-  neutral: { box: "bg-surface border-border", icon: <Info />, iconColor: "text-muted" },
+  info: { box: "bg-info-soft", icon: <Info />, iconColor: "text-info" },
+  success: { box: "bg-success-soft", icon: <CheckCircle2 />, iconColor: "text-success" },
+  warning: { box: "bg-warning-soft", icon: <AlertTriangle />, iconColor: "text-warning" },
+  danger: { box: "bg-danger-soft", icon: <OctagonAlert />, iconColor: "text-danger" },
+  neutral: { box: "bg-surface-muted", icon: <Info />, iconColor: "text-muted" },
 };
 
 /** Bandeau contextuel (information, avertissement…) — icône + texte, jamais la couleur seule. */
@@ -34,7 +34,7 @@ export function Notice({
   return (
     <div
       role={live ? (tone === "danger" ? "alert" : "status") : undefined}
-      className={cn("flex flex-col gap-3 rounded-[var(--radius-md)] border px-4 py-3 sm:flex-row sm:items-start", t.box, className)}
+      className={cn("flex flex-col gap-3 rounded-[22px] px-5 py-4 sm:flex-row sm:items-start", t.box, className)}
     >
       <span aria-hidden className={cn("mt-0.5 inline-flex shrink-0 [&_svg]:size-[18px]", t.iconColor)}>
         {icon ?? t.icon}

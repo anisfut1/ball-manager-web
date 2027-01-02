@@ -9,7 +9,8 @@
  * Mise à jour : le nouveau worker reste « en attente » jusqu'à ce que l'utilisateur
  * accepte (message SKIP_WAITING envoyé par PwaRegister), pour ne pas recharger en pleine saisie.
  */
-const VERSION = "bm-v1";
+/** À augmenter quand `offline.html` ou une icône change : sinon les appareils gardent l'ancienne. */
+const VERSION = "bm-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 
@@ -55,6 +56,8 @@ self.addEventListener("fetch", (event) => {
       fetch(request).catch(async () => (await caches.match("/offline.html")) || new Response("Hors ligne", { status: 503 })),
     );
   }
+  // Icônes : le réseau d'abord, sinon la copie (logo de la page hors ligne).
+  if (PRECACHE.includes(url.pathname)) event.respondWith(fetch(request).catch(async () => (await caches.match(url.pathname)) || Response.error()));
   // Tout le reste : réseau direct (aucune mise en cache).
 });
 

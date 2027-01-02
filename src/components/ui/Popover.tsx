@@ -87,7 +87,7 @@ export function Popover({
           role="menu"
           aria-label={label}
           className={cn(
-            "absolute z-50 min-w-full rounded-[var(--radius-md)] border border-border bg-surface-raised p-1.5 shadow-3 [animation:rise-in_var(--duration-base)_var(--ease-out)]",
+            "absolute z-50 min-w-full rounded-[22px] bg-surface-raised p-2 shadow-3 [animation:rise-in_var(--duration-base)_var(--ease-out)]",
             side === "bottom" ? "top-[calc(100%+6px)]" : "bottom-[calc(100%+6px)]",
             align === "start" ? "left-0" : "right-0",
             panelClassName,

@@ -2,9 +2,6 @@ import { ApiError } from "@/lib/api/client";
 import type { ReminderStatusDto } from "@/lib/api/teamLife";
 import { formatDateTime } from "@/features/polls/format";
 
-/** Message facultatif d'une relance (lu sur l'accueil des personnes relancées ; la notification reste générique). */
-export const MAX_REMIND_MESSAGE = 300;
-
 type Quota = Pick<ReminderStatusDto, "used" | "max" | "nextAllowedAt">;
 
 /** Libellé du bouton désactivé, ou `null` si une relance est possible maintenant. */
@@ -20,7 +17,7 @@ export function remindFailure(error: unknown, timezone: string): { message: stri
     const next = typeof error.details?.nextAllowedAt === "string" ? error.details.nextAllowedAt : null;
     switch (error.code) {
       case "REMIND_TOO_SOON":
-        return { message: next ? `Tu as déjà relancé récemment. Prochaine relance possible le ${formatDateTime(next, timezone)}.` : "Tu as déjà relancé récemment. Réessaie dans quelques heures.", nextAllowedAt: next };
+        return { message: next ? `Une relance est déjà partie récemment. Prochaine relance possible le ${formatDateTime(next, timezone)}.` : "Une relance est déjà partie récemment. À réessayer dans quelques heures.", nextAllowedAt: next };
       case "REMIND_LIMIT_REACHED":
         return { message: "La limite de relances est atteinte.", nextAllowedAt: null };
       case "NOTHING_TO_REMIND":
@@ -31,5 +28,5 @@ export function remindFailure(error: unknown, timezone: string): { message: stri
         return { message: "La séance est passée ou annulée : plus de relance possible.", nextAllowedAt: null };
     }
   }
-  return { message: "Relance impossible pour le moment. Réessaie dans un instant.", nextAllowedAt: null };
+  return { message: "La relance n'est pas partie. À réessayer dans un instant.", nextAllowedAt: null };
 }

@@ -8,7 +8,7 @@ import { Popover, menuItemClass } from "@/components/ui/Popover";
 import { UserAvatar } from "@/components/shell/UserMenu";
 import { usePublicIdentity, type PublicIdentityState } from "@/features/public/PublicIdentityProvider";
 import type { PublicViewer } from "@/lib/api/publicViewerState";
-import { openClubSpaceAction } from "@/server/actions/auth";
+import { ClubSpaceEntry } from "./ClubSpaceEntry";
 import { isAccountToken } from "@/lib/account/client";
 
 const ADMIN = { label: "Administrateur du club", admin: true };
@@ -18,7 +18,7 @@ function roleOf(identity: NonNullable<PublicIdentityState>): { label: string; ad
   const account = isAccountToken(identity.token);
   if (identity.isClubAdmin) return ADMIN;
   if (identity.derogationRequests.canManage) return { label: "Coordinateur des dérogations", admin: true };
-  if (identity.derogationRequests.canCreate) return { label: account ? "Coach · connecté·e avec ton compte" : "Coach · reconnu·e via ton ancien lien personnel", admin: false };
+  if (identity.derogationRequests.canCreate) return { label: account ? "Coach, connecté·e avec ton compte" : "Coach, reconnu·e avec ton ancien lien personnel", admin: false };
   return { label: account ? "Connecté·e avec ton compte" : "Reconnu·e via ton ancien lien personnel", admin: false };
 }
 
@@ -81,19 +81,10 @@ export function PublicAccountChip({ known }: { known: boolean }) {
               {role.label}
             </p>
           </div>
-          {viewer?.clubAccess && viewer.clubSession ? (
-            <Link href={`/c/${clubSlug}/dashboard`} role="menuitem" onClick={close} className={menuItemClass}>
-              <Settings2 aria-hidden className="size-4" />
-              Espace club
-            </Link>
-          ) : viewer?.clubAccess ? (
-            <form action={openClubSpaceAction.bind(null, clubSlug)}>
-              <button type="submit" role="menuitem" className={menuItemClass}>
-                <Settings2 aria-hidden className="size-4" />
-                Espace club
-              </button>
-            </form>
-          ) : null}
+          <ClubSpaceEntry viewer={viewer} clubSlug={clubSlug} role="menuitem" onOpen={close} className={menuItemClass}>
+            <Settings2 aria-hidden className="size-4" />
+            Espace club
+          </ClubSpaceEntry>
           {identity ? (
             <Link href={`/public/${clubSlug}/compte`} role="menuitem" onClick={close} className={menuItemClass}>
               <UserRound aria-hidden className="size-4" />

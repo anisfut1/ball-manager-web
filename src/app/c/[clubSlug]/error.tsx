@@ -15,7 +15,7 @@ export default function ClubError({ error, reset }: { error: Error & { digest?: 
     <div className="mx-auto flex w-full max-w-[var(--content-default)] flex-1 flex-col justify-center px-4 py-16 sm:px-6">
       <ErrorState
         title="Cette page n'a pas pu être chargée"
-        description="Quelque chose s'est mal passé. Réessaie, et préviens le club si le problème persiste."
+        description="Réessayez dans un instant. Si cela dure, prévenez l'équipe Ball Manager."
         action={
           <Button variant="primary" onClick={reset} icon={<RotateCcw />}>
             Réessayer

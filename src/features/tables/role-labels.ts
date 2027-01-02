@@ -8,9 +8,29 @@ export const TABLE_ROLE_LABELS: Record<TableAssignmentRole, string> = {
   REFEREE: "Arbitre",
 };
 
-/** "Choisir un marqueur" / "...un chronométreur" / "...un délégué de club" / "...un arbitre" (§72) — les 4 rôles sont masculins, toujours "un". */
-export function chooseRolePanelTitle(role: TableAssignmentRole): string {
-  return `Choisir un ${TABLE_ROLE_LABELS[role].toLowerCase()}`;
-}
+/** Titre du panneau où l'on choisit quelqu'un. */
+export const TABLE_ROLE_QUESTIONS: Record<TableAssignmentRole, string> = {
+  SCORER: "Qui tient la marque ?",
+  TIMEKEEPER: "Qui chronomètre ?",
+  CLUB_DELEGATE: "Qui est délégué de club ?",
+  REFEREE: "Qui arbitre ?",
+};
 
 export const TABLE_ROLES: readonly TableAssignmentRole[] = ["SCORER", "TIMEKEEPER", "CLUB_DELEGATE", "REFEREE"];
+
+/** « Marqueur 3 fois, chronométreur 1 fois ». */
+export function roleTally(byRole: readonly { role: TableAssignmentRole; count: number }[]): string {
+  const text = byRole.map((r) => `${TABLE_ROLE_LABELS[r.role].toLowerCase()} ${r.count} fois`).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Sous un visage, quatre de front : le nom entier est lu par les lecteurs d'écran. */
+export const TABLE_ROLE_SHORT: Record<TableAssignmentRole, string> = { ...TABLE_ROLE_LABELS, TIMEKEEPER: "Chrono", CLUB_DELEGATE: "Délégué" };
+
+/** Titre du panneau où un joueur ou un parent prend un poste. */
+export const TABLE_ROLE_OFFERS: Record<TableAssignmentRole, string> = {
+  SCORER: "Tenir la marque ?",
+  TIMEKEEPER: "Tenir le chronomètre ?",
+  CLUB_DELEGATE: "Être délégué de club ?",
+  REFEREE: "Arbitrer ce match ?",
+};

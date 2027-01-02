@@ -1,311 +1,258 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Clipboard, Clock, MapPin, Navigation, Search, Sparkles, UserRound } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Search } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
-import { StatusBadge } from "@/components/ui/Badge";
+import { useConfirm } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Field";
+import { Mark } from "@/components/ui/Mark";
 import { Notice } from "@/components/ui/Notice";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PersonAvatar } from "@/components/ui/Avatar";
 import { cn } from "@/components/ui/cn";
+import { officialSchedule } from "@/features/admin/derogation-groups";
 import { ApiError } from "@/lib/api/client";
-import type { SuggestionReasonCode, TableAssignmentRole, TableAssignmentResultDto, TableSuggestionCandidateDto, TableSuggestionsDto, TableUnavailableCandidateDto, UnavailableReasonCode } from "@/lib/api/tables";
-import { TABLE_ROLE_LABELS, chooseRolePanelTitle } from "./role-labels";
+import type { TableAssignmentRole, TableAssignmentResultDto, TableAssignmentSlotDto, TableAssignmentsForMatchDto, TableSuggestionCandidateDto, TableSuggestionsDto, TableUnavailableCandidateDto } from "@/lib/api/tables";
+import { against } from "@/lib/ui/against";
+import { TABLE_ROLE_QUESTIONS } from "./role-labels";
 import type { TablesClient } from "./tables-client";
 
-const REASON_ICON: Record<SuggestionReasonCode, typeof Clock> = {
-  NEXT_HOME_MATCH: Clock,
-  PREVIOUS_HOME_MATCH: Clock,
-  SAME_VENUE: MapPin,
-  SEASON_DUTY_COUNT: Clipboard,
-};
-
-const UNAVAILABLE_ICON: Record<UnavailableReasonCode, typeof Navigation> = {
-  MATCH_CONFLICT: Navigation,
-  TABLE_ASSIGNMENT_CONFLICT: Clipboard,
-  ALREADY_ASSIGNED_ON_MATCH: UserRound,
-};
-
-function matchesSearch(query: string, name: string, teams: { name: string }[]): boolean {
-  if (!query.trim()) return true;
-  const haystack = `${name} ${teams.map((t) => t.name).join(" ")}`.toLowerCase();
-  return haystack.includes(query.trim().toLowerCase());
-}
-
-export function CandidateRow({ candidate, onChoose, choosing }: { candidate: TableSuggestionCandidateDto; onChoose: () => void; choosing: boolean }) {
-  const name = `${candidate.licencie.firstName} ${candidate.licencie.lastName}`;
-  const recommended = candidate.eligibility === "RECOMMENDED";
-  return (
-    <li className={cn("flex flex-col gap-3 rounded-[var(--radius-md)] border bg-surface-raised p-3 shadow-1", recommended ? "border-accent-border" : "border-border")}>
-      <div className="flex items-start gap-3">
-        <PersonAvatar name={name} src={candidate.licencie.photoUrl} size="sm" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium text-foreground">{name}</span>
-          {candidate.teams.length > 0 ? <span className="type-meta truncate text-xs">{candidate.teams.map((t) => t.name).join(", ")}</span> : null}
-        </div>
-        <StatusBadge tone={recommended ? "success" : "neutral"} size="sm">
-          {recommended ? "Recommandé" : "Potentiellement disponible"}
-        </StatusBadge>
-      </div>
-
-      {candidate.reasons.length > 0 ? (
-        <ul className="flex flex-col gap-1 pl-12">
-          {candidate.reasons.map((reason) => {
-            const Icon = REASON_ICON[reason.code];
-            return (
-              <li key={reason.code} className="flex items-center gap-1.5 text-xs text-muted">
-                <Icon className="size-3.5 shrink-0 text-subtle" aria-hidden />
-                {reason.label}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-
-      <div className="flex items-center justify-between gap-2 pl-12">
-        {candidate.isCurrentHolder ? (
-          <span className="flex items-center gap-1 text-xs font-medium text-accent-text">
-            <Sparkles className="size-3.5" aria-hidden />
-            Affecté actuellement
-          </span>
-        ) : (
-          <span />
-        )}
-        <Button variant={recommended ? "primary" : "secondary"} size="sm" onClick={onChoose} disabled={candidate.isCurrentHolder} loading={choosing}>
-          {candidate.isCurrentHolder ? "Déjà affecté" : "Choisir"}
-        </Button>
-      </div>
-    </li>
-  );
-}
-
+type Candidate = TableSuggestionCandidateDto | TableUnavailableCandidateDto;
+const fullName = (c: Candidate) => `${c.licencie.firstName} ${c.licencie.lastName}`;
+const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const matchesSearch = (query: string, c: Candidate) => plain(`${fullName(c)} ${c.teams.map((t) => t.name).join(" ")}`).includes(plain(query.trim()));
+const isUnavailable = (c: Candidate): c is TableUnavailableCandidateDto => "reasonCode" in c;
 /**
- * Indisponible : seul « son équipe joue sur ce créneau » peut être passé
- * outre (retour du club, 2026-10-09 : « en tant que coach je peux pas mettre
- * quelqu'un qui joue en même temps » — il peut ne pas jouer ce match), avec
- * une confirmation. Déjà sur ce match ou sur une autre table au même moment :
- * toujours bloqué.
+ * Seul « son équipe joue sur ce créneau » peut être passé outre (retour du club, 2026-10-09 : il peut ne pas jouer ce
+ * match). Déjà sur ce match ou sur une autre table au même moment : toujours bloqué.
  */
-export function UnavailableRow({ candidate, onForce, choosing }: { candidate: TableUnavailableCandidateDto; onForce: () => void; choosing: boolean }) {
-  const name = `${candidate.licencie.firstName} ${candidate.licencie.lastName}`;
-  const Icon = UNAVAILABLE_ICON[candidate.reasonCode];
-  const [confirming, setConfirming] = useState(false);
-  const canForce = candidate.reasonCode === "MATCH_CONFLICT";
-  return (
-    <li className="flex flex-col gap-2 rounded-[var(--radius-md)] border border-border bg-surface p-3">
-      <div className="flex items-start gap-3">
-        <PersonAvatar name={name} src={candidate.licencie.photoUrl} size="sm" className="opacity-60" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-medium text-muted">{name}</span>
-          {candidate.teams.length > 0 ? <span className="type-meta truncate text-xs">{candidate.teams.map((t) => t.name).join(", ")}</span> : null}
-        </div>
-        <StatusBadge tone="danger" size="sm">
-          Indisponible
-        </StatusBadge>
-      </div>
-      <span className="flex items-center gap-1.5 pl-12 text-xs text-muted">
-        <Icon className="size-3.5 shrink-0 text-subtle" aria-hidden />
-        {candidate.reason}
-      </span>
-      {canForce ? (
-        <div className="flex flex-wrap items-center gap-2 pl-12">
-          {confirming ? (
-            <>
-              <span className="text-xs text-foreground">Il ne joue pas ce match ? Le désigner quand même :</span>
-              <Button variant="primary" size="sm" loading={choosing} onClick={onForce}>
-                Confirmer
-              </Button>
-              <Button variant="ghost" size="sm" disabled={choosing} onClick={() => setConfirming(false)}>
-                Annuler
-              </Button>
-            </>
-          ) : (
-            <Button variant="secondary" size="sm" onClick={() => setConfirming(true)}>
-              Choisir quand même
-            </Button>
-          )}
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-export function SectionTitle({ children, count }: { children: React.ReactNode; count: number }) {
-  return (
-    <h3 className="type-eyebrow flex items-center gap-2">
-      {children}
-      <span className="type-numeric rounded-full bg-surface-muted px-1.5 text-xs normal-case leading-5 tracking-normal text-muted">{count}</span>
-    </h3>
-  );
-}
+const isBlocked = (c: Candidate) => (isUnavailable(c) ? c.reasonCode !== "MATCH_CONFLICT" : c.isCurrentHolder);
 
 /**
- * Panneau "Choisir un marqueur/chronométreur/délégué de club" (§70-§78 de
- * la demande). Charge les suggestions à l'ouverture (STRICTEMENT en
- * lecture, §39 — ne crée jamais rien tant que "Choisir" n'est pas cliqué),
- * les sépare en 3 sections jamais mélangées (§43), et ne transforme une
- * suggestion en affectation réelle que via `PUT`, sur clic explicite.
- *
- * Aucun bouton ne peut remplir plusieurs postes à la fois — un seul appel
- * PUT par clic, pour le rôle affiché par ce panneau (§67 : jamais
- * "Affecter automatiquement" / "Remplir les tables").
+ * « Qui chronomètre ? » (§70-§78 de la demande, plan 38) : on choisit une personne, puis on valide. Les suggestions sont
+ * lues à l'ouverture, sans rien enregistrer (§39) ; trois groupes jamais mélangés (§43) ; un seul poste à la fois (§67).
+ * Textes sans « tu » ni « vous » : partagé avec l'espace licencié. À monter seulement quand il est ouvert.
  */
 export function TableSuggestionsSheet({
   client,
-  matchId,
+  match,
   role,
-  open,
+  holder: slot,
+  before,
   onClose,
   onAssigned,
+  onRemove,
+  onStale,
 }: {
   client: TablesClient;
-  matchId: string;
+  match: TableAssignmentsForMatchDto["match"];
   role: TableAssignmentRole;
-  open: boolean;
+  /** Personne déjà à ce poste : on peut la retirer d'ici. */
+  holder: TableAssignmentSlotDto | null;
+  /** En tête du panneau : « Pas besoin d'arbitre ». */
+  before?: ReactNode;
   onClose: () => void;
   onAssigned: (result: TableAssignmentResultDto) => void;
+  onRemove: () => void;
+  /** Le poste a changé ailleurs : la page derrière est à relire. */
+  onStale: () => void;
 }) {
+  const holder = slot?.licencie ?? null;
   const [data, setData] = useState<TableSuggestionsDto | null>(null);
-  // `true` dès le montage (jamais mis à `true` depuis l'effet lui-même,
-  // interdit par react-hooks/set-state-in-effect) : `TableMatchCard` ne
-  // monte ce composant QUE quand un poste est ouvert (voir plus bas), donc
-  // le montage EST le début du chargement.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [choosingId, setChoosingId] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
+  const busy = useRef(false);
+  const group = useId();
+  const matchId = match.id;
 
-  /**
-   * `TableMatchCard` ne monte ce composant QUE quand un poste est ouvert
-   * (`{openRole ? <TableSuggestionsSheet ... /> : null}`) et le démonte à
-   * la fermeture : chaque ouverture est donc déjà un montage frais (état
-   * initial `data: null`/`search: ""` via `useState`), jamais besoin de
-   * réinitialiser manuellement dans l'effet — un seul chargement au
-   * montage, jamais réexécuté tant que `role`/`matchId` ne changent pas.
-   */
+  // Monté à l'ouverture, démonté à la fermeture : une seule lecture.
   useEffect(() => {
     let cancelled = false;
     client
       .suggestions(matchId, role)
-      .then((result) => {
-        if (!cancelled) setData(result);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : "Impossible de charger les suggestions.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+      .then((result) => !cancelled && setData(result))
+      .catch((err: unknown) => !cancelled && setError(err instanceof ApiError ? err.message : "La liste n'a pas pu être lue."))
+      .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
   }, [client, matchId, role]);
 
-  const filtered = useMemo(() => {
-    if (!data) return null;
-    return {
-      recommended: data.recommended.filter((c) => matchesSearch(search, `${c.licencie.firstName} ${c.licencie.lastName}`, c.teams)),
-      available: data.available.filter((c) => matchesSearch(search, `${c.licencie.firstName} ${c.licencie.lastName}`, c.teams)),
-      unavailable: data.unavailable.filter((c) => matchesSearch(search, `${c.licencie.firstName} ${c.licencie.lastName}`, c.teams)),
-    };
-  }, [data, search]);
+  const everyone: Candidate[] = data ? [...data.recommended, ...data.available, ...data.unavailable] : [];
+  // La liste vient d'être lue : elle sait mieux que la page qui tient ce poste.
+  const current = data ? (everyone.find((c) => !isUnavailable(c) && c.isCurrentHolder)?.licencie ?? null) : null;
+  const moved = data !== null && holder !== null && current !== null && current.id !== holder.id;
+  const person = everyone.find((c) => c.licencie.id === chosen && !isBlocked(c)) ?? null;
 
-  async function choose(licencieId: string, options?: { ignoreMatchConflict?: boolean }) {
-    setChoosingId(licencieId);
-    setError(null);
+  async function reload(message: string | null) {
+    setError(message);
+    setChosen(null);
+    setLoading(true);
     try {
-      const result = await client.assign(matchId, role, licencieId, options);
-      onAssigned(result);
-      onClose();
+      setData(await client.suggestions(matchId, role));
+      if (message) setError(`${message} La liste est à jour.`);
     } catch (err) {
-      if (err instanceof ApiError && (err.code === "TABLE_ASSIGNMENT_CONFLICT" || err.code === "ALREADY_ASSIGNED_ON_MATCH" || err.status === 409)) {
-        setError(`${err.message}, les suggestions ci-dessous ont été actualisées.`);
-        setLoading(true);
-        client
-          .suggestions(matchId, role)
-          .then(setData)
-          .catch(() => undefined)
-          .finally(() => setLoading(false));
-      } else {
-        setError(err instanceof ApiError ? err.message : "Affectation impossible.");
-      }
+      // L'ancienne liste reste, avec le refus de l'API au-dessus.
+      if (!message) setError(err instanceof ApiError ? err.message : "La liste n'a pas pu être lue.");
     } finally {
-      setChoosingId(null);
+      setLoading(false);
     }
   }
 
+  async function save() {
+    if (!person || busy.current) return;
+    busy.current = true;
+    const force = isUnavailable(person);
+    try {
+      if (force) {
+        setConfirming(true);
+        const ok = await confirm({ title: `Choisir ${person.licencie.firstName} quand même ?`, description: `${person.reason}. Possible seulement si ${person.licencie.firstName} n'y va pas.`, confirmLabel: `Choisir ${person.licencie.firstName} quand même` });
+        setConfirming(false);
+        if (!ok) return;
+      }
+      setSaving(true);
+      setError(null);
+      const result = await client.assign(matchId, role, person.licencie.id, force ? { ignoreMatchConflict: true } : undefined);
+      onAssigned(result);
+      onClose();
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        onStale();
+        await reload(`${err.message.replace(/\.$/, "")}.`);
+      } else setError(err instanceof ApiError ? err.message : "Affectation impossible pour l'instant.");
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  }
+
+  const sections: { title: string; people: Candidate[]; empty?: string }[] = data
+    ? [
+        { title: "Recommandés", people: data.recommended, empty: "Personne à recommander pour ce poste" },
+        { title: "Peut-être disponibles", people: data.available, empty: "Personne d'autre sans conflit connu" },
+        { title: "Pas disponibles", people: data.unavailable },
+      ]
+    : [];
+  const found = sections.map((section) => ({ ...section, shown: section.people.filter((c) => matchesSearch(search, c)) }));
+  const nobody = search.trim() !== "" && found.every((section) => section.shown.length === 0);
+
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={chooseRolePanelTitle(role)}
-      description={`Aucune suggestion n'est affectée automatiquement, ${TABLE_ROLE_LABELS[role].toLowerCase()} choisi uniquement sur clic « Choisir ».`}
-    >
-      <div className="flex flex-col gap-5">
-        <label className="relative block">
-          <span className="sr-only">Rechercher un nom, une équipe</span>
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-          <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un nom, une équipe…" className="pl-10" />
-        </label>
-
-        {error ? <Notice tone="danger" live>{error}</Notice> : null}
-
-        {loading ? (
-          <div role="status" aria-live="polite" className="flex flex-col gap-2">
-            <span className="sr-only">Chargement des suggestions…</span>
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-border p-3">
-                <Skeleton className="size-9 rounded-full" />
-                <div className="flex flex-1 flex-col gap-2">
-                  <Skeleton className="h-3.5 w-1/2" />
-                  <Skeleton className="h-3 w-1/3" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : filtered ? (
-          <div className="flex flex-col gap-6">
-            <section className="flex flex-col gap-2.5">
-              <SectionTitle count={filtered.recommended.length}>Recommandés</SectionTitle>
-              {filtered.recommended.length === 0 ? (
-                <p className="type-meta">Aucun candidat recommandé pour ce poste.</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {filtered.recommended.map((c) => (
-                    <CandidateRow key={c.licencie.id} candidate={c} onChoose={() => choose(c.licencie.id)} choosing={choosingId === c.licencie.id} />
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="flex flex-col gap-2.5">
-              <SectionTitle count={filtered.available.length}>Potentiellement disponibles</SectionTitle>
-              {filtered.available.length === 0 ? (
-                <p className="type-meta">Aucun autre candidat sans conflit connu.</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {filtered.available.map((c) => (
-                    <CandidateRow key={c.licencie.id} candidate={c} onChoose={() => choose(c.licencie.id)} choosing={choosingId === c.licencie.id} />
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {filtered.unavailable.length > 0 ? (
-              <section className="flex flex-col gap-2.5">
-                <SectionTitle count={filtered.unavailable.length}>Indisponibles</SectionTitle>
-                <ul className="flex flex-col gap-2">
-                  {filtered.unavailable.map((c) => (
-                    <UnavailableRow key={c.licencie.id} candidate={c} onForce={() => choose(c.licencie.id, { ignoreMatchConflict: true })} choosing={choosingId === c.licencie.id} />
-                  ))}
-                </ul>
-              </section>
+    <>
+      <Sheet
+        open
+        // Échap pendant la question ne ferme que la question.
+        onClose={() => (confirming || saving ? undefined : onClose())}
+        title={TABLE_ROLE_QUESTIONS[role]}
+        description={[`${match.teamName ?? "Équipe"} ${against(true, match.opponentName)}`, officialSchedule(match.matchDatetime)?.toLowerCase()].filter(Boolean).join(", ")}
+        footer={
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" size="lg" loading={saving} disabled={!person || loading} onClick={() => void save()}>
+              {person ? `Choisir ${person.licencie.firstName}` : "Choisir une personne"}
+            </Button>
+            {holder && !moved ? (
+              <Button size="lg" disabled={saving} onClick={onRemove}>
+                Retirer {holder.firstName}
+              </Button>
             ) : null}
           </div>
-        ) : null}
-      </div>
-    </Sheet>
+        }
+      >
+        <div className="flex flex-col gap-5">
+          {slot && !moved ? (
+            <div className="flex items-center gap-3">
+              <PersonAvatar name={`${slot.licencie.firstName} ${slot.licencie.lastName}`} src={slot.licencie.photoUrl} />
+              <p className="text-reflow min-w-0 flex-1">
+                <span className="block text-sm text-muted">Tient ce poste</span>
+                <span className="block font-semibold text-foreground">
+                  {slot.licencie.firstName} {slot.licencie.lastName}
+                </span>
+                {slot.teams.length ? <span className="block text-sm text-muted">{slot.teams.map((t) => t.name).join(", ")}</span> : null}
+                {slot.hasConflict && slot.conflictReason ? <span className="block text-sm font-medium text-danger">Conflit : {slot.conflictReason}</span> : null}
+              </p>
+            </div>
+          ) : null}
+          {before}
+          <label className="relative block">
+            <span className="sr-only">Chercher un nom ou une équipe</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted" aria-hidden />
+            <Input type="search" variant="soft" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher quelqu'un" className="pl-11" />
+          </label>
+
+          {moved ? <Notice tone="warning">{`${current!.firstName} ${current!.lastName} tient maintenant ce poste.`}</Notice> : null}
+
+          {error ? (
+            <Notice tone="danger" live action={data === null && !loading ? <Button onClick={() => void reload(null)}>Réessayer</Button> : undefined}>
+              {error}
+            </Notice>
+          ) : null}
+
+          {loading ? (
+            <div role="status" className="flex flex-col gap-4">
+              <span className="sr-only">Lecture de la liste…</span>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="size-9 rounded-full" />
+                  <div className="flex flex-1 flex-col gap-2">
+                    <Skeleton className="h-3.5 w-1/2" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : nobody ? (
+            <p className="text-[15px] text-muted">Personne ne correspond à cette recherche.</p>
+          ) : (
+            found.map(({ title, people, shown, empty }) =>
+              shown.length === 0 && (search.trim() || !empty) ? null : (
+                <section key={title} aria-label={title}>
+                  <h3 className="text-[15px] font-semibold text-muted">{title}</h3>
+                  {people.length === 0 ? (
+                    <p className="py-2 text-[15px] text-muted">{empty}</p>
+                  ) : (
+                    <ul className="divide-y divide-border">
+                      {shown.map((c) => (
+                        <CandidateRow key={c.licencie.id} candidate={c} group={group} checked={c.licencie.id === chosen} disabled={saving} onChoose={() => setChosen(c.licencie.id)} />
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ),
+            )
+          )}
+        </div>
+      </Sheet>
+      {confirmDialog}
+    </>
+  );
+}
+
+function CandidateRow({ candidate, group, checked, disabled, onChoose }: { candidate: Candidate; group: string; checked: boolean; disabled: boolean; onChoose: () => void }) {
+  const unavailable = isUnavailable(candidate);
+  const blocked = isBlocked(candidate);
+  const teams = candidate.teams.map((t) => t.name).join(", ");
+  const why = unavailable ? candidate.reason : candidate.isCurrentHolder ? "Déjà à ce poste" : candidate.reasons.map((reason) => reason.label).join(", ");
+  return (
+    <li>
+      <label className={cn("flex min-h-[60px] items-center gap-3 py-3", blocked ? "cursor-default" : "cursor-pointer")}>
+        <PersonAvatar name={fullName(candidate)} src={candidate.licencie.photoUrl} className={unavailable ? "opacity-60" : undefined} />
+        <span className="text-reflow min-w-0 flex-1">
+          <span className={cn("block text-base font-semibold tracking-[-0.02em]", blocked ? "text-muted" : "text-foreground")}>{fullName(candidate)}</span>
+          {teams ? <span className="block text-sm text-muted">{teams}</span> : null}
+          {why ? <span className={cn("block text-sm", unavailable ? "font-medium text-warning" : "text-muted")}>{why}</span> : null}
+        </span>
+        {blocked ? null : (
+          <>
+            <input type="radio" name={group} checked={checked} disabled={disabled} onChange={onChoose} className="peer sr-only" />
+            <Mark checked={checked} />
+          </>
+        )}
+      </label>
+    </li>
   );
 }
