@@ -2,7 +2,7 @@
 
 Statut : **proposé le 02/01/2027**, après l'essai de la 1.1.0 par le club. Site et application.
 
-Maquette : [accueil et tables](42-accueil.png) (données fictives).
+Maquettes (données fictives) : [accueil](42-accueil.png), [tables](42-tables.png).
 
 ## Ce qui n'allait pas
 - Le même rendez-vous s'affichait jusqu'à trois fois : « À faire », « Déjà fait », « Mon agenda ». Le prochain match aussi, dans la photo puis dans la liste.
@@ -18,7 +18,16 @@ Maquette : [accueil et tables](42-accueil.png) (données fictives).
 5. **Mon planning** : une seule liste, réponses comprises. Sans réponse : les trois boutons. Répondu : la réponse et « Modifier ». Coach : une ligne par match et l'action du moment ; le reste (table, maillots) est sur la fiche du match.
 6. Sondages, derniers matchs, raccourcis.
 
-Tables : le classement en haut, les trois premiers et son propre rang.
+## La page Tables
+1. **Le podium de la saison**, en verre, en tête : les trois premiers, puis son rang et l'écart avec le podium. « Classement » ouvre la page entière.
+2. **Ta prochaine table**, avec sa date.
+3. Tous, postes libres (ou à pourvoir, conflits) ; le filtre des équipes devient un bouton rond à côté.
+4. Le week-end, flèches et choix de la date comme aujourd'hui.
+5. **Un match, une carte, quatre postes visibles sans rien ouvrir** : un visage, ou « + Libre ». Le sien est en noir. Un match complet tient sur une ligne et s'ouvre d'un toucher.
+6. Toucher « + » demande confirmation, pour la bonne personne de la famille. Un coach ou un responsable y trouve le panneau « Qui chronomètre ? » d'aujourd'hui. Toucher un poste pris : se retirer, ou changer la personne.
+7. Administrateur : « Accès » en bas.
+
+Mêmes droits, mêmes refus de l'API (un seul poste par personne et par match, conflit d'horaire), match reporté ou annulé signalé comme aujourd'hui.
 
 Chargement : le logo après 0,5 seconde au lieu de 1,5.
 
