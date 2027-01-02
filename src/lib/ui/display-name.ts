@@ -44,3 +44,12 @@ export function displayName(raw: string | null | undefined): string {
   const out = words.join(" ");
   return prefix ? `${prefix[1]} ${out}` : out;
 }
+
+/** « GYMNASE X — 22 rue Y » : le nom seul, l'adresse est sur la fiche du match. */
+export const venueName = (raw: string | null | undefined): string => displayName(raw?.split(/\s[—–]\s|,\s*(?=\d)/)[0]);
+
+/** « Seniors M 2 (M) » → « Seniors M 2 » : le genre n'est pas dit deux fois. « U13 (F) » ne change pas. */
+export const shortTeam = (name: string): string => name.replace(/^(.*\b([FM])\b.*) \(\2\)$/, "$1");
+
+/** L'adresse écrite à la suite du nom de la salle, s'il y en a une. */
+export const venueStreet = (raw: string | null | undefined): string | null => raw?.split(/\s[—–]\s|,\s*(?=\d)/).slice(1).join(", ").trim() || null;

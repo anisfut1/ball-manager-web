@@ -32,7 +32,7 @@ Maquettes : [`design-plans/38-maquettes/`](../design-plans/38-maquettes/index.ht
 | Filtres | Rangées de pastilles à faire glisser | **Un seul bouton de filtre**, qui dit ce qui est choisi ; équipes en grille dans un panneau |
 | Cartes sur ordinateur | Deux ou trois colonnes de cartes | **Une colonne**, une ligne par élément : repère à gauche, texte au milieu, réponse à droite |
 | « À faire », « Déjà fait », « Mon agenda » | Une carte par chose à faire ; puis trois listes, où le même rendez-vous revenait jusqu'à trois fois | **Une seule liste, « Mon planning »**, jour par jour, réponses comprises (plan 42) |
-| Affiche du prochain match | « contre », les logos en haut à droite | **« vs »** entre les deux logos, sur la plaque. Nulle part ailleurs (plan 42) |
+| Affiche du prochain match | « contre », les logos en haut à droite | **« vs »** entre les deux logos, sur la photo. Nulle part ailleurs (plan 42) |
 | Fiche de match | Cinq onglets à faire glisser | **Trois vues** : Infos, Équipes, Stats |
 | Score | « 58 à 41 », « 58 – 41 » | **« 58 : 41 »**, perdant en gris, le club qui reçoit à gauche |
 | État d'un match, d'un poste | Étiquettes colorées | **Un point et un mot** |
@@ -92,7 +92,7 @@ Unité `u` : largeur du cadre ÷ 358. Le tout grandit et rétrécit ensemble ; l
 ### Accueil
 Validé le 02/01/2027 ([plan 42](../design-plans/42-accueil-plus-court.md)) : une chose n'est écrite qu'une fois. Dans l'ordre, sur téléphone :
 1. « Ta semaine au club » ; une pastille par personne suivie (prénom, rôle, nombre à faire sur la couleur du club), puis « Ajouter un enfant ». Une seule personne : son nom et ses équipes, sans pastille.
-2. **Prochain match**, une carte. Photo du panier (352 de haut au moins), « Dans 2 j 20 h 14 min » en haut à gauche ; en bas, une plaque de verre sombre centrée : date, **les deux logos (56) au-dessus des noms, celui qui reçoit à gauche, « vs » au milieu**, lieu et côté, journée. Nom sur deux lignes au plus. Dessous, dans la même carte, **ce que ce match attend de la personne** : convocation, disponibilité, maillots, « Tu es marqueur », ou les chiffres du coach et l'action du moment. Rien à dire : la photo seule. Ce match n'est plus dans la liste.
+2. **Prochain match**, une carte. Photo du panier, toujours à la même échelle : **le ballon reste visible**, des noms longs allongent la carte vers le bas, « Dans 2 j 20 h 14 min » en haut à gauche ; en bas, l'image s'assombrit et le texte s'y pose, **sans cadre** (la plaque de verre a été refusée le 02/01 : « double cadre », elle cachait la photo) : date, **les deux logos (56) au-dessus des noms, celui qui reçoit à gauche, « vs » au milieu**, le gymnase sans son adresse et le côté. Adresse, journée et division sont sur la fiche. « Seniors M 2 », pas « Seniors M 2 (M) ». Nom sur deux lignes au plus. Dessous, dans la même carte, **ce que ce match attend de la personne** : convocation, disponibilité, maillots, « Tu es marqueur », ou les chiffres du coach et l'action du moment. Rien à dire : la photo seule. Ce match n'est plus dans la liste.
 3. **La saison**, une carte : une ligne par équipe (bilan, cinq derniers, le plus récent à droite) vers ses résultats, puis « Tables de marque » (nombre tenu, rang). Pas de match joué, ou panne : pas de ligne.
 4. « Administration du club » (qui a accès à l'espace club) et « Ma checklist », repliée : « 2 à faire cette semaine, 1 en retard ».
 5. **Mon planning**, avec le nombre de réponses attendues : agenda, réponses et postes de table en **une seule liste**, jour par jour. Sans réponse : les boutons. Répondu : la réponse en couleur et en mots, « Modifier » à droite, à la même place. Le gymnase est toujours écrit. Coach : une phrase et **un seul bouton** (Demander, Préparer, Mettre à jour, Relancer, Compléter, Choisir, Suivre) ; le reste est sur la fiche du match, table comprise. Un seul bouton noir par jour.
@@ -184,7 +184,7 @@ Qui fait les deux voit sa propre demande à revoir comme un coach.
 
 ### Accueil du club (espace du club, vouvoiement)
 Le jour en titre ; dessous, « 8 matchs ce week-end, dont 6 à domicile. 74 d'ici la fin de saison » (« cette semaine » s'il y a un match en semaine). Puis :
-1. **Prochain match** en photo, la même plaque que chez les familles, avec « Prochain match » écrit dessus. Jamais un match reporté, annulé ou forfait.
+1. **Prochain match** en photo, la même carte que chez les familles, avec « Prochain match » écrit dessus. Jamais un match reporté, annulé ou forfait.
 2. **À traiter** : une ligne par sujet, jamais à zéro. Ordre : dérogations FBI, anomalies, demandes d'accès, feuilles à vérifier, feuilles à récupérer, postes de table, services. Chacun n'y voit que ce que son rôle ouvre ; rien à faire : « Tout est à jour, rien ne vous attend. »
 3. Ce week-end, jour par jour ; demandes de dérogation (celles qui attendent la personne d'abord) ; derniers résultats, avec « 12 victoires sur 20 matchs ».
 

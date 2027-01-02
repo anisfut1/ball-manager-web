@@ -4,12 +4,13 @@ import { UserPlus } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import type { ActionCenterDto } from "@/lib/api/teamLife";
 import { todoCount, type LocalAnswers } from "@/features/team-life/action-status";
+import { shortTeam } from "@/lib/ui/display-name";
 
 type Person = ActionCenterDto["people"][number];
 
 /** « Coach », ses équipes, ou les deux pour un coach qui joue. */
 export function personRole(person: Pick<Person, "playerTeams" | "coachTeams">): string | null {
-  return [person.coachTeams.length ? "Coach" : null, ...person.playerTeams.map((t) => t.name)].filter(Boolean).join(", ") || null;
+  return [person.coachTeams.length ? "Coach" : null, ...person.playerTeams.map((t) => shortTeam(t.name))].filter(Boolean).join(", ") || null;
 }
 
 /**

@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { buttonClasses } from "@/components/ui/Button";
 import type { PublicHomeDto } from "@/lib/api/publicHome";
 import type { ActionCenterActionDto } from "@/lib/api/teamLife";
-import { displayName } from "@/lib/ui/display-name";
+import { displayName, venueName, venueStreet } from "@/lib/ui/display-name";
 import { TABLE_ROLE_LABELS } from "@/features/tables/role-labels";
 import type { CoachMatchAction } from "./action-status";
 import { CoachReminder } from "./CoachReminder";
@@ -67,7 +67,7 @@ function ConvocationBlock({ action, replies, timezone, strong }: { action: Convo
   const c = action.convocation;
   const snap = c.matchSnapshot;
   const point = displayName(c.meetingPoint);
-  const venue = displayName(snap.venueName);
+  const venue = venueName(snap.venueName);
   const meeting = [c.meetingAt ? timeOf(c.meetingAt, timezone) : null, point || null].filter(Boolean).join(", ");
   const elsewhere = snap.isHome === false || (venue && venue.toLowerCase() !== point.toLowerCase());
   const pending = !answer.said;
@@ -92,7 +92,7 @@ function ConvocationBlock({ action, replies, timezone, strong }: { action: Convo
           </div>
         )}
         <p className="text-reflow text-foreground">Rendez-vous {meeting || "à confirmer"}</p>
-        {elsewhere ? <p className="text-reflow text-sm text-muted">Match : {[venue || "lieu à confirmer", snap.venueAddress].filter(Boolean).join(", ")}</p> : null}
+        {elsewhere ? <p className="text-reflow text-sm text-muted">Match : {[venue || "lieu à confirmer", snap.venueAddress ?? venueStreet(snap.venueName)].filter(Boolean).join(", ")}</p> : null}
         {snap.startsAt && action.match.startsAt && snap.startsAt !== action.match.startsAt ? <p className="text-sm font-medium text-warning">Annoncé dans la convocation : {shortDateTime(snap.startsAt, timezone)}</p> : null}
         {c.coachMessage ? <p className="text-reflow text-sm text-muted">«&nbsp;{c.coachMessage}&nbsp;»</p> : null}
         <CoachReminder message={pending && !action.matchClosed ? action.reminderMessage : null} />

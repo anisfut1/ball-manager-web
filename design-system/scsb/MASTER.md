@@ -32,7 +32,7 @@
 | Verre | Ce qui flotte au-dessus de la page : barre du bas, menu de gauche, barre du haut sur ordinateur, sélecteur de pages sœurs, message. Opaque si l'appareil réduit la transparence | `surface-glass`, `surface-floating` |
 | Or, argent, cuivre | Le podium des tables, seulement : verre teinté sur fond calme. Jamais d'aluminium ni de motif derrière. Version basse en tête de la page Tables | `podium.module.css` |
 | Poste de table | Visage de 50, prénom et poste dessous, quatre de front. Le sien : rond noir. Libre : pointillé et « + » | `PostTile` |
-| Affiche du prochain match | Plaque de verre sombre sur la photo, deux logos de 56 sur blanc, « vs » | `NextMatchCard` |
+| Affiche du prochain match | Posée sur la photo, sans cadre : le bas de l'image s'assombrit, le ballon reste toujours visible. Deux logos de 56 sur blanc, « vs » | `NextMatchCard` |
 | Chiffres d'une séance ou d'un match | Côte à côte, 34, un filet entre eux ; zéro en gris ; le mot dessous. Jamais une carte par chiffre | `CountsRow` |
 | Présence dans un tableau | Rond : ✓ sur noir, R ambre, A rouge, ? en creux. La lettre suffit sans la couleur | `AttendanceHistory` |
 | Étapes d'une tâche | Rond de 28 : numéro sur gris, ✓ sur noir quand c'est fait. Dans un parcours, trois traits en haut de l'écran | `MatchTeamLifePanel`, `StepBars`, `StepFoot` |
