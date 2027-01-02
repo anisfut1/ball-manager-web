@@ -12,6 +12,7 @@ import { clubRank, standingOf } from "@/features/tables/standing";
 import { listPublicMatches } from "@/lib/api/publicMatches";
 import { getMemberTableLeaderboard, type TableLeaderboardDto } from "@/lib/api/publicTables";
 import { currentSeasonStart } from "@/lib/season";
+import { shortTeam } from "@/lib/ui/display-name";
 
 /** `undefined` : en cours ; `null` : en panne, pas de ligne. */
 type Loaded<T> = T | null | undefined;
@@ -54,7 +55,7 @@ export function SeasonCard({ clubSlug, clubName, token, licencieId, teams, base 
     const record = records[team.id];
     if (record === undefined) return [<RowSkeleton key={team.id} />];
     const last = record?.results[0];
-    return record && last ? [<Row key={team.id} href={`${base}/resultats?equipe=${groupKey(clubSideLabel(last, clubName))}`} title={team.name} detail={recordLabel(record)} form={record} />] : [];
+    return record && last ? [<Row key={team.id} href={`${base}/resultats?equipe=${groupKey(clubSideLabel(last, clubName))}`} title={shortTeam(team.name)} detail={recordLabel(record)} form={record} />] : [];
   });
   if (board === undefined) rows.push(<RowSkeleton key="tables" />);
   else if (board) {

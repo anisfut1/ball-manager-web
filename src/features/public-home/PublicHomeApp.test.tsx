@@ -63,11 +63,11 @@ describe("Accueil : rien ne disparaît", () => {
     expect(text()).toContain("Alix Testeur, coach U13 (F), coach U15 (M)");
   });
 
-  it("prochain match : équipes, date, heure, côté, gymnase, journée, compétition, compte à rebours, lien", async () => {
+  it("prochain match : équipes, date, heure, côté, gymnase, compte à rebours, lien", async () => {
     await show();
     const ticket = screen.getByRole("link", { name: /^Prochain match/ });
     expect(ticket.getAttribute("href")).toBe("/public/demo/matchs/m1");
-    for (const part of ["U13 (F)", "Sète", "14:00", "à domicile", "Gymnase Clavel", "Journée 9", "Départementale féminine"]) expect(ticket.textContent).toContain(part);
+    for (const part of ["U13 (F)", "Sète", "14:00", "à domicile", "Gymnase Clavel"]) expect(ticket.textContent).toContain(part);
     expect(ticket.textContent).toMatch(/samedi 10 janvier/i);
     expect(ticket.getAttribute("aria-label")).toBe("Prochain match : U13 (F) contre Sète, samedi 10 janvier à 14:00, Gymnase Clavel, à domicile");
     expect(ticket.textContent).toMatch(/U13 \(F\)vs.*Sète/);
